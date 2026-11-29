@@ -40,7 +40,7 @@
   <header class="hero">
     <span class="eyebrow">Arduino Example</span>
     <h1>S 形來回範例程式</h1>
-    <p class="lead">讓差速轉向車照預先排好的路徑自己跑：走 S 形 → 停 3 秒 → 沿原路倒車返回 → 停，<strong>來回兩次</strong>後停止。後輪 TT 馬達由 <a href="/myProducts/PWMmodule/" style="color:var(--blue-soft)">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向。程式用 Arduino Uno 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。</p>
+    <p class="lead">讓差速轉向車照預先排好的路徑自己跑：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 沿原路倒車返回 → <strong>停止</strong>。後輪 TT 馬達由 <a href="/myProducts/PWMmodule/" style="color:var(--blue-soft)">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向。程式用 Arduino Uno 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。</p>
   </header>
 
   <section>
@@ -64,10 +64,10 @@
     <h2 class="sec">動作流程</h2>
     <ol>
       <li>開機：方向盤回正，等 2 秒（方便把車放好）。</li>
-      <li>走 S 形：直走 1.5 秒 → 左彎 3 秒 → 直走 1 秒 → 右彎 3 秒 → 直走 1.5 秒。</li>
-      <li>停 3 秒。</li>
+      <li>直線行駛 3 秒 → 走 S 形（左彎 3 秒 → 直走 1 秒 → 右彎 3 秒）→ 直線行駛 3 秒。</li>
+      <li>停 2 秒。</li>
       <li>原路返回：上面的步驟<strong>倒序</strong>執行，每一步轉向角度不變、馬達反轉，車子沿同一條弧線倒退回起點後停車。</li>
-      <li>第 2～4 步共做 <strong>2 次</strong>（兩輪中間停 1 秒），之後停住、方向盤回正。</li>
+      <li>回到起點後<strong>停止</strong>，方向盤回正。想來回多次，把 <code>ROUNDS</code> 改大（兩輪中間停 1 秒）。</li>
     </ol>
     <p class="callout" style="margin-top:12px"><strong>為什麼倒車能原路返回？</strong>阿克曼轉向車的轉彎半徑只由轉向角決定，和前進或後退無關：前進時方向盤打左走一段弧線，倒車時方向盤同樣打左、倒退同樣時間，就會沿同一段弧線退回來。實際上會因打滑、起步與煞車的差異累積一點誤差。<a href="../../Mechanism/ackermann/">阿克曼轉向理論 →</a></p>
     <p style="margin-top:10px">每一段開始前會先停車、讓伺服機轉到位（0.3 秒）再起步，路徑比較準。</p>
@@ -90,17 +90,17 @@
       <tr><td><code>STEER_LEFT</code>／<code>STEER_RIGHT</code></td><td>60／120</td><td>左右轉反了 → 兩個數值對調；想彎得緩一點 → 往 90 靠近（例如 70／110）</td></tr>
       <tr><td><code>STEER_CENTER</code></td><td>90</td><td>直走會偏 → 微調（例如 88、92）</td></tr>
       <tr><td><code>SPEED</code></td><td>160</td><td>0～255；太小馬達可能轉不動，調大跑得更遠</td></tr>
-      <tr><td><code>PATH[]</code></td><td>見動作流程</td><td>每一步的 {角度, 時間 ms}；時間加長 S 就變大</td></tr>
-      <tr><td><code>PAUSE_AT_END_MS</code>／<code>ROUNDS</code></td><td>3000／2</td><td>終點停留時間、來回次數</td></tr>
+      <tr><td><code>PATH[]</code></td><td>見動作流程</td><td>每一步的 {角度, 時間 ms}；第 1、5 步是前後的直線（3 秒），中間三步是 S 形，時間加長就變長、變大</td></tr>
+      <tr><td><code>PAUSE_AT_END_MS</code>／<code>ROUNDS</code></td><td>2000／1</td><td>終點停留時間、來回次數</td></tr>
     </table></div>
     <p class="callout" style="margin-top:12px"><strong>為什麼不用 Servo.h？</strong>Servo 函式庫在 ATmega328 會占用 Timer1，<code>D9</code>、<code>D10</code> 就不能用 <code>analogWrite</code>，而 PWM1 正好接在 D10。所以程式自己每 20 ms 在 D6 送一次伺服脈波（500～2400 µs 對應 0～180°），D10 照常調速。</p>
     <p class="warnbox">⚠ 驅動模組的馬達電源各串 0.5 A 保險絲，馬達堵轉電流太大會燒斷；伺服機轉動時電流突波較大，建議由 5V 穩壓輸出供電並與 Arduino 共地。</p>
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="s_path_car.ino" download>下載 .ino（4.8 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="s_path_car.ino" download>下載 .ino（5.0 KB）</a></span></div>
     <pre class="code"><code id="ino-src">/*
-  模型車：走 S 形 → 停 3 秒 → 原路倒車返回 → 停，來回兩次後停止
+  模型車：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止
   ---------------------------------------------------------------
   硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）
     PWM 雙馬達驅動模組（只用 M1，L9110）
@@ -122,7 +122,8 @@
     1. FORWARD_DIR：車子往後跑就把 HIGH 改成 LOW
     2. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調
     3. STEER_CENTER：直走會偏就微調（例如 88、92）
-    4. PATH[] 的時間：決定 S 形的大小
+    4. PATH[] 的時間：決定直線長度與 S 形的大小
+    5. ROUNDS：想來回多次就改大（例如 2）
 */
 
 // ---------- 腳位 ----------
@@ -142,22 +143,22 @@ const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）
 const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
 
 const unsigned long STEER_SETTLE_MS = 300;   // 每段開始前先讓伺服轉到位
-const unsigned long PAUSE_AT_END_MS = 3000;  // 走到終點後停 3 秒
-const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒
-const uint8_t       ROUNDS          = 2;     // 來回次數
+const unsigned long PAUSE_AT_END_MS = 2000;  // 走到終點後停 2 秒
+const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒（ROUNDS &gt; 1 才用到）
+const uint8_t       ROUNDS          = 1;     // 來回次數
 
-// S 形路徑：每一步＝{ 轉向角度, 行駛時間 ms }
+// 路徑：每一步＝{ 轉向角度, 行駛時間 ms }
 struct Step {
   uint8_t angle;
   unsigned long ms;
 };
 
 const Step PATH[] = {
-  { STEER_CENTER, 1500 },  // 先直走一段
+  { STEER_CENTER, 3000 },  // 先直線行駛 3 秒
   { STEER_LEFT,   3000 },  // 左彎（S 的上半）
-  { STEER_CENTER, 1000 },  // 中間直走，S 拉長
+  { STEER_CENTER, 1000 },  // S 中間的直線
   { STEER_RIGHT,  3000 },  // 右彎（S 的下半）
-  { STEER_CENTER, 1500 },  // 再直走一段
+  { STEER_CENTER, 3000 },  // 再直線行駛 3 秒
 };
 const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);
 
@@ -229,8 +230,8 @@ void setup() {
   holdSteer(STEER_CENTER, 2000);  // 開機：回正並等 2 秒，方便放好車子
 
   for (uint8_t r = 0; r &lt; ROUNDS; r++) {
-    runPathForward();              // 走 S 形
-    stopFor(PAUSE_AT_END_MS);      // 停 3 秒
+    runPathForward();              // 直線 → S 形 → 直線
+    stopFor(PAUSE_AT_END_MS);      // 停 2 秒
     runPathBackward();             // 原路倒車返回，回到起點停車
     if (r &lt; ROUNDS - 1) {
       holdSteer(STEER_CENTER, PAUSE_ROUND_MS);  // 回正，稍停再跑下一輪

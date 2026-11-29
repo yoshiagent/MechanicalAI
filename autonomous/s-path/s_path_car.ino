@@ -1,5 +1,5 @@
 /*
-  模型車：走 S 形 → 停 3 秒 → 原路倒車返回 → 停，來回兩次後停止
+  模型車：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止
   ---------------------------------------------------------------
   硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）
     PWM 雙馬達驅動模組（只用 M1，L9110）
@@ -21,7 +21,8 @@
     1. FORWARD_DIR：車子往後跑就把 HIGH 改成 LOW
     2. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調
     3. STEER_CENTER：直走會偏就微調（例如 88、92）
-    4. PATH[] 的時間：決定 S 形的大小
+    4. PATH[] 的時間：決定直線長度與 S 形的大小
+    5. ROUNDS：想來回多次就改大（例如 2）
 */
 
 // ---------- 腳位 ----------
@@ -41,22 +42,22 @@ const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）
 const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
 
 const unsigned long STEER_SETTLE_MS = 300;   // 每段開始前先讓伺服轉到位
-const unsigned long PAUSE_AT_END_MS = 3000;  // 走到終點後停 3 秒
-const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒
-const uint8_t       ROUNDS          = 2;     // 來回次數
+const unsigned long PAUSE_AT_END_MS = 2000;  // 走到終點後停 2 秒
+const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒（ROUNDS > 1 才用到）
+const uint8_t       ROUNDS          = 1;     // 來回次數
 
-// S 形路徑：每一步＝{ 轉向角度, 行駛時間 ms }
+// 路徑：每一步＝{ 轉向角度, 行駛時間 ms }
 struct Step {
   uint8_t angle;
   unsigned long ms;
 };
 
 const Step PATH[] = {
-  { STEER_CENTER, 1500 },  // 先直走一段
+  { STEER_CENTER, 3000 },  // 先直線行駛 3 秒
   { STEER_LEFT,   3000 },  // 左彎（S 的上半）
-  { STEER_CENTER, 1000 },  // 中間直走，S 拉長
+  { STEER_CENTER, 1000 },  // S 中間的直線
   { STEER_RIGHT,  3000 },  // 右彎（S 的下半）
-  { STEER_CENTER, 1500 },  // 再直走一段
+  { STEER_CENTER, 3000 },  // 再直線行駛 3 秒
 };
 const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);
 
@@ -128,8 +129,8 @@ void setup() {
   holdSteer(STEER_CENTER, 2000);  // 開機：回正並等 2 秒，方便放好車子
 
   for (uint8_t r = 0; r < ROUNDS; r++) {
-    runPathForward();              // 走 S 形
-    stopFor(PAUSE_AT_END_MS);      // 停 3 秒
+    runPathForward();              // 直線 → S 形 → 直線
+    stopFor(PAUSE_AT_END_MS);      // 停 2 秒
     runPathBackward();             // 原路倒車返回，回到起點停車
     if (r < ROUNDS - 1) {
       holdSteer(STEER_CENTER, PAUSE_ROUND_MS);  // 回正，稍停再跑下一輪
