@@ -1,0 +1,308 @@
+/* 模型車動作程式產生器：路徑模擬＋Arduino 程式產生（純函式，瀏覽器與 node 共用） */
+(function (root) {
+  "use strict";
+
+  var DEFAULT_CFG = {
+    sketch: "my_car_path",
+    pinDir: 9, pinPwm: 10, pinServo: 6,
+    forwardDir: "HIGH",
+    speed: 160,
+    center: 90, left: 60, right: 120,
+    servoMinUs: 500, servoMaxUs: 2400,
+    settleMs: 300,
+    startDelayMs: 2000,
+    returnHome: true,
+    pauseAtEndMs: 2000,
+    rounds: 1,
+    pauseRoundMs: 1000,
+    // 只用於預覽（示意）
+    simSpeedCm: 40,      // 全速（255）時車速 cm/s
+    wheelAt30: 25,       // 伺服偏 30° 時車輪轉角（度）
+    wheelbaseCm: 16
+  };
+
+  // 一步：{ act: "fwd"|"back"|"stop", steer: "center"|"left"|"right"|"custom", angle, sec, speed(""=預設), note }
+  var PRESETS = {
+    s: { name: "S 形來回（範例）", steps: [
+      { act: "fwd", steer: "center", sec: 3, note: "先直線行駛" },
+      { act: "fwd", steer: "left", sec: 3, note: "左彎（S 上半）" },
+      { act: "fwd", steer: "center", sec: 1, note: "S 中間直走" },
+      { act: "fwd", steer: "right", sec: 3, note: "右彎（S 下半）" },
+      { act: "fwd", steer: "center", sec: 3, note: "再直線行駛" }], returnHome: true },
+    line: { name: "直線來回", steps: [
+      { act: "fwd", steer: "center", sec: 4, note: "直線前進" }], returnHome: true },
+    square: { name: "繞方形一圈", steps: [
+      { act: "fwd", steer: "center", sec: 2, note: "第 1 邊" }, { act: "fwd", steer: "left", sec: 2.2, note: "左轉約 90°" },
+      { act: "fwd", steer: "center", sec: 2, note: "第 2 邊" }, { act: "fwd", steer: "left", sec: 2.2, note: "左轉約 90°" },
+      { act: "fwd", steer: "center", sec: 2, note: "第 3 邊" }, { act: "fwd", steer: "left", sec: 2.2, note: "左轉約 90°" },
+      { act: "fwd", steer: "center", sec: 2, note: "第 4 邊" }, { act: "fwd", steer: "left", sec: 2.2, note: "左轉回到起點方向" }],
+      returnHome: false },
+    eight: { name: "8 字", steps: [
+      { act: "fwd", steer: "left", sec: 8.6, note: "左圈" },
+      { act: "fwd", steer: "right", sec: 8.6, note: "右圈" }], returnHome: false },
+    park: { name: "倒車入庫", steps: [
+      { act: "fwd", steer: "center", sec: 2.5, note: "開過車位" },
+      { act: "stop", steer: "center", sec: 1, note: "停一下" },
+      { act: "back", steer: "right", sec: 2, note: "方向盤打右倒車" },
+      { act: "back", steer: "left", sec: 2, note: "方向盤打左回正" },
+      { act: "back", steer: "center", sec: 1, note: "直線倒進去" }], returnHome: false }
+  };
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+
+  function stepAngle(cfg, s) {
+    if (s.steer === "left") return cfg.left;
+    if (s.steer === "right") return cfg.right;
+    if (s.steer === "custom") return clamp(Math.round(num(s.angle, cfg.center)), 0, 180);
+    return cfg.center;
+  }
+  function stepSpeed(cfg, s) {
+    return (s.speed === "" || s.speed === undefined || s.speed === null) ? cfg.speed : clamp(Math.round(num(s.speed, cfg.speed)), 0, 255);
+  }
+  function stepMs(s) { return Math.max(0, Math.round(num(s.sec, 0) * 1000)); }
+
+  // ---------- 路徑模擬（自行車模型，示意） ----------
+  // 回傳 { segs: [{i, pts:[[x,y]...], back:bool}], end:{x,y,th}, totalMs }
+  function simulate(cfg, steps) {
+    var x = 0, y = 0, th = Math.PI / 2;  // 車頭朝上（+y）
+    var dt = 0.02, L = Math.max(1, num(cfg.wheelbaseCm, 16));
+    var segs = [], totalMs = num(cfg.startDelayMs, 0);
+
+    function run(s, i, reverse) {
+      var ms = stepMs(s), ang = stepAngle(cfg, s);
+      totalMs += (s.act === "stop" ? 0 : num(cfg.settleMs, 0)) + ms;
+      var pts = [[x, y]];
+      if (s.act !== "stop") {
+        var d = (s.act === "fwd" ? 1 : -1) * (reverse ? -1 : 1);
+        var v = num(cfg.simSpeedCm, 40) * stepSpeed(cfg, s) / 255;
+        var delta = (cfg.center - ang) / 30 * num(cfg.wheelAt30, 25);     // 度，正＝左
+        delta = clamp(delta, -35, 35) * Math.PI / 180;
+        var n = Math.max(1, Math.round(ms / 1000 / dt));
+        for (var k = 0; k < n; k++) {
+          x += d * v * Math.cos(th) * dt;
+          y += d * v * Math.sin(th) * dt;
+          th += d * v / L * Math.tan(delta) * dt;
+          if (k % 3 === 2 || k === n - 1) pts.push([x, y]);
+        }
+      }
+      segs.push({ i: i, pts: pts, back: reverse, act: s.act });
+    }
+
+    var rounds = Math.max(1, Math.round(num(cfg.rounds, 1)));
+    // 預覽只畫第一輪（之後的輪重複同一路徑）
+    steps.forEach(function (s, i) { run(s, i, false); });
+    var endFwd = { x: x, y: y, th: th };
+    if (cfg.returnHome) {
+      totalMs += num(cfg.pauseAtEndMs, 0);
+      for (var j = steps.length - 1; j >= 0; j--) run(steps[j], j, true);
+    }
+    var oneRound = totalMs - num(cfg.startDelayMs, 0);
+    totalMs = num(cfg.startDelayMs, 0) + oneRound * rounds + (rounds - 1) * num(cfg.pauseRoundMs, 0);
+    return { segs: segs, endFwd: endFwd, end: { x: x, y: y, th: th }, totalMs: totalMs };
+  }
+
+  // ---------- 程式產生 ----------
+  var ACT_NAME = { fwd: "前進", back: "倒車", stop: "停車" };
+  var STEER_NAME = { center: "直走", left: "左轉", right: "右轉", custom: "自訂角度" };
+
+  // 放進註解的文字：避免 */ 提早結束區塊註解、\ 讓 // 註解延續到下一行
+  function cmt(s) { return String(s || "").replace(/\*\//g, "* /").replace(/\\/g, "＼").replace(/[\r\n]+/g, " ").trim(); }
+  function pad(s, n) { s = String(s); while (s.length < n) s += " "; return s; }
+  function secText(ms) { return (ms / 1000).toString().replace(/\.0+$/, "") + " 秒"; }
+
+  function describe(cfg, s) {
+    var ang = stepAngle(cfg, s);
+    var t = ACT_NAME[s.act] + "・" + (s.steer === "custom" ? "轉向 " + ang + "°" : STEER_NAME[s.steer]) + "・" + secText(stepMs(s));
+    if (s.act !== "stop" && stepSpeed(cfg, s) !== cfg.speed) t += "・速度 " + stepSpeed(cfg, s);
+    return t;
+  }
+
+  function sanitizeName(n) {
+    n = String(n || "").replace(/[^A-Za-z0-9_]/g, "_");
+    if (!/^[A-Za-z_]/.test(n)) n = "car_" + n;
+    return n.slice(0, 60) || "my_car_path";
+  }
+
+  function genCode(cfg, steps, stamp) {
+    var L = [];
+    var p = function (s) { L.push(s === undefined ? "" : s); };
+    var ret = !!cfg.returnHome, rounds = Math.max(1, Math.round(num(cfg.rounds, 1)));
+    p("/*");
+    p("  模型車自訂動作（由「模型車動作程式產生器」產生" + (stamp ? "，" + stamp : "") + "）");
+    p("  ---------------------------------------------------------------");
+    p("  動作步驟：");
+    steps.forEach(function (s, i) {
+      p("    " + (i + 1) + ". " + describe(cfg, s) + (s.note ? "  （" + cmt(s.note) + "）" : ""));
+    });
+    if (ret) p("  走完後：停 " + secText(num(cfg.pauseAtEndMs, 0)) + " → 原路返回（步驟倒序、前進與倒車互換）");
+    else p("  走完後：停止（不返回）");
+    p("  重複 " + rounds + " 次" + (rounds > 1 ? "，每次之間停 " + secText(num(cfg.pauseRoundMs, 0)) : ""));
+    p("");
+    p("  硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）");
+    p("    PWM 雙馬達驅動模組（只用 M1）：D" + cfg.pinDir + " → DIR1、D" + cfg.pinPwm + " → PWM1");
+    p("    MG90S 伺服機（轉向）：D" + cfg.pinServo + " → 訊號線（橘）；紅接 5V、棕接 GND，要共地");
+    p("");
+    p("  不用 Servo.h：Servo 函式庫會占用 Timer1，D9、D10 的 analogWrite 就不能用，");
+    p("  所以程式自己每 20 ms 送一次伺服脈波。");
+    p("  第一次跑先把車架高試：方向相反改 FORWARD_DIR；左右相反把 STEER_LEFT／STEER_RIGHT 對調。");
+    p("*/");
+    p("");
+    p("// ---------- 腳位 ----------");
+    p("const uint8_t PIN_DIR1  = " + cfg.pinDir + ";");
+    p("const uint8_t PIN_PWM1  = " + cfg.pinPwm + ";");
+    p("const uint8_t PIN_SERVO = " + cfg.pinServo + ";");
+    p("");
+    p("// ---------- 可調參數 ----------");
+    p("const uint8_t FORWARD_DIR = " + (cfg.forwardDir === "LOW" ? "LOW" : "HIGH") + ";  // 前進時 DIR1 的電位");
+    p("const uint8_t SPEED       = " + clamp(Math.round(num(cfg.speed, 160)), 0, 255) + ";   // 預設速度 0～255");
+    p("");
+    p("const uint8_t STEER_CENTER = " + cfg.center + ";   // 伺服角度：直走");
+    p("const uint8_t STEER_LEFT   = " + cfg.left + ";   // 伺服角度：左轉");
+    p("const uint8_t STEER_RIGHT  = " + cfg.right + ";   // 伺服角度：右轉");
+    p("");
+    p("const uint16_t SERVO_MIN_US = " + cfg.servoMinUs + ";   // 伺服 0° 的脈寬（µs）");
+    p("const uint16_t SERVO_MAX_US = " + cfg.servoMaxUs + ";  // 伺服 180° 的脈寬（µs）");
+    p("");
+    p("const unsigned long STEER_SETTLE_MS = " + Math.round(num(cfg.settleMs, 300)) + ";   // 每段起步前先讓伺服轉到位");
+    p("const unsigned long START_DELAY_MS  = " + Math.round(num(cfg.startDelayMs, 2000)) + ";  // 開機後等多久才出發");
+    p("const bool          RETURN_HOME     = " + (ret ? "true" : "false") + ";  // 走完後是否原路返回");
+    p("const unsigned long PAUSE_AT_END_MS = " + Math.round(num(cfg.pauseAtEndMs, 0)) + ";  // 返回前在終點停多久");
+    p("const uint8_t       ROUNDS          = " + rounds + ";     // 重複次數");
+    p("const unsigned long PAUSE_ROUND_MS  = " + Math.round(num(cfg.pauseRoundMs, 0)) + ";  // 每輪之間停多久");
+    p("");
+    p("// ---------- 動作步驟 ----------");
+    p("const int8_t DIR_STOP = 0;   // 停車");
+    p("const int8_t DIR_FWD  = 1;   // 前進");
+    p("const int8_t DIR_BACK = -1;  // 倒車");
+    p("");
+    p("struct Step {");
+    p("  int8_t dir;          // DIR_FWD／DIR_BACK／DIR_STOP");
+    p("  uint8_t angle;       // 伺服角度");
+    p("  unsigned long ms;    // 時間（毫秒）");
+    p("  uint8_t speed;       // 速度 0～255");
+    p("};");
+    p("");
+    p("const Step PATH[] = {");
+    steps.forEach(function (s, i) {
+      var ang = stepAngle(cfg, s);
+      var angTxt = s.steer === "custom" ? String(ang) : (s.steer === "left" ? "STEER_LEFT" : s.steer === "right" ? "STEER_RIGHT" : "STEER_CENTER");
+      var spd = stepSpeed(cfg, s);
+      var spdTxt = s.act === "stop" ? "0" : (spd === cfg.speed ? "SPEED" : String(spd));
+      var dirTxt = s.act === "fwd" ? "DIR_FWD" : s.act === "back" ? "DIR_BACK" : "DIR_STOP";
+      p("  { " + pad(dirTxt + ",", 10) + pad(angTxt + ",", 14) + pad(stepMs(s) + ",", 7) + pad(spdTxt, 5) + " },  // " +
+        (i + 1) + ". " + describe(cfg, s) + (s.note ? "（" + cmt(s.note) + "）" : ""));
+    });
+    p("};");
+    p("const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);");
+    p("");
+    p("// ---------- 伺服：自己產生 50 Hz 脈波 ----------");
+    p("uint8_t currentAngle = STEER_CENTER;");
+    p("");
+    p("// 送一個脈波並補滿 20 ms 週期");
+    p("void servoPulse(uint8_t angle) {");
+    p("  uint16_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);");
+    p("  unsigned long t0 = micros();");
+    p("  digitalWrite(PIN_SERVO, HIGH);");
+    p("  delayMicroseconds(us);");
+    p("  digitalWrite(PIN_SERVO, LOW);");
+    p("  while (micros() - t0 < 20000UL) { }");
+    p("}");
+    p("");
+    p("// 持續 ms 毫秒：一直送伺服脈波（伺服才會保持角度）");
+    p("void holdSteer(uint8_t angle, unsigned long ms) {");
+    p("  currentAngle = angle;");
+    p("  unsigned long t0 = millis();");
+    p("  do {");
+    p("    servoPulse(angle);");
+    p("  } while (millis() - t0 < ms);");
+    p("}");
+    p("");
+    p("// ---------- 馬達 ----------");
+    p("void motorRun(bool forward, uint8_t speed) {");
+    p("  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);");
+    p("  analogWrite(PIN_PWM1, speed);");
+    p("}");
+    p("");
+    p("void motorStop() {");
+    p("  analogWrite(PIN_PWM1, 0);");
+    p("}");
+    p("");
+    p("void stopFor(unsigned long ms) {");
+    p("  motorStop();");
+    p("  holdSteer(currentAngle, ms);");
+    p("}");
+    p("");
+    p("// 執行一步；reverse = true 表示原路返回（前進與倒車互換）");
+    p("void doStep(const Step &s, bool reverse) {");
+    p("  motorStop();");
+    p("  if (s.dir == DIR_STOP) {           // 停車：只保持方向盤角度");
+    p("    holdSteer(s.angle, s.ms);");
+    p("    return;");
+    p("  }");
+    p("  holdSteer(s.angle, STEER_SETTLE_MS);  // 先轉向，停著轉路徑較準");
+    p("  bool forward = (s.dir == DIR_FWD) != reverse;");
+    p("  motorRun(forward, s.speed);");
+    p("  holdSteer(s.angle, s.ms);");
+    p("  motorStop();");
+    p("}");
+    p("");
+    p("void runPath() {");
+    p("  for (uint8_t i = 0; i < PATH_LEN; i++) {");
+    p("    doStep(PATH[i], false);");
+    p("  }");
+    p("}");
+    p("");
+    p("void runPathBack() {");
+    p("  for (int i = PATH_LEN - 1; i >= 0; i--) {  // 倒序執行");
+    p("    doStep(PATH[i], true);");
+    p("  }");
+    p("}");
+    p("");
+    p("void setup() {");
+    p("  pinMode(PIN_DIR1, OUTPUT);");
+    p("  pinMode(PIN_PWM1, OUTPUT);");
+    p("  pinMode(PIN_SERVO, OUTPUT);");
+    p("  motorStop();");
+    p("");
+    p("  holdSteer(STEER_CENTER, START_DELAY_MS);  // 開機：回正並等待，方便放好車子");
+    p("");
+    p("  for (uint8_t r = 0; r < ROUNDS; r++) {");
+    p("    runPath();");
+    p("    if (RETURN_HOME) {");
+    p("      stopFor(PAUSE_AT_END_MS);");
+    p("      runPathBack();");
+    p("    }");
+    p("    if (r < ROUNDS - 1) {");
+    p("      holdSteer(STEER_CENTER, PAUSE_ROUND_MS);");
+    p("    }");
+    p("  }");
+    p("  motorStop();");
+    p("}");
+    p("");
+    p("void loop() {");
+    p("  // 全部跑完：停車，方向盤保持回正");
+    p("  servoPulse(STEER_CENTER);");
+    p("}");
+    return L.join("\n") + "\n";
+  }
+
+  function validate(cfg, steps) {
+    var w = [];
+    var pwmPins = [3, 5, 6, 9, 10, 11];
+    if (pwmPins.indexOf(Number(cfg.pinPwm)) < 0) w.push("PWM1 腳位 D" + cfg.pinPwm + " 不能輸出 PWM（Uno 可用 3、5、6、9、10、11）。");
+    var pins = [cfg.pinDir, cfg.pinPwm, cfg.pinServo].map(Number);
+    if (new Set(pins).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
+    if (pins.some(function (n) { return n < 2 || n > 19; })) w.push("腳位請用 D2～D19（D0、D1 是序列埠）。");
+    ["center", "left", "right"].forEach(function (k) { if (cfg[k] < 0 || cfg[k] > 180) w.push("伺服角度要在 0～180。"); });
+    if (!steps.length) w.push("至少要有一個步驟。");
+    steps.forEach(function (s, i) { if (!(num(s.sec, 0) > 0)) w.push("第 " + (i + 1) + " 步的時間要大於 0。"); });
+    if (steps.length > 60) w.push("步驟太多（上限 60）。");
+    return w.filter(function (v, i, a) { return a.indexOf(v) === i; });
+  }
+
+  var api = { DEFAULT_CFG: DEFAULT_CFG, PRESETS: PRESETS, simulate: simulate, genCode: genCode, validate: validate,
+              describe: describe, stepAngle: stepAngle, stepSpeed: stepSpeed, stepMs: stepMs, sanitizeName: sanitizeName };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.CarBuilder = api;
+})(this);
