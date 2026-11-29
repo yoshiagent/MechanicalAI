@@ -62,6 +62,7 @@
 
   <section>
     <h2 class="sec">動作流程</h2>
+    <figure class="photo" style="margin-bottom:14px"><a href="flowchart.svg" target="_blank"><img src="flowchart.svg" width="900" height="1180" loading="lazy" alt="動作流程圖：setup 初始化、holdSteer 回正等 2 秒、runPathForward 前進五步、stopFor 停 2 秒、runPathBackward 倒序返回、motorStop 停止、loop 保持回正；右欄為 doStep 的五個步驟與底層函式"></a><figcaption>動作流程圖（點圖放大）：每個方塊下排的綠色等寬字是對應的程式函式；右欄是每一步 <code>doStep()</code> 的內容與底層函式。</figcaption></figure>
     <ol>
       <li>開機：方向盤回正，等 2 秒（方便把車放好）。</li>
       <li>直線行駛 3 秒 → 走 S 形（左彎 3 秒 → 直走 1 秒 → 右彎 3 秒）→ 直線行駛 3 秒。</li>
