@@ -31,6 +31,9 @@
   .btn:hover { border-color: var(--blue); }
   pre.code { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 680px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
   pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
 </style>
 </head>
 <body>
@@ -62,7 +65,7 @@
 
   <section>
     <h2 class="sec">動作流程</h2>
-    <figure class="photo" style="margin-bottom:14px"><a href="flowchart.svg" target="_blank"><img src="flowchart.svg" width="900" height="1180" loading="lazy" alt="動作流程圖：setup 初始化、holdSteer 回正等 2 秒、runPathForward 前進五步、stopFor 停 2 秒、runPathBackward 倒序返回、motorStop 停止、loop 保持回正；右欄為 doStep 的五個步驟與底層函式"></a><figcaption>動作流程圖（點圖放大）：每個方塊下排的綠色等寬字是對應的程式函式；右欄是每一步 <code>doStep()</code> 的內容與底層函式。</figcaption></figure>
+    <figure class="photo" style="margin-bottom:14px"><a href="flowchart.svg" target="_blank"><img src="flowchart.svg" width="940" height="1180" loading="lazy" alt="動作流程圖：setup 初始化、holdSteer 回正等 2 秒、runPathForward 前進五步、stopFor 停 2 秒、runPathBackward 倒序返回、motorStop 停止、loop 保持回正；右欄為 doStep 的五個步驟與底層函式"></a><figcaption>動作流程圖（點圖放大）：每個方塊下排的綠色等寬字是對應的程式函式，旁邊的紫色標籤 <code>L132</code> 是程式行號（對照下方程式碼左側的行號）；右欄是每一步 <code>doStep()</code> 的內容與底層函式。</figcaption></figure>
     <ol>
       <li>開機：方向盤回正，等 2 秒（方便把車放好）。</li>
       <li>直線行駛 3 秒 → 走 S 形（左彎 3 秒 → 直走 1 秒 → 右彎 3 秒）→ 直線行駛 3 秒。</li>
@@ -100,152 +103,151 @@
 
   <section>
     <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="s_path_car.ino" download>下載 .ino（5.0 KB）</a></span></div>
-    <pre class="code"><code id="ino-src">/*
-  模型車：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止
-  ---------------------------------------------------------------
-  硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）
-    PWM 雙馬達驅動模組（只用 M1，L9110）
-      D9  → DIR1  方向：HIGH／LOW 決定正轉或反轉
-      D10 → PWM1  速度：analogWrite 0～255，數值越大越快
-    MG90S 伺服馬達（轉向）
-      D6  → 訊號線（橘）；紅接 5V、棕接 GND，GND 要和 Arduino 共地
-
-  為什麼不用 Servo.h？
-    Servo 函式庫在 ATmega328 會占用 Timer1，D9、D10 的 analogWrite 就不能用了，
-    而 PWM1 正好接在 D10。所以本程式自己產生伺服脈波（每 20 ms 送一次），
-    D10 仍可正常 analogWrite。
-
-  原路返回的道理
-    前進時方向盤打左走一段弧線，倒車時方向盤同樣打左、倒退同樣時間，
-    就會沿同一段弧線退回來。所以返回＝路徑步驟「倒序」執行、角度不變、馬達反轉。
-
-  第一次使用請先調整下方「可調參數」：
-    1. FORWARD_DIR：車子往後跑就把 HIGH 改成 LOW
-    2. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調
-    3. STEER_CENTER：直走會偏就微調（例如 88、92）
-    4. PATH[] 的時間：決定直線長度與 S 形的大小
-    5. ROUNDS：想來回多次就改大（例如 2）
-*/
-
-// ---------- 腳位 ----------
-const uint8_t PIN_DIR1  = 9;
-const uint8_t PIN_PWM1  = 10;
-const uint8_t PIN_SERVO = 6;
-
-// ---------- 可調參數 ----------
-const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位
-const uint8_t SPEED       = 160;   // 行進速度 0～255（太小馬達可能轉不動）
-
-const uint8_t STEER_CENTER = 90;   // 伺服角度：直走
-const uint8_t STEER_LEFT   = 60;   // 伺服角度：左轉
-const uint8_t STEER_RIGHT  = 120;  // 伺服角度：右轉
-
-const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）
-const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
-
-const unsigned long STEER_SETTLE_MS = 300;   // 每段開始前先讓伺服轉到位
-const unsigned long PAUSE_AT_END_MS = 2000;  // 走到終點後停 2 秒
-const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒（ROUNDS &gt; 1 才用到）
-const uint8_t       ROUNDS          = 1;     // 來回次數
-
-// 路徑：每一步＝{ 轉向角度, 行駛時間 ms }
-struct Step {
-  uint8_t angle;
-  unsigned long ms;
-};
-
-const Step PATH[] = {
-  { STEER_CENTER, 3000 },  // 先直線行駛 3 秒
-  { STEER_LEFT,   3000 },  // 左彎（S 的上半）
-  { STEER_CENTER, 1000 },  // S 中間的直線
-  { STEER_RIGHT,  3000 },  // 右彎（S 的下半）
-  { STEER_CENTER, 3000 },  // 再直線行駛 3 秒
-};
-const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);
-
-// ---------- 伺服：自己產生 50 Hz 脈波 ----------
-uint8_t currentAngle = STEER_CENTER;
-
-// 送一個脈波並補滿 20 ms 週期
-void servoPulse(uint8_t angle) {
-  uint16_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);
-  unsigned long t0 = micros();
-  digitalWrite(PIN_SERVO, HIGH);
-  delayMicroseconds(us);
-  digitalWrite(PIN_SERVO, LOW);
-  while (micros() - t0 &lt; 20000UL) { }  // 等到滿 20 ms
-}
-
-// 持續 ms 毫秒：一直送伺服脈波（伺服才會保持角度）
-void holdSteer(uint8_t angle, unsigned long ms) {
-  currentAngle = angle;
-  unsigned long t0 = millis();
-  do {
-    servoPulse(angle);
-  } while (millis() - t0 &lt; ms);
-}
-
-// ---------- 馬達 ----------
-void motorRun(bool forward, uint8_t speed) {
-  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);
-  analogWrite(PIN_PWM1, speed);
-}
-
-void motorStop() {
-  analogWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止
-}
-
-// 停車並保持方向盤角度 ms 毫秒
-void stopFor(unsigned long ms) {
-  motorStop();
-  holdSteer(currentAngle, ms);
-}
-
-// 執行一步：先停車轉好方向，再行駛
-void doStep(const Step &amp;s, bool forward) {
-  motorStop();
-  holdSteer(s.angle, STEER_SETTLE_MS);  // 先轉向（停著轉，路徑較準）
-  motorRun(forward, SPEED);
-  holdSteer(s.angle, s.ms);
-  motorStop();
-}
-
-void runPathForward() {
-  for (uint8_t i = 0; i &lt; PATH_LEN; i++) {
-    doStep(PATH[i], true);
-  }
-}
-
-void runPathBackward() {
-  for (int8_t i = PATH_LEN - 1; i &gt;= 0; i--) {  // 倒序執行
-    doStep(PATH[i], false);
-  }
-}
-
-void setup() {
-  pinMode(PIN_DIR1, OUTPUT);
-  pinMode(PIN_PWM1, OUTPUT);
-  pinMode(PIN_SERVO, OUTPUT);
-  motorStop();
-
-  holdSteer(STEER_CENTER, 2000);  // 開機：回正並等 2 秒，方便放好車子
-
-  for (uint8_t r = 0; r &lt; ROUNDS; r++) {
-    runPathForward();              // 直線 → S 形 → 直線
-    stopFor(PAUSE_AT_END_MS);      // 停 2 秒
-    runPathBackward();             // 原路倒車返回，回到起點停車
-    if (r &lt; ROUNDS - 1) {
-      holdSteer(STEER_CENTER, PAUSE_ROUND_MS);  // 回正，稍停再跑下一輪
-    }
-  }
-  motorStop();
-}
-
-void loop() {
-  // 全部跑完：停車，方向盤保持回正
-  servoPulse(STEER_CENTER);
-}
-</code></pre>
+    <pre class="code"><code id="ino-src"><span class="l">/*</span>
+<span class="l">  模型車：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110）</span>
+<span class="l">      D9  → DIR1  方向：HIGH／LOW 決定正轉或反轉</span>
+<span class="l">      D10 → PWM1  速度：analogWrite 0～255，數值越大越快</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D6  → 訊號線（橘）；紅接 5V、棕接 GND，GND 要和 Arduino 共地</span>
+<span class="l"></span>
+<span class="l">  為什麼不用 Servo.h？</span>
+<span class="l">    Servo 函式庫在 ATmega328 會占用 Timer1，D9、D10 的 analogWrite 就不能用了，</span>
+<span class="l">    而 PWM1 正好接在 D10。所以本程式自己產生伺服脈波（每 20 ms 送一次），</span>
+<span class="l">    D10 仍可正常 analogWrite。</span>
+<span class="l"></span>
+<span class="l">  原路返回的道理</span>
+<span class="l">    前進時方向盤打左走一段弧線，倒車時方向盤同樣打左、倒退同樣時間，</span>
+<span class="l">    就會沿同一段弧線退回來。所以返回＝路徑步驟「倒序」執行、角度不變、馬達反轉。</span>
+<span class="l"></span>
+<span class="l">  第一次使用請先調整下方「可調參數」：</span>
+<span class="l">    1. FORWARD_DIR：車子往後跑就把 HIGH 改成 LOW</span>
+<span class="l">    2. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調</span>
+<span class="l">    3. STEER_CENTER：直走會偏就微調（例如 88、92）</span>
+<span class="l">    4. PATH[] 的時間：決定直線長度與 S 形的大小</span>
+<span class="l">    5. ROUNDS：想來回多次就改大（例如 2）</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_DIR1  = 9;</span>
+<span class="l">const uint8_t PIN_PWM1  = 10;</span>
+<span class="l">const uint8_t PIN_SERVO = 6;</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位</span>
+<span class="l">const uint8_t SPEED       = 160;   // 行進速度 0～255（太小馬達可能轉不動）</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：左轉</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：右轉</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const unsigned long STEER_SETTLE_MS = 300;   // 每段開始前先讓伺服轉到位</span>
+<span class="l">const unsigned long PAUSE_AT_END_MS = 2000;  // 走到終點後停 2 秒</span>
+<span class="l">const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒（ROUNDS &gt; 1 才用到）</span>
+<span class="l">const uint8_t       ROUNDS          = 1;     // 來回次數</span>
+<span class="l"></span>
+<span class="l">// 路徑：每一步＝{ 轉向角度, 行駛時間 ms }</span>
+<span class="l">struct Step {</span>
+<span class="l">  uint8_t angle;</span>
+<span class="l">  unsigned long ms;</span>
+<span class="l">};</span>
+<span class="l"></span>
+<span class="l">const Step PATH[] = {</span>
+<span class="l">  { STEER_CENTER, 3000 },  // 先直線行駛 3 秒</span>
+<span class="l">  { STEER_LEFT,   3000 },  // 左彎（S 的上半）</span>
+<span class="l">  { STEER_CENTER, 1000 },  // S 中間的直線</span>
+<span class="l">  { STEER_RIGHT,  3000 },  // 右彎（S 的下半）</span>
+<span class="l">  { STEER_CENTER, 3000 },  // 再直線行駛 3 秒</span>
+<span class="l">};</span>
+<span class="l">const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服：自己產生 50 Hz 脈波 ----------</span>
+<span class="l">uint8_t currentAngle = STEER_CENTER;</span>
+<span class="l"></span>
+<span class="l">// 送一個脈波並補滿 20 ms 週期</span>
+<span class="l">void servoPulse(uint8_t angle) {</span>
+<span class="l">  uint16_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  unsigned long t0 = micros();</span>
+<span class="l">  digitalWrite(PIN_SERVO, HIGH);</span>
+<span class="l">  delayMicroseconds(us);</span>
+<span class="l">  digitalWrite(PIN_SERVO, LOW);</span>
+<span class="l">  while (micros() - t0 &lt; 20000UL) { }  // 等到滿 20 ms</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 持續 ms 毫秒：一直送伺服脈波（伺服才會保持角度）</span>
+<span class="l">void holdSteer(uint8_t angle, unsigned long ms) {</span>
+<span class="l">  currentAngle = angle;</span>
+<span class="l">  unsigned long t0 = millis();</span>
+<span class="l">  do {</span>
+<span class="l">    servoPulse(angle);</span>
+<span class="l">  } while (millis() - t0 &lt; ms);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorRun(bool forward, uint8_t speed) {</span>
+<span class="l">  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  analogWrite(PIN_PWM1, speed);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void motorStop() {</span>
+<span class="l">  analogWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車並保持方向盤角度 ms 毫秒</span>
+<span class="l">void stopFor(unsigned long ms) {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  holdSteer(currentAngle, ms);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 執行一步：先停車轉好方向，再行駛</span>
+<span class="l">void doStep(const Step &amp;s, bool forward) {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  holdSteer(s.angle, STEER_SETTLE_MS);  // 先轉向（停著轉，路徑較準）</span>
+<span class="l">  motorRun(forward, SPEED);</span>
+<span class="l">  holdSteer(s.angle, s.ms);</span>
+<span class="l">  motorStop();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void runPathForward() {</span>
+<span class="l">  for (uint8_t i = 0; i &lt; PATH_LEN; i++) {</span>
+<span class="l">    doStep(PATH[i], true);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void runPathBackward() {</span>
+<span class="l">  for (int8_t i = PATH_LEN - 1; i &gt;= 0; i--) {  // 倒序執行</span>
+<span class="l">    doStep(PATH[i], false);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_SERVO, OUTPUT);</span>
+<span class="l">  motorStop();</span>
+<span class="l"></span>
+<span class="l">  holdSteer(STEER_CENTER, 2000);  // 開機：回正並等 2 秒，方便放好車子</span>
+<span class="l"></span>
+<span class="l">  for (uint8_t r = 0; r &lt; ROUNDS; r++) {</span>
+<span class="l">    runPathForward();              // 直線 → S 形 → 直線</span>
+<span class="l">    stopFor(PAUSE_AT_END_MS);      // 停 2 秒</span>
+<span class="l">    runPathBackward();             // 原路倒車返回，回到起點停車</span>
+<span class="l">    if (r &lt; ROUNDS - 1) {</span>
+<span class="l">      holdSteer(STEER_CENTER, PAUSE_ROUND_MS);  // 回正，稍停再跑下一輪</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  motorStop();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  // 全部跑完：停車，方向盤保持回正</span>
+<span class="l">  servoPulse(STEER_CENTER);</span>
+<span class="l">}</span></code></pre>
   </section>
 
   <footer>MechanicalAI · 自駕車 · S 形來回範例程式</footer>
