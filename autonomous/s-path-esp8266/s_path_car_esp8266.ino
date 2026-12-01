@@ -2,20 +2,23 @@
   模型車（ESP8266 版）：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止
   ---------------------------------------------------------------
   硬體（WEMOS D1 mini，ESP-12F，燒錄時板子選 LOLIN(WEMOS) D1 R2 & mini）
-    PWM 雙馬達驅動模組（只用 M1，L9110）
-      D5（GPIO14）→ DIR1  方向：HIGH／LOW 決定正轉或反轉
-      D6（GPIO12）→ PWM1  速度：analogWrite 0～255，數值越大越快
-      J3 邏輯電源接 D1 mini 的 3V3（不要接 5V，原因見網頁說明）
+    雙向電位轉換板（4 路，LV＝3.3 V 側、HV＝5 V 側）
+      D1 mini 3V3 → 轉換板 3V3；D1 mini 5V → 轉換板 5V；GND 相連
+    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V
+      D5（GPIO14）→ LV1 → HV1 → PWM1  速度：analogWrite 0～255，數值越大越快
+      D6（GPIO12）→ LV2 → HV2 → DIR1  方向：HIGH／LOW 決定正轉或反轉
+      D5 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉
     MG90S 伺服馬達（轉向）
-      D7（GPIO13）→ 訊號線（橘）；紅接 5V、棕接 GND，全部共地
-    板上 LED（D4／GPIO2，低電位亮）：跑路徑時亮，跑完熄滅
+      D7（GPIO13）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND
+    全部共地。板上 LED（D4／GPIO2，低電位亮）：跑路徑時亮，跑完熄滅
 
   和 Uno 版的差別
-    1. ESP8266 的 Servo.h 不占用 analogWrite 要用的計時器，可以直接用，
-       伺服脈波由硬體持續送出，不必自己每 20 ms 送一次。
-    2. analogWrite 範圍：舊版核心（2.x）預設 0～1023、3.x 起預設 0～255，
+    1. ESP8266 的 GPIO 是 3.3 V，驅動模組的 74AC08 接 5V 時 3.3 V 不保證算 HIGH，
+       所以經電位轉換板把訊號升到 5 V。
+    2. ESP8266 的 Servo.h 不占用 analogWrite 要用的計時器，可以直接用，
+       伺服脈波由背景持續送出，不必自己每 20 ms 送一次。
+    3. analogWrite 範圍：舊版核心（2.x）預設 0～1023、3.x 起預設 0～255，
        本程式明寫 analogWriteRange(255)，兩種核心都一樣，SPEED 的數值和 Uno 版通用。
-    3. GPIO 是 3.3 V，驅動模組的邏輯電源要接 3V3。
     4. 本範例用不到 Wi-Fi，開機就把 Wi-Fi 關掉，省電也少干擾。
 
   原路返回的道理
@@ -34,9 +37,9 @@
 #include <Servo.h>
 
 // ---------- 腳位 ----------
-const uint8_t PIN_DIR1  = D5;  // GPIO14
-const uint8_t PIN_PWM1  = D6;  // GPIO12
-const uint8_t PIN_SERVO = D7;  // GPIO13
+const uint8_t PIN_PWM1  = D5;  // GPIO14，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉
+const uint8_t PIN_DIR1  = D6;  // GPIO12，經轉換板 LV2→HV2
+const uint8_t PIN_SERVO = D7;  // GPIO13，經轉換板 LV3→HV3
 const uint8_t PIN_LED   = D4;  // GPIO2，板上藍色 LED，LOW 亮
 
 // ---------- 可調參數 ----------
@@ -117,12 +120,13 @@ void runPathBackward() {
 }
 
 void setup() {
-  WiFi.mode(WIFI_OFF);  // 用不到 Wi-Fi，關掉
-
+  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住
+  digitalWrite(PIN_PWM1, LOW);
   pinMode(PIN_DIR1, OUTPUT);
-  pinMode(PIN_PWM1, OUTPUT);
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, HIGH);  // LED 熄
+
+  WiFi.mode(WIFI_OFF);          // 用不到 Wi-Fi，關掉
   analogWriteRange(255);        // analogWrite 改成 0～255，和 Uno 版相同
   analogWriteFreq(1000);        // PWM 頻率 1 kHz
   motorStop();

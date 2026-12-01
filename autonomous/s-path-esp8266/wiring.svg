@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" font-family="'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif">
 <defs>
   <g id="gnd"><line x1="0" y1="0" x2="0" y2="10" stroke="#334155" stroke-width="2"/><line x1="-11" y1="10" x2="11" y2="10" stroke="#334155" stroke-width="2.5"/><line x1="-7" y1="15" x2="7" y2="15" stroke="#334155" stroke-width="2.5"/><line x1="-3" y1="20" x2="3" y2="20" stroke="#334155" stroke-width="2.5"/></g>
 </defs>
 <rect width="100%" height="100%" fill="#f8fafc"/>
 <text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">S 形來回範例（ESP8266 版）接線圖</text>
-<text x="24" y="58" font-size="13" fill="#475569">同名網路標籤（<tspan fill="#dc2626" font-weight="700">3V3</tspan>、<tspan fill="#b45309" font-weight="700">5V</tspan>）彼此相連；所有接地符號都接在一起（共地）</text>
+<text x="24" y="58" font-size="13" fill="#475569">同名網路標籤（<tspan fill="#dc2626" font-weight="700">3V3</tspan>、<tspan fill="#b45309" font-weight="700">5V</tspan>）彼此相連；所有接地符號都接在一起（共地）。3.3 V 訊號經電位轉換板升到 5 V。</text>
 
 <!-- D1 mini -->
 <rect x="80" y="90" width="220" height="360" rx="14" fill="#1e40af" stroke="#1e3a8a" stroke-width="2"/>
@@ -23,54 +23,89 @@
 </g>
 <text x="190" y="440" font-size="11.5" text-anchor="middle" fill="#bfdbfe">D4＝板上 LED（跑路徑時亮）</text>
 
-<!-- D1 mini 5V / G -->
+<!-- D1 mini 5V / G / 3V3 -->
 <line x1="80" y1="130" x2="44" y2="130" stroke="#b45309" stroke-width="3"/>
 <rect x="8" y="119" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="26" y="135" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
 <line x1="80" y1="170" x2="50" y2="170" stroke="#334155" stroke-width="3"/>
 <use href="#gnd" x="50" y="170"/>
-
-<!-- 3V3 flag -->
 <line x1="300" y1="130" x2="340" y2="130" stroke="#dc2626" stroke-width="3"/>
 <rect x="340" y="119" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="362" y="135" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
 
-<!-- signal wires -->
-<polyline points="300,210 470,210 470,140 620,140" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
-<polyline points="300,250 430,250 430,300 620,300" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
-<polyline points="300,290 400,290 400,340 620,340" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linejoin="round"/>
-<text x="330" y="204" font-size="12" fill="#b45309" font-weight="700">GPIO13 伺服</text>
-<text x="330" y="244" font-size="12" fill="#1d4ed8" font-weight="700">GPIO12 速度</text>
-<text x="314" y="284" font-size="12" fill="#15803d" font-weight="700">GPIO14 方向</text>
+<!-- LV wires -->
+<line x1="300" y1="210" x2="440" y2="210" stroke="#f59e0b" stroke-width="3.5"/>
+<line x1="300" y1="250" x2="440" y2="250" stroke="#16a34a" stroke-width="3.5"/>
+<line x1="300" y1="290" x2="440" y2="290" stroke="#2563eb" stroke-width="3.5"/>
+<text x="312" y="204" font-size="11.5" fill="#b45309" font-weight="700">伺服</text>
+<text x="312" y="244" font-size="11.5" fill="#15803d" font-weight="700">方向</text>
+<text x="312" y="284" font-size="11.5" fill="#1d4ed8" font-weight="700">速度</text>
+
+<!-- pull-down on D5 -->
+<circle cx="350" cy="290" r="4.5" fill="#2563eb"/>
+<line x1="350" y1="290" x2="350" y2="304" stroke="#334155" stroke-width="2.5"/>
+<rect x="342" y="304" width="16" height="36" rx="2" fill="#fff" stroke="#334155" stroke-width="2.5"/>
+<line x1="350" y1="340" x2="350" y2="350" stroke="#334155" stroke-width="2.5"/>
+<use href="#gnd" x="350" y="350"/>
+<text x="364" y="320" font-size="12" font-weight="700" fill="#7c3aed">2.2 kΩ</text>
+<text x="364" y="336" font-size="11" fill="#7c3aed">下拉</text>
+
+<!-- Level converter -->
+<text x="530" y="150" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">雙向電位轉換板（4 路）</text>
+<rect x="440" y="160" width="180" height="290" rx="10" fill="#1e3a8a" stroke="#1e3a8a" stroke-width="2"/>
+<text x="452" y="184" font-size="11.5" fill="#bfdbfe">LV 3.3 V 側</text>
+<text x="608" y="184" font-size="11.5" text-anchor="end" fill="#bfdbfe">HV 5 V 側</text>
+<g font-size="13" font-weight="700" fill="#fff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">
+  <text x="452" y="214">LV3</text><text x="452" y="254">LV2</text><text x="452" y="294">LV1</text><text x="452" y="334" fill="#93c5fd">LV4</text><text x="452" y="374">3V3</text><text x="452" y="414">GND</text>
+  <text x="608" y="214" text-anchor="end">HV3</text><text x="608" y="254" text-anchor="end">HV2</text><text x="608" y="294" text-anchor="end">HV1</text><text x="608" y="334" text-anchor="end" fill="#93c5fd">HV4</text><text x="608" y="374" text-anchor="end">5V</text><text x="608" y="414" text-anchor="end">GND</text>
+</g>
+<text x="530" y="334" font-size="11" text-anchor="middle" fill="#93c5fd">備用</text>
+<text x="530" y="438" font-size="11" text-anchor="middle" fill="#bfdbfe">每路兩側各 10 kΩ 上拉</text>
+<g fill="#facc15" stroke="#a16207" stroke-width="1.5">
+  <circle cx="440" cy="210" r="5"/><circle cx="440" cy="250" r="5"/><circle cx="440" cy="290" r="5"/><circle cx="440" cy="330" r="4" fill="#cbd5e1" stroke="#64748b"/><circle cx="440" cy="370" r="5"/><circle cx="440" cy="410" r="5"/>
+  <circle cx="620" cy="210" r="5"/><circle cx="620" cy="250" r="5"/><circle cx="620" cy="290" r="5"/><circle cx="620" cy="330" r="4" fill="#cbd5e1" stroke="#64748b"/><circle cx="620" cy="370" r="5"/><circle cx="620" cy="410" r="5"/>
+</g>
+<line x1="440" y1="370" x2="414" y2="370" stroke="#dc2626" stroke-width="3"/>
+<rect x="370" y="359" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="392" y="375" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
+<line x1="440" y1="410" x2="414" y2="410" stroke="#334155" stroke-width="3"/>
+<use href="#gnd" x="414" y="410"/>
+<line x1="620" y1="370" x2="648" y2="370" stroke="#b45309" stroke-width="3"/>
+<rect x="648" y="359" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="666" y="375" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<line x1="620" y1="410" x2="646" y2="410" stroke="#334155" stroke-width="3"/>
+<use href="#gnd" x="646" y="410"/>
+
+<!-- HV wires -->
+<polyline points="620,210 660,210 660,140 710,140" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="620,250 680,250 680,300 710,300" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="620,290 650,290 650,340 710,340" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
 
 <!-- Servo -->
-<rect x="620" y="96" width="290" height="130" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
-<text x="765" y="122" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">MG90S 伺服（前輪轉向）</text>
-<g font-size="13" fill="#0f172a"><text x="640" y="145">訊號（橘）</text><text x="640" y="179">＋（紅）</text><text x="640" y="211">－（棕）</text></g>
-<circle cx="620" cy="140" r="5" fill="#f59e0b"/><circle cx="620" cy="174" r="5" fill="#dc2626"/><circle cx="620" cy="206" r="5" fill="#78350f"/>
-<line x1="620" y1="174" x2="574" y2="174" stroke="#b45309" stroke-width="3"/>
-<rect x="538" y="163" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="556" y="179" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
-<line x1="620" y1="206" x2="590" y2="206" stroke="#334155" stroke-width="3"/>
-<use href="#gnd" x="590" y="206"/>
+<rect x="710" y="96" width="270" height="130" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="845" y="122" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">MG90S 伺服（前輪轉向）</text>
+<g font-size="13" fill="#0f172a"><text x="730" y="145">訊號（橘）</text><text x="730" y="179">＋（紅）</text><text x="730" y="211">－（棕）</text></g>
+<circle cx="710" cy="140" r="5" fill="#f59e0b"/><circle cx="710" cy="174" r="5" fill="#dc2626"/><circle cx="710" cy="206" r="5" fill="#78350f"/>
+<line x1="710" y1="174" x2="882" y2="174" stroke="none"/>
+<line x1="980" y1="174" x2="980" y2="174" stroke="none"/>
+<text x="900" y="179" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text>
+<text x="900" y="211" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
 
 <!-- PWM module -->
-<rect x="620" y="262" width="290" height="236" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
-<text x="765" y="288" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">PWM 雙馬達驅動模組（只用 M1）</text>
-<g font-size="13" fill="#0f172a"><text x="640" y="305">PWM1（J4）</text><text x="640" y="345">DIR1（J4）</text><text x="640" y="395">J3 4V5（邏輯電源）</text><text x="640" y="435">J3 GND</text></g>
-<circle cx="620" cy="300" r="5" fill="#2563eb"/><circle cx="620" cy="340" r="5" fill="#16a34a"/><circle cx="620" cy="390" r="5" fill="#dc2626"/><circle cx="620" cy="430" r="5" fill="#334155"/>
-<line x1="620" y1="390" x2="578" y2="390" stroke="#dc2626" stroke-width="3"/>
-<rect x="534" y="379" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="556" y="395" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
-<line x1="620" y1="430" x2="590" y2="430" stroke="#334155" stroke-width="3"/>
-<use href="#gnd" x="590" y="430"/>
-<text x="640" y="466" font-size="12.5" fill="#475569">J1：M1 接 TT 馬達、3V／GND 接馬達電源</text>
-<text x="640" y="486" font-size="12.5" fill="#475569">（和 Uno 版相同）</text>
+<rect x="710" y="262" width="270" height="236" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="845" y="288" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">PWM 雙馬達驅動模組（M1）</text>
+<g font-size="13" fill="#0f172a"><text x="730" y="305">DIR1（J4）</text><text x="730" y="345">PWM1（J4）</text><text x="730" y="395">J3 4V5（邏輯電源）</text><text x="730" y="435">J3 GND</text></g>
+<circle cx="710" cy="300" r="5" fill="#16a34a"/><circle cx="710" cy="340" r="5" fill="#2563eb"/><circle cx="710" cy="390" r="5" fill="#b45309"/><circle cx="710" cy="430" r="5" fill="#334155"/>
+<text x="900" y="395" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text>
+<text x="900" y="435" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
+<text x="730" y="466" font-size="12.5" fill="#475569">J1：M1 接 TT 馬達、3V／GND 接馬達電源</text>
+<text x="730" y="486" font-size="12.5" fill="#475569">（和 Uno 版相同）</text>
 
 <!-- power module -->
-<rect x="80" y="490" width="300" height="74" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
-<text x="230" y="516" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">麵包板降壓穩壓模組</text>
-<text x="230" y="538" font-size="12.5" text-anchor="middle" fill="#475569">18650 ×2 → 穩壓 5V 輸出</text>
-<line x1="380" y1="515" x2="420" y2="515" stroke="#b45309" stroke-width="3"/>
-<rect x="420" y="504" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="438" y="520" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
-<line x1="380" y1="545" x2="420" y2="545" stroke="#334155" stroke-width="3"/>
-<use href="#gnd" x="420" y="545"/>
+<rect x="80" y="500" width="300" height="74" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="230" y="526" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">麵包板降壓穩壓模組</text>
+<text x="230" y="548" font-size="12.5" text-anchor="middle" fill="#475569">18650 ×2 → 穩壓 5V 輸出</text>
+<line x1="380" y1="525" x2="420" y2="525" stroke="#b45309" stroke-width="3"/>
+<rect x="420" y="514" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="438" y="530" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<line x1="380" y1="555" x2="420" y2="555" stroke="#334155" stroke-width="3"/>
+<use href="#gnd" x="420" y="555"/>
 
-<text x="24" y="600" font-size="12.5" fill="#475569">⚠ 驅動模組 J3 接 <tspan fill="#dc2626" font-weight="700">3V3</tspan>，不要接 5V：74AC08 在 5V 時輸入要約 3.5 V 以上才保證是 HIGH，ESP8266 的 3.3 V 不夠。</text>
+<text x="24" y="610" font-size="12.5" fill="#475569"><tspan fill="#7c3aed" font-weight="700">2.2 kΩ 下拉</tspan>：轉換板的上拉電阻會讓 PWM1 在開機／燒錄時變成 HIGH（馬達全速轉）；D5 接 2.2 kΩ 到 GND，沒驅動時 PWM1 保持 LOW。</text>
+<text x="24" y="630" font-size="12.5" fill="#475569">伺服與驅動模組右側的「→ 5V／→ GND」直接接 5V 網路與地。</text>
 </svg>
