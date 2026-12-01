@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>S 形來回範例程式（ESP32 版） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .two { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 720px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .photo { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .photo figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .codehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .codehead h2 { margin: 0; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--blue); }
+  pre.code { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 680px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
+  a.lk { color: var(--blue-soft); }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>S 形來回範例程式（ESP32 版）</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">ESP32 Example</span>
+    <h1>S 形來回範例程式（ESP32 版）</h1>
+    <p class="lead">把 <a class="lk" href="../s-path/">S 形來回範例程式</a> 移植到 <strong>ESP32 DevKit</strong>（ESP32-WROOM-32，30 pin）：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 沿原路倒車返回 → <strong>停止</strong>。動作、路徑與可調參數都和 Uno 版相同。後輪 TT 馬達由 <a class="lk" href="/myProducts/PWMmodule/">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向；ESP32 的 3.3 V 訊號和 <a class="lk" href="../s-path-esp8266/">ESP8266 版</a> 一樣，經 <strong>雙向電位轉換板</strong> 升到 5 V。程式用 ESP32 Arduino 核心 4.0.0 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。想自己排其他動作，可以用 <a class="lk" href="../path-builder/">模型車動作程式產生器</a>，開發板選 ESP32。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">接線</h2>
+    <figure class="photo" style="margin-bottom:16px"><a href="wiring.svg" target="_blank"><img src="wiring.svg" width="1000" height="690" loading="lazy" alt="接線圖：ESP32 的 D27、D26、D25 分別接雙向電位轉換板 LV3、LV2、LV1，轉換板 HV3 接 MG90S 訊號線、HV2 接驅動模組 DIR1、HV1 接 PWM1；D25 另接 2.2 kΩ 下拉到 GND；轉換板 3V3 接 ESP32 3V3、5V 接 5V；ESP32 VIN、驅動模組 J3 與伺服接 5V，全部共地"></a><figcaption>接線圖（點圖放大）：同名的網路標籤（3V3、5V）彼此相連，所有接地符號接在一起；灰字腳位本範例沒用到。</figcaption></figure>
+    <div class="two">
+      <figure class="photo"><a href="car_esp32.jpg" target="_blank"><img src="car_esp32.jpg" width="800" height="1265" loading="lazy" alt="模型車麵包板上的配置：上方 ESP32 DevKit，右上綠色 PWM 雙馬達驅動模組，中間藍色雙向電位轉換板，下方麵包板降壓穩壓模組，前後各有一塊轉接板接馬達與伺服的線"></a><figcaption>車上的配置：ESP32 DevKit（上）、PWM 雙馬達驅動模組（右上，綠）、雙向電位轉換板（中，藍）、麵包板降壓穩壓模組（下）。各模組之間依上方的接線圖接線。</figcaption></figure>
+      <div>
+        <div class="tablewrap"><table>
+          <tr><th>ESP32</th><th>轉換板</th><th>接到</th><th>作用</th></tr>
+          <tr><td><code>D25</code></td><td>LV1 → HV1</td><td>驅動模組 <code>PWM1</code></td><td>M1 速度（0～255）；<strong>另接 2.2 kΩ 到 GND</strong></td></tr>
+          <tr><td><code>D26</code></td><td>LV2 → HV2</td><td>驅動模組 <code>DIR1</code></td><td>M1 方向（HIGH／LOW）</td></tr>
+          <tr><td><code>D27</code></td><td>LV3 → HV3</td><td>MG90S 訊號線（橘）</td><td>前輪轉向角度</td></tr>
+          <tr><td><code>3V3</code></td><td>3V3</td><td>－</td><td>轉換板低壓側參考電壓</td></tr>
+          <tr><td><code>VIN</code></td><td>5V</td><td>電源模組 5V、驅動模組 J3 <code>4V5</code>、MG90S 紅線</td><td>5 V 電源網路（ESP32 由 VIN 供電）</td></tr>
+          <tr><td><code>GND</code></td><td>GND（兩側）</td><td>所有 GND</td><td><strong>全部共地</strong></td></tr>
+        </table></div>
+        <p style="margin-top:10px">轉換板第 4 路（LV4／HV4）備用。驅動模組的 J1 接 TT 馬達，3V／GND 接 <a class="lk" href="/myProducts/PowerModule/">麵包板降壓穩壓模組</a> 的 +M2− 馬達電源，和 Uno 版一樣。轉換板的腳位與原理見 <a class="lk" href="../s-path-esp8266/">ESP8266 版</a>。</p>
+        <p class="callout" style="margin-top:10px"><strong>為什麼選 D25／D26／D27？</strong>ESP32 有幾支腳不適合：GPIO0、2、5、12、15 是開機設定腳，其中 <strong>GPIO12 開機時若被轉換板拉成 HIGH，快閃記憶體電壓會被設成 1.8 V，開不了機</strong>；GPIO6～11 接內部快閃記憶體；GPIO34～39 只能輸入；GPIO1／3 是 USB 序列埠；GPIO21／22 留給之後加 IMU 等 I²C 感測器。D25～D27 在同一側、緊鄰，都沒有這些限制。</p>
+      </div>
+    </div>
+    <p class="warnbox">⚠ <strong>D25 一定要加 2.2 kΩ 下拉電阻到 GND。</strong>ESP32 開機、按 EN 重開或燒錄程式時，GPIO 還沒被程式設定，轉換板的上拉電阻會把 PWM1 拉成 HIGH，驅動模組就讓馬達<strong>全速轉</strong>。在 3.3 V 側加下拉後，沒驅動時 PWM1 保持 LOW。這個推論依轉換板的一般電路，<strong>尚未實測</strong>；第一次上電仍建議先把車架高。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">和 Uno 版、ESP8266 版的差別</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>Uno 版</th><th>ESP8266 版</th><th>ESP32 版</th></tr>
+      <tr><td>主控</td><td>ATmega328，5 V</td><td>D1 mini，3.3 V</td><td>ESP32 DevKit（雙核 240 MHz），3.3 V</td></tr>
+      <tr><td>PWM1／DIR1／伺服</td><td>D10／D9／D6</td><td>D5／D6／D7</td><td>D25／D26／D27</td></tr>
+      <tr><td>伺服脈波</td><td>程式自己每 20 ms 送</td><td><code>Servo.h</code></td><td><strong>LEDC 硬體 PWM</strong>：50 Hz、16 位元，角度換算成脈寬 500～2400 µs，不必另裝函式庫</td></tr>
+      <tr><td>馬達 PWM</td><td><code>analogWrite</code></td><td><code>analogWrite</code>（範圍設 0～255）</td><td>LEDC 1 kHz、8 位元（0～255，<code>SPEED</code> 數值通用）</td></tr>
+      <tr><td>訊號電壓</td><td>5 V 直接接</td><td colspan="2">3.3 V，經雙向電位轉換板升到 5 V；PWM1 加 2.2 kΩ 下拉</td></tr>
+      <tr><td>供電</td><td>5V</td><td>5V 腳</td><td>VIN 腳（5V）</td></tr>
+    </table></div>
+    <p style="margin-top:10px">LEDC 是 ESP32 內建的 PWM 產生器，馬達和伺服用兩個通道（0 與 2），頻率不同、各用一個計時器，互不影響。程式用 <code>ledcAttachChannel()</code>，這是 <strong>ESP32 開發板套件 3.x 以上版本</strong>的寫法；舊的 2.x 版會在編譯時提示更新。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">動作流程</h2>
+    <ol>
+      <li>開機：方向盤回正，等 2 秒（方便把車放好）。</li>
+      <li>直線行駛 3 秒 → 走 S 形（左彎 3 秒 → 直走 1 秒 → 右彎 3 秒）→ 直線行駛 3 秒。</li>
+      <li>停 2 秒。</li>
+      <li>原路返回：上面的步驟<strong>倒序</strong>執行，每一步轉向角度不變、馬達反轉，車子沿同一條弧線倒退回起點後停車。</li>
+      <li>回到起點後<strong>停止</strong>，方向盤回正。想來回多次，把 <code>ROUNDS</code> 改大（兩輪中間停 1 秒）。想再跑一次，按板上的 <strong>EN</strong>（重開）。</li>
+    </ol>
+    <p style="margin-top:10px">流程和 Uno 版完全相同，函式名稱也一樣，可以對照 <a class="lk" href="../s-path/#flow">Uno 版的動作流程圖</a>（流程圖上的行號是 Uno 版程式的行號）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">使用步驟</h2>
+    <ol>
+      <li>Arduino IDE 第一次用 ESP32：「檔案 → 偏好設定 → 額外的開發板管理員網址」加上 <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code> ，再到「開發板管理員」搜尋 <strong>esp32</strong>，安裝 Espressif Systems 的版本（<strong>3.x 以上</strong>；本頁用 4.0.0 編譯）。</li>
+      <li>下載 <a class="lk" href="s_path_car_esp32.ino">s_path_car_esp32.ino</a>，放在同名資料夾 <code>s_path_car_esp32</code> 裡，用 Arduino IDE 開啟。</li>
+      <li>開發板選 <strong>ESP32 Dev Module</strong>，用 micro USB 線接電腦、選好序列埠後上傳。上傳卡在「Connecting…」時，按住板上的 <strong>BOOT</strong> 鍵直到開始寫入再放開。電腦認不到序列埠時，看 USB 晶片型號（CP2102 或 CH340）裝對應驅動。</li>
+      <li>先把車子架高（輪子離地）試跑一次，確認前進方向與左右轉向正確，再放到地上跑。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 class="sec">調整參數（程式開頭「可調參數」）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>參數</th><th>預設</th><th>什麼時候改</th></tr>
+      <tr><td><code>FORWARD_DIR</code></td><td>HIGH</td><td>車子一開始往後跑 → 改成 <code>LOW</code></td></tr>
+      <tr><td><code>STEER_LEFT</code>／<code>STEER_RIGHT</code></td><td>60／120</td><td>左右轉反了 → 兩個數值對調；想彎得緩一點 → 往 90 靠近（例如 70／110）</td></tr>
+      <tr><td><code>STEER_CENTER</code></td><td>90</td><td>直走會偏 → 微調（例如 88、92）</td></tr>
+      <tr><td><code>SPEED</code></td><td>160</td><td>0～255；太小馬達可能轉不動，調大跑得更遠</td></tr>
+      <tr><td><code>PATH[]</code></td><td>見動作流程</td><td>每一步的 {角度, 時間 ms}；第 1、5 步是前後的直線（3 秒），中間三步是 S 形，時間加長就變長、變大</td></tr>
+      <tr><td><code>PAUSE_AT_END_MS</code>／<code>ROUNDS</code></td><td>2000／1</td><td>終點停留時間、來回次數</td></tr>
+      <tr><td><code>SERVO_MIN_US</code>／<code>SERVO_MAX_US</code></td><td>500／2400</td><td>MG90S 0° 與 180° 的脈寬；伺服打到底會「嗡嗡」叫 → 往中間縮（例如 600／2300）</td></tr>
+    </table></div>
+    <p class="warnbox">⚠ 驅動模組的馬達電源各串 0.5 A 保險絲，馬達堵轉電流太大會燒斷；伺服機轉動時電流突波較大，建議由電源模組的 5V 供電並與 ESP32 共地。上傳程式時若電源模組也開著，先把車子架高，避免一上傳完就衝出去。</p>
+  </section>
+
+  <section>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="s_path_car_esp32.ino" download>下載 .ino（6.5 KB）</a></span></div>
+    <pre class="code"><code id="ino-src"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  硬體（ESP32 DevKit，ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）</span>
+<span class="l">    雙向電位轉換板（4 路，LV＝3.3 V 側、HV＝5 V 側）</span>
+<span class="l">      ESP32 3V3 → 轉換板 3V3；5V → 轉換板 5V；GND 相連</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
+<span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255，數值越大越快</span>
+<span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW 決定正轉或反轉</span>
+<span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
+<span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l"></span>
+<span class="l">  和 Uno 版的差別</span>
+<span class="l">    1. ESP32 的 GPIO 是 3.3 V，驅動模組的 74AC08 接 5V 時 3.3 V 不保證算 HIGH，</span>
+<span class="l">       所以經電位轉換板把訊號升到 5 V。</span>
+<span class="l">    2. ESP32 沒有內建 Servo.h。本程式用 ESP32 的 LEDC 硬體 PWM：</span>
+<span class="l">       馬達 1 kHz、8 位元（0～255，和 Uno 版的 SPEED 通用）；</span>
+<span class="l">       伺服 50 Hz、16 位元（脈寬 500～2400 µs 換算成責任週期），不必另裝函式庫。</span>
+<span class="l">       兩路用不同的 LEDC 通道（0、2），頻率不同，各用一個計時器，互不影響。</span>
+<span class="l">    3. 需要 ESP32 開發板套件 3.x 以上版本（Arduino IDE 開發板管理員搜尋 esp32）。</span>
+<span class="l"></span>
+<span class="l">  原路返回的道理</span>
+<span class="l">    前進時方向盤打左走一段弧線，倒車時方向盤同樣打左、倒退同樣時間，</span>
+<span class="l">    就會沿同一段弧線退回來。所以返回＝路徑步驟「倒序」執行、角度不變、馬達反轉。</span>
+<span class="l"></span>
+<span class="l">  第一次使用請先調整下方「可調參數」：</span>
+<span class="l">    1. FORWARD_DIR：車子往後跑就把 HIGH 改成 LOW</span>
+<span class="l">    2. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調</span>
+<span class="l">    3. STEER_CENTER：直走會偏就微調（例如 88、92）</span>
+<span class="l">    4. PATH[] 的時間：決定直線長度與 S 形的大小</span>
+<span class="l">    5. ROUNDS：想來回多次就改大（例如 2）</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
+<span class="l">#error "請到開發板管理員把 esp32 套件更新到 3.x 以上版本"</span>
+<span class="l">#endif</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
+<span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
+<span class="l"></span>
+<span class="l">// ---------- LEDC 硬體 PWM ----------</span>
+<span class="l">const uint8_t  CH_MOTOR    = 0;     // 馬達用 LEDC 通道</span>
+<span class="l">const uint32_t MOTOR_FREQ  = 1000;  // 馬達 PWM 頻率 1 kHz</span>
+<span class="l">const uint8_t  MOTOR_BITS  = 8;     // 8 位元：0～255</span>
+<span class="l">const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）</span>
+<span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
+<span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位</span>
+<span class="l">const uint8_t SPEED       = 160;   // 行進速度 0～255（太小馬達可能轉不動）</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：左轉</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：右轉</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const unsigned long STEER_SETTLE_MS = 300;   // 每段開始前先讓伺服轉到位</span>
+<span class="l">const unsigned long PAUSE_AT_END_MS = 2000;  // 走到終點後停 2 秒</span>
+<span class="l">const unsigned long PAUSE_ROUND_MS  = 1000;  // 回到起點後，下一輪前停 1 秒（ROUNDS &gt; 1 才用到）</span>
+<span class="l">const uint8_t       ROUNDS          = 1;     // 來回次數</span>
+<span class="l"></span>
+<span class="l">// 路徑：每一步＝{ 轉向角度, 行駛時間 ms }</span>
+<span class="l">struct Step {</span>
+<span class="l">  uint8_t angle;</span>
+<span class="l">  unsigned long ms;</span>
+<span class="l">};</span>
+<span class="l"></span>
+<span class="l">const Step PATH[] = {</span>
+<span class="l">  { STEER_CENTER, 3000 },  // 先直線行駛 3 秒</span>
+<span class="l">  { STEER_LEFT,   3000 },  // 左彎（S 的上半）</span>
+<span class="l">  { STEER_CENTER, 1000 },  // S 中間的直線</span>
+<span class="l">  { STEER_RIGHT,  3000 },  // 右彎（S 的下半）</span>
+<span class="l">  { STEER_CENTER, 3000 },  // 再直線行駛 3 秒</span>
+<span class="l">};</span>
+<span class="l">const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服 ----------</span>
+<span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期</span>
+<span class="l">void servoWrite(uint8_t angle) {</span>
+<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
+<span class="l">  ledcWrite(PIN_SERVO, duty);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 轉到指定角度並等 ms 毫秒（脈波由 LEDC 硬體持續送出）</span>
+<span class="l">void holdSteer(uint8_t angle, unsigned long ms) {</span>
+<span class="l">  servoWrite(angle);</span>
+<span class="l">  delay(ms);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorRun(bool forward, uint8_t speed) {</span>
+<span class="l">  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  ledcWrite(PIN_PWM1, speed);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void motorStop() {</span>
+<span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車並保持方向盤角度 ms 毫秒</span>
+<span class="l">void stopFor(unsigned long ms) {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  delay(ms);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 執行一步：先停車轉好方向，再行駛</span>
+<span class="l">void doStep(const Step &amp;s, bool forward) {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  holdSteer(s.angle, STEER_SETTLE_MS);  // 先轉向（停著轉，路徑較準）</span>
+<span class="l">  motorRun(forward, SPEED);</span>
+<span class="l">  delay(s.ms);</span>
+<span class="l">  motorStop();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void runPathForward() {</span>
+<span class="l">  for (uint8_t i = 0; i &lt; PATH_LEN; i++) {</span>
+<span class="l">    doStep(PATH[i], true);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void runPathBackward() {</span>
+<span class="l">  for (int8_t i = PATH_LEN - 1; i &gt;= 0; i--) {  // 倒序執行</span>
+<span class="l">    doStep(PATH[i], false);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
+<span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l"></span>
+<span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
+<span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>
+<span class="l">  motorStop();</span>
+<span class="l"></span>
+<span class="l">  holdSteer(STEER_CENTER, 2000);  // 開機：回正並等 2 秒，方便放好車子</span>
+<span class="l"></span>
+<span class="l">  for (uint8_t r = 0; r &lt; ROUNDS; r++) {</span>
+<span class="l">    runPathForward();              // 直線 → S 形 → 直線</span>
+<span class="l">    stopFor(PAUSE_AT_END_MS);      // 停 2 秒</span>
+<span class="l">    runPathBackward();             // 原路倒車返回，回到起點停車</span>
+<span class="l">    if (r &lt; ROUNDS - 1) {</span>
+<span class="l">      holdSteer(STEER_CENTER, PAUSE_ROUND_MS);  // 回正，稍停再跑下一輪</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  motorStop();</span>
+<span class="l">  servoWrite(STEER_CENTER);       // 方向盤回正</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  // 全部跑完：停車，方向盤保持回正（LEDC 硬體會持續送伺服脈波）</span>
+<span class="l">  delay(100);</span>
+<span class="l">}</span></code></pre>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · S 形來回範例程式（ESP32 版）</footer>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText(document.getElementById('ino-src').innerText).then(function () { b.textContent = '已複製'; });
+  });
+</script>
+</body>
+</html>

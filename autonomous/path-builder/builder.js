@@ -1,13 +1,14 @@
-/* 模型車動作程式產生器：路徑模擬＋Arduino 程式產生（Uno／ESP8266；純函式，瀏覽器與 node 共用） */
+/* 模型車動作程式產生器：路徑模擬＋Arduino 程式產生（Uno／ESP8266／ESP32；純函式，瀏覽器與 node 共用） */
 (function (root) {
   "use strict";
 
   var DEFAULT_CFG = {
     sketch: "my_car_path",
-    board: "uno",                 // "uno"｜"esp8266"（WEMOS D1 mini）
+    board: "uno",                 // "uno"｜"esp8266"（WEMOS D1 mini）｜"esp32"（ESP32 DevKit）
     pinDir: 9, pinPwm: 10, pinServo: 6,               // Uno 腳位（數字）
     espDir: "D6", espPwm: "D5", espServo: "D7",       // D1 mini 腳位（絲印名稱）
-    espShifter: true,             // ESP8266 經雙向電位轉換板升到 5 V
+    e32Dir: 26, e32Pwm: 25, e32Servo: 27,              // ESP32 腳位（GPIO 編號）
+    espShifter: true,             // ESP8266／ESP32 經雙向電位轉換板升到 5 V
     forwardDir: "HIGH",
     speed: 160,
     center: 90, left: 60, right: 120,
@@ -54,6 +55,12 @@
   // D1 mini 絲印 → GPIO；開機模式腳
   var ESP_GPIO = { D0: 16, D1: 5, D2: 4, D3: 0, D4: 2, D5: 14, D6: 12, D7: 13, D8: 15 };
   var ESP_BOOT = { D3: "GPIO0", D4: "GPIO2", D8: "GPIO15" };
+  // ESP32 DevKit（30 pin）可選的 GPIO 與絲印；開機設定腳、只能輸入的腳
+  var E32_PINS = [4, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 2, 5, 12, 15, 34, 35];
+  var E32_LABEL = { 16: "RX2", 17: "TX2" };
+  var E32_BOOT = { 2: 1, 5: 1, 12: 1, 15: 1 };
+  var E32_INPUT = { 34: 1, 35: 1 };
+  function e32Label(n) { n = Number(n); return E32_LABEL[n] || ("D" + n); }
 
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
@@ -135,7 +142,7 @@
     var L = [];
     var p = function (s) { L.push(s === undefined ? "" : s); };
     var ret = !!cfg.returnHome, rounds = Math.max(1, Math.round(num(cfg.rounds, 1)));
-    var esp = cfg.board === "esp8266";
+    var esp = cfg.board === "esp8266", e32 = cfg.board === "esp32";
     var useLed = esp && [cfg.espDir, cfg.espPwm, cfg.espServo].indexOf("D4") < 0;
     p("/*");
     p("  模型車自訂動作（由「模型車動作程式產生器」產生" + (stamp ? "，" + stamp : "") + "）");
@@ -166,6 +173,25 @@
       p("");
       p("  ESP8266 的 Servo.h 不占用 analogWrite 的計時器，可以直接用，伺服脈波由背景持續送出。");
       p("  analogWriteRange(255) 讓速度範圍和 Uno 版一樣是 0～255。用不到 Wi-Fi，開機就關掉。");
+    } else if (e32) {
+      var sh2 = cfg.espShifter !== false;
+      var lp = e32Label(cfg.e32Pwm), ld = e32Label(cfg.e32Dir), ls = e32Label(cfg.e32Servo);
+      p("  硬體（ESP32 DevKit／ESP32-WROOM-32，燒錄時板子選 ESP32 Dev Module；需 esp32 開發板套件 3.x 以上）");
+      if (sh2) {
+        p("    雙向電位轉換板（LV＝3.3 V 側、HV＝5 V 側）：3V3 接 ESP32 3V3、5V 接 5V，GND 相連");
+        p("    PWM 雙馬達驅動模組（只用 M1，J3 邏輯電源接 5V）：");
+        p("      " + lp + " → 轉換板 → PWM1；" + ld + " → 轉換板 → DIR1");
+        p("      " + lp + " 另接 2.2 kΩ 到 GND（下拉），開機／燒錄時 PWM1 保持 LOW，馬達不會自己轉");
+        p("    MG90S 伺服機（轉向）：" + ls + " → 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND");
+      } else {
+        p("    PWM 雙馬達驅動模組（只用 M1）：" + lp + " → PWM1、" + ld + " → DIR1");
+        p("      J3 邏輯電源接 ESP32 的 3V3（74AC08 接 5V 時，3.3 V 不保證算 HIGH）");
+        p("    MG90S 伺服機（轉向）：" + ls + " → 訊號線（橘）；紅接 5V、棕接 GND");
+      }
+      p("    ESP32 由 VIN 腳接 5V 供電，全部共地。");
+      p("");
+      p("  ESP32 沒有內建 Servo.h，馬達與伺服都用 LEDC 硬體 PWM：");
+      p("    馬達 1 kHz、8 位元（0～255）；伺服 50 Hz、16 位元，兩路用不同通道（0、2）、各用一個計時器。");
     } else {
       p("  硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）");
       p("    PWM 雙馬達驅動模組（只用 M1）：D" + cfg.pinDir + " → DIR1、D" + cfg.pinPwm + " → PWM1");
@@ -186,6 +212,23 @@
       p("const uint8_t PIN_PWM1  = " + pad(cfg.espPwm + ";", 4) + "  // GPIO" + ESP_GPIO[cfg.espPwm]);
       p("const uint8_t PIN_SERVO = " + pad(cfg.espServo + ";", 4) + "  // GPIO" + ESP_GPIO[cfg.espServo]);
       if (useLed) p("const uint8_t PIN_LED   = D4;   // GPIO2，板上 LED，LOW 亮");
+    } else if (e32) {
+      p("#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3");
+      p("#error \"請到開發板管理員把 esp32 套件更新到 3.x 以上版本\"");
+      p("#endif");
+      p("");
+      p("// ---------- 腳位 ----------");
+      p("const uint8_t PIN_DIR1  = " + pad(Number(cfg.e32Dir) + ";", 4) + "  // " + e32Label(cfg.e32Dir));
+      p("const uint8_t PIN_PWM1  = " + pad(Number(cfg.e32Pwm) + ";", 4) + "  // " + e32Label(cfg.e32Pwm));
+      p("const uint8_t PIN_SERVO = " + pad(Number(cfg.e32Servo) + ";", 4) + "  // " + e32Label(cfg.e32Servo));
+      p("");
+      p("// ---------- LEDC 硬體 PWM ----------");
+      p("const uint8_t  CH_MOTOR   = 0;     // 馬達用 LEDC 通道");
+      p("const uint32_t MOTOR_FREQ = 1000;  // 馬達 PWM 1 kHz");
+      p("const uint8_t  MOTOR_BITS = 8;     // 8 位元：0～255");
+      p("const uint8_t  CH_SERVO   = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）");
+      p("const uint32_t SERVO_FREQ = 50;    // 伺服 50 Hz（週期 20 ms）");
+      p("const uint8_t  SERVO_BITS = 16;    // 16 位元：0～65535");
     } else {
       p("// ---------- 腳位 ----------");
       p("const uint8_t PIN_DIR1  = " + cfg.pinDir + ";");
@@ -247,6 +290,22 @@
     p("  steer.write(angle);");
     p("  delay(ms);  // ESP8266 的 delay() 會讓出 CPU 給系統，不會觸發看門狗");
     p("}");
+    } else if (e32) {
+    p("// ---------- 伺服 ----------");
+    p("uint8_t currentAngle = STEER_CENTER;");
+    p("");
+    p("// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期");
+    p("void servoWrite(uint8_t angle) {");
+    p("  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);");
+    p("  ledcWrite(PIN_SERVO, us * ((1UL << SERVO_BITS) - 1) / 20000UL);");
+    p("}");
+    p("");
+    p("// 轉到指定角度並等 ms 毫秒（脈波由 LEDC 硬體持續送出）");
+    p("void holdSteer(uint8_t angle, unsigned long ms) {");
+    p("  currentAngle = angle;");
+    p("  servoWrite(angle);");
+    p("  delay(ms);");
+    p("}");
     } else {
     p("// ---------- 伺服：自己產生 50 Hz 脈波 ----------");
     p("uint8_t currentAngle = STEER_CENTER;");
@@ -274,11 +333,11 @@
     p("// ---------- 馬達 ----------");
     p("void motorRun(bool forward, uint8_t speed) {");
     p("  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);");
-    p("  analogWrite(PIN_PWM1, speed);");
+    p("  " + (e32 ? "ledcWrite" : "analogWrite") + "(PIN_PWM1, speed);");
     p("}");
     p("");
     p("void motorStop() {");
-    p("  analogWrite(PIN_PWM1, 0);");
+    p("  " + (e32 ? "ledcWrite" : "analogWrite") + "(PIN_PWM1, 0);");
     p("}");
     p("");
     p("void stopFor(unsigned long ms) {");
@@ -324,6 +383,14 @@
       p("  analogWriteFreq(1000);        // PWM 頻率 1 kHz");
       p("  motorStop();");
       p("  steer.attach(PIN_SERVO, SERVO_MIN_US, SERVO_MAX_US);");
+    } else if (e32) {
+      p("  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住");
+      p("  digitalWrite(PIN_PWM1, LOW);");
+      p("  pinMode(PIN_DIR1, OUTPUT);");
+      p("");
+      p("  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);");
+      p("  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);");
+      p("  motorStop();");
     } else {
       p("  pinMode(PIN_DIR1, OUTPUT);");
       p("  pinMode(PIN_PWM1, OUTPUT);");
@@ -348,12 +415,14 @@
     if (esp) {
       p("  steer.write(STEER_CENTER);    // 方向盤回正");
       if (useLed) p("  digitalWrite(PIN_LED, HIGH);  // LED 熄：跑完");
+    } else if (e32) {
+      p("  servoWrite(STEER_CENTER);     // 方向盤回正");
     }
     p("}");
     p("");
     p("void loop() {");
-    if (esp) {
-      p("  // 全部跑完：停車，方向盤保持回正（Servo 函式庫會持續送脈波）");
+    if (esp || e32) {
+      p("  // 全部跑完：停車，方向盤保持回正（" + (e32 ? "LEDC 硬體" : "Servo 函式庫") + "會持續送脈波）");
       p("  delay(100);");
     } else {
       p("  // 全部跑完：停車，方向盤保持回正");
@@ -371,6 +440,14 @@
       if (new Set(ep).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
       if (ep.indexOf("D0") >= 0) w.push("D0（GPIO16）不能 PWM、也不能接伺服，請改用 D1、D2、D5、D6、D7。");
       ep.forEach(function (n) { if (ESP_BOOT[n]) w.push(n + "（" + ESP_BOOT[n] + "）是開機模式腳，接外部電路可能開不了機，請改用 D1、D2、D5、D6、D7。"); });
+    } else if (cfg.board === "esp32") {
+      var e3 = [cfg.e32Dir, cfg.e32Pwm, cfg.e32Servo].map(Number);
+      if (e3.some(function (n) { return E32_PINS.indexOf(n) < 0; })) w.push("ESP32 腳位請從清單選。");
+      if (new Set(e3).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
+      e3.forEach(function (n) {
+        if (E32_BOOT[n]) w.push("GPIO" + n + " 是開機設定腳，接轉換板（有上拉）可能開不了機，請改用 D25、D26、D27 等。");
+        if (E32_INPUT[n]) w.push("GPIO" + n + " 只能輸入，不能控制馬達或伺服。");
+      });
     } else {
       var pwmPins = [3, 5, 6, 9, 10, 11];
       if (pwmPins.indexOf(Number(cfg.pinPwm)) < 0) w.push("PWM1 腳位 D" + cfg.pinPwm + " 不能輸出 PWM（Uno 可用 3、5、6、9、10、11）。");
@@ -385,7 +462,7 @@
     return w.filter(function (v, i, a) { return a.indexOf(v) === i; });
   }
 
-  var api = { DEFAULT_CFG: DEFAULT_CFG, PRESETS: PRESETS, ESP_GPIO: ESP_GPIO, simulate: simulate, genCode: genCode, validate: validate,
+  var api = { DEFAULT_CFG: DEFAULT_CFG, PRESETS: PRESETS, ESP_GPIO: ESP_GPIO, E32_PINS: E32_PINS, e32Label: e32Label, simulate: simulate, genCode: genCode, validate: validate,
               describe: describe, stepAngle: stepAngle, stepSpeed: stepSpeed, stepMs: stepMs, sanitizeName: sanitizeName };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CarBuilder = api;

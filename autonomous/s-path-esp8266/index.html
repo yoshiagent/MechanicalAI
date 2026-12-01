@@ -44,7 +44,7 @@
   <header class="hero">
     <span class="eyebrow">ESP8266 Example</span>
     <h1>S 形來回範例程式（ESP8266 版）</h1>
-    <p class="lead">把 <a class="lk" href="../s-path/">S 形來回範例程式</a>（Arduino Uno 版）移植到 <strong>WEMOS D1 mini</strong>（ESP8266）：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 沿原路倒車返回 → <strong>停止</strong>。動作、路徑與可調參數都和 Uno 版相同，只換主控板與腳位。後輪 TT 馬達一樣由 <a class="lk" href="/myProducts/PWMmodule/">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向；ESP8266 的 3.3 V 訊號經 <strong>雙向電位轉換板</strong> 升到 5 V 再送給驅動模組與伺服。程式用 ESP8266 Arduino 核心 3.1.2 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。想自己排其他動作，可以用 <a class="lk" href="../path-builder/">模型車動作程式產生器</a>，開發板選 ESP8266 就會產生這個接法的程式。</p>
+    <p class="lead">把 <a class="lk" href="../s-path/">S 形來回範例程式</a>（Arduino Uno 版）移植到 <strong>WEMOS D1 mini</strong>（ESP8266）：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 沿原路倒車返回 → <strong>停止</strong>。動作、路徑與可調參數都和 Uno 版相同，只換主控板與腳位。後輪 TT 馬達一樣由 <a class="lk" href="/myProducts/PWMmodule/">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向；ESP8266 的 3.3 V 訊號經 <strong>雙向電位轉換板</strong> 升到 5 V 再送給驅動模組與伺服。程式用 ESP8266 Arduino 核心 3.1.2 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。想自己排其他動作，可以用 <a class="lk" href="../path-builder/">模型車動作程式產生器</a>，開發板選 ESP8266 就會產生這個接法的程式。用 ESP32 DevKit 的請看 <a class="lk" href="../s-path-esp32/">ESP32 版</a>。</p>
   </header>
 
   <section>

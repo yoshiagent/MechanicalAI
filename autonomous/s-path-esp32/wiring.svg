@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" width="1000" height="690" font-family="'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<defs><g id="gnd"><line x1="0" y1="0" x2="0" y2="10" stroke="#334155" stroke-width="2"/><line x1="-11" y1="10" x2="11" y2="10" stroke="#334155" stroke-width="2.5"/><line x1="-7" y1="15" x2="7" y2="15" stroke="#334155" stroke-width="2.5"/><line x1="-3" y1="20" x2="3" y2="20" stroke="#334155" stroke-width="2.5"/></g></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">S 形來回範例（ESP32 版）接線圖</text>
+<text x="24" y="58" font-size="13" fill="#475569">同名網路標籤（<tspan fill="#dc2626" font-weight="700">3V3</tspan>、<tspan fill="#b45309" font-weight="700">5V</tspan>）彼此相連；所有接地符號都接在一起（共地）。3.3 V 訊號經電位轉換板升到 5 V。</text>
+<rect x="80" y="84" width="220" height="416" rx="12" fill="#111827" stroke="#0f172a" stroke-width="2"/>
+<rect x="140" y="66" width="100" height="26" rx="5" fill="#94a3b8"/><text x="190" y="84" font-size="12" text-anchor="middle" fill="#0f172a">micro USB</text>
+<rect x="132" y="300" width="116" height="150" rx="6" fill="#cbd5e1" stroke="#64748b"/>
+<text x="190" y="250" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">ESP32</text>
+<text x="190" y="272" font-size="12.5" text-anchor="middle" fill="#cbd5e1">DevKit（30 pin）</text>
+<text x="190" y="372" font-size="12" text-anchor="middle" fill="#334155">ESP32-WROOM-32</text>
+<text x="190" y="390" font-size="11.5" text-anchor="middle" fill="#334155">GPIO 3.3 V</text>
+<g font-size="12" font-weight="700" font-family="Consolas,'Cascadia Mono','Courier New',monospace">
+<text x="92" y="114" fill="#fff">3V3</text>
+<text x="92" y="140" fill="#fff">GND</text>
+<text x="92" y="166" fill="#94a3b8">D15</text>
+<text x="92" y="192" fill="#94a3b8">D2</text>
+<text x="92" y="218" fill="#94a3b8">D4</text>
+<text x="92" y="244" fill="#94a3b8">RX2</text>
+<text x="92" y="270" fill="#94a3b8">TX2</text>
+<text x="92" y="296" fill="#94a3b8">D5</text>
+<text x="92" y="322" fill="#94a3b8">D18</text>
+<text x="92" y="348" fill="#94a3b8">D19</text>
+<text x="92" y="374" fill="#94a3b8">D21</text>
+<text x="92" y="400" fill="#94a3b8">RX0</text>
+<text x="92" y="426" fill="#94a3b8">TX0</text>
+<text x="92" y="452" fill="#94a3b8">D22</text>
+<text x="92" y="478" fill="#94a3b8">D23</text>
+<text x="288" y="114" text-anchor="end" fill="#fff">VIN</text>
+<text x="288" y="140" text-anchor="end" fill="#fff">GND</text>
+<text x="288" y="166" text-anchor="end" fill="#94a3b8">D13</text>
+<text x="288" y="192" text-anchor="end" fill="#94a3b8">D12</text>
+<text x="288" y="218" text-anchor="end" fill="#94a3b8">D14</text>
+<text x="288" y="244" text-anchor="end" fill="#fff">D27</text>
+<text x="288" y="270" text-anchor="end" fill="#fff">D26</text>
+<text x="288" y="296" text-anchor="end" fill="#fff">D25</text>
+<text x="288" y="322" text-anchor="end" fill="#94a3b8">D33</text>
+<text x="288" y="348" text-anchor="end" fill="#94a3b8">D32</text>
+<text x="288" y="374" text-anchor="end" fill="#94a3b8">D35</text>
+<text x="288" y="400" text-anchor="end" fill="#94a3b8">D34</text>
+<text x="288" y="426" text-anchor="end" fill="#94a3b8">VN</text>
+<text x="288" y="452" text-anchor="end" fill="#94a3b8">VP</text>
+<text x="288" y="478" text-anchor="end" fill="#94a3b8">EN</text>
+</g>
+<circle cx="80" cy="110" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="80" cy="136" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="80" cy="162" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="188" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="214" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="240" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="266" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="292" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="318" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="344" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="370" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="396" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="422" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="448" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="80" cy="474" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="110" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="300" cy="136" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="300" cy="162" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="188" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="214" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="240" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="300" cy="266" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="300" cy="292" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="300" cy="318" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="344" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="370" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="396" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="422" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="448" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="300" cy="474" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<line x1="80" y1="110" x2="52" y2="110" stroke="#dc2626" stroke-width="3"/>
+<rect x="8" y="99" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="30" y="115" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
+<line x1="80" y1="136" x2="54" y2="136" stroke="#334155" stroke-width="3"/><use href="#gnd" x="54" y="136"/>
+<line x1="300" y1="110" x2="340" y2="110" stroke="#b45309" stroke-width="3"/>
+<rect x="340" y="99" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="358" y="115" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<text x="382" y="115" font-size="11.5" fill="#b45309">VIN 接 5V 供電</text>
+<line x1="300" y1="136" x2="330" y2="136" stroke="#334155" stroke-width="3"/><use href="#gnd" x="330" y="136"/>
+<line x1="300" y1="240" x2="440" y2="240" stroke="#f59e0b" stroke-width="3.5"/>
+<line x1="300" y1="266" x2="440" y2="266" stroke="#16a34a" stroke-width="3.5"/>
+<line x1="300" y1="292" x2="440" y2="292" stroke="#2563eb" stroke-width="3.5"/>
+<text x="384" y="235" font-size="11.5" fill="#b45309" font-weight="700">伺服</text>
+<text x="384" y="261" font-size="11.5" fill="#15803d" font-weight="700">方向</text>
+<text x="384" y="287" font-size="11.5" fill="#1d4ed8" font-weight="700">速度</text>
+<circle cx="350" cy="292" r="4.5" fill="#2563eb"/><line x1="350" y1="292" x2="350" y2="304" stroke="#334155" stroke-width="2.5"/>
+<rect x="342" y="304" width="16" height="34" rx="2" fill="#fff" stroke="#334155" stroke-width="2.5"/><line x1="350" y1="338" x2="350" y2="346" stroke="#334155" stroke-width="2.5"/><use href="#gnd" x="350" y="346"/>
+<text x="364" y="320" font-size="12" font-weight="700" fill="#7c3aed">2.2 kΩ</text><text x="364" y="336" font-size="11" fill="#7c3aed">下拉</text>
+<text x="530" y="184" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">雙向電位轉換板（4 路）</text>
+<rect x="440" y="194" width="180" height="258" rx="10" fill="#1e3a8a"/>
+<text x="452" y="216" font-size="11.5" fill="#bfdbfe">LV 3.3 V 側</text><text x="608" y="216" font-size="11.5" text-anchor="end" fill="#bfdbfe">HV 5 V 側</text>
+<g font-size="13" font-weight="700" font-family="Consolas,'Cascadia Mono','Courier New',monospace">
+<text x="452" y="244" fill="#fff">LV3</text><text x="608" y="244" text-anchor="end" fill="#fff">HV3</text>
+<text x="452" y="270" fill="#fff">LV2</text><text x="608" y="270" text-anchor="end" fill="#fff">HV2</text>
+<text x="452" y="296" fill="#fff">LV1</text><text x="608" y="296" text-anchor="end" fill="#fff">HV1</text>
+<text x="452" y="330" fill="#93c5fd">LV4</text><text x="608" y="330" text-anchor="end" fill="#93c5fd">HV4</text>
+<text x="452" y="382" fill="#fff">3V3</text><text x="608" y="382" text-anchor="end" fill="#fff">5V</text>
+<text x="452" y="426" fill="#fff">GND</text><text x="608" y="426" text-anchor="end" fill="#fff">GND</text>
+</g>
+<circle cx="440" cy="240" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="620" cy="240" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="440" cy="266" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="620" cy="266" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="440" cy="292" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="620" cy="292" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="440" cy="326" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="620" cy="326" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="440" cy="378" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="620" cy="378" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="440" cy="422" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<circle cx="620" cy="422" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+<text x="530" y="330" font-size="11" text-anchor="middle" fill="#93c5fd">備用</text>
+<text x="530" y="446" font-size="11" text-anchor="middle" fill="#bfdbfe">每路兩側各 10 kΩ 上拉</text>
+<line x1="440" y1="378" x2="414" y2="378" stroke="#dc2626" stroke-width="3"/>
+<rect x="370" y="367" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="392" y="383" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
+<line x1="440" y1="422" x2="414" y2="422" stroke="#334155" stroke-width="3"/><use href="#gnd" x="414" y="422"/>
+<line x1="620" y1="378" x2="648" y2="378" stroke="#b45309" stroke-width="3"/>
+<rect x="648" y="367" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="666" y="383" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<line x1="620" y1="422" x2="646" y2="422" stroke="#334155" stroke-width="3"/><use href="#gnd" x="646" y="422"/>
+<polyline points="620,240 660,240 660,140 710,140" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="620,266 690,266 690,300 710,300" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="620,292 650,292 650,340 710,340" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="710" y="96" width="270" height="130" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="845" y="122" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">MG90S 伺服（前輪轉向）</text>
+<g font-size="13" fill="#0f172a"><text x="730" y="145">訊號（橘）</text><text x="730" y="179">＋（紅）</text><text x="730" y="211">－（棕）</text></g>
+<circle cx="710" cy="140" r="5" fill="#f59e0b"/><circle cx="710" cy="174" r="5" fill="#dc2626"/><circle cx="710" cy="206" r="5" fill="#78350f"/>
+<text x="900" y="179" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text><text x="900" y="211" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
+<rect x="710" y="262" width="270" height="236" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="845" y="288" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">PWM 雙馬達驅動模組（M1）</text>
+<g font-size="13" fill="#0f172a"><text x="730" y="305">DIR1（J4）</text><text x="730" y="345">PWM1（J4）</text><text x="730" y="395">J3 4V5（邏輯電源）</text><text x="730" y="435">J3 GND</text></g>
+<circle cx="710" cy="300" r="5" fill="#16a34a"/><circle cx="710" cy="340" r="5" fill="#2563eb"/><circle cx="710" cy="390" r="5" fill="#b45309"/><circle cx="710" cy="430" r="5" fill="#334155"/>
+<text x="900" y="395" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text><text x="900" y="435" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
+<text x="730" y="466" font-size="12.5" fill="#475569">J1：M1 接 TT 馬達；3V／GND 接</text><text x="730" y="486" font-size="12.5" fill="#475569">電源模組的 +M2− 馬達電源</text>
+<rect x="80" y="530" width="330" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="245" y="556" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">麵包板降壓穩壓模組</text>
+<text x="245" y="577" font-size="12.5" text-anchor="middle" fill="#475569">LD1117 5V／3.3V＋馬達電源 +M1−／+M2−</text>
+<text x="245" y="597" font-size="12" text-anchor="middle" fill="#475569">3.3/5V 跳線選 5V（電源軌兩側都是 5V）</text>
+<line x1="410" y1="555" x2="450" y2="555" stroke="#b45309" stroke-width="3"/>
+<rect x="450" y="544" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="468" y="560" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<line x1="410" y1="588" x2="450" y2="588" stroke="#334155" stroke-width="3"/><use href="#gnd" x="450" y="588"/>
+<text x="24" y="650" font-size="12.5" fill="#475569"><tspan fill="#7c3aed" font-weight="700">2.2 kΩ 下拉</tspan>：轉換板的上拉電阻會讓 PWM1 在開機／燒錄時變成 HIGH（馬達全速轉）；D25 接 2.2 kΩ 到 GND，沒驅動時 PWM1 保持 LOW。</text>
+<text x="24" y="672" font-size="12.5" fill="#475569">伺服與驅動模組右側的「→ 5V／→ GND」直接接 5V 網路與地。灰字腳位本範例沒用到。</text>
+</svg>

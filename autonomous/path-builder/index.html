@@ -73,7 +73,7 @@
   <header class="hero">
     <span class="eyebrow">Path Builder</span>
     <h1>模型車動作程式產生器</h1>
-    <p class="lead">一步一步排好模型車的動作（前進、倒車、停車、轉向、時間、速度），右邊即時畫出路徑示意，下方自動產生 Arduino 程式，可以直接複製或下載上傳。程式可選 <strong>Arduino Uno</strong> 或 <strong>ESP8266（WEMOS D1 mini）</strong> 兩種開發板，硬體接法分別和 <a href="../s-path/" style="color:var(--blue-soft)">S 形來回範例程式</a>、<a href="../s-path-esp8266/" style="color:var(--blue-soft)">ESP8266 版</a> 相同：TT 馬達接 <a href="/myProducts/PWMmodule/" style="color:var(--blue-soft)">PWM 雙馬達驅動模組</a> M1，MG90S 伺服機轉向。</p>
+    <p class="lead">一步一步排好模型車的動作（前進、倒車、停車、轉向、時間、速度），右邊即時畫出路徑示意，下方自動產生 Arduino 程式，可以直接複製或下載上傳。程式可選 <strong>Arduino Uno</strong>、<strong>ESP8266（WEMOS D1 mini）</strong> 或 <strong>ESP32（DevKit）</strong> 三種開發板，硬體接法分別和 <a href="../s-path/" style="color:var(--blue-soft)">S 形來回範例程式</a>、<a href="../s-path-esp8266/" style="color:var(--blue-soft)">ESP8266 版</a>、<a href="../s-path-esp32/" style="color:var(--blue-soft)">ESP32 版</a> 相同：TT 馬達接 <a href="/myProducts/PWMmodule/" style="color:var(--blue-soft)">PWM 雙馬達驅動模組</a> M1，MG90S 伺服機轉向。</p>
   </header>
 
   <div class="layout">
@@ -110,6 +110,14 @@
           <label>DIR1 腳位<select id="c_espDir"></select></label>
           <label>PWM1 腳位<select id="c_espPwm"></select></label>
           <label>伺服訊號腳位<select id="c_espServo"></select></label>
+          </div>
+          <div class="bgrp" data-board="esp32" hidden>
+          <div class="grp">ESP32 DEVKIT 腳位（建議 D25、D26、D27）</div>
+          <label>DIR1 腳位<select id="c_e32Dir"></select></label>
+          <label>PWM1 腳位<select id="c_e32Pwm"></select></label>
+          <label>伺服訊號腳位<select id="c_e32Servo"></select></label>
+          </div>
+          <div class="bgrp" data-board="esp8266 esp32" hidden>
           <label class="chk"><input type="checkbox" id="c_espShifter"> 經雙向電位轉換板升到 5 V（建議；不勾＝驅動模組 J3 接 3V3）</label>
           </div>
           <label>前進時 DIR1<select id="c_forwardDir"><option value="HIGH">HIGH</option><option value="LOW">LOW</option></select></label>
@@ -142,7 +150,7 @@
   <section class="card2" aria-labelledby="h-code">
     <h2 id="h-code">3. Arduino 程式</h2>
     <div class="bar">
-      <label class="lbl" for="c_board">開發板</label><select id="c_board"><option value="uno">Arduino Uno</option><option value="esp8266">ESP8266（WEMOS D1 mini）</option></select>
+      <label class="lbl" for="c_board">開發板</label><select id="c_board"><option value="uno">Arduino Uno</option><option value="esp8266">ESP8266（WEMOS D1 mini）</option><option value="esp32">ESP32（DevKit）</option></select>
       <label class="lbl" for="c_sketch">程式名稱</label><input type="text" id="c_sketch" maxlength="60" style="width:14em">
       <button type="button" id="copy" class="primary">複製程式</button>
       <button type="button" id="dl">下載 .ino</button>
@@ -152,6 +160,8 @@
       <li data-board="uno">開發板選 <strong>Arduino Uno</strong>（ATmega328、16 MHz），上傳。接線見 <a href="../s-path/" style="color:var(--blue-soft)">S 形來回範例程式</a>。</li>
       <li data-board="esp8266" hidden>Arduino IDE 要先裝 ESP8266 開發板（安裝步驟見 <a href="../s-path-esp8266/" style="color:var(--blue-soft)">ESP8266 版範例</a>），開發板選 <strong>LOLIN(WEMOS) D1 R2 &amp; mini</strong>，上傳。</li>
       <li data-board="esp8266" hidden>用電位轉換板時，PWM1 那支腳一定要加 <strong>2.2 kΩ 下拉電阻</strong>到 GND，否則開機或燒錄時馬達會全速轉；接線圖見 <a href="../s-path-esp8266/" style="color:var(--blue-soft)">ESP8266 版範例</a>。</li>
+      <li data-board="esp32" hidden>Arduino IDE 要先裝 ESP32 開發板套件 <strong>3.x 以上版本</strong>（安裝步驟見 <a href="../s-path-esp32/" style="color:var(--blue-soft)">ESP32 版範例</a>），開發板選 <strong>ESP32 Dev Module</strong>，上傳；卡在「Connecting…」就按住 BOOT 鍵。</li>
+      <li data-board="esp32" hidden>用電位轉換板時，PWM1 那支腳一定要加 <strong>2.2 kΩ 下拉電阻</strong>到 GND，否則開機或燒錄時馬達會全速轉；接線圖見 <a href="../s-path-esp32/" style="color:var(--blue-soft)">ESP32 版範例</a>。</li>
       <li>先把車架高試跑：方向相反就到進階設定把「前進時 DIR1」改成 LOW；左右相反就把左轉、右轉角度對調。</li>
     </ol>
     <pre class="code"><code id="code"></code></pre>
@@ -159,7 +169,7 @@
 
   <footer>MechanicalAI · 自駕車 · 模型車動作程式產生器</footer>
 </main>
-<script src="builder.js?v=20261201"></script>
-<script src="app.js?v=20261201"></script>
+<script src="builder.js?v=20261201b"></script>
+<script src="app.js?v=20261201b"></script>
 </body>
 </html>
