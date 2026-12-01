@@ -1,10 +1,13 @@
-/* 模型車動作程式產生器：路徑模擬＋Arduino 程式產生（純函式，瀏覽器與 node 共用） */
+/* 模型車動作程式產生器：路徑模擬＋Arduino 程式產生（Uno／ESP8266；純函式，瀏覽器與 node 共用） */
 (function (root) {
   "use strict";
 
   var DEFAULT_CFG = {
     sketch: "my_car_path",
-    pinDir: 9, pinPwm: 10, pinServo: 6,
+    board: "uno",                 // "uno"｜"esp8266"（WEMOS D1 mini）
+    pinDir: 9, pinPwm: 10, pinServo: 6,               // Uno 腳位（數字）
+    espDir: "D6", espPwm: "D5", espServo: "D7",       // D1 mini 腳位（絲印名稱）
+    espShifter: true,             // ESP8266 經雙向電位轉換板升到 5 V
     forwardDir: "HIGH",
     speed: 160,
     center: 90, left: 60, right: 120,
@@ -47,6 +50,10 @@
       { act: "back", steer: "left", sec: 2, note: "方向盤打左回正" },
       { act: "back", steer: "center", sec: 1, note: "直線倒進去" }], returnHome: false }
   };
+
+  // D1 mini 絲印 → GPIO；開機模式腳
+  var ESP_GPIO = { D0: 16, D1: 5, D2: 4, D3: 0, D4: 2, D5: 14, D6: 12, D7: 13, D8: 15 };
+  var ESP_BOOT = { D3: "GPIO0", D4: "GPIO2", D8: "GPIO15" };
 
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
@@ -128,6 +135,8 @@
     var L = [];
     var p = function (s) { L.push(s === undefined ? "" : s); };
     var ret = !!cfg.returnHome, rounds = Math.max(1, Math.round(num(cfg.rounds, 1)));
+    var esp = cfg.board === "esp8266";
+    var useLed = esp && [cfg.espDir, cfg.espPwm, cfg.espServo].indexOf("D4") < 0;
     p("/*");
     p("  模型車自訂動作（由「模型車動作程式產生器」產生" + (stamp ? "，" + stamp : "") + "）");
     p("  ---------------------------------------------------------------");
@@ -139,19 +148,50 @@
     else p("  走完後：停止（不返回）");
     p("  重複 " + rounds + " 次" + (rounds > 1 ? "，每次之間停 " + secText(num(cfg.pauseRoundMs, 0)) : ""));
     p("");
-    p("  硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）");
-    p("    PWM 雙馬達驅動模組（只用 M1）：D" + cfg.pinDir + " → DIR1、D" + cfg.pinPwm + " → PWM1");
-    p("    MG90S 伺服機（轉向）：D" + cfg.pinServo + " → 訊號線（橘）；紅接 5V、棕接 GND，要共地");
-    p("");
-    p("  不用 Servo.h：Servo 函式庫會占用 Timer1，D9、D10 的 analogWrite 就不能用，");
-    p("  所以程式自己每 20 ms 送一次伺服脈波。");
+    if (esp) {
+      var sh = cfg.espShifter !== false;
+      p("  硬體（WEMOS D1 mini／ESP8266，燒錄時板子選 LOLIN(WEMOS) D1 R2 & mini）");
+      if (sh) {
+        p("    雙向電位轉換板（LV＝3.3 V 側、HV＝5 V 側）：3V3 接 D1 mini 3V3、5V 接 5V，GND 相連");
+        p("    PWM 雙馬達驅動模組（只用 M1，J3 邏輯電源接 5V）：");
+        p("      " + cfg.espPwm + " → 轉換板 → PWM1；" + cfg.espDir + " → 轉換板 → DIR1");
+        p("      " + cfg.espPwm + " 另接 2.2 kΩ 到 GND（下拉），開機／燒錄時 PWM1 保持 LOW，馬達不會自己轉");
+        p("    MG90S 伺服機（轉向）：" + cfg.espServo + " → 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND");
+      } else {
+        p("    PWM 雙馬達驅動模組（只用 M1）：" + cfg.espPwm + " → PWM1、" + cfg.espDir + " → DIR1");
+        p("      J3 邏輯電源接 D1 mini 的 3V3（74AC08 接 5V 時，3.3 V 不保證算 HIGH）");
+        p("    MG90S 伺服機（轉向）：" + cfg.espServo + " → 訊號線（橘）；紅接 5V、棕接 GND");
+      }
+      p("    全部共地。" + (useLed ? "板上 LED（D4，低電位亮）：跑路徑時亮，跑完熄滅。" : ""));
+      p("");
+      p("  ESP8266 的 Servo.h 不占用 analogWrite 的計時器，可以直接用，伺服脈波由背景持續送出。");
+      p("  analogWriteRange(255) 讓速度範圍和 Uno 版一樣是 0～255。用不到 Wi-Fi，開機就關掉。");
+    } else {
+      p("  硬體（ATmega328，16 MHz，燒錄時板子選 Arduino Uno）");
+      p("    PWM 雙馬達驅動模組（只用 M1）：D" + cfg.pinDir + " → DIR1、D" + cfg.pinPwm + " → PWM1");
+      p("    MG90S 伺服機（轉向）：D" + cfg.pinServo + " → 訊號線（橘）；紅接 5V、棕接 GND，要共地");
+      p("");
+      p("  不用 Servo.h：Servo 函式庫會占用 Timer1，D9、D10 的 analogWrite 就不能用，");
+      p("  所以程式自己每 20 ms 送一次伺服脈波。");
+    }
     p("  第一次跑先把車架高試：方向相反改 FORWARD_DIR；左右相反把 STEER_LEFT／STEER_RIGHT 對調。");
     p("*/");
     p("");
-    p("// ---------- 腳位 ----------");
-    p("const uint8_t PIN_DIR1  = " + cfg.pinDir + ";");
-    p("const uint8_t PIN_PWM1  = " + cfg.pinPwm + ";");
-    p("const uint8_t PIN_SERVO = " + cfg.pinServo + ";");
+    if (esp) {
+      p("#include <ESP8266WiFi.h>");
+      p("#include <Servo.h>");
+      p("");
+      p("// ---------- 腳位 ----------");
+      p("const uint8_t PIN_DIR1  = " + pad(cfg.espDir + ";", 4) + "  // GPIO" + ESP_GPIO[cfg.espDir]);
+      p("const uint8_t PIN_PWM1  = " + pad(cfg.espPwm + ";", 4) + "  // GPIO" + ESP_GPIO[cfg.espPwm]);
+      p("const uint8_t PIN_SERVO = " + pad(cfg.espServo + ";", 4) + "  // GPIO" + ESP_GPIO[cfg.espServo]);
+      if (useLed) p("const uint8_t PIN_LED   = D4;   // GPIO2，板上 LED，LOW 亮");
+    } else {
+      p("// ---------- 腳位 ----------");
+      p("const uint8_t PIN_DIR1  = " + cfg.pinDir + ";");
+      p("const uint8_t PIN_PWM1  = " + cfg.pinPwm + ";");
+      p("const uint8_t PIN_SERVO = " + cfg.pinServo + ";");
+    }
     p("");
     p("// ---------- 可調參數 ----------");
     p("const uint8_t FORWARD_DIR = " + (cfg.forwardDir === "LOW" ? "LOW" : "HIGH") + ";  // 前進時 DIR1 的電位");
@@ -196,6 +236,18 @@
     p("};");
     p("const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);");
     p("");
+    if (esp) {
+    p("// ---------- 伺服 ----------");
+    p("Servo steer;");
+    p("uint8_t currentAngle = STEER_CENTER;");
+    p("");
+    p("// 轉到指定角度並等 ms 毫秒（脈波由 Servo 函式庫持續送出）");
+    p("void holdSteer(uint8_t angle, unsigned long ms) {");
+    p("  currentAngle = angle;");
+    p("  steer.write(angle);");
+    p("  delay(ms);  // ESP8266 的 delay() 會讓出 CPU 給系統，不會觸發看門狗");
+    p("}");
+    } else {
     p("// ---------- 伺服：自己產生 50 Hz 脈波 ----------");
     p("uint8_t currentAngle = STEER_CENTER;");
     p("");
@@ -217,6 +269,7 @@
     p("    servoPulse(angle);");
     p("  } while (millis() - t0 < ms);");
     p("}");
+    }
     p("");
     p("// ---------- 馬達 ----------");
     p("void motorRun(bool forward, uint8_t speed) {");
@@ -260,12 +313,26 @@
     p("}");
     p("");
     p("void setup() {");
-    p("  pinMode(PIN_DIR1, OUTPUT);");
-    p("  pinMode(PIN_PWM1, OUTPUT);");
-    p("  pinMode(PIN_SERVO, OUTPUT);");
-    p("  motorStop();");
+    if (esp) {
+      p("  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住");
+      p("  digitalWrite(PIN_PWM1, LOW);");
+      p("  pinMode(PIN_DIR1, OUTPUT);");
+      if (useLed) { p("  pinMode(PIN_LED, OUTPUT);"); p("  digitalWrite(PIN_LED, HIGH);  // LED 熄"); }
+      p("");
+      p("  WiFi.mode(WIFI_OFF);          // 用不到 Wi-Fi，關掉");
+      p("  analogWriteRange(255);        // 速度範圍 0～255，和 Uno 版相同");
+      p("  analogWriteFreq(1000);        // PWM 頻率 1 kHz");
+      p("  motorStop();");
+      p("  steer.attach(PIN_SERVO, SERVO_MIN_US, SERVO_MAX_US);");
+    } else {
+      p("  pinMode(PIN_DIR1, OUTPUT);");
+      p("  pinMode(PIN_PWM1, OUTPUT);");
+      p("  pinMode(PIN_SERVO, OUTPUT);");
+      p("  motorStop();");
+    }
     p("");
     p("  holdSteer(STEER_CENTER, START_DELAY_MS);  // 開機：回正並等待，方便放好車子");
+    if (useLed) p("  digitalWrite(PIN_LED, LOW);   // LED 亮：開始跑");
     p("");
     p("  for (uint8_t r = 0; r < ROUNDS; r++) {");
     p("    runPath();");
@@ -278,22 +345,39 @@
     p("    }");
     p("  }");
     p("  motorStop();");
+    if (esp) {
+      p("  steer.write(STEER_CENTER);    // 方向盤回正");
+      if (useLed) p("  digitalWrite(PIN_LED, HIGH);  // LED 熄：跑完");
+    }
     p("}");
     p("");
     p("void loop() {");
-    p("  // 全部跑完：停車，方向盤保持回正");
-    p("  servoPulse(STEER_CENTER);");
+    if (esp) {
+      p("  // 全部跑完：停車，方向盤保持回正（Servo 函式庫會持續送脈波）");
+      p("  delay(100);");
+    } else {
+      p("  // 全部跑完：停車，方向盤保持回正");
+      p("  servoPulse(STEER_CENTER);");
+    }
     p("}");
     return L.join("\n") + "\n";
   }
 
   function validate(cfg, steps) {
     var w = [];
-    var pwmPins = [3, 5, 6, 9, 10, 11];
-    if (pwmPins.indexOf(Number(cfg.pinPwm)) < 0) w.push("PWM1 腳位 D" + cfg.pinPwm + " 不能輸出 PWM（Uno 可用 3、5、6、9、10、11）。");
-    var pins = [cfg.pinDir, cfg.pinPwm, cfg.pinServo].map(Number);
-    if (new Set(pins).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
-    if (pins.some(function (n) { return n < 2 || n > 19; })) w.push("腳位請用 D2～D19（D0、D1 是序列埠）。");
+    if (cfg.board === "esp8266") {
+      var ep = [cfg.espDir, cfg.espPwm, cfg.espServo];
+      if (ep.some(function (n) { return !(n in ESP_GPIO); })) w.push("D1 mini 腳位請選 D0～D8。");
+      if (new Set(ep).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
+      if (ep.indexOf("D0") >= 0) w.push("D0（GPIO16）不能 PWM、也不能接伺服，請改用 D1、D2、D5、D6、D7。");
+      ep.forEach(function (n) { if (ESP_BOOT[n]) w.push(n + "（" + ESP_BOOT[n] + "）是開機模式腳，接外部電路可能開不了機，請改用 D1、D2、D5、D6、D7。"); });
+    } else {
+      var pwmPins = [3, 5, 6, 9, 10, 11];
+      if (pwmPins.indexOf(Number(cfg.pinPwm)) < 0) w.push("PWM1 腳位 D" + cfg.pinPwm + " 不能輸出 PWM（Uno 可用 3、5、6、9、10、11）。");
+      var pins = [cfg.pinDir, cfg.pinPwm, cfg.pinServo].map(Number);
+      if (new Set(pins).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
+      if (pins.some(function (n) { return n < 2 || n > 19; })) w.push("腳位請用 D2～D19（D0、D1 是序列埠）。");
+    }
     ["center", "left", "right"].forEach(function (k) { if (cfg[k] < 0 || cfg[k] > 180) w.push("伺服角度要在 0～180。"); });
     if (!steps.length) w.push("至少要有一個步驟。");
     steps.forEach(function (s, i) { if (!(num(s.sec, 0) > 0)) w.push("第 " + (i + 1) + " 步的時間要大於 0。"); });
@@ -301,7 +385,7 @@
     return w.filter(function (v, i, a) { return a.indexOf(v) === i; });
   }
 
-  var api = { DEFAULT_CFG: DEFAULT_CFG, PRESETS: PRESETS, simulate: simulate, genCode: genCode, validate: validate,
+  var api = { DEFAULT_CFG: DEFAULT_CFG, PRESETS: PRESETS, ESP_GPIO: ESP_GPIO, simulate: simulate, genCode: genCode, validate: validate,
               describe: describe, stepAngle: stepAngle, stepSpeed: stepSpeed, stepMs: stepMs, sanitizeName: sanitizeName };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CarBuilder = api;

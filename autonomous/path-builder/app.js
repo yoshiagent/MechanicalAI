@@ -88,9 +88,16 @@
   function changed() { renderSteps(); update(); }
 
   // ---------- 設定 ----------
-  var CFG_FIELDS = ["sketch", "pinDir", "pinPwm", "pinServo", "forwardDir", "speed", "center", "left", "right", "servoMinUs", "servoMaxUs",
+  var CFG_FIELDS = ["sketch", "board", "espDir", "espPwm", "espServo", "pinDir", "pinPwm", "pinServo", "forwardDir", "speed", "center", "left", "right", "servoMinUs", "servoMaxUs",
     "settleMs", "startDelayMs", "pauseAtEndMs", "rounds", "pauseRoundMs", "simSpeedCm", "wheelAt30", "wheelbaseCm"];
+  function showBoard() {
+    var b = state.cfg.board === "esp8266" ? "esp8266" : "uno";
+    document.querySelectorAll("[data-board]").forEach(function (e) { e.hidden = e.getAttribute("data-board") !== b; });
+  }
   function bindCfg() {
+    ["c_espDir", "c_espPwm", "c_espServo"].forEach(function (id) {
+      Object.keys(B.ESP_GPIO).forEach(function (d) { $(id).appendChild(opt(d, d + "（GPIO" + B.ESP_GPIO[d] + "）")); });
+    });
     CFG_FIELDS.forEach(function (k) {
       var inp = $("c_" + k);
       if (!inp) return;
@@ -98,16 +105,23 @@
       inp.addEventListener("input", function () {
         state.cfg[k] = (inp.type === "number") ? Number(inp.value) : inp.value;
         if (k === "speed" || k === "center" || k === "left" || k === "right") renderSteps();
+        if (k === "board") showBoard();
         update();
       });
     });
     var rh = $("c_returnHome");
     rh.checked = !!state.cfg.returnHome;
     rh.addEventListener("change", function () { state.cfg.returnHome = rh.checked; update(); });
+    var sh = $("c_espShifter");
+    sh.checked = state.cfg.espShifter !== false;
+    sh.addEventListener("change", function () { state.cfg.espShifter = sh.checked; update(); });
+    showBoard();
   }
   function syncCfgInputs() {
     CFG_FIELDS.forEach(function (k) { var inp = $("c_" + k); if (inp) inp.value = state.cfg[k]; });
     $("c_returnHome").checked = !!state.cfg.returnHome;
+    $("c_espShifter").checked = state.cfg.espShifter !== false;
+    showBoard();
   }
 
   // ---------- 預覽 ----------
@@ -221,7 +235,7 @@
     });
     $("reset-cfg").addEventListener("click", function () {
       if (!confirm("把「進階設定」全部還原成預設值？")) return;
-      var rh = state.cfg.returnHome; state.cfg = Object.assign({}, B.DEFAULT_CFG, { returnHome: rh });
+      var rh = state.cfg.returnHome, bd = state.cfg.board; state.cfg = Object.assign({}, B.DEFAULT_CFG, { returnHome: rh, board: bd });
       syncCfgInputs(); changed();
     });
     $("copy").addEventListener("click", function () {
