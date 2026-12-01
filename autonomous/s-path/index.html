@@ -43,7 +43,7 @@
   <header class="hero">
     <span class="eyebrow">Arduino Example</span>
     <h1>S 形來回範例程式</h1>
-    <p class="lead">讓差速轉向車照預先排好的路徑自己跑：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 沿原路倒車返回 → <strong>停止</strong>。後輪 TT 馬達由 <a href="/myProducts/PWMmodule/" style="color:var(--blue-soft)">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向。程式用 Arduino Uno 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。想自己排其他動作，可以用 <a href="../path-builder/" style="color:var(--blue-soft)">模型車動作程式產生器</a>，排好直接產生程式。</p>
+    <p class="lead">讓差速轉向車照預先排好的路徑自己跑：直線 3 秒 → 走 S 形 → 直線 3 秒 → 停 2 秒 → 沿原路倒車返回 → <strong>停止</strong>。後輪 TT 馬達由 <a href="/myProducts/PWMmodule/" style="color:var(--blue-soft)">PWM 雙馬達驅動模組</a>（只用 M1）控制，前輪 MG90S 伺服機轉向。程式用 Arduino Uno 編譯通過，<strong>尚未在實車上驗證</strong>，第一次跑請依下方「調整參數」修正。想自己排其他動作，可以用 <a href="../path-builder/" style="color:var(--blue-soft)">模型車動作程式產生器</a>，排好直接產生程式。改用 WEMOS D1 mini 的請看 <a href="../s-path-esp8266/" style="color:var(--blue-soft)">ESP8266 版</a>。</p>
   </header>
 
   <section>
@@ -63,7 +63,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="flow">
     <h2 class="sec">動作流程</h2>
     <figure class="photo" style="margin-bottom:14px"><a href="flowchart.svg" target="_blank"><img src="flowchart.svg" width="940" height="1180" loading="lazy" alt="動作流程圖：setup 初始化、holdSteer 回正等 2 秒、runPathForward 前進五步、stopFor 停 2 秒、runPathBackward 倒序返回、motorStop 停止、loop 保持回正；右欄為 doStep 的五個步驟與底層函式"></a><figcaption>動作流程圖（點圖放大）：每個方塊下排的綠色等寬字是對應的程式函式，旁邊的紫色標籤 <code>L132</code> 是程式行號（對照下方程式碼左側的行號）；右欄是每一步 <code>doStep()</code> 的內容與底層函式。</figcaption></figure>
     <ol>
