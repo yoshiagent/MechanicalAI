@@ -108,19 +108,30 @@
           <label id="ssid-label">Wi-Fi 名稱<input type="text" id="c_ssid" maxlength="32" spellcheck="false" autocomplete="off"></label>
           <label id="pass-label">Wi-Fi 密碼<input type="text" id="c_pass" maxlength="63" spellcheck="false" autocomplete="off"></label>
           <label data-wifi="ap">頻道 1～13<input type="number" id="c_channel" min="1" max="13" step="1"></label>
-          <label data-wifi="sta">網址名稱（http://名稱.local）<input type="text" id="c_hostname" maxlength="24" spellcheck="false" autocomplete="off"></label>
+          <label id="host-label">網址名稱（http://名稱.local）<input type="text" id="c_hostname" maxlength="24" spellcheck="false" autocomplete="off"></label>
         </div>
         <p class="hint">手機要開的網址：<code id="url-note">http://192.168.4.1</code>。<span data-wifi="ap">AP 模式不需要任何網路，到哪裡都能開；教室多台車請每台改不同名稱，頻道錯開 1、6、11。</span><span data-wifi="sta">STA 模式要有 2.4 GHz 的 Wi-Fi（ESP32 不能連 5 GHz），校園網路需要網頁登入的不能用；序列埠會印出車子拿到的 IP，舊的 Android 手機不支援 .local 網址時改用 IP。</span></p>
       </section>
 
+      <section class="card2" aria-labelledby="h-ota">
+        <h2 id="h-ota">3. 無線更新（OTA，選用）</h2>
+        <div class="opts">
+          <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="c_ota"> 開啟無線更新：之後改程式不必再接 USB 線</label>
+          <label class="chk" data-ota="1" style="grid-column:1/-1"><input type="checkbox" id="c_otaIde"> 也讓 Arduino IDE 從網路連接埠直接上傳（ArduinoOTA）</label>
+          <label data-ota="1">更新密碼（8～32 字；帳號 admin）<input type="text" id="c_otaPass" maxlength="32" spellcheck="false" autocomplete="off"></label>
+          <label data-ota="1">程式版本（顯示在遙控頁）<input type="text" id="c_fwVersion" maxlength="12" spellcheck="false" autocomplete="off"></label>
+        </div>
+        <p class="hint">開啟後遙控頁右上角會多一個「更新程式」：Arduino IDE 用「草稿碼 → 匯出已編譯的二進位檔」做出 .bin，連上車子的 Wi-Fi 開 <code id="ota-url">http://192.168.4.1/update</code> 上傳即可，更新時車子自動停住。第一次還是要用 USB 燒錄；詳細步驟見 <a class="lk" href="../wifi-ota/">Wi-Fi 遙控 OTA 版</a>。</p>
+      </section>
+
       <section class="card2" aria-labelledby="h-aux">
-        <h2 id="h-aux">3. 自訂按鈕（最多 4 個，選用）</h2>
+        <h2 id="h-aux">4. 自訂按鈕（最多 4 個，選用）</h2>
         <div id="aux-rows"></div>
         <p class="hint">每個按鈕控制一支腳位 HIGH／LOW，會出現在遙控頁上方。ESP32 腳位只有 3.3 V、約 12 mA：LED 要串 220 Ω～1 kΩ 電阻；5 V 蜂鳴器、繼電器模組請經轉換板第 4 路或電晶體推動。斷線、逾時或按急停時，「按住才 ON」的按鈕會自動放開。</p>
       </section>
 
       <section class="card2" aria-labelledby="h-param">
-        <h2 id="h-param">4. 速度與轉向</h2>
+        <h2 id="h-param">5. 速度與轉向</h2>
         <div class="opts">
           <label>各檔最高速度（0～255，逗號隔開，1～5 檔）<input type="text" id="c_gears" inputmode="numeric"></label>
           <label>開機檔位<input type="number" id="c_startGear" min="1" max="5" step="1"></label>
@@ -139,7 +150,7 @@
       </section>
 
       <section class="card2" aria-labelledby="h-pins">
-        <h2 id="h-pins">5. 馬達與伺服腳位</h2>
+        <h2 id="h-pins">6. 馬達與伺服腳位</h2>
         <div class="opts">
           <label>PWM1 腳位（另接 2.2 kΩ 下拉）<select id="c_pinPwm" data-pins="1"></select></label>
           <label>DIR1 腳位<select id="c_pinDir" data-pins="1"></select></label>
@@ -173,7 +184,7 @@
   </div>
 
   <section class="card2" aria-labelledby="h-code" style="margin-top:18px">
-    <h2 id="h-code">6. 產生的程式</h2>
+    <h2 id="h-code">7. 產生的程式</h2>
     <ol class="how">
       <li>Arduino IDE：開發板管理員裝 <strong>esp32 3.2.1</strong>、程式庫管理員裝 <strong>WebSockets</strong>（Markus Sattler）。</li>
       <li>下載的 .ino 要放在<strong>同名資料夾</strong>裡（例如 <code id="folder-note">wifi_car</code> 資料夾），用 Arduino IDE 開啟，開發板選 <strong>ESP32 Dev Module</strong> 上傳；卡在「Connecting…」就按住 BOOT 鍵。</li>
@@ -184,7 +195,7 @@
 
   <footer>MechanicalAI · 自駕車 · Wi-Fi 遙控程式產生器</footer>
 </main>
-<script src="builder.js?v=20261202"></script>
-<script src="app.js?v=20261202"></script>
+<script src="builder.js?v=20261202b"></script>
+<script src="app.js?v=20261202b"></script>
 </body>
 </html>

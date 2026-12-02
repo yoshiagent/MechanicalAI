@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Wi-Fi 遙控 OTA 版（ESP32） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .key { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .codehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .codehead h2 { margin: 0; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  pre.code { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 680px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
+  a.lk { color: var(--blue-soft); }
+  .preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1220; aspect-ratio: 812 / 375; max-height: 420px; width: 100%; }
+  .preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 720px) { .preview { aspect-ratio: 3 / 4; max-height: 560px; } }
+  .flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+  @media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; }
+  .flow b { display: block; color: var(--blue-soft); margin-bottom: 4px; }
+  .shot { margin: 10px 0 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-family: var(--mono); font-size: 0.85rem; color: #cbd5e1; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>Wi-Fi 遙控 OTA 版（ESP32）</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Wi-Fi Remote + OTA</span>
+    <h1>Wi-Fi 遙控 OTA 版（ESP32）</h1>
+    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，瀏覽器無線更新（/update）尚待實測。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">兩種無線更新方法</h2>
+    <div class="flow">
+      <div><b>方法一：瀏覽器上傳 .bin（手機、任何電腦都行）</b>Arduino IDE「草稿碼 → 匯出已編譯的二進位檔」做出 <code>.ino.bin</code>，連上車子的 Wi-Fi，瀏覽器開 <code>http://192.168.4.1/update</code>，輸入帳號密碼、選檔案、按 Update。不用安裝任何東西。</div>
+      <div><b>方法二：Arduino IDE 網路連接埠（ArduinoOTA）</b>電腦連上車子的 Wi-Fi，Arduino IDE 的連接埠選單會多一個網路連接埠 <code>car01</code>，選它按上傳、輸入密碼，就和接 USB 一樣直接燒錄。適合一直改程式、反覆測試。</div>
+    </div>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>預設值</th><th>說明</th></tr>
+      <tr><td>更新網址</td><td><code>http://192.168.4.1/update</code></td><td>遙控頁右上角「更新程式」也會開這頁</td></tr>
+      <tr><td>帳號／密碼</td><td><code>admin</code>／<code>car12345</code></td><td>程式裡的 <code>OTA_USER</code>／<code>OTA_PASS</code>；Arduino IDE 網路上傳也用這組密碼。<strong>請改成自己的</strong>，以免同學幫你「更新」</td></tr>
+      <tr><td>IDE 網路連接埠</td><td><code>car01</code></td><td>程式裡的 <code>HOSTNAME</code>；教室多台車請每台不同</td></tr>
+      <tr><td>程式版本</td><td><code>1.0</code></td><td>程式裡的 <code>FW_VERSION</code>，顯示在遙控頁右上角；每次改程式順便改，更新完一看就知道有沒有成功</td></tr>
+    </table></div>
+  </section>
+
+  <section id="preview">
+    <div class="codehead"><h2 class="sec">遙控頁預覽</h2><span><a class="btn" href="remote.html" target="_blank">在新分頁開啟</a></span></div>
+    <p>燒進 ESP32 的遙控頁（示範模式，不會連到車子）。右上角多了版本 <span class="key">v1.0</span> 和 <span class="key">更新程式</span>；在車上點「更新程式」會離開遙控頁、WebSocket 斷線，車子依設計自動停車。</p>
+    <div class="preview"><iframe src="remote.html" title="Wi-Fi 遙控 OTA 版遙控頁預覽（示範模式）" loading="lazy"></iframe></div>
+  </section>
+
+  <section>
+    <h2 class="sec">準備工作與第一次燒錄</h2>
+    <ol>
+      <li><strong>開發板套件與程式庫</strong>：和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 相同（esp32 <strong>3.2.1</strong>＋Markus Sattler 的 <strong>WebSockets</strong>）。OTA 用的 <code>HTTPUpdateServer</code>、<code>ArduinoOTA</code>、<code>Update</code>、<code>ESPmDNS</code> 都是開發板套件內建的，不用另外裝。</li>
+      <li><strong>Partition Scheme 保持預設</strong>：「工具 → Partition Scheme」要是預設的 <strong>Default 4MB with spiffs（1.2MB APP／1.5MB SPIFFS）</strong>。它有兩個 1.2 MB 的程式區：新程式先寫進另一區，確認完整才切過去，寫到一半斷電也不會變磚。本頁程式約 1.07 MB（81%），放得下。選了「Huge APP」這類只有一個程式區的配置就不能 OTA。</li>
+      <li><strong>第一次用 USB 燒錄</strong>：下載 <a class="lk" href="wifi_ota_esp32.ino">wifi_ota_esp32.ino</a>，放在同名資料夾 <code>wifi_ota_esp32</code> 裡，改好 <code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>，開發板選 <strong>ESP32 Dev Module</strong> 上傳。序列埠（115200）會印出：</li>
+    </ol>
+    <div class="shot">Wi-Fi：Car-01（密碼 12345678）
+手機連上後用瀏覽器開 http://192.168.4.1
+程式版本 1.0；無線更新：瀏覽器開 /update（帳號 admin）
+Arduino IDE 網路連接埠：car01</div>
+    <p style="margin-top:10px">之後只要新程式裡<strong>也有 OTA 功能</strong>，就能一直無線更新下去。如果上傳了沒有 OTA 的程式（例如 PS4 手把版），下次就得再接 USB。</p>
+  </section>
+
+  <section id="browser">
+    <h2 class="sec">方法一：瀏覽器上傳 .bin</h2>
+    <ol>
+      <li><strong>做出 .bin</strong>：Arduino IDE 開好改完的程式（開發板一樣選 ESP32 Dev Module），點「<strong>草稿碼 → 匯出已編譯的二進位檔</strong>」（Sketch → Export Compiled Binary）。完成後在草稿碼資料夾的 <code>build/esp32.esp32.esp32/</code> 裡會有幾個檔案，要用的是 <strong><code>wifi_ota_esp32.ino.bin</code></strong>（約 1 MB）。<strong>不要選</strong> <code>.merged.bin</code>（4 MB）、<code>.bootloader.bin</code>、<code>.partitions.bin</code>。</li>
+      <li><strong>連上車子</strong>：電腦或手機連 Wi-Fi <code>Car-01</code>（密碼 <code>12345678</code>）。用手機的話，<strong>先把 .bin 存到手機裡</strong>（例如從雲端硬碟下載），因為連上車子之後就沒有網路了。</li>
+      <li>瀏覽器開 <code>http://192.168.4.1/update</code>（或遙控頁右上角「更新程式」），跳出登入框時輸入帳號 <code>admin</code>、密碼 <code>car12345</code>。</li>
+      <li>頁面上有兩個表單：上面的 <strong>Firmware</strong> 是程式（選這個），下面的 Filesystem 是檔案系統（不要用）。按 Firmware 的「選擇檔案」選 <code>.ino.bin</code>，按 <strong>Update</strong>。</li>
+      <li>上傳約 10～20 秒，畫面出現 <strong>Update Success! Rebooting…</strong>，車子自動重新開機。重新連上 Car-01、開 <code>http://192.168.4.1</code>，右上角的版本號變了就是成功。</li>
+    </ol>
+  </section>
+
+  <section id="ide">
+    <h2 class="sec">方法二：Arduino IDE 網路連接埠</h2>
+    <ol>
+      <li>電腦連 Wi-Fi <code>Car-01</code>。</li>
+      <li>Arduino IDE 點連接埠選單（或「工具 → 連接埠」），等幾秒會出現網路連接埠 <strong><code>car01 at 192.168.4.1</code></strong>，選它。</li>
+      <li>按「上傳」，IDE 會問密碼，輸入 <code>car12345</code>（<code>OTA_PASS</code>）。進度跑完車子自動重新開機。</li>
+      <li><strong>第一次會跳 Windows 防火牆</strong>詢問是否允許 <code>espota</code>／Python 連線，請勾「私人網路」並按允許；上傳時 ESP32 要反過來連回電腦，被擋住就會一直卡在等待。</li>
+    </ol>
+    <p class="warnbox">⚠ 網路上傳時序列埠監控視窗收不到東西（沒接 USB）。要看除錯訊息，可以暫時接 USB 看序列埠，或把訊息顯示在遙控頁上。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">安全設計</h2>
+    <ul>
+      <li><strong>更新時自動停車</strong>：一收到第一段新程式，馬達停、方向盤回正、按住型自訂按鈕放開，正在遙控的手機會被斷線；更新中不接受新的遙控連線。</li>
+      <li><strong>密碼保護</strong>：瀏覽器 <code>/update</code> 要帳號密碼（HTTP Basic 認證），Arduino IDE 網路上傳也要密碼；只知道 Wi-Fi 密碼的人不能換掉你的程式。</li>
+      <li><strong>失敗不會變磚</strong>：新程式寫在另一個程式區，寫完檢查無誤才切換；上傳中斷、檔案不對時舊程式照常執行，<code>OTA_STALL_MS</code>（15 秒）沒有進度就恢復遙控。</li>
+      <li>遙控的安全設計（斷訊停車、連線先鎖住、只讓一支手機控制、換向緩衝）和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 相同。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">更新失敗時</h2>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>可能原因與處理</th></tr>
+      <tr><td>開 <code>/update</code> 一直要求登入</td><td>帳號密碼不對；帳號是 <code>admin</code>（<code>OTA_USER</code>），密碼是 <code>OTA_PASS</code>，不是 Wi-Fi 密碼</td></tr>
+      <tr><td>上傳後顯示 Update error</td><td>選錯檔案（例如選了 <code>.merged.bin</code>）、檔案太大，或 Partition Scheme 不是預設 → 重新匯出、選 <code>.ino.bin</code>；車子會繼續跑舊程式</td></tr>
+      <tr><td>IDE 沒有出現網路連接埠</td><td>電腦沒連上 Car-01；或 mDNS 被擋 → 重開 Arduino IDE 再看；還是不行就用方法一</td></tr>
+      <tr><td>IDE 上傳卡在等待後失敗</td><td>Windows 防火牆擋住 → 允許 espota／Python 的私人網路連線</td></tr>
+      <tr><td>更新成功但版本沒變</td><td>忘了改 <code>FW_VERSION</code>；或瀏覽器還開著舊的遙控頁 → 重新整理</td></tr>
+      <tr><td>更新後再也連不上</td><td>新程式的 Wi-Fi 設定不同（名稱、密碼改了），或新程式沒有 OTA／有錯當機 → 接 USB 看序列埠，用 USB 重新燒錄</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">OTA 相關參數（程式開頭）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>參數</th><th>預設</th><th>什麼時候改</th></tr>
+      <tr><td><code>FW_VERSION</code></td><td>"1.0"</td><td>每次改程式都改一下（1.1、1.2…），更新後在遙控頁確認</td></tr>
+      <tr><td><code>OTA_USER</code>／<code>OTA_PASS</code></td><td>admin／car12345</td><td>瀏覽器更新的帳號密碼；<code>OTA_PASS</code> 也是 IDE 網路上傳的密碼。<strong>建議改掉</strong></td></tr>
+      <tr><td><code>HOSTNAME</code></td><td>"car01"</td><td>IDE 網路連接埠名稱；教室多台車每台不同（英文小寫、數字、-）</td></tr>
+      <tr><td><code>OTA_STALL_MS</code></td><td>15000</td><td>更新中多久沒進度就當作中斷、恢復遙控（ms）</td></tr>
+      <tr><td>其他</td><td colspan="2">Wi-Fi 名稱、速度、轉向、腳位等，見 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 的「調整參數」</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">程式說明（OTA 的部分）</h2>
+    <ul>
+      <li><strong>瀏覽器更新頁</strong>：<code>httpUpdater.setup(&amp;server, "/update", OTA_USER, OTA_PASS)</code> 把 <code>/update</code> 掛到原本送遙控頁的 <code>WebServer</code> 上，收到檔案就交給 <code>Update</code> 寫進另一個程式區，成功後自動 <code>ESP.restart()</code>。</li>
+      <li><strong>IDE 網路上傳</strong>：<code>ArduinoOTA.begin()</code> 用 mDNS 廣播 <code>car01</code>，Arduino IDE 就能在連接埠選單看到它；<code>loop()</code> 裡要一直呼叫 <code>ArduinoOTA.handle()</code>。</li>
+      <li><strong>偵測「開始更新」</strong>：<code>Update.onProgress(otaProgress)</code> 讓兩種方法每寫入一段都呼叫 <code>otaProgress()</code>，第一次呼叫時執行 <code>otaBegin()</code>：停車、鎖住、斷開遙控手機，並設 <code>updating = true</code>，<code>loop()</code> 看到它就不再動馬達。</li>
+      <li><strong>中斷恢復</strong>：<code>otaProgress()</code> 每次記下時間；超過 <code>OTA_STALL_MS</code> 沒有進度，<code>loop()</code> 就把 <code>updating</code> 改回 false，恢復遙控（車子仍是鎖住、停止狀態，要重新連線）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_ota_esp32.ino" download>下載 .ino（26.6 KB）</a></span></div>
+    <pre class="code"><code id="ino-src"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：Wi-Fi 網頁遙控－雙搖桿</span>
+<span class="l">  由「Wi-Fi 遙控程式產生器」產生：</span>
+<span class="l">  https://yoshiagent.github.io/MechanicalAI/autonomous/wifi-builder/</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  ESP32 自己開一個 Wi-Fi 基地台，手機（或電腦）連上後用瀏覽器開</span>
+<span class="l">  http://192.168.4.1 就出現遙控頁，不必上網、不必裝 App。</span>
+<span class="l"></span>
+<span class="l">  無線更新（OTA）：第一次用 USB 燒錄，之後改程式不必再接線</span>
+<span class="l">    1. Arduino IDE「草稿碼 → 匯出已編譯的二進位檔」，在草稿碼資料夾的 build 裡找到 .ino.bin。</span>
+<span class="l">    2. 手機或電腦連上車子的 Wi-Fi，瀏覽器開 http://192.168.4.1/update（遙控頁右上角「更新程式」），</span>
+<span class="l">       帳號 OTA_USER、密碼 OTA_PASS，選 .bin 按 Update，寫完會自動重新開機。</span>
+<span class="l">    3. 或在 Arduino IDE 的連接埠選網路連接埠「car01」直接上傳（密碼 OTA_PASS）。</span>
+<span class="l">    更新時車子自動停住；更新失敗或中斷，OTA_STALL_MS 後恢復遙控，原本的程式不受影響。</span>
+<span class="l"></span>
+<span class="l">  遙控頁</span>
+<span class="l">    左邊直條    ：油門：往上推前進、往下拉倒車，推越多越快；放開回中間＝停</span>
+<span class="l">    右邊橫條    ：轉向：推越多彎越大，放開回正</span>
+<span class="l">    1～3        ：換速度檔（最高速 120／180／255）</span>
+<span class="l">    急停        ：馬上停車、方向盤回正；油門放回中間後才會再動</span>
+<span class="l">    電腦鍵盤    ：W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停、數字鍵 換檔</span>
+<span class="l">    更新程式    ：右上角連結開 http://192.168.4.1/update，上傳 .bin 就能無線更新（帳號 admin）；Arduino IDE 也能選網路連接埠 car01 直接上傳；更新時車子自動停住</span>
+<span class="l"></span>
+<span class="l">  安全設計</span>
+<span class="l">    1. 手機每 0.1 秒送一次指令；超過 SIGNAL_TIMEOUT_MS 沒收到（手機關螢幕、</span>
+<span class="l">       切到別的 App、走太遠斷線）→ 馬達停、方向盤回正。</span>
+<span class="l">    2. 剛連線或按急停之後先「鎖住」，油門放回中間才解鎖，避免一連上就暴衝。</span>
+<span class="l">    3. 同一時間只讓一支手機控制；第二支會看到「另一支手機正在控制」。</span>
+<span class="l">    4. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。</span>
+<span class="l"></span>
+<span class="l">  硬體（和「S 形來回範例程式（ESP32 版）」相同，腳位見下方「腳位」）</span>
+<span class="l">    ESP32 DevKit（ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）</span>
+<span class="l">    雙向電位轉換板（LV＝3.3 V 側、HV＝5 V 側）：ESP32 3V3 → 3V3；5V → 5V；GND 相連</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
+<span class="l">      D25（GPIO25）→ 轉換板 → PWM1  速度：0～255</span>
+<span class="l">      D26（GPIO26）→ 轉換板 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D27（GPIO27）→ 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND</span>
+<span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l"></span>
+<span class="l">  需要</span>
+<span class="l">    1. ESP32 開發板套件 3.x（本程式用 3.2.1 測試）。</span>
+<span class="l">    2. 程式庫「WebSockets」（Markus Sattler，程式庫管理員搜尋 WebSockets）。</span>
+<span class="l">    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）。</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;WiFi.h&gt;</span>
+<span class="l">#include &lt;ESPmDNS.h&gt;</span>
+<span class="l">#include &lt;WebServer.h&gt;</span>
+<span class="l">#include &lt;WebSocketsServer.h&gt;</span>
+<span class="l">#include &lt;HTTPUpdateServer.h&gt;   // 瀏覽器 /update 上傳 .bin</span>
+<span class="l">#include &lt;Update.h&gt;</span>
+<span class="l">#include &lt;ArduinoOTA.h&gt;         // Arduino IDE 網路連接埠上傳</span>
+<span class="l"></span>
+<span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
+<span class="l">#error "請到開發板管理員把 esp32 套件更新到 3.x（建議 3.2.1）"</span>
+<span class="l">#endif</span>
+<span class="l"></span>
+<span class="l">// ---------- Wi-Fi ----------</span>
+<span class="l">const char *AP_SSID = "Car-01";  // 這台車的 Wi-Fi 名稱（每台車不同）</span>
+<span class="l">const char *AP_PASS = "12345678";  // Wi-Fi 密碼（至少 8 個字）</span>
+<span class="l">const int   AP_CHANNEL = 6;  // Wi-Fi 頻道 1～13（車多時錯開 1、6、11）</span>
+<span class="l">const char *HOSTNAME = "car01";  // Arduino IDE 網路連接埠的名稱（每台車不同）</span>
+<span class="l">const char *CAR_NAME = "Car-01";  // 遙控頁上顯示的車名</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新（OTA） ----------</span>
+<span class="l">const char *FW_VERSION = "1.0";  // 程式版本：改程式時順便改，更新後遙控頁會顯示新版本</span>
+<span class="l">const char *OTA_USER   = "admin";  // 瀏覽器 /update 的帳號</span>
+<span class="l">const char *OTA_PASS   = "car12345";  // 瀏覽器 /update 的密碼；Arduino IDE 網路上傳也用這組</span>
+<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中超過這麼久沒有進度，就當作中斷、恢復遙控</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_PWM1  = 25;   // D25，經轉換板到驅動模組 PWM1；另接 2.2 kΩ 下拉</span>
+<span class="l">const uint8_t PIN_DIR1  = 26;   // D26，經轉換板到驅動模組 DIR1</span>
+<span class="l">const uint8_t PIN_SERVO = 27;   // D27，經轉換板到伺服訊號線</span>
+<span class="l"></span>
+<span class="l">// ---------- LEDC 硬體 PWM ----------</span>
+<span class="l">const uint8_t  CH_MOTOR    = 0;     // 馬達用 LEDC 通道</span>
+<span class="l">const uint32_t MOTOR_FREQ  = 1000;  // 馬達 PWM 頻率 1 kHz</span>
+<span class="l">const uint8_t  MOTOR_BITS  = 8;     // 8 位元：0～255</span>
+<span class="l">const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）</span>
+<span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
+<span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：轉向推到最左</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：轉向推到最右</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const int     DEADZONE  = 8;    // 油門、轉向中間的死區（-100～100 中的 ±8 當作沒推）</span>
+<span class="l">const uint8_t MIN_SPEED = 70;   // 油門剛推出死區時的速度（太小馬達轉不動）</span>
+<span class="l">const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
+<span class="l">const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l">const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）</span>
+<span class="l"></span>
+<span class="l">const unsigned long SIGNAL_TIMEOUT_MS = 500;  // 超過這麼久沒收到手機指令就停車</span>
+<span class="l">const unsigned long RELEASE_MS        = 3000; // 控制中的手機超過這麼久沒聲音，就讓出控制權</span>
+<span class="l">const unsigned long REVERSE_PAUSE_MS  = 100;  // 前進、倒車切換時先停的時間</span>
+<span class="l">const unsigned long LOOP_MS           = 10;    // 每 10 ms 更新一次馬達與伺服</span>
+<span class="l"></span>
+<span class="l">// ---------- 遙控頁（存在 ESP32 裡，手機開 http://192.168.4.1 就會載入） ----------</span>
+<span class="l">const char PAGE[] PROGMEM = R"rawliteral(&lt;!DOCTYPE html&gt;</span>
+<span class="l">&lt;html lang="zh-Hant"&gt;</span>
+<span class="l">&lt;head&gt;</span>
+<span class="l">&lt;meta charset="UTF-8"&gt;</span>
+<span class="l">&lt;meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"&gt;</span>
+<span class="l">&lt;title&gt;Car-01 遙控&lt;/title&gt;</span>
+<span class="l">&lt;style&gt;</span>
+<span class="l">  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --red:#ef4444; --amber:#f59e0b; }</span>
+<span class="l">  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }</span>
+<span class="l">  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; overscroll-behavior:none; }</span>
+<span class="l">  body { display:flex; flex-direction:column; padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); gap:10px; user-select:none; -webkit-user-select:none; touch-action:none; }</span>
+<span class="l">  header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:15px; }</span>
+<span class="l">  header b.name { font-size:17px; }</span>
+<span class="l">  .pill { padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; }</span>
+<span class="l">  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }</span>
+<span class="l">  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }</span>
+<span class="l">  .spacer { flex:1; }</span>
+<span class="l">  a.pill { color:var(--fg); text-decoration:none; }</span>
+<span class="l">  #banner { min-height:22px; font-size:14px; color:var(--amber); text-align:center; }</span>
+<span class="l">  main { flex:1; display:grid; gap:12px; min-height:0; }</span>
+<span class="l">  .pad { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; touch-action:none; overflow:hidden; }</span>
+<span class="l">  .pad .track { position:absolute; background:#0b1624; border:1px solid var(--line); border-radius:999px; }</span>
+<span class="l">  .pad .mark { position:absolute; background:var(--line); }</span>
+<span class="l">  .pad .knob { position:absolute; left:50%; top:50%; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); box-shadow:0 4px 14px rgba(0,0,0,.5); }</span>
+<span class="l">  .pad.active { border-color:var(--accent); }</span>
+<span class="l">  .pad .lbl { position:absolute; left:12px; top:10px; color:var(--muted); font-size:14px; }</span>
+<span class="l">  .pad .val { position:absolute; right:12px; top:10px; font-variant-numeric:tabular-nums; font-size:14px; }</span>
+<span class="l">  .pad .hint { position:absolute; left:0; right:0; bottom:8px; text-align:center; color:#64748b; font-size:12px; }</span>
+<span class="l">  main { grid-template-columns:1fr minmax(120px, 170px) 1fr; }</span>
+<span class="l">  .pad.v .track { left:50%; top:8%; bottom:8%; width:56px; transform:translateX(-50%); }</span>
+<span class="l">  .pad.h .track { top:50%; left:8%; right:8%; height:56px; transform:translateY(-50%); }</span>
+<span class="l">  .pad.v .mark { left:50%; top:50%; width:80px; height:2px; transform:translate(-50%,-50%); }</span>
+<span class="l">  .pad.h .mark { left:50%; top:50%; width:2px; height:80px; transform:translate(-50%,-50%); }</span>
+<span class="l">  .mid { display:flex; flex-direction:column; gap:10px; justify-content:center; }</span>
+<span class="l">  .gears { display:grid; grid-template-columns:repeat(auto-fit, minmax(44px, 1fr)); gap:8px; }</span>
+<span class="l">  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 0; font-size:18px; font-weight:700; touch-action:manipulation; }</span>
+<span class="l">  button.on { background:var(--accent); border-color:var(--accent); }</span>
+<span class="l">  #stop { background:var(--red); border-color:var(--red); font-size:22px; padding:22px 0; border-radius:16px; }</span>
+<span class="l">  #stop:active { filter:brightness(.85); }</span>
+<span class="l">  .gearlbl { text-align:center; color:var(--muted); font-size:13px; }</span>
+<span class="l">  footer { color:#64748b; font-size:12px; text-align:center; }</span>
+<span class="l">  .rotate { display:none; text-align:center; color:var(--muted); font-size:13px; }</span>
+<span class="l">  @media (orientation:portrait) {</span>
+<span class="l">    .rotate { display:block; }</span>
+<span class="l">    footer { display:none; }</span>
+<span class="l">    main { grid-template-columns:1fr 1fr; grid-template-rows:1fr auto; }</span>
+<span class="l">    .mid { grid-column:1 / -1; grid-row:2; flex-direction:row; align-items:stretch; }</span>
+<span class="l">    .mid .gearwrap { flex:1; }</span>
+<span class="l">    #stop { flex:1; padding:14px 0; }</span>
+<span class="l">  }</span>
+<span class="l">&lt;/style&gt;</span>
+<span class="l">&lt;/head&gt;</span>
+<span class="l">&lt;body&gt;</span>
+<span class="l">&lt;header&gt;</span>
+<span class="l">  &lt;b class="name" id="name"&gt;Car-01&lt;/b&gt;</span>
+<span class="l">  &lt;span class="pill" id="conn"&gt;連線中…&lt;/span&gt;</span>
+<span class="l">  &lt;span class="spacer"&gt;&lt;/span&gt;</span>
+<span class="l">  &lt;span class="pill" id="gearinfo"&gt;&lt;/span&gt;</span>
+<span class="l">  &lt;span class="pill" id="ver"&gt;v1.0&lt;/span&gt;</span>
+<span class="l">  &lt;a class="pill" id="upd" href="/update"&gt;更新程式&lt;/a&gt;</span>
+<span class="l">&lt;/header&gt;</span>
+<span class="l">&lt;div id="banner"&gt;&lt;/div&gt;</span>
+<span class="l">&lt;div class="rotate"&gt;把手機橫放比較好操作&lt;/div&gt;</span>
+<span class="l">&lt;main&gt;</span>
+<span class="l">  &lt;div class="pad v" id="thr"&gt;&lt;div class="track"&gt;&lt;/div&gt;&lt;div class="mark"&gt;&lt;/div&gt;&lt;div class="knob"&gt;&lt;/div&gt;&lt;span class="lbl"&gt;油門&lt;/span&gt;&lt;span class="val" id="tv"&gt;0&lt;/span&gt;&lt;span class="hint"&gt;上推前進．下拉倒車&lt;/span&gt;&lt;/div&gt;</span>
+<span class="l">  &lt;div class="mid"&gt;</span>
+<span class="l">    &lt;div class="gearwrap"&gt;&lt;div class="gearlbl"&gt;速度檔&lt;/div&gt;&lt;div class="gears" id="gears"&gt;&lt;/div&gt;&lt;/div&gt;</span>
+<span class="l">    &lt;button id="stop" type="button"&gt;急停&lt;/button&gt;</span>
+<span class="l">  &lt;/div&gt;</span>
+<span class="l">  &lt;div class="pad h" id="str"&gt;&lt;div class="track"&gt;&lt;/div&gt;&lt;div class="mark"&gt;&lt;/div&gt;&lt;div class="knob"&gt;&lt;/div&gt;&lt;span class="lbl"&gt;轉向&lt;/span&gt;&lt;span class="val" id="sv"&gt;0&lt;/span&gt;&lt;span class="hint"&gt;左右推．放開回正&lt;/span&gt;&lt;/div&gt;</span>
+<span class="l">&lt;/main&gt;</span>
+<span class="l">&lt;footer&gt;電腦鍵盤：W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停、數字鍵 換檔&lt;/footer&gt;</span>
+<span class="l">&lt;script&gt;</span>
+<span class="l">(function () {</span>
+<span class="l">  "use strict";</span>
+<span class="l">  var DEMO = location.protocol !== "http:";        // 不是從車子開的（例如網站上的預覽）→ 示範模式</span>
+<span class="l">  var $ = function (id) { return document.getElementById(id); };</span>
+<span class="l">  var touch = { t: null, s: null }, key = { t: 0, s: 0 }, thr = 0, str = 0;</span>
+<span class="l">  var ws = null, live = false, gear = 1, gearCount = 3, gearMax = [120, 180, 255], locked = true;</span>
+<span class="l"></span>
+<span class="l">  function setConn(text, cls) { var e = $("conn"); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }</span>
+<span class="l">  function banner(t) { $("banner").textContent = t || ""; }</span>
+<span class="l">  function showGear() {</span>
+<span class="l">    var g = $("gears");</span>
+<span class="l">    if (g &amp;&amp; g.children.length !== gearCount) {</span>
+<span class="l">      g.innerHTML = "";</span>
+<span class="l">      for (var i = 1; i &lt;= gearCount; i++) {</span>
+<span class="l">        var b = document.createElement("button");</span>
+<span class="l">        b.type = "button"; b.textContent = i; b.dataset.g = i;</span>
+<span class="l">        b.addEventListener("click", function () { setGear(+this.dataset.g); });</span>
+<span class="l">        g.appendChild(b);</span>
+<span class="l">      }</span>
+<span class="l">    }</span>
+<span class="l">    if (g) for (var k = 0; k &lt; g.children.length; k++) g.children[k].classList.toggle("on", k + 1 === gear);</span>
+<span class="l">    $("gearinfo").textContent = (gearCount &gt; 1 ? gear + " 檔（最高 " : "最高速 ") + (gearMax[gear - 1] || "") + (gearCount &gt; 1 ? "）" : "");</span>
+<span class="l">  }</span>
+<span class="l">  function setGear(g) { send("G," + g); if (DEMO) { gear = g; showGear(); } }</span>
+<span class="l">  function showLock() { if (live || DEMO) banner(locked ? "鎖住中：油門放回中間就解鎖" : ""); }</span>
+<span class="l">  function send(msg) { if (ws &amp;&amp; ws.readyState === 1) ws.send(msg); }</span>
+<span class="l"></span>
+<span class="l">  function connect() {</span>
+<span class="l">    if (DEMO) { setConn("示範模式（沒有連到車子）", "bad"); banner("這是預覽：手機連上車子的 Wi-Fi 後開 http://192.168.4.1 才能開車"); return; }</span>
+<span class="l">    setConn("連線中…");</span>
+<span class="l">    ws = new WebSocket("ws://" + location.hostname + ":81/");</span>
+<span class="l">    ws.onopen = function () { live = true; setConn("已連線", "ok"); };</span>
+<span class="l">    ws.onclose = function () { live = false; setConn("沒有連線，重新連線中…", "bad"); banner("沒有連線：車子已自動停車"); setTimeout(connect, 1000); };</span>
+<span class="l">    ws.onerror = function () { try { ws.close(); } catch (e) {} };</span>
+<span class="l">    ws.onmessage = function (ev) {</span>
+<span class="l">      var p = String(ev.data).split(",");</span>
+<span class="l">      if (p[0] === "S") {                          // S,檔位,鎖住,檔數,各檔最高速…</span>
+<span class="l">        gear = +p[1]; locked = p[2] === "1"; gearCount = +p[3]; gearMax = p.slice(4).map(Number);</span>
+<span class="l">        showGear(); showLock();</span>
+<span class="l">      } else if (p[0] === "V") {                   // V,程式版本</span>
+<span class="l">        $("ver").textContent = "v" + p[1];</span>
+<span class="l">      } else if (p[0] === "N") {</span>
+<span class="l">        $("name").textContent = p.slice(1).join(","); document.title = $("name").textContent + " 遙控";</span>
+<span class="l">      } else if (p[0] === "B") {</span>
+<span class="l">        live = false; ws.onclose = null; setConn("無法控制", "bad");</span>
+<span class="l">        banner("另一支手機正在控制這台車；等它離開後重新整理本頁");</span>
+<span class="l">      }</span>
+<span class="l">    };</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // ---------- 觸控（每根手指各自追蹤，同時支援觸控與滑鼠） ----------</span>
+<span class="l">  function track(el, fn) {</span>
+<span class="l">    var id = null;</span>
+<span class="l">    el.addEventListener("pointerdown", function (e) { if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (err) {} el.classList.add("active"); fn(e); e.preventDefault(); });</span>
+<span class="l">    el.addEventListener("pointermove", function (e) { if (e.pointerId === id) fn(e); });</span>
+<span class="l">    function end(e) { if (e.pointerId !== id) return; id = null; el.classList.remove("active"); fn(null); }</span>
+<span class="l">    el.addEventListener("pointerup", end);</span>
+<span class="l">    el.addEventListener("pointercancel", end);</span>
+<span class="l">    el.addEventListener("lostpointercapture", end);</span>
+<span class="l">  }</span>
+<span class="l">  // 手指位置 → -100～100（vertical：往上為正；否則往右為正）</span>
+<span class="l">  function travel(el, vertical) { var r = el.getBoundingClientRect(); return (vertical ? r.height : r.width) * 0.42 - 37; }</span>
+<span class="l">  function axis(el, e, vertical) {</span>
+<span class="l">    var r = el.getBoundingClientRect();</span>
+<span class="l">    var v = vertical ? (r.top + r.height / 2 - e.clientY) / travel(el, true) : (e.clientX - (r.left + r.width / 2)) / travel(el, false);</span>
+<span class="l">    return Math.round(Math.max(-1, Math.min(1, v)) * 100);</span>
+<span class="l">  }</span>
+<span class="l">  var thrEl = $("thr"), strEl = $("str");</span>
+<span class="l">  track(thrEl, function (e) { touch.t = e ? axis(thrEl, e, true) : null; recompute(); });</span>
+<span class="l">  track(strEl, function (e) { touch.s = e ? axis(strEl, e, false) : null; recompute(); });</span>
+<span class="l">  function draw() {</span>
+<span class="l">    thrEl.querySelector(".knob").style.transform = "translateY(" + (-thr / 100 * travel(thrEl, true)) + "px)";</span>
+<span class="l">    strEl.querySelector(".knob").style.transform = "translateX(" + (str / 100 * travel(strEl, false)) + "px)";</span>
+<span class="l">    $("tv").textContent = thr; $("sv").textContent = str;</span>
+<span class="l">  }</span>
+<span class="l">  function recompute() {</span>
+<span class="l">    thr = touch.t !== null ? touch.t : key.t;</span>
+<span class="l">    str = touch.s !== null ? touch.s : key.s;</span>
+<span class="l">    draw();</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  $("stop").addEventListener("click", function () { send("X"); if (DEMO) { locked = true; showLock(); } });</span>
+<span class="l">  $("upd").addEventListener("click", function (e) {    // 離開遙控頁＝WebSocket 斷線，車子會自動停</span>
+<span class="l">    if (DEMO) { e.preventDefault(); banner("示範模式：在車上會開啟無線更新頁 /update"); }</span>
+<span class="l">  });</span>
+<span class="l"></span>
+<span class="l">  // ---------- 電腦鍵盤 ----------</span>
+<span class="l">  var keys = {};</span>
+<span class="l">  var MAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };</span>
+<span class="l">  function keyUpdate() {</span>
+<span class="l">    key.t = (keys.up ? 100 : 0) - (keys.down ? 100 : 0);</span>
+<span class="l">    key.s = (keys.right ? 100 : 0) - (keys.left ? 100 : 0);</span>
+<span class="l">    recompute();</span>
+<span class="l">  }</span>
+<span class="l">  addEventListener("keydown", function (e) {</span>
+<span class="l">    if (MAP[e.code]) { keys[MAP[e.code]] = true; keyUpdate(); e.preventDefault(); }</span>
+<span class="l">    else if (e.code === "Space") { $("stop").click(); e.preventDefault(); }</span>
+<span class="l">    else if (/^Digit[1-9]$/.test(e.code) &amp;&amp; +e.code.slice(5) &lt;= gearCount) setGear(+e.code.slice(5));</span>
+<span class="l">  });</span>
+<span class="l">  addEventListener("keyup", function (e) { if (MAP[e.code]) { keys[MAP[e.code]] = false; keyUpdate(); } });</span>
+<span class="l">  addEventListener("blur", function () { keys = {}; keyUpdate(); });</span>
+<span class="l"></span>
+<span class="l">  // ---------- 每 0.1 秒送一次指令（也是心跳：停送一段時間車子就停） ----------</span>
+<span class="l">  setInterval(function () {</span>
+<span class="l">    if (document.hidden) return;</span>
+<span class="l">    send("D," + thr + "," + str);</span>
+<span class="l">    if (DEMO &amp;&amp; locked &amp;&amp; Math.abs(thr) &lt;= 8) { locked = false; showLock(); }</span>
+<span class="l">  }, 100);</span>
+<span class="l"></span>
+<span class="l">  addEventListener("resize", draw);</span>
+<span class="l">  showGear();</span>
+<span class="l">  connect();</span>
+<span class="l">})();</span>
+<span class="l">&lt;/script&gt;</span>
+<span class="l">&lt;/body&gt;</span>
+<span class="l">&lt;/html&gt;</span>
+<span class="l">)rawliteral";</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服器 ----------</span>
+<span class="l">WebServer        server(80);   // 送遙控頁</span>
+<span class="l">WebSocketsServer ws(81);       // 收遙控指令</span>
+<span class="l">HTTPUpdateServer httpUpdater;  // 無線更新頁 /update</span>
+<span class="l"></span>
+<span class="l">// ---------- 狀態 ----------</span>
+<span class="l">int     owner       = -1;   // 正在控制的手機（WebSocket 編號），-1＝沒有</span>
+<span class="l">int     cmdThrottle = 0;    // 油門 -100～100，正＝前進</span>
+<span class="l">int     cmdSteer    = 0;    // 轉向 -100～100，正＝往右</span>
+<span class="l">unsigned long lastCmdMs = 0;   // 最後一次收到指令的時間</span>
+<span class="l"></span>
+<span class="l">uint8_t gear     = START_GEAR;</span>
+<span class="l">bool    locked   = true;   // true＝鎖住：油門放回中間才解鎖</span>
+<span class="l">bool    failSafe = true;   // true＝目前因斷線／逾時而停車</span>
+<span class="l">int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止</span>
+<span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
+<span class="l">bool    updating = false;  // true＝正在無線更新（馬達保持停止）</span>
+<span class="l">unsigned long otaLastMs = 0;  // 最後一次有更新進度的時間</span>
+<span class="l">size_t  otaShownKB = 0;       // 序列埠已經印到幾 KB</span>
+<span class="l">unsigned long lastLoopMs = 0;</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服 ----------</span>
+<span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
+<span class="l">void servoWrite(int angle) {</span>
+<span class="l">  if (angle == curAngle) return;</span>
+<span class="l">  curAngle = angle;</span>
+<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
+<span class="l">  ledcWrite(PIN_SERVO, duty);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorStop() {</span>
+<span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  curDir = 0;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// dir：1 前進、-1 倒車；speed：0～255</span>
+<span class="l">void motorRun(int8_t dir, uint8_t speed) {</span>
+<span class="l">  if (curDir != 0 &amp;&amp; dir != curDir) {  // 換方向：先停一下</span>
+<span class="l">    motorStop();</span>
+<span class="l">    delay(REVERSE_PAUSE_MS);</span>
+<span class="l">  }</span>
+<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  ledcWrite(PIN_PWM1, speed);</span>
+<span class="l">  curDir = dir;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車＋方向盤回正</span>
+<span class="l">void stopAll() {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  servoWrite(STEER_CENTER);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 換算 ----------</span>
+<span class="l">// 轉向 -100～100 → 伺服角度</span>
+<span class="l">int steerToAngle(int s) {</span>
+<span class="l">  if (s &gt; DEADZONE)  return map(s, DEADZONE, 100, STEER_CENTER, STEER_RIGHT);</span>
+<span class="l">  if (s &lt; -DEADZONE) return map(s, -DEADZONE, -100, STEER_CENTER, STEER_LEFT);</span>
+<span class="l">  return STEER_CENTER;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 油門量（DEADZONE～100）→ 速度（MIN_SPEED～目前檔位最高速）</span>
+<span class="l">uint8_t throttleToSpeed(int t) {</span>
+<span class="l">  long s = map(t, DEADZONE, 100, MIN_SPEED, GEAR_MAX[gear]);</span>
+<span class="l">  return (uint8_t)constrain(s, 0, 255);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 把檔位、鎖住狀態告訴手機：S,檔位,鎖住,檔數,各檔最高速… ----------</span>
+<span class="l">void sendStatus() {</span>
+<span class="l">  if (owner &lt; 0) return;</span>
+<span class="l">  String s = "S," + String(gear + 1) + "," + (locked ? "1" : "0") + "," + String(GEAR_COUNT);</span>
+<span class="l">  for (uint8_t i = 0; i &lt; GEAR_COUNT; i++) s += "," + String(GEAR_MAX[i]);</span>
+<span class="l">  ws.sendTXT(owner, s);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新 ----------</span>
+<span class="l">// 更新開始：停車、鎖住、斷開遙控的手機（第一次收到更新進度時執行）</span>
+<span class="l">void otaBegin() {</span>
+<span class="l">  updating = true;</span>
+<span class="l">  otaShownKB = 0;</span>
+<span class="l">  stopAll();</span>
+<span class="l">  locked = true;</span>
+<span class="l">  if (owner &gt;= 0) {</span>
+<span class="l">    int n = owner;</span>
+<span class="l">    owner = -1;</span>
+<span class="l">    ws.disconnect(n);</span>
+<span class="l">  }</span>
+<span class="l">  Serial.println("開始無線更新：停車");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）</span>
+<span class="l">void otaProgress(size_t done, size_t total) {</span>
+<span class="l">  if (!updating) otaBegin();</span>
+<span class="l">  otaLastMs = millis();</span>
+<span class="l">  if (done / 1024 &gt;= otaShownKB + 100) {     // 每 100 KB 印一次</span>
+<span class="l">    otaShownKB = done / 1024;</span>
+<span class="l">    Serial.printf("更新中：已寫入 %u KB\n", (unsigned)otaShownKB);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- WebSocket 事件（在 ws.loop() 裡執行，也就是在 loop() 裡） ----------</span>
+<span class="l">void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {</span>
+<span class="l">  switch (type) {</span>
+<span class="l">    case WStype_CONNECTED:</span>
+<span class="l">      if (updating) {                  // 更新中不接受遙控</span>
+<span class="l">        ws.disconnect(num);</span>
+<span class="l">        break;</span>
+<span class="l">      }</span>
+<span class="l">      if (owner &lt; 0) {                 // 沒人在控制 → 這支手機接手</span>
+<span class="l">        owner = num;</span>
+<span class="l">        locked = true;</span>
+<span class="l">        cmdThrottle = cmdSteer = 0;</span>
+<span class="l">        lastCmdMs = millis();</span>
+<span class="l">        ws.sendTXT(num, String("N,") + CAR_NAME);</span>
+<span class="l">        ws.sendTXT(num, String("V,") + FW_VERSION);</span>
+<span class="l">        sendStatus();</span>
+<span class="l">        Serial.printf("手機 #%u 開始控制\n", num);</span>
+<span class="l">      } else {                         // 已經有人在控制 → 拒絕</span>
+<span class="l">        ws.sendTXT(num, "B");</span>
+<span class="l">        ws.disconnect(num);</span>
+<span class="l">        Serial.printf("手機 #%u 被拒絕（#%d 正在控制）\n", num, owner);</span>
+<span class="l">      }</span>
+<span class="l">      break;</span>
+<span class="l"></span>
+<span class="l">    case WStype_DISCONNECTED:</span>
+<span class="l">      if (num == owner) {</span>
+<span class="l">        owner = -1;</span>
+<span class="l">        stopAll();</span>
+<span class="l">        locked = true;</span>
+<span class="l">        Serial.printf("手機 #%u 離開：停車\n", num);</span>
+<span class="l">      }</span>
+<span class="l">      break;</span>
+<span class="l"></span>
+<span class="l">    case WStype_TEXT: {</span>
+<span class="l">      if (num != owner || length == 0) return;</span>
+<span class="l">      char msg[32];</span>
+<span class="l">      size_t n = length &lt; sizeof(msg) - 1 ? length : sizeof(msg) - 1;</span>
+<span class="l">      memcpy(msg, payload, n);</span>
+<span class="l">      msg[n] = '\0';</span>
+<span class="l">      lastCmdMs = millis();</span>
+<span class="l"></span>
+<span class="l">      if (msg[0] == 'D') {             // D,油門,轉向</span>
+<span class="l">        int t = 0, s = 0;</span>
+<span class="l">        if (sscanf(msg, "D,%d,%d", &amp;t, &amp;s) == 2) {</span>
+<span class="l">          cmdThrottle = constrain(t, -100, 100);</span>
+<span class="l">          cmdSteer    = constrain(s, -100, 100);</span>
+<span class="l">        }</span>
+<span class="l">      } else if (msg[0] == 'G') {      // G,檔位（1 起算）</span>
+<span class="l">        int g = atoi(msg + 2);</span>
+<span class="l">        if (g &gt;= 1 &amp;&amp; g &lt;= GEAR_COUNT) {</span>
+<span class="l">          gear = g - 1;</span>
+<span class="l">          Serial.printf("速度 %u 檔（最高 %u）\n", gear + 1, GEAR_MAX[gear]);</span>
+<span class="l">          sendStatus();</span>
+<span class="l">        }</span>
+<span class="l">      } else if (msg[0] == 'X') {      // 急停</span>
+<span class="l">        locked = true;</span>
+<span class="l">        cmdThrottle = 0;</span>
+<span class="l">        stopAll();</span>
+<span class="l">        sendStatus();</span>
+<span class="l">        Serial.println("緊急停車：油門放回中間後才會再動");</span>
+<span class="l">      }</span>
+<span class="l">      break;</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    default:</span>
+<span class="l">      break;</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
+<span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l"></span>
+<span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
+<span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>
+<span class="l">  stopAll();</span>
+<span class="l"></span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l"></span>
+<span class="l">  WiFi.mode(WIFI_AP);</span>
+<span class="l">  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);</span>
+<span class="l">  WiFi.setSleep(false);         // 關掉省電，降低遙控延遲</span>
+<span class="l"></span>
+<span class="l">  // Arduino IDE 網路上傳（ArduinoOTA 會一併啟動 mDNS：car01.local）</span>
+<span class="l">  ArduinoOTA.setHostname(HOSTNAME);</span>
+<span class="l">  ArduinoOTA.setPassword(OTA_PASS);</span>
+<span class="l">  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });</span>
+<span class="l">  ArduinoOTA.onError([](ota_error_t e) {</span>
+<span class="l">    Serial.printf("更新失敗（錯誤 %u），恢復遙控\n", (unsigned)e);</span>
+<span class="l">    updating = false;</span>
+<span class="l">  });</span>
+<span class="l">  ArduinoOTA.begin();</span>
+<span class="l">  MDNS.addService("http", "tcp", 80);</span>
+<span class="l"></span>
+<span class="l">  server.on("/", []() { server.send(200, "text/html; charset=utf-8", PAGE); });</span>
+<span class="l">  server.onNotFound([]() {      // 其他網址一律導回遙控頁</span>
+<span class="l">    server.sendHeader("Location", "/");</span>
+<span class="l">    server.send(302, "text/plain", "");</span>
+<span class="l">  });</span>
+<span class="l">  httpUpdater.setup(&amp;server, "/update", OTA_USER, OTA_PASS);  // 瀏覽器開 /update 上傳 .bin</span>
+<span class="l">  Update.onProgress(otaProgress);</span>
+<span class="l">  server.begin();</span>
+<span class="l"></span>
+<span class="l">  ws.begin();</span>
+<span class="l">  ws.onEvent(onWsEvent);</span>
+<span class="l"></span>
+<span class="l">  Serial.printf("Wi-Fi：%s（密碼 %s）\n", AP_SSID, AP_PASS);</span>
+<span class="l">  Serial.print("手機連上後用瀏覽器開 http://");</span>
+<span class="l">  Serial.println(WiFi.softAPIP());</span>
+<span class="l">  Serial.printf("程式版本 %s；無線更新：瀏覽器開 /update（帳號 %s）\n", FW_VERSION, OTA_USER);</span>
+<span class="l">  Serial.printf("Arduino IDE 網路連接埠：%s\n", HOSTNAME);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  server.handleClient();</span>
+<span class="l">  ws.loop();</span>
+<span class="l">  ArduinoOTA.handle();</span>
+<span class="l"></span>
+<span class="l">  // 0. 無線更新中：馬達保持停止；太久沒進度（上傳中斷、檔案不對）就恢復遙控</span>
+<span class="l">  if (updating) {</span>
+<span class="l">    if (millis() - otaLastMs &gt; OTA_STALL_MS) {</span>
+<span class="l">      updating = false;</span>
+<span class="l">      Serial.println("更新中斷，恢復遙控（原本的程式不受影響）");</span>
+<span class="l">    }</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  unsigned long now = millis();</span>
+<span class="l">  if (now - lastLoopMs &lt; LOOP_MS) return;</span>
+<span class="l">  lastLoopMs = now;</span>
+<span class="l"></span>
+<span class="l">  // 1. 控制中的手機太久沒聲音（例如沒關網頁就走開）→ 讓出控制權</span>
+<span class="l">  if (owner &gt;= 0 &amp;&amp; now - lastCmdMs &gt; RELEASE_MS) {</span>
+<span class="l">    Serial.printf("手機 #%d 太久沒回應：讓出控制權\n", owner);</span>
+<span class="l">    ws.disconnect(owner);</span>
+<span class="l">    owner = -1;</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // 2. 沒有手機在控制，或太久沒收到指令 → 停車、回正、鎖住</span>
+<span class="l">  if (owner &lt; 0 || now - lastCmdMs &gt; SIGNAL_TIMEOUT_MS) {</span>
+<span class="l">    if (!failSafe) {</span>
+<span class="l">      Serial.println("沒有遙控訊號：停車");</span>
+<span class="l">      bool wasLocked = locked;</span>
+<span class="l">      locked = true;</span>
+<span class="l">      if (!wasLocked) sendStatus();</span>
+<span class="l">    }</span>
+<span class="l">    failSafe = true;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l">  failSafe = false;</span>
+<span class="l"></span>
+<span class="l">  // 3. 轉向：隨時都可以轉</span>
+<span class="l">  servoWrite(steerToAngle(cmdSteer));</span>
+<span class="l"></span>
+<span class="l">  // 4. 油門：鎖住時要先回中間</span>
+<span class="l">  int t = cmdThrottle;</span>
+<span class="l">  if (locked) {</span>
+<span class="l">    if (abs(t) &lt;= DEADZONE) {</span>
+<span class="l">      locked = false;</span>
+<span class="l">      sendStatus();</span>
+<span class="l">      Serial.println("已解鎖，可以開車");</span>
+<span class="l">    }</span>
+<span class="l">    motorStop();</span>
+<span class="l">  } else if (t &gt; DEADZONE) {</span>
+<span class="l">    motorRun(1, throttleToSpeed(t));    // 前進</span>
+<span class="l">  } else if (t &lt; -DEADZONE) {</span>
+<span class="l">    motorRun(-1, throttleToSpeed(-t));  // 倒車</span>
+<span class="l">  } else {</span>
+<span class="l">    motorStop();</span>
+<span class="l">  }</span>
+<span class="l">}</span></code></pre>
+  </section>
+
+  <section id="related">
+    <h2 class="sec">相關網頁</h2>
+    <div class="tablewrap"><table>
+      <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式（ESP32 版）</a></td><td>沒有 OTA 的基本版：手機連線方法、接線、遙控參數與排錯</td></tr>
+      <tr><td><a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a></td><td>勾「無線更新」就能產生本頁這類程式，還能換遙控頁樣式、顏色、Wi-Fi 模式、自訂按鈕</td></tr>
+      <tr><td><a class="lk" href="/myProjects/OTA_ROM_template.html">我的專題：SSID／密碼存 EEPROM 與 OTA 樣板</a></td><td>ESP8266 版的 OTA（<code>ESP8266HTTPUpdateServer</code>＋<code>mydns.local/update</code>），原理相同</td></tr>
+      <tr><td><a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>同一台車改用藍牙手把（沒有 OTA，上傳後要再用 USB 燒回 OTA 版）</td></tr>
+    </table></div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · Wi-Fi 遙控 OTA 版（ESP32）</footer>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText(document.getElementById('ino-src').innerText).then(function () { b.textContent = '已複製'; });
+  });
+</script>
+</body>
+</html>

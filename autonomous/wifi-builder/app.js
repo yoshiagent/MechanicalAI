@@ -94,7 +94,8 @@
   // ---------- 表單 ↔ 設定 ----------
   var FIELDS = ["wifiMode", "ssid", "pass", "channel", "hostname", "title", "keyboard",
     "pinPwm", "pinDir", "pinServo", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
-    "minSpeed", "deadzone", "gears", "startGear", "timeoutMs", "reversePauseMs", "sketch"];
+    "minSpeed", "deadzone", "gears", "startGear", "timeoutMs", "reversePauseMs", "sketch",
+    "ota", "otaIde", "otaPass", "fwVersion"];
   for (var i = 1; i <= B.AUX_N; i++) ["On", "Name", "Pin", "Type"].forEach(function (k) { FIELDS.push("aux" + i + k); });
 
   function fillForm() {
@@ -141,6 +142,10 @@
       ["Name", "Pin", "Type"].forEach(function (k) { $("c_aux" + i + k).disabled = !on; });
     }
     $("url-note").textContent = B.url(c);
+    $("host-label").hidden = !c.useHost;
+    $("host-label").firstChild.nodeValue = c.wifiMode === "sta" ? "網址名稱（http://名稱.local）" : "IDE 網路連接埠名稱（每台車不同）";
+    document.querySelectorAll("[data-ota]").forEach(function (n) { n.hidden = !c.ota; });
+    $("ota-url").textContent = B.url(c) + "/update";
 
     var tb = $("keymap");
     tb.innerHTML = "";

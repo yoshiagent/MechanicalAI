@@ -21,6 +21,10 @@
     aux2On: false, aux2Name: "喇叭", aux2Pin: 13, aux2Type: "hold",
     aux3On: false, aux3Name: "A", aux3Pin: 14, aux3Type: "toggle",
     aux4On: false, aux4Name: "B", aux4Pin: 32, aux4Type: "toggle",
+    ota: false,                            // 無線更新程式（OTA）
+    otaIde: true,                          // 也讓 Arduino IDE 直接從網路連接埠上傳（ArduinoOTA）
+    otaPass: "car12345",                   // 更新密碼（瀏覽器 /update 帳號 admin，IDE 上傳也用這組）
+    fwVersion: "1.0",                      // 程式版本，顯示在遙控頁上
     sketch: "wifi_car"
   };
 
@@ -85,6 +89,11 @@
     c.hasGears = c.gearList.length > 1;
     c.sketch = sanitizeName(c.sketch);
     c.releaseMs = Math.max(3000, c.timeoutMs + 1000);
+    c.ota = !!c.ota;
+    c.otaIde = c.ota && !!c.otaIde;
+    c.otaPass = String(c.otaPass == null ? "" : c.otaPass);
+    c.fwVersion = String(c.fwVersion == null ? "" : c.fwVersion).trim();
+    c.useHost = c.wifiMode === "sta" || c.otaIde;   // 需要網址名稱（mDNS）
     c.aux = [];
     for (var i = 1; i <= AUX_N; i++) {
       if (!c["aux" + i + "On"]) continue;
@@ -106,7 +115,11 @@
       if (c.channel < 1 || c.channel > 13) w.push("Wi-Fi 頻道要在 1～13。");
     } else {
       if (c.pass.length && (c.pass.length < 8 || c.pass.length > 63)) w.push("Wi-Fi 密碼要 8～63 個字（沒有密碼的網路就留空白）。");
-      if (!/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(c.hostname)) w.push("網址名稱只能用英文小寫、數字和 -（1～24 個字，頭尾不能是 -），例如 car01。");
+    }
+    if (c.useHost && !/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(c.hostname)) w.push("網址名稱只能用英文小寫、數字和 -（1～24 個字，頭尾不能是 -），例如 car01。");
+    if (c.ota) {
+      if (!/^[\x21-\x7e]{8,32}$/.test(c.otaPass)) w.push("更新密碼要 8～32 個英文、數字或半形符號（不能有空白）。");
+      if (!/^[A-Za-z0-9._-]{1,12}$/.test(c.fwVersion)) w.push("程式版本只能用英文、數字和 . _ -（1～12 個字），例如 1.0。");
     }
     if (/[^\x20-\x7e]/.test(c.pass)) w.push("Wi-Fi 密碼只能用英文、數字和半形符號。");
     if (!c.title.length || c.title.length > 20) w.push("車名要 1～20 個字。");
@@ -158,6 +171,7 @@
     rows.push(["急停", "馬上停車、方向盤回正；" + neutralText(c) + "後才會再動"]);
     c.aux.forEach(function (a) { rows.push([a.name || ("按鈕 " + a.slot), (a.hold ? "按住時" : "按一下切換") + " " + pinLabel(a.pin) + "（GPIO" + a.pin + "）" + (a.hold ? "輸出 HIGH，放開變 LOW" : "HIGH／LOW")]); });
     if (c.keyboard) rows.push(["電腦鍵盤", "W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停" + (c.hasGears ? "、數字鍵 換檔" : "")]);
+    if (c.ota) rows.push(["更新程式", "右上角連結開 " + url(c) + "/update，上傳 .bin 就能無線更新（帳號 admin）" + (c.otaIde ? "；Arduino IDE 也能選網路連接埠 " + c.hostname + " 直接上傳" : "") + "；更新時車子自動停住"]);
     return rows;
   }
 
@@ -188,6 +202,7 @@
     p("  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }");
     p("  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }");
     p("  .spacer { flex:1; }");
+    if (c.ota) p("  a.pill { color:var(--fg); text-decoration:none; }");
     p("  #banner { min-height:22px; font-size:14px; color:var(--amber); text-align:center; }");
     p("  main { flex:1; display:grid; gap:12px; min-height:0; }");
     p("  .pad { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; touch-action:none; overflow:hidden; }");
@@ -251,6 +266,10 @@
     p("  <span class=\"pill\" id=\"conn\">連線中…</span>");
     p("  <span class=\"spacer\"></span>");
     p("  <span class=\"pill\" id=\"gearinfo\"></span>");
+    if (c.ota) {
+      p("  <span class=\"pill\" id=\"ver\">v" + esc(c.fwVersion) + "</span>");
+      p("  <a class=\"pill\" id=\"upd\" href=\"/update\">更新程式</a>");
+    }
     p("</header>");
     p("<div id=\"banner\"></div>");
     if (m !== "single") p("<div class=\"rotate\">把手機橫放比較好操作</div>");
@@ -315,6 +334,7 @@
     p("        gear = +p[1]; locked = p[2] === \"1\"; gearCount = +p[3]; gearMax = p.slice(4).map(Number);");
     p("        showGear(); showLock();");
     if (aux.length) p("      } else if (p[0] === \"A\") {                   // A,自訂按鈕狀態（每個位元一個按鈕）\n        auxState = +p[1]; showAux();");
+    if (c.ota) p("      } else if (p[0] === \"V\") {                   // V,程式版本\n        $(\"ver\").textContent = \"v\" + p[1];");
     p("      } else if (p[0] === \"N\") {");
     p("        $(\"name\").textContent = p.slice(1).join(\",\"); document.title = $(\"name\").textContent + \" 遙控\";");
     p("      } else if (p[0] === \"B\") {");
@@ -384,6 +404,11 @@
     p("  }");
     p("");
     p("  $(\"stop\").addEventListener(\"click\", function () { send(\"X\"); if (DEMO) { locked = true; showLock(); } });");
+    if (c.ota) {
+      p("  $(\"upd\").addEventListener(\"click\", function (e) {    // 離開遙控頁＝WebSocket 斷線，車子會自動停");
+      p("    if (DEMO) { e.preventDefault(); banner(\"示範模式：在車上會開啟無線更新頁 /update\"); }");
+      p("  });");
+    }
     if (aux.length) {
       p("");
       p("  // ---------- 自訂按鈕 ----------");
@@ -463,6 +488,15 @@
       p("  ESP32 連到現有的 Wi-Fi（教室或家裡的路由器），手機連同一個 Wi-Fi，");
       p("  用瀏覽器開 http://" + c.hostname + ".local（或序列埠印出的 IP）就出現遙控頁。");
     }
+    if (c.ota) {
+      p("");
+      p("  無線更新（OTA）：第一次用 USB 燒錄，之後改程式不必再接線");
+      p("    1. Arduino IDE「草稿碼 → 匯出已編譯的二進位檔」，在草稿碼資料夾的 build 裡找到 .ino.bin。");
+      p("    2. 手機或電腦連上車子的 Wi-Fi，瀏覽器開 " + url(c) + "/update（遙控頁右上角「更新程式」），");
+      p("       帳號 OTA_USER、密碼 OTA_PASS，選 .bin 按 Update，寫完會自動重新開機。");
+      if (c.otaIde) p("    3. 或在 Arduino IDE 的連接埠選網路連接埠「" + c.hostname + "」直接上傳（密碼 OTA_PASS）。");
+      p("    更新時車子自動停住；更新失敗或中斷，OTA_STALL_MS 後恢復遙控，原本的程式不受影響。");
+    }
     p("");
     p("  遙控頁");
     keyMap(c).forEach(function (r) { p("    " + pad(cmt(r[0]), 12) + "：" + cmt(r[1])); });
@@ -492,12 +526,18 @@
     p("  需要");
     p("    1. ESP32 開發板套件 3.x（本程式用 3.2.1 測試）。");
     p("    2. 程式庫「WebSockets」（Markus Sattler，程式庫管理員搜尋 WebSockets）。");
+    if (c.ota) p("    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）。");
     p("*/");
     p("");
     p("#include <WiFi.h>");
-    if (!ap) p("#include <ESPmDNS.h>");
+    if (c.useHost) p("#include <ESPmDNS.h>");
     p("#include <WebServer.h>");
     p("#include <WebSocketsServer.h>");
+    if (c.ota) {
+      p("#include <HTTPUpdateServer.h>   // 瀏覽器 /update 上傳 .bin");
+      p("#include <Update.h>");
+    }
+    if (c.otaIde) p("#include <ArduinoOTA.h>         // Arduino IDE 網路連接埠上傳");
     p("");
     p("#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3");
     p("#error \"請到開發板管理員把 esp32 套件更新到 3.x（建議 3.2.1）\"");
@@ -513,7 +553,16 @@
       p("const char *WIFI_PASS = \"" + cstr(c.pass) + "\";  // 要連的 Wi-Fi 密碼（沒有密碼就留 \"\"）");
       p("const char *HOSTNAME  = \"" + cstr(c.hostname) + "\";  // 網址名稱：http://" + c.hostname + ".local（每台車不同）");
     }
+    if (ap && c.otaIde) p("const char *HOSTNAME = \"" + cstr(c.hostname) + "\";  // Arduino IDE 網路連接埠的名稱（每台車不同）");
     p("const char *CAR_NAME = \"" + cstr(c.title) + "\";  // 遙控頁上顯示的車名");
+    if (c.ota) {
+      p("");
+      p("// ---------- 無線更新（OTA） ----------");
+      p("const char *FW_VERSION = \"" + cstr(c.fwVersion) + "\";  // 程式版本：改程式時順便改，更新後遙控頁會顯示新版本");
+      p("const char *OTA_USER   = \"admin\";  // 瀏覽器 /update 的帳號");
+      p("const char *OTA_PASS   = \"" + cstr(c.otaPass) + "\";  // 瀏覽器 /update 的密碼" + (c.otaIde ? "；Arduino IDE 網路上傳也用這組" : ""));
+      p("const unsigned long OTA_STALL_MS = 15000;  // 更新中超過這麼久沒有進度，就當作中斷、恢復遙控");
+    }
     p("");
     p("// ---------- 腳位 ----------");
     p("const uint8_t PIN_PWM1  = " + pad(c.pinPwm + ";", 4) + "  // " + pinLabel(c.pinPwm) + "，經轉換板到驅動模組 PWM1；另接 2.2 kΩ 下拉");
@@ -567,6 +616,7 @@
     p("// ---------- 伺服器 ----------");
     p("WebServer        server(80);   // 送遙控頁");
     p("WebSocketsServer ws(81);       // 收遙控指令");
+    if (c.ota) p("HTTPUpdateServer httpUpdater;  // 無線更新頁 /update");
     p("");
     p("// ---------- 狀態 ----------");
     p("int     owner       = -1;   // 正在控制的手機（WebSocket 編號），-1＝沒有");
@@ -580,6 +630,11 @@
     p("int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止");
     p("int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）");
     if (hasAux) p("uint8_t auxState = 0;      // 自訂按鈕狀態（每個位元一個按鈕，1＝HIGH）");
+    if (c.ota) {
+      p("bool    updating = false;  // true＝正在無線更新（馬達保持停止）");
+      p("unsigned long otaLastMs = 0;  // 最後一次有更新進度的時間");
+      p("size_t  otaShownKB = 0;       // 序列埠已經印到幾 KB");
+    }
     p("unsigned long lastLoopMs = 0;");
     p("");
     p("// ---------- 伺服 ----------");
@@ -656,17 +711,52 @@
       p("  if (auxState != before) sendAux();");
       p("}");
     }
+    if (c.ota) {
+      p("");
+      p("// ---------- 無線更新 ----------");
+      p("// 更新開始：停車、鎖住、斷開遙控的手機（第一次收到更新進度時執行）");
+      p("void otaBegin() {");
+      p("  updating = true;");
+      p("  otaShownKB = 0;");
+      p("  stopAll();");
+      if (hasAux) p("  releaseHoldAux();");
+      p("  locked = true;");
+      p("  if (owner >= 0) {");
+      p("    int n = owner;");
+      p("    owner = -1;");
+      p("    ws.disconnect(n);");
+      p("  }");
+      p("  Serial.println(\"開始無線更新：停車\");");
+      p("}");
+      p("");
+      p("// Update 每寫入一段就呼叫一次（瀏覽器 /update" + (c.otaIde ? " 和 Arduino IDE 網路上傳" : "") + "都會）");
+      p("void otaProgress(size_t done, size_t total) {");
+      p("  if (!updating) otaBegin();");
+      p("  otaLastMs = millis();");
+      p("  if (done / 1024 >= otaShownKB + 100) {     // 每 100 KB 印一次");
+      p("    otaShownKB = done / 1024;");
+      p("    Serial.printf(\"更新中：已寫入 %u KB\\n\", (unsigned)otaShownKB);");
+      p("  }");
+      p("}");
+    }
     p("");
     p("// ---------- WebSocket 事件（在 ws.loop() 裡執行，也就是在 loop() 裡） ----------");
     p("void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {");
     p("  switch (type) {");
     p("    case WStype_CONNECTED:");
+    if (c.ota) {
+      p("      if (updating) {                  // 更新中不接受遙控");
+      p("        ws.disconnect(num);");
+      p("        break;");
+      p("      }");
+    }
     p("      if (owner < 0) {                 // 沒人在控制 → 這支手機接手");
     p("        owner = num;");
     p("        locked = true;");
     p("        cmdThrottle = cmdSteer = 0;");
     p("        lastCmdMs = millis();");
     p("        ws.sendTXT(num, String(\"N,\") + CAR_NAME);");
+    if (c.ota) p("        ws.sendTXT(num, String(\"V,\") + FW_VERSION);");
     p("        sendStatus();");
     if (hasAux) p("        sendAux();");
     p("        Serial.printf(\"手機 #%u 開始控制\\n\", num);");
@@ -772,7 +862,20 @@
       p("  Serial.println();");
       p("  WiFi.setSleep(false);         // 關掉省電，降低遙控延遲");
       p("  WiFi.setAutoReconnect(true);  // 斷線會自己重連");
-      p("  if (MDNS.begin(HOSTNAME)) MDNS.addService(\"http\", \"tcp\", 80);");
+      if (!c.otaIde) p("  if (MDNS.begin(HOSTNAME)) MDNS.addService(\"http\", \"tcp\", 80);");
+    }
+    if (c.otaIde) {
+      p("");
+      p("  // Arduino IDE 網路上傳（ArduinoOTA 會一併啟動 mDNS：" + c.hostname + ".local）");
+      p("  ArduinoOTA.setHostname(HOSTNAME);");
+      p("  ArduinoOTA.setPassword(OTA_PASS);");
+      p("  ArduinoOTA.onEnd([]() { Serial.println(\"更新完成，重新開機\"); });");
+      p("  ArduinoOTA.onError([](ota_error_t e) {");
+      p("    Serial.printf(\"更新失敗（錯誤 %u），恢復遙控\\n\", (unsigned)e);");
+      p("    updating = false;");
+      p("  });");
+      p("  ArduinoOTA.begin();");
+      p("  MDNS.addService(\"http\", \"tcp\", 80);");
     }
     p("");
     p("  server.on(\"/\", []() { server.send(200, \"text/html; charset=utf-8\", PAGE); });");
@@ -780,6 +883,10 @@
     p("    server.sendHeader(\"Location\", \"/\");");
     p("    server.send(302, \"text/plain\", \"\");");
     p("  });");
+    if (c.ota) {
+      p("  httpUpdater.setup(&server, \"/update\", OTA_USER, OTA_PASS);  // 瀏覽器開 /update 上傳 .bin");
+      p("  Update.onProgress(otaProgress);");
+    }
     p("  server.begin();");
     p("");
     p("  ws.begin();");
@@ -794,12 +901,28 @@
       p("  Serial.println(WiFi.localIP());");
       p("  Serial.printf(\"（或 http://%s.local；Android 舊手機不支援 .local 時請用上面的 IP）\\n\", HOSTNAME);");
     }
+    if (c.ota) {
+      p("  Serial.printf(\"程式版本 %s；無線更新：瀏覽器開 /update（帳號 %s）\\n\", FW_VERSION, OTA_USER);");
+      if (c.otaIde) p("  Serial.printf(\"Arduino IDE 網路連接埠：%s\\n\", HOSTNAME);");
+    }
     p("}");
     p("");
     p("void loop() {");
     p("  server.handleClient();");
     p("  ws.loop();");
+    if (c.otaIde) p("  ArduinoOTA.handle();");
     p("");
+    if (c.ota) {
+      p("  // 0. 無線更新中：馬達保持停止；太久沒進度（上傳中斷、檔案不對）就恢復遙控");
+      p("  if (updating) {");
+      p("    if (millis() - otaLastMs > OTA_STALL_MS) {");
+      p("      updating = false;");
+      p("      Serial.println(\"更新中斷，恢復遙控（原本的程式不受影響）\");");
+      p("    }");
+      p("    return;");
+      p("  }");
+      p("");
+    }
     p("  unsigned long now = millis();");
     p("  if (now - lastLoopMs < LOOP_MS) return;");
     p("  lastLoopMs = now;");
