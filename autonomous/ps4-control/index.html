@@ -128,7 +128,7 @@
     <div class="two">
       <figure class="photo"><img src="../ps3-control/sixaxis-pair-tool.png" width="292" height="158" loading="lazy" alt="Sixaxis Pair Tool 視窗：上方 Current Master 顯示手把目前記錄的位址（已遮蔽），下方 Change Master 欄位可輸入新位址，右下有 Update 與 Cancel 按鈕"><figcaption>Sixaxis Pair Tool：Current Master＝手把目前記錄的位址；Change Master 填新位址後按 Update。</figcaption></figure>
       <ol>
-        <li>用 micro USB 線把 PS4 手把接到電腦，開啟 <strong>SixaxisPairTool</strong>。</li>
+        <li>用 micro USB 線把 PS4 手把接到電腦，開啟 <strong>SixaxisPairTool</strong>。<strong>第一次執行</strong>會先顯示「Installing Driver…」自動安裝 USB 驅動程式，大約要 1～2 分鐘，等 Current Master 出現位址再往下做（實測 2026-12-02）。</li>
         <li><strong>Current Master</strong> 會顯示手把目前記錄的位址。接下來二選一：
           <ul style="margin-top:6px">
             <li><strong>改手把（建議）</strong>：在 <strong>Change Master</strong> 輸入 <code>00:1a:7d:da:71:10</code>（和程式預設的 <code>PS4_MAC</code> 一樣），按 <strong>Update</strong>，Current Master 變成新位址就完成，程式不用改。</li>
