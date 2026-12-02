@@ -76,7 +76,7 @@
     <h2 class="sec">準備工作與第一次燒錄</h2>
     <ol>
       <li><strong>開發板套件與程式庫</strong>：和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 相同（esp32 <strong>3.2.1</strong>＋Markus Sattler 的 <strong>WebSockets</strong>）。OTA 用的 <code>HTTPUpdateServer</code>、<code>ArduinoOTA</code>、<code>Update</code>、<code>ESPmDNS</code> 都是開發板套件內建的，不用另外裝。</li>
-      <li><strong>Partition Scheme 保持預設</strong>：「工具 → Partition Scheme」要是預設的 <strong>Default 4MB with spiffs（1.2MB APP／1.5MB SPIFFS）</strong>。它有兩個 1.2 MB 的程式區：新程式先寫進另一區，確認完整才切過去，寫到一半斷電也不會變磚。本頁程式約 1.07 MB（81%），放得下。選了「Huge APP」這類只有一個程式區的配置就不能 OTA。</li>
+      <li><strong>Partition Scheme 保持預設</strong>：「工具 → Partition Scheme」要是預設的 <strong>Default 4MB with spiffs（1.2MB APP／1.5MB SPIFFS）</strong>。它有兩個 1.2 MB 的程式區：新程式先寫進另一區，確認完整才切過去，寫到一半斷電也不會變磚。本頁程式約 1.07 MB（81%），放得下。選了「Huge APP」這類只有一個程式區的配置就不能 OTA。要和 PS3／PS4 手把 OTA 版互相切換，請改選 <strong>Minimal SPIFFS</strong>（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。</li>
       <li><strong>第一次用 USB 燒錄</strong>：下載 <a class="lk" href="wifi_ota_esp32.ino">wifi_ota_esp32.ino</a>，放在同名資料夾 <code>wifi_ota_esp32</code> 裡，改好 <code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>，開發板選 <strong>ESP32 Dev Module</strong> 上傳。序列埠（115200）會印出：</li>
     </ol>
     <div class="shot">Wi-Fi：Car-01（密碼 12345678）
@@ -155,7 +155,7 @@ Arduino IDE 網路連接埠：car01</div>
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_ota_esp32.ino" download>下載 .ino（26.6 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_ota_esp32.ino" download>下載 .ino（26.7 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：Wi-Fi 網頁遙控－雙搖桿</span>
 <span class="l">  由「Wi-Fi 遙控程式產生器」產生：</span>
@@ -200,7 +200,8 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">  需要</span>
 <span class="l">    1. ESP32 開發板套件 3.x（本程式用 3.2.1 測試）。</span>
 <span class="l">    2. 程式庫「WebSockets」（Markus Sattler，程式庫管理員搜尋 WebSockets）。</span>
-<span class="l">    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）。</span>
+<span class="l">    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）；</span>
+<span class="l">       要和 PS3／PS4 手把 OTA 版互相切換，就改選「Minimal SPIFFS (1.9MB APP with OTA)」。</span>
 <span class="l">*/</span>
 <span class="l"></span>
 <span class="l">#include &lt;WiFi.h&gt;</span>
@@ -736,9 +737,10 @@ Arduino IDE 網路連接埠：car01</div>
     <div class="tablewrap"><table>
       <tr><th>網頁</th><th>內容</th></tr>
       <tr><td><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式（ESP32 版）</a></td><td>沒有 OTA 的基本版：手機連線方法、接線、遙控參數與排錯</td></tr>
+      <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換（PS3／PS4／Wi-Fi）</a></td><td>PS3、PS4 手把版也加上 OTA：三種遙控程式用手機上傳 .bin 互相切換（分割區要選 Minimal SPIFFS）</td></tr>
       <tr><td><a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a></td><td>勾「無線更新」就能產生本頁這類程式，還能換遙控頁樣式、顏色、Wi-Fi 模式、自訂按鈕</td></tr>
       <tr><td><a class="lk" href="/myProjects/OTA_ROM_template.html">我的專題：SSID／密碼存 EEPROM 與 OTA 樣板</a></td><td>ESP8266 版的 OTA（<code>ESP8266HTTPUpdateServer</code>＋<code>mydns.local/update</code>），原理相同</td></tr>
-      <tr><td><a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>同一台車改用藍牙手把（沒有 OTA，上傳後要再用 USB 燒回 OTA 版）</td></tr>
+      <tr><td><a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>同一台車改用藍牙手把（原版沒有 OTA，上傳後要再用 USB 燒回 OTA 版；有 OTA 的手把版見「OTA 程式切換」）</td></tr>
     </table></div>
   </section>
 

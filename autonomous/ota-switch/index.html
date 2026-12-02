@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>OTA 程式切換（PS3／PS4／Wi-Fi） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.pri { background: #1d4ed8; border-color: #2563eb; color: #fff; font-weight: 700; }
+  a.lk { color: var(--blue-soft); }
+  .progs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .progs { grid-template-columns: minmax(0, 1fr); } }
+  .prog { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .prog h3 { margin: 0; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+  .prog .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .prog p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+  .prog .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+  .prog .size { font-size: 0.82rem; color: var(--muted); }
+  .cycle { display: block; width: 100%; max-width: 560px; margin: 4px auto 12px; }
+  .flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+  @media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; }
+  .flow b { display: block; color: var(--blue-soft); margin-bottom: 4px; }
+  details.src { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  details.src summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+  details.src .bar { display: flex; gap: 8px; padding: 0 14px 10px; flex-wrap: wrap; }
+  pre.code { margin: 0; background: var(--deep); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; padding: 14px 16px; overflow: auto; max-height: 620px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>OTA 程式切換</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">OTA Program Switch</span>
+    <h1>OTA 程式切換（PS3／PS4／Wi-Fi）</h1>
+    <p class="lead">同一台車有三種遙控程式：<strong>Wi-Fi 網頁遙控</strong>、<strong>PS3 手把</strong>、<strong>PS4 手把</strong>。三支程式都內建 OTA 無線更新，而且都會開同一個 Wi-Fi <code>Car-01</code>，所以<strong>想換哪一種，用手機上傳對應的 .bin 就好，不必拆車接 USB</strong>。第一次用 USB 燒錄（分割區選 Minimal SPIFFS）之後，就能一直互相切換下去。三支程式用 ESP32 開發板套件 3.2.1 編譯通過，實機切換尚待實測。</p>
+  </header>
+
+  <section id="programs">
+    <h2 class="sec">選一支程式</h2>
+    <p>下載 .bin 時手機要<strong>先有網路</strong>（連上車子的 Wi-Fi 後就沒網路了）。這三個 .bin 是照片中這台車的設定（Wi-Fi <code>Car-01</code>、手把主機位址 <code>00:1a:7d:da:71:10</code>），別台車請看下方「用在自己的車」。</p>
+    <div class="progs">
+      <div class="prog">
+        <h3><span class="dot" style="background:#22c55e"></span>Wi-Fi 網頁遙控</h3>
+        <p>手機連 <code>Car-01</code>，瀏覽器開 <code>http://192.168.4.1</code> 用雙搖桿遙控。不需要手把。</p>
+        <span class="size">1.02 MB · 版本 1.0</span>
+        <div class="acts"><a class="btn pri" href="firmware/car-wifi.bin" download>下載 car-wifi.bin</a><a class="btn" href="../wifi-ota/">說明與程式</a></div>
+      </div>
+      <div class="prog">
+        <h3><span class="dot" style="background:#3b82f6"></span>PS3 手把遙控</h3>
+        <p>按 PS3 手把的 PS 鍵連線，左搖桿油門、右搖桿轉向、R1／L1 換檔、✕ 急停。</p>
+        <span class="size">1.63 MB · 版本 1.0</span>
+        <div class="acts"><a class="btn pri" href="firmware/car-ps3.bin" download>下載 car-ps3.bin</a><a class="btn" href="#src-ps3">程式</a></div>
+      </div>
+      <div class="prog">
+        <h3><span class="dot" style="background:#a855f7"></span>PS4 手把遙控</h3>
+        <p>按 PS4 手把的 PS 鍵連線，操作和 PS3 版相同，燈條顏色顯示檔位。</p>
+        <span class="size">1.63 MB · 版本 1.0</span>
+        <div class="acts"><a class="btn pri" href="firmware/car-ps4.bin" download>下載 car-ps4.bin</a><a class="btn" href="#src-ps4">程式</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">怎麼互相切換</h2>
+    <svg class="cycle" viewBox="0 0 560 220" role="img" aria-label="三支程式透過 /update 互相切換">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#94a3b8"/></marker></defs>
+      <g font-family="system-ui, sans-serif" font-size="15" text-anchor="middle">
+        <rect x="200" y="12" width="160" height="50" rx="12" fill="#0f2a1c" stroke="#22c55e" stroke-width="2"/><text x="280" y="43" fill="#e2e8f0">Wi-Fi 網頁遙控</text>
+        <rect x="30" y="150" width="160" height="50" rx="12" fill="#0f1d36" stroke="#3b82f6" stroke-width="2"/><text x="110" y="181" fill="#e2e8f0">PS3 手把</text>
+        <rect x="370" y="150" width="160" height="50" rx="12" fill="#22123a" stroke="#a855f7" stroke-width="2"/><text x="450" y="181" fill="#e2e8f0">PS4 手把</text>
+        <path d="M222 66 L132 144" stroke="#94a3b8" stroke-width="2" fill="none" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M338 66 L428 144" stroke="#94a3b8" stroke-width="2" fill="none" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M196 175 L364 175" stroke="#94a3b8" stroke-width="2" fill="none" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text x="280" y="122" fill="#7dd3fc" font-size="14">連 Car-01 → 192.168.4.1/update → 上傳 .bin</text>
+      </g>
+    </svg>
+    <ol>
+      <li><strong>先下載</strong>要換的 .bin 到手機（上方按鈕；手機要有網路）。</li>
+      <li>手機 Wi-Fi 連 <code>Car-01</code>（密碼 <code>12345678</code>）。三支程式的 Wi-Fi 名稱、密碼都一樣，換完程式手機不用重設。</li>
+      <li>瀏覽器開 <code>http://192.168.4.1</code>：
+        <ul>
+          <li>現在是 <strong>Wi-Fi 遙控</strong>：遙控頁右上角點「更新程式」。</li>
+          <li>現在是 <strong>PS3／PS4 手把</strong>：會看到狀態頁（目前程式、版本、手把有沒有連線），點「更新程式」。</li>
+        </ul>
+      </li>
+      <li>登入框輸入帳號 <code>admin</code>、密碼 <code>car12345</code>。</li>
+      <li>在 <strong>Firmware</strong> 那一欄選剛下載的 .bin（不要用下面的 Filesystem），按 <strong>Update</strong>。</li>
+      <li>手把版約 1.7 MB、Wi-Fi 版約 1 MB，傳完出現 <strong>Update Success! Rebooting…</strong>，車子自動重開，就換成新程式了。手把版請按手把的 PS 鍵連線；Wi-Fi 版重新開 <code>http://192.168.4.1</code>。</li>
+    </ol>
+    <p style="margin-top:10px">也可以用電腦：連上 <code>Car-01</code> 後，Arduino IDE 連接埠選網路連接埠 <code>car01</code> 直接上傳程式（密碼 <code>car12345</code>，第一次要在 Windows 防火牆允許 espota 的私人和公用網路），做法見 <a class="lk" href="../wifi-ota/#ide">Wi-Fi 遙控 OTA 版</a>。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">第一次：用 USB 燒錄並換分割區</h2>
+    <p>手把版要同時跑藍牙和 Wi-Fi，程式約 1.7 MB；ESP32 預設的分割區每個程式區只有 1.2 MB，放不下。所以第一次要用 USB 換成 <strong>Minimal SPIFFS</strong> 分割區（兩個 1.9 MB 程式區，仍可 OTA）：</p>
+    <ol>
+      <li>Arduino IDE 開任一支本頁程式（建議 <a class="lk" href="../wifi-ota/wifi_ota_esp32.ino">wifi_ota_esp32.ino</a>），開發板選 <strong>ESP32 Dev Module</strong>。</li>
+      <li>「工具 → Partition Scheme」選 <strong>Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)</strong>。</li>
+      <li>接 USB 上傳。分割表會跟著程式一起寫進去，之後就不用再接 USB 了。</li>
+    </ol>
+    <p class="warnbox">⚠ 自己改程式、匯出 .bin 時，Partition Scheme 也要選 Minimal SPIFFS，否則手把版會編譯失敗（程式太大）。如果車子還是預設分割區，上傳手把版會顯示 Update error（空間不足），這時舊程式照跑，接 USB 重燒一次就好。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">手把版多了什麼</h2>
+    <div class="flow">
+      <div><b>藍牙和 Wi-Fi 同時開</b>ESP32 只有一組天線，藍牙（手把）和 Wi-Fi 會輪流使用；手把照常遙控，同時手機可以連 <code>Car-01</code> 看狀態頁或更新程式。</div>
+      <div><b>狀態頁 http://192.168.4.1</b>顯示目前程式名稱、版本、手把有沒有連線，以及「更新程式」按鈕。換程式前先看一眼，確認現在跑的是哪一支。</div>
+      <div><b>更新時自動停車</b>收到第一段新程式就停馬達、方向盤回正、鎖住；15 秒沒有進度當作中斷，恢復遙控。</div>
+      <div><b>失敗不會變磚</b>新程式寫在另一個程式區，完整寫完才切換；上傳中斷、選錯檔案時，舊程式照常執行。</div>
+    </div>
+  </section>
+
+  <section id="own">
+    <h2 class="sec">用在自己的車</h2>
+    <p>上面的 .bin 是照片中這台車的設定。別台車（或教室有好幾台車）請下載 .ino，改完自己匯出 .bin：</p>
+    <div class="tablewrap"><table>
+      <tr><th>參數</th><th>預設</th><th>說明</th></tr>
+      <tr><td><code>AP_SSID</code>／<code>AP_PASS</code></td><td>Car-01／12345678</td><td>車子的 Wi-Fi。<strong>教室多台車每台要不同</strong>，三支程式要設成一樣，換程式後手機才不用重設</td></tr>
+      <tr><td><code>OTA_PASS</code></td><td>car12345</td><td>更新密碼（瀏覽器與 Arduino IDE 共用），建議改成自己的</td></tr>
+      <tr><td><code>HOSTNAME</code></td><td>car01</td><td>Arduino IDE 網路連接埠名稱，每台車不同</td></tr>
+      <tr><td><code>PS3_MAC</code>／<code>PS4_MAC</code></td><td>00:1a:7d:da:71:10</td><td>手把裡記錄的主機位址（用 SixaxisPairTool 查／改），見 <a class="lk" href="../ps3-control/">PS3</a>、<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td></tr>
+      <tr><td><code>FW_VERSION</code></td><td>"1.0"</td><td>程式版本，顯示在狀態頁或遙控頁右上角；每次改程式順便改</td></tr>
+    </table></div>
+    <p style="margin-top:10px">匯出 .bin：「草稿碼 → 匯出已編譯的二進位檔」，用 <code>build/esp32.esp32.esp32/</code> 裡的 <code>.ino.bin</code>（不要選 <code>.merged.bin</code>）。Wi-Fi 遙控版也可以用 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾「無線更新」產生。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">切換失敗時</h2>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>可能原因與處理</th></tr>
+      <tr><td>上傳手把版顯示 Update error</td><td>車子還是預設分割區（空間不足）→ 照「第一次」接 USB、選 Minimal SPIFFS 重燒一次</td></tr>
+      <tr><td>換成手把版後手把連不上</td><td>手把記錄的主機位址和 <code>PS3_MAC</code>／<code>PS4_MAC</code> 不同 → 用 SixaxisPairTool 改手把，或改程式後重新匯出 .bin。打開 <code>http://192.168.4.1</code> 狀態頁可以確認新程式有在跑</td></tr>
+      <tr><td>上傳了沒有 OTA 的程式後再也不能無線更新</td><td>例如 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 原版沒有 Wi-Fi → 接 USB 燒回本頁任一支程式</td></tr>
+      <tr><td>連不上 <code>Car-01</code></td><td>車子剛重開機要等幾秒；手機可能自動跳回家裡的 Wi-Fi（因為 Car-01 沒有網路）→ 手機選「保持連線」</td></tr>
+      <tr><td>開 /update 一直要求登入</td><td>帳號 <code>admin</code>，密碼是 <code>OTA_PASS</code>（不是 Wi-Fi 密碼）</td></tr>
+    </table></div>
+  </section>
+
+  <section id="src">
+    <h2 class="sec">程式碼</h2>
+    <p>手把版是在 <a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 上加了「無線更新（OTA）」設定、<code>handleRoot()</code> 狀態頁、<code>otaBegin()</code>／<code>otaProgress()</code>，並在 <code>setup()</code> 開 Wi-Fi、<code>loop()</code> 開頭處理 <code>server.handleClient()</code> 和 <code>ArduinoOTA.handle()</code>；遙控邏輯完全相同。需要的程式庫和原版一樣（PS3 用 Fork of PS3 Controller Host、PS4 用 PS4Controller），OTA 相關的都是開發板套件內建。</p>
+    <details class="src" id="src-ps3">
+      <summary>PS3 手把＋OTA：ps3_ota_esp32.ino（14.7 KB）</summary>
+      <div class="bar"><button class="btn" type="button" data-copy="code-ps3">複製</button><a class="btn" href="ps3_ota_esp32.ino" download>下載 .ino</a></div>
+      <pre class="code"><code id="code-ps3"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：PS3 藍牙手把遙控＋Wi-Fi 無線更新（OTA）</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  操作</span>
+<span class="l">    左搖桿上下：油門（往上推前進、往下拉倒車，推越多越快）</span>
+<span class="l">    右搖桿左右：轉向（推越多彎越大）</span>
+<span class="l">    R1／L1    ：換速度檔（1～3 檔，手把的 LED 1～3 顯示目前檔位）</span>
+<span class="l">    ✕         ：緊急停車；左搖桿放回中間後才會再動</span>
+<span class="l"></span>
+<span class="l">  無線更新（OTA）：不必接 USB 就能換程式（例如換成 Wi-Fi 網頁遙控版、PS3／PS4 版）</span>
+<span class="l">    車子開機後同時開 Wi-Fi 基地台 AP_SSID（藍牙手把照常使用）。</span>
+<span class="l">    方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1 → 按「更新程式」</span>
+<span class="l">            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。</span>
+<span class="l">    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。</span>
+<span class="l">    更新時馬達停、方向盤回正；上傳失敗舊程式照常執行，OTA_STALL_MS 沒進度就恢復遙控。</span>
+<span class="l"></span>
+<span class="l">  安全設計</span>
+<span class="l">    1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。</span>
+<span class="l">    2. 剛連線或按 ✕ 之後先「鎖住」，左搖桿回到中間才解鎖，避免一連上就暴衝。</span>
+<span class="l">    3. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。</span>
+<span class="l"></span>
+<span class="l">  硬體（和「S 形來回範例程式（ESP32 版）」完全相同，不必改線）</span>
+<span class="l">    ESP32 DevKit（ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）</span>
+<span class="l">    雙向電位轉換板（4 路，LV＝3.3 V 側、HV＝5 V 側）</span>
+<span class="l">      ESP32 3V3 → 轉換板 3V3；5V → 轉換板 5V；GND 相連</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
+<span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
+<span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
+<span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l"></span>
+<span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 4 點）</span>
+<span class="l">    1. ESP32 開發板套件 3.x 以上版本（開發板管理員搜尋 esp32）。</span>
+<span class="l">    2. 程式庫「PS3 Controller Host」（Jeffrey van Pernis，程式庫管理員搜尋 PS3）。</span>
+<span class="l">    3. 手把裡記錄的主機位址要和下方 PS3_MAC 相同：</span>
+<span class="l">       用 USB 線把手把接電腦，以 SixaxisPairTool 讀出或改寫這個位址。</span>
+<span class="l">    4. 工具 → Partition Scheme 選「Minimal SPIFFS (1.9MB APP with OTA)」：</span>
+<span class="l">       藍牙＋Wi-Fi 程式約 1.7 MB，預設分割區（每區 1.2 MB）放不下。</span>
+<span class="l">       換分割區後第一次要用 USB 燒錄，之後才能無線更新。</span>
+<span class="l"></span>
+<span class="l">  第一次使用請先調整下方「可調參數」：</span>
+<span class="l">    1. PS3_MAC：改成你的手把記錄的位址</span>
+<span class="l">    2. FORWARD_DIR：左搖桿往上推車子卻往後跑 → HIGH 改成 LOW</span>
+<span class="l">    3. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調</span>
+<span class="l">    4. STEER_CENTER：直走會偏就微調（例如 88、92）</span>
+<span class="l">    5. MIN_SPEED：搖桿輕推時馬達轉不動就調大</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;Ps3Controller.h&gt;</span>
+<span class="l">#include &lt;WiFi.h&gt;</span>
+<span class="l">#include &lt;WebServer.h&gt;</span>
+<span class="l">#include &lt;ESPmDNS.h&gt;</span>
+<span class="l">#include &lt;HTTPUpdateServer.h&gt;</span>
+<span class="l">#include &lt;Update.h&gt;</span>
+<span class="l">#include &lt;ArduinoOTA.h&gt;</span>
+<span class="l"></span>
+<span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
+<span class="l">#error "請到開發板管理員把 esp32 套件更新到 3.x 以上版本"</span>
+<span class="l">#endif</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把 ----------</span>
+<span class="l">const char *PS3_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（用 SixaxisPairTool 查）</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新（OTA） ----------</span>
+<span class="l">const char *FW_NAME    = "PS3 手把遙控";  // 顯示在狀態頁</span>
+<span class="l">const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
+<span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
+<span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
+<span class="l">const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
+<span class="l">const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號</span>
+<span class="l">const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）</span>
+<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
+<span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
+<span class="l"></span>
+<span class="l">// ---------- LEDC 硬體 PWM ----------</span>
+<span class="l">const uint8_t  CH_MOTOR    = 0;     // 馬達用 LEDC 通道</span>
+<span class="l">const uint32_t MOTOR_FREQ  = 1000;  // 馬達 PWM 頻率 1 kHz</span>
+<span class="l">const uint8_t  MOTOR_BITS  = 8;     // 8 位元：0～255</span>
+<span class="l">const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）</span>
+<span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
+<span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：右搖桿推到最左</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：右搖桿推到最右</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const int     DEADZONE  = 12;              // 搖桿中間的死區（-128～127 中的 ±12 當作沒推）</span>
+<span class="l">const uint8_t MIN_SPEED = 70;              // 搖桿剛推出死區時的速度（太小馬達轉不動）</span>
+<span class="l">const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
+<span class="l">const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l">const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）</span>
+<span class="l"></span>
+<span class="l">const unsigned long SIGNAL_TIMEOUT_MS = 500;  // 超過這麼久沒收到手把資料就停車</span>
+<span class="l">const unsigned long REVERSE_PAUSE_MS  = 100;  // 前進、倒車切換時先停的時間</span>
+<span class="l">const unsigned long LOOP_MS           = 10;   // 每 10 ms 更新一次馬達與伺服</span>
+<span class="l"></span>
+<span class="l">// ---------- 狀態 ----------</span>
+<span class="l">volatile unsigned long lastReportMs = 0;  // 最後一次收到手把資料的時間</span>
+<span class="l">volatile bool reqGearUp   = false;        // 按了 R1</span>
+<span class="l">volatile bool reqGearDown = false;        // 按了 L1</span>
+<span class="l">volatile bool reqStop     = false;        // 按了 ✕</span>
+<span class="l">volatile bool reqShowGear = false;        // 剛連線，要更新手把 LED</span>
+<span class="l"></span>
+<span class="l">uint8_t gear     = START_GEAR;</span>
+<span class="l">bool    locked   = true;   // true＝鎖住：左搖桿回中間才解鎖</span>
+<span class="l">bool    failSafe = true;   // true＝目前因斷線／逾時而停車</span>
+<span class="l">int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止</span>
+<span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
+<span class="l"></span>
+<span class="l">WebServer server(80);           // 狀態頁＋/update</span>
+<span class="l">HTTPUpdateServer httpUpdater;</span>
+<span class="l">bool updating = false;          // true＝正在無線更新，不動馬達</span>
+<span class="l">unsigned long otaLastMs = 0;    // 最後一次收到更新資料的時間</span>
+<span class="l">size_t otaShownKB = 0;          // 序列埠已印到的進度（KB）</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服 ----------</span>
+<span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
+<span class="l">void servoWrite(int angle) {</span>
+<span class="l">  if (angle == curAngle) return;</span>
+<span class="l">  curAngle = angle;</span>
+<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
+<span class="l">  ledcWrite(PIN_SERVO, duty);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorStop() {</span>
+<span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  curDir = 0;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// dir：1 前進、-1 倒車；speed：0～255</span>
+<span class="l">void motorRun(int8_t dir, uint8_t speed) {</span>
+<span class="l">  if (curDir != 0 &amp;&amp; dir != curDir) {  // 換方向：先停一下</span>
+<span class="l">    motorStop();</span>
+<span class="l">    delay(REVERSE_PAUSE_MS);</span>
+<span class="l">  }</span>
+<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  ledcWrite(PIN_PWM1, speed);</span>
+<span class="l">  curDir = dir;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車＋方向盤回正</span>
+<span class="l">void stopAll() {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  servoWrite(STEER_CENTER);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把回呼（在藍牙工作中執行，只記錄、不動馬達） ----------</span>
+<span class="l">void onPs3Report() {</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  if (Ps3.event.button_down.r1)    reqGearUp   = true;</span>
+<span class="l">  if (Ps3.event.button_down.l1)    reqGearDown = true;</span>
+<span class="l">  if (Ps3.event.button_down.cross) reqStop     = true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPs3Connect() {</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  reqShowGear = true;</span>
+<span class="l">  Serial.println("手把已連線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPs3Disconnect() {</span>
+<span class="l">  Serial.println("手把已斷線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 手把 LED 1～3 顯示檔位</span>
+<span class="l">void showGear() {</span>
+<span class="l">  Ps3.setPlayer(gear + 1);</span>
+<span class="l">  Serial.printf("速度 %u 檔（最高 %u）\n", gear + 1, GEAR_MAX[gear]);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新 ----------</span>
+<span class="l">// 更新開始：停車、鎖住（第一次收到更新進度時執行）</span>
+<span class="l">void otaBegin() {</span>
+<span class="l">  updating = true;</span>
+<span class="l">  otaShownKB = 0;</span>
+<span class="l">  locked = true;</span>
+<span class="l">  stopAll();</span>
+<span class="l">  Serial.println("開始無線更新：停車");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）</span>
+<span class="l">void otaProgress(size_t done, size_t total) {</span>
+<span class="l">  if (!updating) otaBegin();</span>
+<span class="l">  otaLastMs = millis();</span>
+<span class="l">  if (done / 1024 &gt;= otaShownKB + 100) {     // 每 100 KB 印一次</span>
+<span class="l">    otaShownKB = done / 1024;</span>
+<span class="l">    Serial.printf("更新中：已寫入 %u KB\n", (unsigned)otaShownKB);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 狀態頁 http://192.168.4.1</span>
+<span class="l">void handleRoot() {</span>
+<span class="l">  String h = F("&lt;!DOCTYPE html&gt;&lt;html lang=\"zh-Hant\"&gt;&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;"</span>
+<span class="l">               "&lt;meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"&gt;&lt;title&gt;");</span>
+<span class="l">  h += AP_SSID;</span>
+<span class="l">  h += F("&lt;/title&gt;&lt;style&gt;body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:24px;line-height:1.6}"</span>
+<span class="l">         "h1{font-size:1.3rem;margin:0 0 4px}.c{max-width:460px;margin:auto;background:#131f2e;border:1px solid #334155;border-radius:14px;padding:20px}"</span>
+<span class="l">         "p{margin:8px 0}b{color:#7dd3fc}a.b{display:block;text-align:center;margin-top:16px;padding:12px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700}"</span>
+<span class="l">         "small{color:#94a3b8}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=\"c\"&gt;&lt;h1&gt;");</span>
+<span class="l">  h += AP_SSID;</span>
+<span class="l">  h += F("&lt;/h1&gt;&lt;p&gt;目前程式：&lt;b&gt;");</span>
+<span class="l">  h += FW_NAME;</span>
+<span class="l">  h += F("&lt;/b&gt;　版本 &lt;b&gt;");</span>
+<span class="l">  h += FW_VERSION;</span>
+<span class="l">  h += F("&lt;/b&gt;&lt;/p&gt;&lt;p&gt;手把：&lt;b&gt;");</span>
+<span class="l">  h += Ps3.isConnected() ? F("已連線") : F("未連線（按手把中間的 PS 鍵）");</span>
+<span class="l">  h += F("&lt;/b&gt;&lt;/p&gt;&lt;a class=\"b\" href=\"/update\"&gt;更新程式（換成別的 .bin）&lt;/a&gt;"</span>
+<span class="l">         "&lt;p&gt;&lt;small&gt;帳號 admin；選 .bin 後按 Firmware 的 Update，寫完會自動重新開機。更新時車子會停住。&lt;/small&gt;&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;");</span>
+<span class="l">  server.send(200, "text/html; charset=utf-8", h);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 搖桿換算 ----------</span>
+<span class="l">// 右搖桿 X（-128～127）→ 伺服角度</span>
+<span class="l">int stickToAngle(int x) {</span>
+<span class="l">  if (x &gt; DEADZONE)  return map(x, DEADZONE, 127, STEER_CENTER, STEER_RIGHT);</span>
+<span class="l">  if (x &lt; -DEADZONE) return map(x, -DEADZONE, -128, STEER_CENTER, STEER_LEFT);</span>
+<span class="l">  return STEER_CENTER;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 推桿量（DEADZONE～128）→ 速度（MIN_SPEED～目前檔位最高速）</span>
+<span class="l">uint8_t throttleToSpeed(int t) {</span>
+<span class="l">  long s = map(t, DEADZONE, 128, MIN_SPEED, GEAR_MAX[gear]);</span>
+<span class="l">  return (uint8_t)constrain(s, 0, 255);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
+<span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l"></span>
+<span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
+<span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>
+<span class="l">  stopAll();</span>
+<span class="l"></span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l">  Ps3.attach(onPs3Report);</span>
+<span class="l">  Ps3.attachOnConnect(onPs3Connect);</span>
+<span class="l">  Ps3.attachOnDisconnect(onPs3Disconnect);</span>
+<span class="l">  Ps3.begin(PS3_MAC);</span>
+<span class="l">  Serial.println("等待手把連線：按手把中間的 PS 鍵");</span>
+<span class="l"></span>
+<span class="l">  // Wi-Fi 基地台＋無線更新（和藍牙同時運作）</span>
+<span class="l">  WiFi.mode(WIFI_AP);</span>
+<span class="l">  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);</span>
+<span class="l">  ArduinoOTA.setHostname(HOSTNAME);</span>
+<span class="l">  ArduinoOTA.setPassword(OTA_PASS);</span>
+<span class="l">  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });</span>
+<span class="l">  ArduinoOTA.onError([](ota_error_t e) {</span>
+<span class="l">    Serial.printf("無線更新失敗（錯誤 %u），繼續執行原本的程式\n", (unsigned)e);</span>
+<span class="l">    updating = false;</span>
+<span class="l">  });</span>
+<span class="l">  ArduinoOTA.begin();</span>
+<span class="l">  MDNS.addService("http", "tcp", 80);</span>
+<span class="l">  server.on("/", handleRoot);</span>
+<span class="l">  httpUpdater.setup(&amp;server, "/update", OTA_USER, OTA_PASS);</span>
+<span class="l">  Update.onProgress(otaProgress);</span>
+<span class="l">  server.begin();</span>
+<span class="l">  Serial.printf("Wi-Fi：%s（密碼 %s），瀏覽器開 http://192.168.4.1\n", AP_SSID, AP_PASS);</span>
+<span class="l">  Serial.printf("程式：%s %s；無線更新：/update（帳號 %s）；Arduino IDE 網路連接埠：%s\n",</span>
+<span class="l">                FW_NAME, FW_VERSION, OTA_USER, HOSTNAME);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  server.handleClient();  // 狀態頁與 /update（上傳時會在這裡把整個檔案收完）</span>
+<span class="l">  ArduinoOTA.handle();    // Arduino IDE 網路上傳</span>
+<span class="l">  if (updating) {         // 更新中：不動馬達；太久沒進度就恢復</span>
+<span class="l">    if (millis() - otaLastMs &gt; OTA_STALL_MS) {</span>
+<span class="l">      updating = false;</span>
+<span class="l">      Serial.println("更新中斷，恢復遙控（原本的程式不受影響）");</span>
+<span class="l">    }</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間</span>
+<span class="l">  unsigned long now  = millis();</span>
+<span class="l"></span>
+<span class="l">  // 1. 斷線或太久沒收到資料 → 停車、回正、鎖住</span>
+<span class="l">  if (!Ps3.isConnected() || now - last &gt; SIGNAL_TIMEOUT_MS) {</span>
+<span class="l">    if (!failSafe) Serial.println("沒有手把訊號：停車");</span>
+<span class="l">    failSafe = true;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    delay(LOOP_MS);</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l">  failSafe = false;</span>
+<span class="l"></span>
+<span class="l">  // 2. 處理按鍵</span>
+<span class="l">  if (reqShowGear) { reqShowGear = false; showGear(); }</span>
+<span class="l">  if (reqGearUp)   { reqGearUp = false;   if (gear &lt; GEAR_COUNT - 1) gear++; showGear(); }</span>
+<span class="l">  if (reqGearDown) { reqGearDown = false; if (gear &gt; 0) gear--;              showGear(); }</span>
+<span class="l">  if (reqStop) {</span>
+<span class="l">    reqStop = false;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    Serial.println("緊急停車：左搖桿放回中間後才會再動");</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // 3. 讀搖桿（往上推是負值，所以油門取負號）</span>
+<span class="l">  int throttle = -Ps3.data.analog.stick.ly;  // -127～128，正＝前進</span>
+<span class="l">  int steerX   =  Ps3.data.analog.stick.rx;  // -128～127，正＝往右</span>
+<span class="l"></span>
+<span class="l">  // 4. 轉向：隨時都可以轉</span>
+<span class="l">  servoWrite(stickToAngle(steerX));</span>
+<span class="l"></span>
+<span class="l">  // 5. 油門：鎖住時要先回中間</span>
+<span class="l">  if (locked) {</span>
+<span class="l">    if (abs(throttle) &lt;= DEADZONE) {</span>
+<span class="l">      locked = false;</span>
+<span class="l">      Serial.println("已解鎖，可以開車");</span>
+<span class="l">    }</span>
+<span class="l">    motorStop();</span>
+<span class="l">  } else if (throttle &gt; DEADZONE) {</span>
+<span class="l">    motorRun(1, throttleToSpeed(throttle));    // 前進</span>
+<span class="l">  } else if (throttle &lt; -DEADZONE) {</span>
+<span class="l">    motorRun(-1, throttleToSpeed(-throttle));  // 倒車</span>
+<span class="l">  } else {</span>
+<span class="l">    motorStop();</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  delay(LOOP_MS);</span>
+<span class="l">}</span></code></pre>
+    </details>
+    <details class="src" id="src-ps4">
+      <summary>PS4 手把＋OTA：ps4_ota_esp32.ino（17.1 KB）</summary>
+      <div class="bar"><button class="btn" type="button" data-copy="code-ps4">複製</button><a class="btn" href="ps4_ota_esp32.ino" download>下載 .ino</a></div>
+      <pre class="code"><code id="code-ps4"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：PS4 藍牙手把遙控＋Wi-Fi 無線更新（OTA）</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  操作</span>
+<span class="l">    左搖桿上下：油門（往上推前進、往下拉倒車，推越多越快）</span>
+<span class="l">    右搖桿左右：轉向（推越多彎越大）</span>
+<span class="l">    R1／L1    ：換速度檔（1～3 檔，燈條顏色顯示目前檔位：綠＝1、黃＝2、紅＝3）</span>
+<span class="l">    ✕         ：緊急停車，手把震一下；左搖桿放回中間後才會再動</span>
+<span class="l"></span>
+<span class="l">  燈條</span>
+<span class="l">    恆亮＝可以開車；閃爍＝鎖住中（剛連線或按 ✕ 之後），左搖桿放回中間就恢復恆亮。</span>
+<span class="l"></span>
+<span class="l">  無線更新（OTA）：不必接 USB 就能換程式（例如換成 Wi-Fi 網頁遙控版、PS3／PS4 版）</span>
+<span class="l">    車子開機後同時開 Wi-Fi 基地台 AP_SSID（藍牙手把照常使用）。</span>
+<span class="l">    方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1 → 按「更新程式」</span>
+<span class="l">            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。</span>
+<span class="l">    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。</span>
+<span class="l">    更新時馬達停、方向盤回正；上傳失敗舊程式照常執行，OTA_STALL_MS 沒進度就恢復遙控。</span>
+<span class="l"></span>
+<span class="l">  安全設計</span>
+<span class="l">    1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。</span>
+<span class="l">    2. 剛連線或按 ✕ 之後先「鎖住」，左搖桿回到中間才解鎖，避免一連上就暴衝。</span>
+<span class="l">    3. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。</span>
+<span class="l"></span>
+<span class="l">  硬體（和「S 形來回範例程式（ESP32 版）」、PS3 遙控版完全相同，不必改線）</span>
+<span class="l">    ESP32 DevKit（ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）</span>
+<span class="l">    雙向電位轉換板（4 路，LV＝3.3 V 側、HV＝5 V 側）</span>
+<span class="l">      ESP32 3V3 → 轉換板 3V3；5V → 轉換板 5V；GND 相連</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
+<span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
+<span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
+<span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l"></span>
+<span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 4 點）</span>
+<span class="l">    1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。</span>
+<span class="l">    2. 程式庫「PS4Controller」（Juan Pablo Marquez，程式庫管理員搜尋 PS4Controller）。</span>
+<span class="l">    3. 手把裡記錄的主機位址要和下方 PS4_MAC 相同：</span>
+<span class="l">       用 USB 線把手把接電腦，以 SixaxisPairTool 讀出或改寫這個位址。</span>
+<span class="l">    4. 工具 → Partition Scheme 選「Minimal SPIFFS (1.9MB APP with OTA)」：</span>
+<span class="l">       藍牙＋Wi-Fi 程式約 1.7 MB，預設分割區（每區 1.2 MB）放不下。</span>
+<span class="l">       換分割區後第一次要用 USB 燒錄，之後才能無線更新。</span>
+<span class="l"></span>
+<span class="l">  第一次使用請先調整下方「可調參數」：</span>
+<span class="l">    1. PS4_MAC：改成你的手把記錄的位址</span>
+<span class="l">    2. FORWARD_DIR：左搖桿往上推車子卻往後跑 → HIGH 改成 LOW</span>
+<span class="l">    3. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調</span>
+<span class="l">    4. STEER_CENTER：直走會偏就微調（例如 88、92）</span>
+<span class="l">    5. MIN_SPEED：搖桿輕推時馬達轉不動就調大</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;PS4Controller.h&gt;</span>
+<span class="l">#include &lt;esp_gap_bt_api.h&gt;</span>
+<span class="l">#include &lt;WiFi.h&gt;</span>
+<span class="l">#include &lt;WebServer.h&gt;</span>
+<span class="l">#include &lt;ESPmDNS.h&gt;</span>
+<span class="l">#include &lt;HTTPUpdateServer.h&gt;</span>
+<span class="l">#include &lt;Update.h&gt;</span>
+<span class="l">#include &lt;ArduinoOTA.h&gt;</span>
+<span class="l"></span>
+<span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
+<span class="l">#error "請到開發板管理員把 esp32 套件換成 3.2.1 版"</span>
+<span class="l">#endif</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把 ----------</span>
+<span class="l">const char *PS4_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（用 SixaxisPairTool 查）</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新（OTA） ----------</span>
+<span class="l">const char *FW_NAME    = "PS4 手把遙控";  // 顯示在狀態頁</span>
+<span class="l">const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
+<span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
+<span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
+<span class="l">const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
+<span class="l">const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號</span>
+<span class="l">const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）</span>
+<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
+<span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
+<span class="l"></span>
+<span class="l">// ---------- LEDC 硬體 PWM ----------</span>
+<span class="l">const uint8_t  CH_MOTOR    = 0;     // 馬達用 LEDC 通道</span>
+<span class="l">const uint32_t MOTOR_FREQ  = 1000;  // 馬達 PWM 頻率 1 kHz</span>
+<span class="l">const uint8_t  MOTOR_BITS  = 8;     // 8 位元：0～255</span>
+<span class="l">const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）</span>
+<span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
+<span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：右搖桿推到最左</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：右搖桿推到最右</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const int     DEADZONE  = 12;              // 搖桿中間的死區（-127～127 中的 ±12 當作沒推）</span>
+<span class="l">const uint8_t MIN_SPEED = 70;              // 搖桿剛推出死區時的速度（太小馬達轉不動）</span>
+<span class="l">const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
+<span class="l">const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l">const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）</span>
+<span class="l"></span>
+<span class="l">// 各檔燈條顏色（紅, 綠, 藍；0～255）</span>
+<span class="l">const uint8_t GEAR_COLOR[][3] = {</span>
+<span class="l">  {   0, 160,   0 },  // 1 檔：綠</span>
+<span class="l">  { 160, 110,   0 },  // 2 檔：黃</span>
+<span class="l">  { 200,   0,   0 },  // 3 檔：紅</span>
+<span class="l">};</span>
+<span class="l"></span>
+<span class="l">const uint8_t RUMBLE_LEVEL = 150;  // 震動強度 0～255</span>
+<span class="l">const unsigned long RUMBLE_MS = 200;  // 震動時間（ms）</span>
+<span class="l">const uint8_t FLASH_MS10 = 25;     // 鎖住時燈條閃爍：亮 250 ms、暗 250 ms（單位 10 ms）</span>
+<span class="l"></span>
+<span class="l">const unsigned long SIGNAL_TIMEOUT_MS = 500;  // 超過這麼久沒收到手把資料就停車</span>
+<span class="l">const unsigned long REVERSE_PAUSE_MS  = 100;  // 前進、倒車切換時先停的時間</span>
+<span class="l">const unsigned long LOOP_MS           = 10;   // 每 10 ms 更新一次馬達與伺服</span>
+<span class="l"></span>
+<span class="l">// ---------- 狀態 ----------</span>
+<span class="l">volatile unsigned long lastReportMs = 0;  // 最後一次收到手把資料的時間</span>
+<span class="l">volatile bool reqGearUp   = false;        // 按了 R1</span>
+<span class="l">volatile bool reqGearDown = false;        // 按了 L1</span>
+<span class="l">volatile bool reqStop     = false;        // 按了 ✕</span>
+<span class="l">volatile bool reqConnect  = false;        // 剛連線，要設定燈條</span>
+<span class="l"></span>
+<span class="l">uint8_t gear     = START_GEAR;</span>
+<span class="l">bool    locked   = true;   // true＝鎖住：左搖桿回中間才解鎖</span>
+<span class="l">bool    failSafe = true;   // true＝目前因斷線／逾時而停車</span>
+<span class="l">int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止</span>
+<span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
+<span class="l">bool    rumbling = false;  // 手把正在震動</span>
+<span class="l">unsigned long rumbleEndMs = 0;</span>
+<span class="l"></span>
+<span class="l">WebServer server(80);           // 狀態頁＋/update</span>
+<span class="l">HTTPUpdateServer httpUpdater;</span>
+<span class="l">bool updating = false;          // true＝正在無線更新，不動馬達</span>
+<span class="l">unsigned long otaLastMs = 0;    // 最後一次收到更新資料的時間</span>
+<span class="l">size_t otaShownKB = 0;          // 序列埠已印到的進度（KB）</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服 ----------</span>
+<span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
+<span class="l">void servoWrite(int angle) {</span>
+<span class="l">  if (angle == curAngle) return;</span>
+<span class="l">  curAngle = angle;</span>
+<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
+<span class="l">  ledcWrite(PIN_SERVO, duty);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorStop() {</span>
+<span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  curDir = 0;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// dir：1 前進、-1 倒車；speed：0～255</span>
+<span class="l">void motorRun(int8_t dir, uint8_t speed) {</span>
+<span class="l">  if (curDir != 0 &amp;&amp; dir != curDir) {  // 換方向：先停一下</span>
+<span class="l">    motorStop();</span>
+<span class="l">    delay(REVERSE_PAUSE_MS);</span>
+<span class="l">  }</span>
+<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  ledcWrite(PIN_PWM1, speed);</span>
+<span class="l">  curDir = dir;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車＋方向盤回正</span>
+<span class="l">void stopAll() {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  servoWrite(STEER_CENTER);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把回呼（在藍牙工作中執行，只記錄、不動馬達） ----------</span>
+<span class="l">void onPs4Report() {</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  if (PS4.event.button_down.r1)    reqGearUp   = true;</span>
+<span class="l">  if (PS4.event.button_down.l1)    reqGearDown = true;</span>
+<span class="l">  if (PS4.event.button_down.cross) reqStop     = true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPs4Connect() {</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  reqConnect = true;</span>
+<span class="l">  Serial.println("手把已連線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPs4Disconnect() {</span>
+<span class="l">  Serial.println("手把已斷線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把輸出（燈條＋閃爍＋震動一起送；只在狀態改變時送，送太頻繁會塞爆） ----------</span>
+<span class="l">void sendOutput() {</span>
+<span class="l">  const uint8_t *c = GEAR_COLOR[gear];</span>
+<span class="l">  PS4.setLed(c[0], c[1], c[2]);</span>
+<span class="l">  if (locked) PS4.setFlashRate(FLASH_MS10, FLASH_MS10);</span>
+<span class="l">  else        PS4.setFlashRate(0, 0);          // 0, 0＝恆亮</span>
+<span class="l">  PS4.setRumble(0, rumbling ? RUMBLE_LEVEL : 0);  // 參數：小馬達, 大馬達</span>
+<span class="l">  PS4.sendToController();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 手把震一下（RUMBLE_MS 後在 loop() 裡關掉）</span>
+<span class="l">void buzz() {</span>
+<span class="l">  rumbling = true;</span>
+<span class="l">  rumbleEndMs = millis() + RUMBLE_MS;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void showGear() {</span>
+<span class="l">  Serial.printf("速度 %u 檔（最高 %u）\n", gear + 1, GEAR_MAX[gear]);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ESP32 記住的舊藍牙配對有時會讓手把連不上，開機先清掉</span>
+<span class="l">void clearPairedDevices() {</span>
+<span class="l">  int n = esp_bt_gap_get_bond_device_num();</span>
+<span class="l">  if (n &lt;= 0) return;</span>
+<span class="l">  esp_bd_addr_t list[20];</span>
+<span class="l">  if (n &gt; 20) n = 20;</span>
+<span class="l">  if (esp_bt_gap_get_bond_device_list(&amp;n, list) == ESP_OK) {</span>
+<span class="l">    for (int i = 0; i &lt; n; i++) esp_bt_gap_remove_bond_device(list[i]);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新 ----------</span>
+<span class="l">// 更新開始：停車、鎖住（第一次收到更新進度時執行）</span>
+<span class="l">void otaBegin() {</span>
+<span class="l">  updating = true;</span>
+<span class="l">  otaShownKB = 0;</span>
+<span class="l">  locked = true;</span>
+<span class="l">  rumbling = false;</span>
+<span class="l">  stopAll();</span>
+<span class="l">  Serial.println("開始無線更新：停車");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）</span>
+<span class="l">void otaProgress(size_t done, size_t total) {</span>
+<span class="l">  if (!updating) otaBegin();</span>
+<span class="l">  otaLastMs = millis();</span>
+<span class="l">  if (done / 1024 &gt;= otaShownKB + 100) {     // 每 100 KB 印一次</span>
+<span class="l">    otaShownKB = done / 1024;</span>
+<span class="l">    Serial.printf("更新中：已寫入 %u KB\n", (unsigned)otaShownKB);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 狀態頁 http://192.168.4.1</span>
+<span class="l">void handleRoot() {</span>
+<span class="l">  String h = F("&lt;!DOCTYPE html&gt;&lt;html lang=\"zh-Hant\"&gt;&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;"</span>
+<span class="l">               "&lt;meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"&gt;&lt;title&gt;");</span>
+<span class="l">  h += AP_SSID;</span>
+<span class="l">  h += F("&lt;/title&gt;&lt;style&gt;body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:24px;line-height:1.6}"</span>
+<span class="l">         "h1{font-size:1.3rem;margin:0 0 4px}.c{max-width:460px;margin:auto;background:#131f2e;border:1px solid #334155;border-radius:14px;padding:20px}"</span>
+<span class="l">         "p{margin:8px 0}b{color:#7dd3fc}a.b{display:block;text-align:center;margin-top:16px;padding:12px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700}"</span>
+<span class="l">         "small{color:#94a3b8}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=\"c\"&gt;&lt;h1&gt;");</span>
+<span class="l">  h += AP_SSID;</span>
+<span class="l">  h += F("&lt;/h1&gt;&lt;p&gt;目前程式：&lt;b&gt;");</span>
+<span class="l">  h += FW_NAME;</span>
+<span class="l">  h += F("&lt;/b&gt;　版本 &lt;b&gt;");</span>
+<span class="l">  h += FW_VERSION;</span>
+<span class="l">  h += F("&lt;/b&gt;&lt;/p&gt;&lt;p&gt;手把：&lt;b&gt;");</span>
+<span class="l">  h += PS4.isConnected() ? F("已連線") : F("未連線（按手把中間的 PS 鍵）");</span>
+<span class="l">  h += F("&lt;/b&gt;&lt;/p&gt;&lt;a class=\"b\" href=\"/update\"&gt;更新程式（換成別的 .bin）&lt;/a&gt;"</span>
+<span class="l">         "&lt;p&gt;&lt;small&gt;帳號 admin；選 .bin 後按 Firmware 的 Update，寫完會自動重新開機。更新時車子會停住。&lt;/small&gt;&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;");</span>
+<span class="l">  server.send(200, "text/html; charset=utf-8", h);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 搖桿換算 ----------</span>
+<span class="l">// 右搖桿 X（-127～127）→ 伺服角度</span>
+<span class="l">int stickToAngle(int x) {</span>
+<span class="l">  if (x &gt; DEADZONE)  return map(x, DEADZONE, 127, STEER_CENTER, STEER_RIGHT);</span>
+<span class="l">  if (x &lt; -DEADZONE) return map(x, -DEADZONE, -127, STEER_CENTER, STEER_LEFT);</span>
+<span class="l">  return STEER_CENTER;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 推桿量（DEADZONE～127）→ 速度（MIN_SPEED～目前檔位最高速）</span>
+<span class="l">uint8_t throttleToSpeed(int t) {</span>
+<span class="l">  long s = map(t, DEADZONE, 127, MIN_SPEED, GEAR_MAX[gear]);</span>
+<span class="l">  return (uint8_t)constrain(s, 0, 255);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
+<span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l"></span>
+<span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
+<span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>
+<span class="l">  stopAll();</span>
+<span class="l"></span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l">  PS4.attach(onPs4Report);</span>
+<span class="l">  PS4.attachOnConnect(onPs4Connect);</span>
+<span class="l">  PS4.attachOnDisconnect(onPs4Disconnect);</span>
+<span class="l">  // 自己把 PS4_MAC 轉成 6 個位元組再交給函式庫</span>
+<span class="l">  // （函式庫的 PS4.begin(PS4_MAC) 解析位址時會寫出陣列範圍，所以不用它）</span>
+<span class="l">  uint8_t mac[6];</span>
+<span class="l">  if (sscanf(PS4_MAC, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",</span>
+<span class="l">             &amp;mac[0], &amp;mac[1], &amp;mac[2], &amp;mac[3], &amp;mac[4], &amp;mac[5]) == 6) {</span>
+<span class="l">    ps4SetBluetoothMacAddress(mac);</span>
+<span class="l">  } else {</span>
+<span class="l">    Serial.println("PS4_MAC 格式錯誤，請改成像 00:1a:7d:da:71:10 的寫法");</span>
+<span class="l">  }</span>
+<span class="l">  PS4.begin();</span>
+<span class="l">  clearPairedDevices();</span>
+<span class="l">  Serial.printf("ESP32 藍牙位址：%s\n", PS4.getAddress().c_str());</span>
+<span class="l">  Serial.println("等待手把連線：按手把中間的 PS 鍵");</span>
+<span class="l"></span>
+<span class="l">  // Wi-Fi 基地台＋無線更新（和藍牙同時運作）</span>
+<span class="l">  WiFi.mode(WIFI_AP);</span>
+<span class="l">  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);</span>
+<span class="l">  ArduinoOTA.setHostname(HOSTNAME);</span>
+<span class="l">  ArduinoOTA.setPassword(OTA_PASS);</span>
+<span class="l">  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });</span>
+<span class="l">  ArduinoOTA.onError([](ota_error_t e) {</span>
+<span class="l">    Serial.printf("無線更新失敗（錯誤 %u），繼續執行原本的程式\n", (unsigned)e);</span>
+<span class="l">    updating = false;</span>
+<span class="l">  });</span>
+<span class="l">  ArduinoOTA.begin();</span>
+<span class="l">  MDNS.addService("http", "tcp", 80);</span>
+<span class="l">  server.on("/", handleRoot);</span>
+<span class="l">  httpUpdater.setup(&amp;server, "/update", OTA_USER, OTA_PASS);</span>
+<span class="l">  Update.onProgress(otaProgress);</span>
+<span class="l">  server.begin();</span>
+<span class="l">  Serial.printf("Wi-Fi：%s（密碼 %s），瀏覽器開 http://192.168.4.1\n", AP_SSID, AP_PASS);</span>
+<span class="l">  Serial.printf("程式：%s %s；無線更新：/update（帳號 %s）；Arduino IDE 網路連接埠：%s\n",</span>
+<span class="l">                FW_NAME, FW_VERSION, OTA_USER, HOSTNAME);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  server.handleClient();  // 狀態頁與 /update（上傳時會在這裡把整個檔案收完）</span>
+<span class="l">  ArduinoOTA.handle();    // Arduino IDE 網路上傳</span>
+<span class="l">  if (updating) {         // 更新中：不動馬達；太久沒進度就恢復</span>
+<span class="l">    if (millis() - otaLastMs &gt; OTA_STALL_MS) {</span>
+<span class="l">      updating = false;</span>
+<span class="l">      Serial.println("更新中斷，恢復遙控（原本的程式不受影響）");</span>
+<span class="l">    }</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間</span>
+<span class="l">  unsigned long now  = millis();</span>
+<span class="l"></span>
+<span class="l">  // 1. 斷線或太久沒收到資料 → 停車、回正、鎖住</span>
+<span class="l">  if (!PS4.isConnected() || now - last &gt; SIGNAL_TIMEOUT_MS) {</span>
+<span class="l">    if (!failSafe) Serial.println("沒有手把訊號：停車");</span>
+<span class="l">    failSafe = true;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    rumbling = false;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    delay(LOOP_MS);</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l">  failSafe = false;</span>
+<span class="l"></span>
+<span class="l">  // 2. 處理按鍵（有變化才送燈條／震動給手把）</span>
+<span class="l">  bool changed = false;</span>
+<span class="l">  if (reqConnect)  { reqConnect = false; showGear(); buzz(); changed = true; }</span>
+<span class="l">  if (reqGearUp)   { reqGearUp = false;   if (gear &lt; GEAR_COUNT - 1) gear++; showGear(); changed = true; }</span>
+<span class="l">  if (reqGearDown) { reqGearDown = false; if (gear &gt; 0) gear--;              showGear(); changed = true; }</span>
+<span class="l">  if (reqStop) {</span>
+<span class="l">    reqStop = false;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    buzz();</span>
+<span class="l">    changed = true;</span>
+<span class="l">    Serial.println("緊急停車：左搖桿放回中間後才會再動");</span>
+<span class="l">  }</span>
+<span class="l">  if (rumbling &amp;&amp; (long)(now - rumbleEndMs) &gt;= 0) { rumbling = false; changed = true; }  // 震動時間到</span>
+<span class="l"></span>
+<span class="l">  // 3. 讀搖桿（LStickY 往上推是正值）</span>
+<span class="l">  int throttle = PS4.LStickY();  // -127～127，正＝前進</span>
+<span class="l">  int steerX   = PS4.RStickX();  // -127～127，正＝往右</span>
+<span class="l"></span>
+<span class="l">  // 4. 轉向：隨時都可以轉</span>
+<span class="l">  servoWrite(stickToAngle(steerX));</span>
+<span class="l"></span>
+<span class="l">  // 5. 油門：鎖住時要先回中間</span>
+<span class="l">  if (locked) {</span>
+<span class="l">    if (abs(throttle) &lt;= DEADZONE) {</span>
+<span class="l">      locked = false;</span>
+<span class="l">      changed = true;  // 燈條改回恆亮</span>
+<span class="l">      Serial.println("已解鎖，可以開車");</span>
+<span class="l">    }</span>
+<span class="l">    motorStop();</span>
+<span class="l">  } else if (throttle &gt; DEADZONE) {</span>
+<span class="l">    motorRun(1, throttleToSpeed(throttle));    // 前進</span>
+<span class="l">  } else if (throttle &lt; -DEADZONE) {</span>
+<span class="l">    motorRun(-1, throttleToSpeed(-throttle));  // 倒車</span>
+<span class="l">  } else {</span>
+<span class="l">    motorStop();</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  if (changed) sendOutput();</span>
+<span class="l">  delay(LOOP_MS);</span>
+<span class="l">}</span></code></pre>
+    </details>
+    <p>Wi-Fi 網頁遙控＋OTA 的程式與說明在 <a class="lk" href="../wifi-ota/">Wi-Fi 遙控 OTA 版</a>。</p>
+  </section>
+
+  <section id="related">
+    <h2 class="sec">相關網頁</h2>
+    <div class="tablewrap"><table>
+      <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../wifi-ota/">Wi-Fi 遙控 OTA 版</a></td><td>OTA 的兩種上傳方法、安全設計、Wi-Fi 遙控程式全文</td></tr>
+      <tr><td><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a></td><td>手機遙控的操作、接線、參數調整</td></tr>
+      <tr><td><a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>手把配對（SixaxisPairTool）、操作與參數（原版沒有 OTA）</td></tr>
+      <tr><td><a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a></td><td>自訂遙控頁樣式、自訂按鈕，可勾「無線更新」</td></tr>
+    </table></div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · OTA 程式切換</footer>
+</main>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText).then(function () { b.textContent = '已複製'; });
+    });
+  });
+</script>
+</body>
+</html>

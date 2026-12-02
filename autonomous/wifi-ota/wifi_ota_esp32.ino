@@ -42,7 +42,8 @@
   需要
     1. ESP32 開發板套件 3.x（本程式用 3.2.1 測試）。
     2. 程式庫「WebSockets」（Markus Sattler，程式庫管理員搜尋 WebSockets）。
-    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）。
+    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）；
+       要和 PS3／PS4 手把 OTA 版互相切換，就改選「Minimal SPIFFS (1.9MB APP with OTA)」。
 */
 
 #include <WiFi.h>
