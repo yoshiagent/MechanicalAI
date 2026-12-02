@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Wi-Fi 遙控程式產生器 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 1280px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  .layout > * { min-width: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .side-col { position: sticky; top: 12px; display: grid; gap: 18px; }
+  @media (max-width: 960px) { .side-col { position: static; } }
+  .card2 { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card2 + .card2 { margin-top: 18px; }
+  .card2 h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .btn { font: inherit; font-size: 0.88rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--blue); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-weight: 600; }
+  input, select { font: inherit; font-size: 0.88rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; min-width: 0; }
+  input:disabled, select:disabled { opacity: .45; }
+  input:focus, select:focus { outline: 2px solid rgba(59,130,246,.5); border-color: var(--blue); }
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 720px) { .modes { grid-template-columns: minmax(0, 1fr); } }
+  .mode { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; text-align: left; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .mode input { margin: 3px 0 0; accent-color: #3b82f6; }
+  .mode b { font-size: 0.98rem; }
+  .mode .en { color: var(--muted); font-size: 0.78rem; margin-left: 4px; font-weight: 400; }
+  .mode span.d { grid-column: 2; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+  .mode:has(input:checked) { border-color: #3b82f6; background: rgba(59,130,246,.10); }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
+  .opts label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  .opts label.chk, .auxrow label.chk { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+  .opts input, .opts select { width: 100%; }
+  .opts label.chk input { width: auto; }
+  [hidden] { display: none !important; }
+  .grp { font-size: 0.8rem; color: var(--orange); font-family: var(--mono); letter-spacing: .06em; margin: 14px 0 0; grid-column: 1 / -1; }
+  .grp:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 0.82rem; margin: 8px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .chip.pick { cursor: pointer; }
+  .chip.pick input { margin: 0; accent-color: #3b82f6; }
+  .chip.pick:has(input:checked) { border-color: #3b82f6; background: rgba(59,130,246,.12); }
+  .dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; }
+  .auxrow { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px 10px; align-items: end; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .auxrow:last-child { border-bottom: 0; }
+  .auxrow label { display: grid; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+  .auxrow input[type=text], .auxrow select { width: 100%; }
+  .auxrow label.chk { padding-bottom: 6px; }
+  @media (max-width: 560px) { .auxrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1220; aspect-ratio: 812 / 400; width: 100%; }
+  .preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 560px) { .preview { aspect-ratio: 3 / 4; } }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; font-size: 0.8rem; }
+  td:first-child { white-space: nowrap; font-weight: 700; color: var(--fg); }
+  tr:last-child td { border-bottom: 0; }
+  .warnbox { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.4); color: #fca5a5; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; margin-top: 10px; }
+  .warnbox ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .okbox { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.35); color: #86efac; border-radius: 10px; padding: 8px 14px; font-size: 0.9rem; margin-top: 10px; }
+  pre.code { margin: 10px 0 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 620px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; overflow-wrap: normal; }
+  ol.how { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: 0.92rem; }
+  a.lk { color: var(--blue-soft); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>Wi-Fi 遙控程式產生器</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Wi-Fi Remote Builder</span>
+    <h1>Wi-Fi 遙控程式產生器</h1>
+    <p class="lead">選好遙控頁的操控方式、顏色、Wi-Fi 設定、自訂按鈕、速度與腳位，右邊<strong>即時預覽手機上會看到的遙控頁</strong>，下方自動產生整支 <strong>ESP32</strong> 程式（遙控頁已經包在程式裡），複製或下載就能上傳。硬體和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式（ESP32 版）</a> 相同（接線同 <a class="lk" href="../s-path-esp32/">S 形來回範例 ESP32 版</a>）；開發板套件 <strong>3.2.1</strong>、「WebSockets」程式庫的安裝與手機連線方法，見 <a class="lk" href="../wifi-control/#connect">Wi-Fi 網頁遙控程式</a>。想用實體手把的話，請改用 <a class="lk" href="../ps3-builder/">PS3</a>／<a class="lk" href="../ps4-builder/">PS4 遙控程式產生器</a>。</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="card2" aria-labelledby="h-mode">
+        <h2 id="h-mode">1. 遙控頁</h2>
+        <div class="modes" id="modes" role="radiogroup" aria-labelledby="h-mode"></div>
+        <div class="opts" style="margin-top:12px">
+          <div class="grp">主題色</div>
+          <div class="chips" id="themes" role="radiogroup" aria-label="遙控頁主題色"></div>
+          <label>車名（顯示在遙控頁左上角）<input type="text" id="c_title" maxlength="20"></label>
+          <label class="chk"><input type="checkbox" id="c_keyboard"> 電腦鍵盤也能開（WASD／方向鍵）</label>
+        </div>
+        <p class="hint">教室多台車可以每台用不同的顏色和車名，學生一眼就知道自己連的是哪一台。</p>
+      </section>
+
+      <section class="card2" aria-labelledby="h-wifi">
+        <h2 id="h-wifi">2. Wi-Fi</h2>
+        <div class="opts">
+          <label style="grid-column:1/-1">連線方式<select id="c_wifiMode">
+            <option value="ap">車子自己開基地台（AP，建議）：手機直接連車子</option>
+            <option value="sta">連到現有的 Wi-Fi（STA）：車子和手機連同一台路由器</option>
+          </select></label>
+          <label id="ssid-label">Wi-Fi 名稱<input type="text" id="c_ssid" maxlength="32" spellcheck="false" autocomplete="off"></label>
+          <label id="pass-label">Wi-Fi 密碼<input type="text" id="c_pass" maxlength="63" spellcheck="false" autocomplete="off"></label>
+          <label data-wifi="ap">頻道 1～13<input type="number" id="c_channel" min="1" max="13" step="1"></label>
+          <label data-wifi="sta">網址名稱（http://名稱.local）<input type="text" id="c_hostname" maxlength="24" spellcheck="false" autocomplete="off"></label>
+        </div>
+        <p class="hint">手機要開的網址：<code id="url-note">http://192.168.4.1</code>。<span data-wifi="ap">AP 模式不需要任何網路，到哪裡都能開；教室多台車請每台改不同名稱，頻道錯開 1、6、11。</span><span data-wifi="sta">STA 模式要有 2.4 GHz 的 Wi-Fi（ESP32 不能連 5 GHz），校園網路需要網頁登入的不能用；序列埠會印出車子拿到的 IP，舊的 Android 手機不支援 .local 網址時改用 IP。</span></p>
+      </section>
+
+      <section class="card2" aria-labelledby="h-aux">
+        <h2 id="h-aux">3. 自訂按鈕（最多 4 個，選用）</h2>
+        <div id="aux-rows"></div>
+        <p class="hint">每個按鈕控制一支腳位 HIGH／LOW，會出現在遙控頁上方。ESP32 腳位只有 3.3 V、約 12 mA：LED 要串 220 Ω～1 kΩ 電阻；5 V 蜂鳴器、繼電器模組請經轉換板第 4 路或電晶體推動。斷線、逾時或按急停時，「按住才 ON」的按鈕會自動放開。</p>
+      </section>
+
+      <section class="card2" aria-labelledby="h-param">
+        <h2 id="h-param">4. 速度與轉向</h2>
+        <div class="opts">
+          <label>各檔最高速度（0～255，逗號隔開，1～5 檔）<input type="text" id="c_gears" inputmode="numeric"></label>
+          <label>開機檔位<input type="number" id="c_startGear" min="1" max="5" step="1"></label>
+          <label data-show="analog">最低速度 MIN_SPEED<input type="number" id="c_minSpeed" min="0" max="255" step="5"></label>
+          <label data-show="analog">死區 DEADZONE（±100 中）<input type="number" id="c_deadzone" min="0" max="50" step="1"></label>
+          <label>前進時 DIR1<select id="c_forwardDir"><option value="HIGH">HIGH</option><option value="LOW">LOW（車子往後跑時選）</option></select></label>
+          <label>直走角度<input type="number" id="c_center" min="0" max="180"></label>
+          <label>最左角度<input type="number" id="c_left" min="0" max="180"></label>
+          <label>最右角度<input type="number" id="c_right" min="0" max="180"></label>
+          <label>伺服脈寬 0°（µs）<input type="number" id="c_servoMinUs" min="300" max="1500" step="10"></label>
+          <label>伺服脈寬 180°（µs）<input type="number" id="c_servoMaxUs" min="1500" max="2800" step="10"></label>
+          <label>斷訊停車（ms）<input type="number" id="c_timeoutMs" min="300" max="5000" step="100"></label>
+          <label>換向停頓（ms）<input type="number" id="c_reversePauseMs" min="0" max="2000" step="50"></label>
+        </div>
+        <p class="hint">左右轉反了就把最左、最右角度對調。方向按鈕模式不用最低速度與死區：按住 ▲▼ 直接用目前檔位的最高速。只填一個速度時，遙控頁不會出現換檔按鈕。</p>
+      </section>
+
+      <section class="card2" aria-labelledby="h-pins">
+        <h2 id="h-pins">5. 馬達與伺服腳位</h2>
+        <div class="opts">
+          <label>PWM1 腳位（另接 2.2 kΩ 下拉）<select id="c_pinPwm" data-pins="1"></select></label>
+          <label>DIR1 腳位<select id="c_pinDir" data-pins="1"></select></label>
+          <label>伺服訊號腳位<select id="c_pinServo" data-pins="1"></select></label>
+        </div>
+        <p class="hint">腳位清單已排除 ESP32 的開機設定腳（0、2、5、12、15）、快閃記憶體腳與只能輸入的腳。</p>
+      </section>
+    </div>
+
+    <div class="side-col">
+      <section class="card2" aria-labelledby="h-preview">
+        <h2 id="h-preview">遙控頁預覽</h2>
+        <div class="preview"><iframe id="preview" title="遙控頁預覽（示範模式）"></iframe></div>
+        <p class="hint">這就是手機上會看到的頁面（示範模式，可以拖拉、按按鈕試手感，不會連到車子）。</p>
+      </section>
+      <section class="card2" aria-labelledby="h-map">
+        <h2 id="h-map">操作對照</h2>
+        <div class="tablewrap"><table><thead><tr><th>遙控頁</th><th>動作</th></tr></thead><tbody id="keymap"></tbody></table></div>
+        <div id="status"></div>
+        <div class="bar" style="margin-top:12px">
+          <label class="hint" for="c_sketch" style="margin:0">程式名稱</label><input type="text" id="c_sketch" maxlength="60" style="width:11em" spellcheck="false">
+        </div>
+        <div class="bar" style="margin-top:10px">
+          <button type="button" id="copy" class="primary">複製程式</button>
+          <button type="button" id="dl">下載 .ino</button>
+          <button type="button" id="reset">還原預設</button>
+        </div>
+        <p class="hint">設定會記在這台電腦的瀏覽器裡。</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="card2" aria-labelledby="h-code" style="margin-top:18px">
+    <h2 id="h-code">6. 產生的程式</h2>
+    <ol class="how">
+      <li>Arduino IDE：開發板管理員裝 <strong>esp32 3.2.1</strong>、程式庫管理員裝 <strong>WebSockets</strong>（Markus Sattler）。</li>
+      <li>下載的 .ino 要放在<strong>同名資料夾</strong>裡（例如 <code id="folder-note">wifi_car</code> 資料夾），用 Arduino IDE 開啟，開發板選 <strong>ESP32 Dev Module</strong> 上傳；卡在「Connecting…」就按住 BOOT 鍵。</li>
+      <li>先把車架高，打開序列埠監控視窗（115200）看網址，手機連線後開遙控頁（步驟見 <a class="lk" href="../wifi-control/#connect">手機連線方法</a>），確認前進方向與左右轉向都正確再放到地上開。</li>
+    </ol>
+    <pre class="code"><code id="code"></code></pre>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · Wi-Fi 遙控程式產生器</footer>
+</main>
+<script src="builder.js?v=20261202"></script>
+<script src="app.js?v=20261202"></script>
+</body>
+</html>
