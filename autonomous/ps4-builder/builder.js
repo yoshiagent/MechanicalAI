@@ -20,6 +20,8 @@
     ota: false, otaIde: true,             // 無線更新（OTA，選用）
     ssid: "Car-01", pass: "12345678", channel: 6, hostname: "car01",
     otaPass: "car12345", fwVersion: "1.0",
+    oled: false, oledChip: "ssd1306",     // OLED 顯示（選用）：ssd1306 0.96 吋｜sh1106 1.3 吋
+    pinSda: 21, pinScl: 22,               // OLED 的 I2C 腳位
     sketch: "ps4_car"
   };
 
@@ -100,6 +102,7 @@
     c.rumbleConnect = !!c.rumbleConnect; c.rumbleGear = !!c.rumbleGear; c.rumbleStop = !!c.rumbleStop;
     c.sketch = sanitizeName(c.sketch);
     otaNorm(c);
+    oledNorm(c);
     c.hasGears = c.gearList.length > 1;
     c.useUp = c.hasGears && c.btnGearUp !== "none";
     c.useDown = c.hasGears && c.btnGearDown !== "none";
@@ -153,6 +156,7 @@
       if (c.rumblePower < 1 || c.rumblePower > 100) w.push("震動強度要在 1～100。");
       if (c.rumbleMs < 50 || c.rumbleMs > 2000) w.push("震動時間請設在 50～2000 ms。");
     }
+    oledValidate(c, w, [["PWM1", c.pinPwm], ["DIR1", c.pinDir], ["伺服", c.pinServo]]);
     otaValidate(c, w);
     return w.filter(function (v, k, a) { return a.indexOf(v) === k; });
   }
@@ -284,6 +288,7 @@
       p("  locked = true;");
       (extraStop || []).forEach(function (s) { p("  " + s); });
       p("  stopAll();");
+      oledEmit(p, c, "otaBegin");
       p("  Serial.println(\"開始無線更新：停車、關閉藍牙\");");
       p("  esp_bluedroid_disable();");
       p("  esp_bluedroid_deinit();");
@@ -294,6 +299,7 @@
       p("void otaProgress(size_t done, size_t total) {");
       p("  if (!updating) otaBegin();");
       p("  otaLastMs = millis();");
+      oledEmit(p, c, "otaProgress");
       p("  if (done / 1024 >= otaShownKB + 100) {     // 每 100 KB 印一次");
       p("    otaShownKB = done / 1024;");
       p("    Serial.printf(\"更新中：已寫入 %u KB\\n\", (unsigned)otaShownKB);");
@@ -366,11 +372,220 @@
     }
   }
 
+
+  // ---------- OLED 顯示（選用）：寫法和「OLED 顯示」頁的範例相同 ----------
+  var OLED_CORE = [
+    "// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------",
+    "// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21",
+    "// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。",
+    "const uint8_t PIN_SDA = 21;              // D21 → OLED SDA",
+    "const uint8_t PIN_SCL = 22;              // D22 → OLED SCL",
+    "const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次",
+    "// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C",
+    "U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);",
+    "bool oledOk = false;                     // 開機時有找到 OLED 才畫",
+    "unsigned long oledLastMs = 0;",
+    "",
+    "// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用",
+    "void oledBegin() {",
+    "  Wire.begin(PIN_SDA, PIN_SCL);",
+    "  const uint8_t addrs[] = { 0x3C, 0x3D };",
+    "  for (uint8_t a : addrs) {",
+    "    Wire.beginTransmission(a);",
+    "    if (Wire.endTransmission() == 0) {",
+    "      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址",
+    "      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms",
+    "      oled.begin();",
+    "      oledOk = true;",
+    "      Serial.printf(\"OLED 位址 0x%02X\\n\", a);",
+    "      return;",
+    "    }",
+    "  }",
+    "  Serial.println(\"沒有找到 OLED（沒接也能照常使用）\");",
+    "}",
+    "",
+    "// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間",
+    "void oledSend() {",
+    "  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組",
+    "  uint8_t *buf = oled.getBufferPtr();",
+    "  if (memcmp(last, buf, sizeof(last)) == 0) return;",
+    "  memcpy(last, buf, sizeof(last));",
+    "  oled.sendBuffer();",
+    "}",
+    "",
+    "// 標題列（反白）：左邊名稱、右邊小標",
+    "void oledTitle(const char *title, const char *tag) {",
+    "  oled.setFont(u8g2_font_6x10_tf);",
+    "  oled.drawBox(0, 0, 128, 11);",
+    "  oled.setDrawColor(0);",
+    "  oled.drawStr(2, 9, title);",
+    "  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);",
+    "  oled.setDrawColor(1);",
+    "}",
+    "",
+    "// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）",
+    "int oledSteerX(int angle) {",
+    "  if (STEER_LEFT == STEER_RIGHT) return 84;",
+    "  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);",
+    "}",
+    "",
+    "// 行車畫面",
+    "//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5",
+    "//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255",
+    "//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）",
+    "void oledDrive(const char *title, const char *tag, const char *label, int num, int of,",
+    "               int8_t dir, uint8_t speed, int angle, const char *status) {",
+    "  if (!oledOk) return;",
+    "  char s[24];",
+    "  oled.clearBuffer();",
+    "  oledTitle(title, tag);",
+    "  oled.drawStr(0, 23, label);",
+    "  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字",
+    "  snprintf(s, sizeof(s), \"%d\", num);",
+    "  oled.drawStr(0, 48, s);",
+    "  int w = oled.getStrWidth(s);",
+    "  oled.setFont(u8g2_font_6x10_tf);",
+    "  snprintf(s, sizeof(s), \"/%d\", of);",
+    "  oled.drawStr(w + 2, 48, s);",
+    "",
+    "  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, \"STOP\"); }",
+    "  else snprintf(s, sizeof(s), \"%s %u\", dir > 0 ? \"FWD\" : \"REV\", speed);",
+    "  oled.drawStr(40, 23, s);",
+    "  oled.drawFrame(40, 27, 88, 8);                     // 速度條",
+    "  oled.drawBox(42, 29, 84UL * speed / 255, 4);",
+    "",
+    "  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R",
+    "  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);",
+    "  oled.drawStr(40, 55, \"L\");",
+    "  oled.drawStr(122, 55, \"R\");",
+    "  if (angle >= 0) {",
+    "    int x = oledSteerX(angle);",
+    "    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);",
+    "    snprintf(s, sizeof(s), \"%d\", angle);",
+    "    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);",
+    "  }",
+    "  oled.drawStr(0, 63, status);",
+    "  oledSend();",
+    "}"
+  ];
+  var OLED_PROGRESS = [
+    "// 無線更新進度畫面（更新時馬達已經停住）",
+    "void oledProgress(int pct) {",
+    "  if (!oledOk) return;",
+    "  char s[8];",
+    "  oled.clearBuffer();",
+    "  oledTitle(\"OTA UPDATE\", FW_VERSION);",
+    "  oled.setFont(u8g2_font_logisoso20_tn);",
+    "  snprintf(s, sizeof(s), \"%d\", pct);",
+    "  int w = oled.getStrWidth(s);",
+    "  oled.drawStr(64 - w / 2 - 4, 40, s);",
+    "  oled.setFont(u8g2_font_6x10_tf);",
+    "  oled.drawStr(64 + w / 2 - 2, 40, \"%\");",
+    "  oled.drawFrame(0, 45, 128, 8);",
+    "  oled.drawBox(2, 47, 124L * constrain(pct, 0, 100) / 100, 4);",
+    "  oled.drawStr(0, 63, \"Do not power off\");",
+    "  oledSend();",
+    "}"
+  ];
+  var OLED_ASCII = { cross: "X", circle: "O", square: "SQUARE", triangle: "TRIANGLE", l1: "L1", r1: "R1", l2: "L2", r2: "R2",
+                     l3: "L3", r3: "R3", share: "SHARE", options: "OPTIONS", touchpad: "TOUCHPAD", select: "SELECT", start: "START",
+                     up: "UP", down: "DOWN", left: "LEFT", right: "RIGHT" };
+
+  function oledNorm(c) {
+    c.oled = !!c.oled;
+    c.oledChip = c.oledChip === "sh1106" ? "sh1106" : "ssd1306";
+    c.pinSda = int(c.pinSda, DEFAULT_CFG.pinSda);
+    c.pinScl = int(c.pinScl, DEFAULT_CFG.pinScl);
+  }
+
+  // others：[[名稱, 腳位], …] 其他已用的腳位
+  function oledValidate(c, w, others) {
+    if (!c.oled) return;
+    if (c.pinSda === c.pinScl) w.push("OLED 的 SDA 和 SCL 不能用同一個腳位。");
+    [["OLED SDA", c.pinSda], ["OLED SCL", c.pinScl]].forEach(function (o) {
+      if (BAD_PIN[o[1]]) w.push(o[0] + "：GPIO" + o[1] + "（" + BAD_PIN[o[1]] + "）不能接 OLED。");
+      else if (PINS.indexOf(o[1]) < 0) w.push(o[0] + "：GPIO" + o[1] + " 不在 ESP32 DevKit 建議可用的腳位清單裡。");
+      others.forEach(function (q) { if (q[1] === o[1]) w.push(o[0] + "和" + q[0] + "不能用同一個腳位（GPIO" + o[1] + "）。"); });
+    });
+  }
+
+  // 範本行 → 依設定換腳位、OLED 型號
+  function oledLine(c, s) {
+    var sh = c.oledChip === "sh1106", sda = pinLabel(c.pinSda), scl = pinLabel(c.pinScl);
+    s = s.replace("SCL→D22、SDA→D21", "SCL→" + scl + "、SDA→" + sda);
+    if (sh) s = s.replace("0.96 吋 128×64 OLED（SSD1306，I2C）", "1.3 吋 128×64 OLED（SH1106，I2C）");
+    if (s.indexOf("const uint8_t PIN_SDA = ") === 0) return "const uint8_t PIN_SDA = " + pad(c.pinSda + ";", 17) + "// " + sda + " → OLED SDA";
+    if (s.indexOf("const uint8_t PIN_SCL = ") === 0) return "const uint8_t PIN_SCL = " + pad(c.pinScl + ";", 17) + "// " + scl + " → OLED SCL";
+    if (sh && s.indexOf("// 1.3 吋 OLED（SH1106）") === 0) return "// 0.96 吋 OLED（SSD1306）請改用 U8G2_SSD1306_128X64_NONAME_F_HW_I2C";
+    if (sh && s.indexOf("U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(") === 0) return s.replace("U8G2_SSD1306", "U8G2_SH1106");
+    return s;
+  }
+
+  // where：header｜need｜include｜block｜setup｜loop｜otaBegin｜otaProgress
+  // info：{ title, tag（C 運算式）, status（算出 status 的 C 程式行）, needNo }
+  function oledEmit(p, c, where, info) {
+    if (!c.oled) return;
+    var sh = c.oledChip === "sh1106";
+    if (where === "header") {
+      p("    OLED 顯示器（選用；" + (sh ? "1.3 吋 128×64，SH1106" : "0.96 吋 128×64，SSD1306") + "，I2C）：沒接也能照常運作");
+      p("      VCC → 3V3、GND → GND、SCL → " + pinLabel(c.pinScl) + "（GPIO" + c.pinScl + "）、SDA → " + pinLabel(c.pinSda) + "（GPIO" + c.pinSda + "）");
+      p("      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。");
+    } else if (where === "need") {
+      p("    " + info.needNo + ". 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）：OLED 顯示用，沒接 OLED 也要裝。");
+    } else if (where === "include") {
+      p("#include <Wire.h>");
+      p("#include <U8g2lib.h>   // 程式庫「U8g2」：OLED 顯示");
+    } else if (where === "block") {
+      OLED_CORE.forEach(function (s) { p(oledLine(c, s)); });
+      p("");
+      if (c.ota) { OLED_PROGRESS.forEach(function (s) { p(s); }); p(""); }
+      p("// 每 OLED_MS 更新一次畫面（在 loop() 裡呼叫，停車時也會更新）");
+      p("void oledTick() {");
+      p("  if (!oledOk || millis() - oledLastMs < OLED_MS) return;");
+      p("  oledLastMs = millis();");
+      info.status.forEach(function (s) { p("  " + s); });
+      p("  oledDrive(\"" + info.title + "\", " + info.tag + ", \"GEAR\", gear + 1, GEAR_COUNT,");
+      p("            curDir, ledcRead(PIN_PWM1), curAngle, status);");
+      p("}");
+      p("");
+    } else if (where === "setup") {
+      p("  oledBegin();                  // 有接 OLED 就啟用");
+    } else if (where === "loop") {
+      p("  oledTick();                   // 更新 OLED 畫面");
+      p("");
+    } else if (where === "otaBegin") {
+      p("  oledProgress(0);");
+    } else if (where === "otaProgress") {
+      p("  static int shownPct = -1;                  // OLED 每 2% 更新一次（畫一次約 25 ms）");
+      p("  int pct = total ? done * 100 / total : 0;");
+      p("  if (pct >= shownPct + 2 || pct < shownPct || (pct == 100 && shownPct != 100)) {  // 重新上傳時從頭畫");
+      p("    shownPct = pct;");
+      p("    oledProgress(pct);");
+      p("  }");
+    }
+  }
+
+  // OLED 畫面內容（標題、右上小標、最下面一行的狀態）
+  function oledInfo(c) {
+    var lock = c.mode === "racing" ? "LOCK: release R2 L2" : c.mode === "dpad" ? "LOCK: release UP/DN"
+             : c.mode === "single" ? "LOCK: stick center" : "LOCK: L-stick center";
+    var stop = OLED_ASCII[c.btnStop] || "STOP";
+    var ready = "READY  " + stop + " = STOP";
+    if (ready.length > 21) ready = "READY " + stop + "=STOP";
+    return { title: "PS4 CAR", tag: c.ota ? "AP_SSID" : "pad ? \"PAD OK\" : \"NO PAD\"", needNo: c.ota ? 5 : 4,
+             status: ["bool pad = PS4.isConnected();",
+                      "const char *status = !pad     ? \"Press PS on pad\"",
+                      "                   : failSafe ? \"NO SIGNAL: stop\"",
+                      "                   : locked   ? \"" + lock + "\"",
+                      "                   :            \"" + ready + "\";"] };
+  }
+
   function genCode(cfg) {
     var c = norm(cfg), L = [];
     function p(s) { L.push(s == null ? "" : s); }
     var m = c.mode, stick = m === "dual" || m === "single" || m === "racing";
     var gearN = c.gearList.length;
+    var OI = oledInfo(c);
     var cols = gearColors(gearN);
 
     // ---------- 開頭說明 ----------
@@ -402,17 +617,20 @@
     p("    MG90S 伺服馬達（轉向）");
     p("      " + pinLabel(c.pinServo) + "（GPIO" + c.pinServo + "）→ 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND");
     p("    ESP32 由 VIN 腳接 5V 供電，全部共地。");
+    oledEmit(p, c, "header", OI);
     p("");
     p("  需要");
     p("    1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。");
     p("    2. 程式庫「PS4Controller」（Juan Pablo Marquez，程式庫管理員搜尋 PS4Controller）。");
     p("    3. 手把裡記錄的主機位址要和下方 PS4_MAC 相同（用 SixaxisPairTool 讀出或改寫）。");
     otaEmit(p, c, "need", "PS4", "PS4 手把遙控（" + MODES[m].name + "）", c.anyRumble ? ["rumbling = false;"] : []);
+    oledEmit(p, c, "need", OI);
     p("*/");
     p("");
     p("#include <PS4Controller.h>");
     p("#include <esp_gap_bt_api.h>");
     otaEmit(p, c, "include", "PS4", "PS4 手把遙控（" + MODES[m].name + "）", c.anyRumble ? ["rumbling = false;"] : []);
+    oledEmit(p, c, "include", OI);
     p("");
     p("#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3");
     p("#error \"請到開發板管理員把 esp32 套件換成 3.2.1 版\"");
@@ -489,6 +707,7 @@
     }
     p("");
     otaEmit(p, c, "state", "PS4", "PS4 手把遙控（" + MODES[m].name + "）", c.anyRumble ? ["rumbling = false;"] : []);
+    oledEmit(p, c, "block", OI);
     p("// ---------- 伺服 ----------");
     p("// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送");
     p("void servoWrite(int angle) {");
@@ -602,6 +821,7 @@
     p("  stopAll();");
     p("");
     p("  Serial.begin(115200);");
+    oledEmit(p, c, "setup", OI);
     p("  PS4.attach(onPs4Report);");
     p("  PS4.attachOnConnect(onPs4Connect);");
     p("  PS4.attachOnDisconnect(onPs4Disconnect);");
@@ -624,6 +844,7 @@
     p("");
     p("void loop() {");
     otaEmit(p, c, "loop", "PS4", "PS4 手把遙控（" + MODES[m].name + "）", c.anyRumble ? ["rumbling = false;"] : []);
+    oledEmit(p, c, "loop", OI);
     p("  unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間");
     p("  unsigned long now  = millis();");
     p("");

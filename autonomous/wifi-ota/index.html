@@ -48,7 +48,7 @@
   <header class="hero">
     <span class="eyebrow">Wi-Fi Remote + OTA</span>
     <h1>Wi-Fi 遙控 OTA 版（ESP32）</h1>
-    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，已燒進照片中的車子，<strong>兩種無線更新都實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳 1.07 MB 的 v1.1 約 10 秒，Arduino IDE 網路連接埠（espota）上傳 v1.2 約 17 秒，重新開機後遙控頁都顯示新版本。</p>
+    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>；車上接了 OLED 小螢幕會顯示更新進度。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，<strong>兩種無線更新都已在照片中的車子實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳約 10 秒，Arduino IDE 網路連接埠（espota）約 17 秒，重新開機後遙控頁都顯示新版本。目前的 1.1 版加上了 OLED 顯示與更新進度畫面（選用），OLED 部分尚未實測。</p>
   </header>
 
   <section>
@@ -62,26 +62,27 @@
       <tr><td>更新網址</td><td><code>http://192.168.4.1/update</code></td><td>遙控頁右上角「更新程式」也會開這頁</td></tr>
       <tr><td>帳號／密碼</td><td><code>admin</code>／<code>car12345</code></td><td>程式裡的 <code>OTA_USER</code>／<code>OTA_PASS</code>；Arduino IDE 網路上傳也用這組密碼。<strong>請改成自己的</strong>，以免同學幫你「更新」</td></tr>
       <tr><td>IDE 網路連接埠</td><td><code>car01</code></td><td>程式裡的 <code>HOSTNAME</code>；教室多台車請每台不同</td></tr>
-      <tr><td>程式版本</td><td><code>1.0</code></td><td>程式裡的 <code>FW_VERSION</code>，顯示在遙控頁右上角；每次改程式順便改，更新完一看就知道有沒有成功</td></tr>
+      <tr><td>程式版本</td><td><code>1.1</code></td><td>程式裡的 <code>FW_VERSION</code>，顯示在遙控頁右上角；每次改程式順便改，更新完一看就知道有沒有成功</td></tr>
     </table></div>
   </section>
 
   <section id="preview">
     <div class="codehead"><h2 class="sec">遙控頁預覽</h2><span><a class="btn" href="remote.html" target="_blank">在新分頁開啟</a></span></div>
-    <p>燒進 ESP32 的遙控頁（示範模式，不會連到車子）。右上角多了版本 <span class="key">v1.0</span> 和 <span class="key">更新程式</span>；在車上點「更新程式」會離開遙控頁、WebSocket 斷線，車子依設計自動停車。</p>
+    <p>燒進 ESP32 的遙控頁（示範模式，不會連到車子）。右上角多了版本 <span class="key">v1.1</span> 和 <span class="key">更新程式</span>；在車上點「更新程式」會離開遙控頁、WebSocket 斷線，車子依設計自動停車。</p>
     <div class="preview"><iframe src="remote.html" title="Wi-Fi 遙控 OTA 版遙控頁預覽（示範模式）" loading="lazy"></iframe></div>
   </section>
 
   <section>
     <h2 class="sec">準備工作與第一次燒錄</h2>
     <ol>
-      <li><strong>開發板套件與程式庫</strong>：和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 相同（esp32 <strong>3.2.1</strong>＋Markus Sattler 的 <strong>WebSockets</strong>）。OTA 用的 <code>HTTPUpdateServer</code>、<code>ArduinoOTA</code>、<code>Update</code>、<code>ESPmDNS</code> 都是開發板套件內建的，不用另外裝。</li>
-      <li><strong>Partition Scheme 保持預設</strong>：「工具 → Partition Scheme」要是預設的 <strong>Default 4MB with spiffs（1.2MB APP／1.5MB SPIFFS）</strong>。它有兩個 1.2 MB 的程式區：新程式先寫進另一區，確認完整才切過去，寫到一半斷電也不會變磚。本頁程式約 1.07 MB（81%），放得下。選了「Huge APP」這類只有一個程式區的配置就不能 OTA。要和 PS3／PS4 手把 OTA 版互相切換，請改選 <strong>Minimal SPIFFS</strong>（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。</li>
+      <li><strong>開發板套件與程式庫</strong>：和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 相同（esp32 <strong>3.2.1</strong>＋Markus Sattler 的 <strong>WebSockets</strong>）；1.1 版加了 OLED 顯示，還要裝 oliver 的 <strong>U8g2</strong>（沒接 OLED 也要裝，見 <a class="lk" href="../oled/">OLED 顯示</a>）。OTA 用的 <code>HTTPUpdateServer</code>、<code>ArduinoOTA</code>、<code>Update</code>、<code>ESPmDNS</code> 都是開發板套件內建的，不用另外裝。</li>
+      <li><strong>Partition Scheme 保持預設</strong>：「工具 → Partition Scheme」要是預設的 <strong>Default 4MB with spiffs（1.2MB APP／1.5MB SPIFFS）</strong>。它有兩個 1.2 MB 的程式區：新程式先寫進另一區，確認完整才切過去，寫到一半斷電也不會變磚。本頁程式約 1.10 MB（84%），放得下。選了「Huge APP」這類只有一個程式區的配置就不能 OTA。要和 PS3／PS4 手把 OTA 版互相切換，請改選 <strong>Minimal SPIFFS</strong>（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。</li>
       <li><strong>第一次用 USB 燒錄</strong>：下載 <a class="lk" href="wifi_ota_esp32.ino">wifi_ota_esp32.ino</a>，放在同名資料夾 <code>wifi_ota_esp32</code> 裡，改好 <code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>，開發板選 <strong>ESP32 Dev Module</strong> 上傳。序列埠（115200）會印出：</li>
     </ol>
     <div class="shot">Wi-Fi：Car-01（密碼 12345678）
 手機連上後用瀏覽器開 http://192.168.4.1
-程式版本 1.0；無線更新：瀏覽器開 /update（帳號 admin）
+OLED 位址 0x3C
+程式版本 1.1；無線更新：瀏覽器開 /update（帳號 admin）
 Arduino IDE 網路連接埠：car01</div>
     <p style="margin-top:10px">之後只要新程式裡<strong>也有 OTA 功能</strong>，就能一直無線更新下去。如果上傳了沒有 OTA 的程式（例如 PS4 手把版），下次就得再接 USB。</p>
   </section>
@@ -136,7 +137,7 @@ Arduino IDE 網路連接埠：car01</div>
     <h2 class="sec">OTA 相關參數（程式開頭）</h2>
     <div class="tablewrap"><table>
       <tr><th>參數</th><th>預設</th><th>什麼時候改</th></tr>
-      <tr><td><code>FW_VERSION</code></td><td>"1.0"</td><td>每次改程式都改一下（1.1、1.2…），更新後在遙控頁確認</td></tr>
+      <tr><td><code>FW_VERSION</code></td><td>"1.1"</td><td>每次改程式都改一下（1.1、1.2…），更新後在遙控頁確認</td></tr>
       <tr><td><code>OTA_USER</code>／<code>OTA_PASS</code></td><td>admin／car12345</td><td>瀏覽器更新的帳號密碼；<code>OTA_PASS</code> 也是 IDE 網路上傳的密碼。<strong>建議改掉</strong></td></tr>
       <tr><td><code>HOSTNAME</code></td><td>"car01"</td><td>IDE 網路連接埠名稱；教室多台車每台不同（英文小寫、數字、-）</td></tr>
       <tr><td><code>OTA_STALL_MS</code></td><td>15000</td><td>更新中多久沒進度就當作中斷、恢復遙控（ms）</td></tr>
@@ -151,11 +152,12 @@ Arduino IDE 網路連接埠：car01</div>
       <li><strong>IDE 網路上傳</strong>：<code>ArduinoOTA.begin()</code> 用 mDNS 廣播 <code>car01</code>，Arduino IDE 就能在連接埠選單看到它；<code>loop()</code> 裡要一直呼叫 <code>ArduinoOTA.handle()</code>。</li>
       <li><strong>偵測「開始更新」</strong>：<code>Update.onProgress(otaProgress)</code> 讓兩種方法每寫入一段都呼叫 <code>otaProgress()</code>，第一次呼叫時執行 <code>otaBegin()</code>：停車、鎖住、斷開遙控手機，並設 <code>updating = true</code>，<code>loop()</code> 看到它就不再動馬達。</li>
       <li><strong>中斷恢復</strong>：<code>otaProgress()</code> 每次記下時間；超過 <code>OTA_STALL_MS</code> 沒有進度，<code>loop()</code> 就把 <code>updating</code> 改回 false，恢復遙控（車子仍是鎖住、停止狀態，要重新連線）。</li>
+      <li><strong>OLED 顯示進度</strong>：接了 OLED 時，<code>otaBegin()</code> 把畫面換成「OTA UPDATE」，<code>otaProgress()</code> 每進 2% 更新一次百分比和進度條（下面一行 Do not power off）；平常的行駛畫面和 <a class="lk" href="../wifi-control/">Wi-Fi 版</a> 相同。沒接 OLED 就跳過。</li>
     </ul>
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_ota_esp32.ino" download>下載 .ino（26.7 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_ota_esp32.ino" download>下載 .ino（32.2 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：Wi-Fi 網頁遙控－雙搖桿</span>
 <span class="l">  由「Wi-Fi 遙控程式產生器」產生：</span>
@@ -196,12 +198,16 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  需要</span>
 <span class="l">    1. ESP32 開發板套件 3.x（本程式用 3.2.1 測試）。</span>
 <span class="l">    2. 程式庫「WebSockets」（Markus Sattler，程式庫管理員搜尋 WebSockets）。</span>
 <span class="l">    3. 開發板選單的 Partition Scheme 保持預設「Default 4MB with spiffs」（有兩個 1.2 MB 程式區才能 OTA）；</span>
 <span class="l">       要和 PS3／PS4 手把 OTA 版互相切換，就改選「Minimal SPIFFS (1.9MB APP with OTA)」。</span>
+<span class="l">    4. 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）：OLED 顯示用，沒接 OLED 也要裝。</span>
 <span class="l">*/</span>
 <span class="l"></span>
 <span class="l">#include &lt;WiFi.h&gt;</span>
@@ -211,6 +217,8 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">#include &lt;HTTPUpdateServer.h&gt;   // 瀏覽器 /update 上傳 .bin</span>
 <span class="l">#include &lt;Update.h&gt;</span>
 <span class="l">#include &lt;ArduinoOTA.h&gt;         // Arduino IDE 網路連接埠上傳</span>
+<span class="l">#include &lt;Wire.h&gt;</span>
+<span class="l">#include &lt;U8g2lib.h&gt;   // 程式庫「U8g2」：OLED 顯示</span>
 <span class="l"></span>
 <span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
 <span class="l">#error "請到開發板管理員把 esp32 套件更新到 3.x（建議 3.2.1）"</span>
@@ -224,7 +232,7 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">const char *CAR_NAME = "Car-01";  // 遙控頁上顯示的車名</span>
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
-<span class="l">const char *FW_VERSION = "1.0";  // 程式版本：改程式時順便改，更新後遙控頁會顯示新版本</span>
+<span class="l">const char *FW_VERSION = "1.1";  // 程式版本：改程式時順便改，更新後遙控頁會顯示新版本</span>
 <span class="l">const char *OTA_USER   = "admin";  // 瀏覽器 /update 的帳號</span>
 <span class="l">const char *OTA_PASS   = "car12345";  // 瀏覽器 /update 的密碼；Arduino IDE 網路上傳也用這組</span>
 <span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中超過這麼久沒有進度，就當作中斷、恢復遙控</span>
@@ -322,7 +330,7 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">  &lt;span class="pill" id="conn"&gt;連線中…&lt;/span&gt;</span>
 <span class="l">  &lt;span class="spacer"&gt;&lt;/span&gt;</span>
 <span class="l">  &lt;span class="pill" id="gearinfo"&gt;&lt;/span&gt;</span>
-<span class="l">  &lt;span class="pill" id="ver"&gt;v1.0&lt;/span&gt;</span>
+<span class="l">  &lt;span class="pill" id="ver"&gt;v1.1&lt;/span&gt;</span>
 <span class="l">  &lt;a class="pill" id="upd" href="/update"&gt;更新程式&lt;/a&gt;</span>
 <span class="l">&lt;/header&gt;</span>
 <span class="l">&lt;div id="banner"&gt;&lt;/div&gt;</span>
@@ -476,6 +484,129 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">size_t  otaShownKB = 0;       // 序列埠已經印到幾 KB</span>
 <span class="l">unsigned long lastLoopMs = 0;</span>
 <span class="l"></span>
+<span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
+<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
+<span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
+<span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
+<span class="l">bool oledOk = false;                     // 開機時有找到 OLED 才畫</span>
+<span class="l">unsigned long oledLastMs = 0;</span>
+<span class="l"></span>
+<span class="l">// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用</span>
+<span class="l">void oledBegin() {</span>
+<span class="l">  Wire.begin(PIN_SDA, PIN_SCL);</span>
+<span class="l">  const uint8_t addrs[] = { 0x3C, 0x3D };</span>
+<span class="l">  for (uint8_t a : addrs) {</span>
+<span class="l">    Wire.beginTransmission(a);</span>
+<span class="l">    if (Wire.endTransmission() == 0) {</span>
+<span class="l">      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址</span>
+<span class="l">      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms</span>
+<span class="l">      oled.begin();</span>
+<span class="l">      oledOk = true;</span>
+<span class="l">      Serial.printf("OLED 位址 0x%02X\n", a);</span>
+<span class="l">      return;</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  Serial.println("沒有找到 OLED（沒接也能照常使用）");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間</span>
+<span class="l">void oledSend() {</span>
+<span class="l">  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組</span>
+<span class="l">  uint8_t *buf = oled.getBufferPtr();</span>
+<span class="l">  if (memcmp(last, buf, sizeof(last)) == 0) return;</span>
+<span class="l">  memcpy(last, buf, sizeof(last));</span>
+<span class="l">  oled.sendBuffer();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 標題列（反白）：左邊名稱、右邊小標</span>
+<span class="l">void oledTitle(const char *title, const char *tag) {</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  oled.drawBox(0, 0, 128, 11);</span>
+<span class="l">  oled.setDrawColor(0);</span>
+<span class="l">  oled.drawStr(2, 9, title);</span>
+<span class="l">  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);</span>
+<span class="l">  oled.setDrawColor(1);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）</span>
+<span class="l">int oledSteerX(int angle) {</span>
+<span class="l">  if (STEER_LEFT == STEER_RIGHT) return 84;</span>
+<span class="l">  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 行車畫面</span>
+<span class="l">//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5</span>
+<span class="l">//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255</span>
+<span class="l">//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）</span>
+<span class="l">void oledDrive(const char *title, const char *tag, const char *label, int num, int of,</span>
+<span class="l">               int8_t dir, uint8_t speed, int angle, const char *status) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  char s[24];</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle(title, tag);</span>
+<span class="l">  oled.drawStr(0, 23, label);</span>
+<span class="l">  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字</span>
+<span class="l">  snprintf(s, sizeof(s), "%d", num);</span>
+<span class="l">  oled.drawStr(0, 48, s);</span>
+<span class="l">  int w = oled.getStrWidth(s);</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  snprintf(s, sizeof(s), "/%d", of);</span>
+<span class="l">  oled.drawStr(w + 2, 48, s);</span>
+<span class="l"></span>
+<span class="l">  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }</span>
+<span class="l">  else snprintf(s, sizeof(s), "%s %u", dir &gt; 0 ? "FWD" : "REV", speed);</span>
+<span class="l">  oled.drawStr(40, 23, s);</span>
+<span class="l">  oled.drawFrame(40, 27, 88, 8);                     // 速度條</span>
+<span class="l">  oled.drawBox(42, 29, 84UL * speed / 255, 4);</span>
+<span class="l"></span>
+<span class="l">  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R</span>
+<span class="l">  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);</span>
+<span class="l">  oled.drawStr(40, 55, "L");</span>
+<span class="l">  oled.drawStr(122, 55, "R");</span>
+<span class="l">  if (angle &gt;= 0) {</span>
+<span class="l">    int x = oledSteerX(angle);</span>
+<span class="l">    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);</span>
+<span class="l">    snprintf(s, sizeof(s), "%d", angle);</span>
+<span class="l">    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);</span>
+<span class="l">  }</span>
+<span class="l">  oled.drawStr(0, 63, status);</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 無線更新進度畫面（更新時馬達已經停住）</span>
+<span class="l">void oledProgress(int pct) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  char s[8];</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle("OTA UPDATE", FW_VERSION);</span>
+<span class="l">  oled.setFont(u8g2_font_logisoso20_tn);</span>
+<span class="l">  snprintf(s, sizeof(s), "%d", pct);</span>
+<span class="l">  int w = oled.getStrWidth(s);</span>
+<span class="l">  oled.drawStr(64 - w / 2 - 4, 40, s);</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  oled.drawStr(64 + w / 2 - 2, 40, "%");</span>
+<span class="l">  oled.drawFrame(0, 45, 128, 8);</span>
+<span class="l">  oled.drawBox(2, 47, 124L * constrain(pct, 0, 100) / 100, 4);</span>
+<span class="l">  oled.drawStr(0, 63, "Do not power off");</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 每 OLED_MS 更新一次畫面（在 loop() 裡呼叫，停車時也會更新）</span>
+<span class="l">void oledTick() {</span>
+<span class="l">  if (!oledOk || millis() - oledLastMs &lt; OLED_MS) return;</span>
+<span class="l">  oledLastMs = millis();</span>
+<span class="l">  const char *status = owner &lt; 0 ? "OPEN 192.168.4.1"</span>
+<span class="l">                     : failSafe  ? "NO SIGNAL: stop"</span>
+<span class="l">                     : locked    ? "LOCK: throttle mid"</span>
+<span class="l">                     :             "READY";</span>
+<span class="l">  oledDrive("WIFI", AP_SSID, "GEAR", gear + 1, GEAR_COUNT,</span>
+<span class="l">            curDir, ledcRead(PIN_PWM1), curAngle, status);</span>
+<span class="l">}</span>
+<span class="l"></span>
 <span class="l">// ---------- 伺服 ----------</span>
 <span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
 <span class="l">void servoWrite(int angle) {</span>
@@ -543,6 +674,7 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">    owner = -1;</span>
 <span class="l">    ws.disconnect(n);</span>
 <span class="l">  }</span>
+<span class="l">  oledProgress(0);</span>
 <span class="l">  Serial.println("開始無線更新：停車");</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -550,6 +682,12 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">void otaProgress(size_t done, size_t total) {</span>
 <span class="l">  if (!updating) otaBegin();</span>
 <span class="l">  otaLastMs = millis();</span>
+<span class="l">  static int shownPct = -1;                  // OLED 每 2% 更新一次（畫一次約 25 ms）</span>
+<span class="l">  int pct = total ? done * 100 / total : 0;</span>
+<span class="l">  if (pct &gt;= shownPct + 2 || pct &lt; shownPct || (pct == 100 &amp;&amp; shownPct != 100)) {  // 重新上傳時從頭畫</span>
+<span class="l">    shownPct = pct;</span>
+<span class="l">    oledProgress(pct);</span>
+<span class="l">  }</span>
 <span class="l">  if (done / 1024 &gt;= otaShownKB + 100) {     // 每 100 KB 印一次</span>
 <span class="l">    otaShownKB = done / 1024;</span>
 <span class="l">    Serial.printf("更新中：已寫入 %u KB\n", (unsigned)otaShownKB);</span>
@@ -635,6 +773,7 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">  stopAll();</span>
 <span class="l"></span>
 <span class="l">  Serial.begin(115200);</span>
+<span class="l">  oledBegin();                  // 有接 OLED 就啟用</span>
 <span class="l"></span>
 <span class="l">  WiFi.mode(WIFI_AP);</span>
 <span class="l">  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);</span>
@@ -683,6 +822,8 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">    }</span>
 <span class="l">    return;</span>
 <span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  oledTick();                   // 更新 OLED 畫面</span>
 <span class="l"></span>
 <span class="l">  unsigned long now = millis();</span>
 <span class="l">  if (now - lastLoopMs &lt; LOOP_MS) return;</span>
@@ -740,6 +881,7 @@ Arduino IDE 網路連接埠：car01</div>
       <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換（PS3／PS4／Wi-Fi）</a></td><td>PS3、PS4 手把版也加上 OTA：三種遙控程式用手機上傳 .bin 互相切換（分割區要選 Minimal SPIFFS）</td></tr>
       <tr><td><a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a></td><td>勾「無線更新」就能產生本頁這類程式，還能換遙控頁樣式、顏色、Wi-Fi 模式、自訂按鈕</td></tr>
       <tr><td><a class="lk" href="/myProjects/OTA_ROM_template.html">我的專題：SSID／密碼存 EEPROM 與 OTA 樣板</a></td><td>ESP8266 版的 OTA（<code>ESP8266HTTPUpdateServer</code>＋<code>mydns.local/update</code>），原理相同</td></tr>
+      <tr><td><a class="lk" href="../oled/">OLED 顯示（I2C 128×64）</a></td><td>車上 0.96 吋小螢幕的接線、行駛與更新進度畫面說明、掃描與測試程式</td></tr>
       <tr><td><a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>同一台車改用藍牙手把（原版沒有 OTA，上傳後要再用 USB 燒回 OTA 版；有 OTA 的手把版見「OTA 程式切換」）</td></tr>
     </table></div>
   </section>

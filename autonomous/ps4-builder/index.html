@@ -69,7 +69,7 @@
   <header class="hero">
     <span class="eyebrow">PS4 Remote Builder</span>
     <h1>PS4 遙控程式產生器</h1>
-    <p class="lead">選好操控方式、按鍵、震動、燈條、速度與腳位，下方自動產生 <strong>ESP32</strong> 的 PS4 手把（DualShock 4）遙控程式，複製或下載就能上傳。硬體和 <a class="lk" href="../ps4-control/">PS4 手把遙控程式（ESP32 版）</a> 相同（接線同 <a class="lk" href="../s-path-esp32/">S 形來回範例 ESP32 版</a>）；手把配對、開發板套件 <strong>3.2.1</strong> 與「PS4Controller」程式庫的安裝，見 <a class="lk" href="../ps4-control/#pair">PS4 手把連線方法</a>。用 PS3 手把的話請改用 <a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a>；不用手把、改用手機網頁遙控請用 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a>。勾選「無線更新」的話，之後不用插 USB 就能換程式（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。</p>
+    <p class="lead">選好操控方式、按鍵、震動、燈條、速度與腳位，下方自動產生 <strong>ESP32</strong> 的 PS4 手把（DualShock 4）遙控程式，複製或下載就能上傳。硬體和 <a class="lk" href="../ps4-control/">PS4 手把遙控程式（ESP32 版）</a> 相同（接線同 <a class="lk" href="../s-path-esp32/">S 形來回範例 ESP32 版</a>）；手把配對、開發板套件 <strong>3.2.1</strong> 與「PS4Controller」程式庫的安裝，見 <a class="lk" href="../ps4-control/#pair">PS4 手把連線方法</a>。用 PS3 手把的話請改用 <a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a>；不用手把、改用手機網頁遙控請用 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a>。勾選「無線更新」的話，之後不用插 USB 就能換程式（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。接了 OLED 小螢幕可以勾「OLED 顯示」，在車上看檔位、速度與連線狀態（見 <a class="lk" href="../oled/">OLED 顯示</a>）。</p>
   </header>
 
   <div class="layout">
@@ -142,6 +142,17 @@
         </div>
         <p class="hint">勾選後車子開機會同時開一個 Wi-Fi 基地台（手把照常使用）。手機或電腦連上它，瀏覽器開 <code>http://192.168.4.1</code> 按「更新程式」上傳 .bin，就能換成別支程式；開始更新時車子先停住、藍牙關掉（手把會斷線），更新完自動重開機。<strong>第一次要用 USB 上傳</strong>，而且開發板選單「Partition Scheme」要選 <strong>Minimal SPIFFS</strong>：手把程式加上 Wi-Fi 後比較大，預設分割區放不下。和網頁 Wi-Fi 版、另一種手把版互相切換的做法與現成 .bin，見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>。教室多台車請每台用不同的 Wi-Fi 名稱。</p>
       </section>
+
+      <section class="card2" aria-labelledby="h-oled">
+        <h2 id="h-oled">6. OLED 顯示（選用）</h2>
+        <div class="opts">
+          <label class="chk"><input type="checkbox" id="c_oled"> 加上 OLED 小螢幕（顯示檔位、速度、方向盤與連線狀態）</label>
+          <label data-oled>OLED 型號<select id="c_oledChip"><option value="ssd1306">0.96 吋（SSD1306）</option><option value="sh1106">1.3 吋（SH1106）</option></select></label>
+          <label data-oled>SDA 腳位<select id="c_pinSda"></select></label>
+          <label data-oled>SCL 腳位<select id="c_pinScl"></select></label>
+        </div>
+        <p class="hint">接線：OLED 的 VCC → 3V3、GND → GND，SCL、SDA 接上面選的腳位（預設 D22、D21），直接接 ESP32、不經電位轉換板。沒接 OLED 程式也照常跑，但要先在程式庫管理員裝 <strong>U8g2</strong>。畫面說明與測試程式見 <a class="lk" href="../oled/">OLED 顯示</a>。</p>
+      </section>
     </div>
 
     <div class="side-col">
@@ -163,9 +174,10 @@
   </div>
 
   <section class="card2" aria-labelledby="h-code" style="margin-top:18px">
-    <h2 id="h-code">6. 產生的程式</h2>
+    <h2 id="h-code">7. 產生的程式</h2>
     <ol class="how">
       <li>Arduino IDE：開發板管理員裝 <strong>esp32 3.2.1</strong>、程式庫管理員裝 <strong>PS4Controller</strong>（步驟見 <a class="lk" href="../ps4-control/#pair">PS4 手把連線方法</a>）。</li>
+      <li data-oled>勾了 OLED：程式庫管理員再裝 <strong>U8g2</strong>（oliver）。上傳後序列埠會印出「OLED 位址 0x3C」；沒找到 OLED 也能照常開車。</li>
       <li>下載的 .ino 要放在<strong>同名資料夾</strong>裡（例如 <code id="folder-note">ps4_car</code> 資料夾），用 Arduino IDE 開啟，開發板選 <strong>ESP32 Dev Module</strong> 上傳；卡在「Connecting…」就按住 BOOT 鍵。</li>
       <li>先把車架高，打開序列埠監控視窗（115200），按手把 PS 鍵連線，確認前進方向與左右轉向都正確再放到地上開。</li>
       <li data-ota>勾了無線更新：「工具 → Partition Scheme」選 <strong>Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)</strong>，第一次用 USB 上傳。之後要換程式：「草稿碼 → 匯出已編譯的二進位檔」得到 .bin，連上車子的 Wi-Fi，到 <code>http://192.168.4.1/update</code> 上傳（帳號 admin、密碼為上面的更新密碼）。</li>
@@ -175,7 +187,7 @@
 
   <footer>MechanicalAI · 自駕車 · PS4 遙控程式產生器</footer>
 </main>
-<script src="builder.js?v=20261203"></script>
-<script src="app.js?v=20261203"></script>
+<script src="builder.js?v=20261203b"></script>
+<script src="app.js?v=20261203b"></script>
 </body>
 </html>

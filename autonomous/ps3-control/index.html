@@ -88,6 +88,7 @@
       <tr><td><code>D26</code></td><td>LV2 → HV2</td><td>驅動模組 <code>DIR1</code></td><td>M1 方向（HIGH／LOW）</td></tr>
       <tr><td><code>D27</code></td><td>LV3 → HV3</td><td>MG90S 訊號線（橘）</td><td>前輪轉向角度</td></tr>
       <tr><td><code>3V3</code>／<code>VIN</code>／<code>GND</code></td><td>3V3／5V／GND</td><td>電源模組 5V、驅動模組 J3、MG90S 紅線</td><td>電源；<strong>全部共地</strong></td></tr>
+      <tr><td><code>D21</code>／<code>D22</code>／<code>3V3</code>／<code>GND</code></td><td>不經過（直接接）</td><td>OLED 的 <code>SDA</code>／<code>SCL</code>／<code>VCC</code>／<code>GND</code></td><td><strong>選用</strong>：0.96 吋 OLED 小螢幕，顯示檔位、速度、方向與連線狀態</td></tr>
     </table></div>
     <p style="margin-top:10px">完整接線圖、腳位選擇的理由與 D25 下拉電阻的說明，見 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a>。</p>
     <p class="warnbox">⚠ 藍牙連線時 ESP32 的瞬間電流會比只跑程式時大。若手把一連上 ESP32 就重開機，多半是 5 V 電源不夠力或電池快沒電；伺服機與馬達請由電源模組供電，並與 ESP32 共地。</p>
@@ -98,9 +99,10 @@
     <ol>
       <li><strong>開發板套件</strong>：Arduino IDE「開發板管理員」搜尋 <strong>esp32</strong>，安裝 Espressif Systems 的 <strong>3.2.1</strong> 版（第一次用 ESP32 要先在「偏好設定 → 額外的開發板管理員網址」加上 <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code> ）。</li>
       <li><strong>程式庫</strong>：「程式庫管理員」搜尋 <strong>PS3</strong>，安裝 <strong>Fork of PS3 Controller Host</strong>（1.1.1-idf5.4 版）。程式寫法和 <a class="lk" href="/appliedElectronics/ps3/ps3.html">應用電子學「PS3 手把＋ESP32」</a> 用的 PS3 Controller Host 相同，這是它針對新版開發板套件修正的版本。<strong>兩個不要同時安裝</strong>，已經裝了原版的請先移除。</li>
-      <li><strong>手把配對位址</strong>：用 <strong>SixaxisPairTool</strong> 讓手把記錄的主機位址和程式第 48 行的 <code>PS3_MAC</code> 一樣，每支手把做一次就好；步驟見下一節 <a class="lk" href="#pair">PS3 手把連線方法</a>。</li>
+      <li><strong>OLED 程式庫</strong>：「程式庫管理員」搜尋 <strong>U8g2</strong>，安裝 oliver 的 <strong>U8g2</strong>（課程用過的 U8g2_TW 也可以）。<strong>沒接 OLED 也要裝</strong>，否則編譯會找不到 <code>U8g2lib.h</code>；程式開機時找不到 OLED 就自動跳過，照常開車。</li>
+      <li><strong>手把配對位址</strong>：用 <strong>SixaxisPairTool</strong> 讓手把記錄的主機位址和程式第 54 行的 <code>PS3_MAC</code> 一樣，每支手把做一次就好；步驟見下一節 <a class="lk" href="#pair">PS3 手把連線方法</a>。</li>
     </ol>
-    <p class="warnbox">⚠ <strong>開發板套件版本很重要。</strong>PS3 程式庫用到 ESP32 藍牙的底層函式，新版套件把其中幾個拿掉了：原版 PS3 Controller Host 在 3.x 以上無法編譯；本頁用的 fork 在 <strong>3.2.1 編譯通過</strong>（程式約佔 81% 程式空間），但在 4.0.0 仍然失敗（<code>esp_spp_init</code>、<code>esp_bt_dev_set_device_name</code> 找不到）；3.3.x 沒有測試。已裝其他版本的請在開發板管理員改選 3.2.1 再安裝。編譯時出現幾行函式庫內部的 warning（deprecated、discards const）是正常的，不影響使用。</p>
+    <p class="warnbox">⚠ <strong>開發板套件版本很重要。</strong>PS3 程式庫用到 ESP32 藍牙的底層函式，新版套件把其中幾個拿掉了：原版 PS3 Controller Host 在 3.x 以上無法編譯；本頁用的 fork 在 <strong>3.2.1 編譯通過</strong>（程式約佔 84% 程式空間），但在 4.0.0 仍然失敗（<code>esp_spp_init</code>、<code>esp_bt_dev_set_device_name</code> 找不到）；3.3.x 沒有測試。已裝其他版本的請在開發板管理員改選 3.2.1 再安裝。編譯時出現幾行函式庫內部的 warning（deprecated、discards const）是正常的，不影響使用。</p>
   </section>
 
   <section id="pair">
@@ -184,11 +186,12 @@
       <li><strong>按鍵用「按下事件」</strong>：<code>Ps3.event.button_down.r1</code> 只在按下的那一瞬間為真，按住不放也只換一檔。</li>
       <li><strong>比例控制</strong>：搖桿超出死區後，用 <code>map()</code> 把推桿量換成速度（<code>MIN_SPEED</code>～目前檔位最高速）與轉向角（<code>STEER_LEFT</code>～<code>STEER_RIGHT</code>）。</li>
       <li><strong>馬達與伺服</strong>：和 ESP32 版 S 形範例一樣用 LEDC 硬體 PWM（馬達 1 kHz、8 位元；伺服 50 Hz、16 位元），不必另裝 Servo 程式庫。</li>
+      <li><strong>OLED 顯示</strong>：開機時在 I2C（SDA D21、SCL D22）找位址 0x3C／0x3D，有找到才每 0.2 秒畫一次畫面（檔位、速度條、方向盤位置、連線狀態），畫面沒變就不送；沒接 OLED 就跳過，不影響開車。畫面說明見 <a class="lk" href="../oled/">OLED 顯示</a>。</li>
     </ul>
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps3_car_esp32.ino" download>下載 .ino（9.1 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps3_car_esp32.ino" download>下載 .ino（13.9 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：PS3 藍牙手把遙控</span>
 <span class="l">  ---------------------------------------------------------------</span>
@@ -214,12 +217,16 @@
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  需要</span>
 <span class="l">    1. ESP32 開發板套件 3.x 以上版本（開發板管理員搜尋 esp32）。</span>
 <span class="l">    2. 程式庫「PS3 Controller Host」（Jeffrey van Pernis，程式庫管理員搜尋 PS3）。</span>
 <span class="l">    3. 手把裡記錄的主機位址要和下方 PS3_MAC 相同：</span>
 <span class="l">       用 USB 線把手把接電腦，以 SixaxisPairTool 讀出或改寫這個位址。</span>
+<span class="l">    4. 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）：OLED 顯示用，沒接 OLED 也要裝。</span>
 <span class="l"></span>
 <span class="l">  第一次使用請先調整下方「可調參數」：</span>
 <span class="l">    1. PS3_MAC：改成你的手把記錄的位址</span>
@@ -230,6 +237,8 @@
 <span class="l">*/</span>
 <span class="l"></span>
 <span class="l">#include &lt;Ps3Controller.h&gt;</span>
+<span class="l">#include &lt;Wire.h&gt;</span>
+<span class="l">#include &lt;U8g2lib.h&gt;   // 程式庫「U8g2」：OLED 顯示</span>
 <span class="l"></span>
 <span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
 <span class="l">#error "請到開發板管理員把 esp32 套件更新到 3.x 以上版本"</span>
@@ -283,6 +292,112 @@
 <span class="l">bool    failSafe = true;   // true＝目前因斷線／逾時而停車</span>
 <span class="l">int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止</span>
 <span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
+<span class="l"></span>
+<span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
+<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
+<span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
+<span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
+<span class="l">bool oledOk = false;                     // 開機時有找到 OLED 才畫</span>
+<span class="l">unsigned long oledLastMs = 0;</span>
+<span class="l"></span>
+<span class="l">// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用</span>
+<span class="l">void oledBegin() {</span>
+<span class="l">  Wire.begin(PIN_SDA, PIN_SCL);</span>
+<span class="l">  const uint8_t addrs[] = { 0x3C, 0x3D };</span>
+<span class="l">  for (uint8_t a : addrs) {</span>
+<span class="l">    Wire.beginTransmission(a);</span>
+<span class="l">    if (Wire.endTransmission() == 0) {</span>
+<span class="l">      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址</span>
+<span class="l">      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms</span>
+<span class="l">      oled.begin();</span>
+<span class="l">      oledOk = true;</span>
+<span class="l">      Serial.printf("OLED 位址 0x%02X\n", a);</span>
+<span class="l">      return;</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  Serial.println("沒有找到 OLED（沒接也能照常使用）");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間</span>
+<span class="l">void oledSend() {</span>
+<span class="l">  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組</span>
+<span class="l">  uint8_t *buf = oled.getBufferPtr();</span>
+<span class="l">  if (memcmp(last, buf, sizeof(last)) == 0) return;</span>
+<span class="l">  memcpy(last, buf, sizeof(last));</span>
+<span class="l">  oled.sendBuffer();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 標題列（反白）：左邊名稱、右邊小標</span>
+<span class="l">void oledTitle(const char *title, const char *tag) {</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  oled.drawBox(0, 0, 128, 11);</span>
+<span class="l">  oled.setDrawColor(0);</span>
+<span class="l">  oled.drawStr(2, 9, title);</span>
+<span class="l">  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);</span>
+<span class="l">  oled.setDrawColor(1);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）</span>
+<span class="l">int oledSteerX(int angle) {</span>
+<span class="l">  if (STEER_LEFT == STEER_RIGHT) return 84;</span>
+<span class="l">  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 行車畫面</span>
+<span class="l">//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5</span>
+<span class="l">//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255</span>
+<span class="l">//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）</span>
+<span class="l">void oledDrive(const char *title, const char *tag, const char *label, int num, int of,</span>
+<span class="l">               int8_t dir, uint8_t speed, int angle, const char *status) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  char s[24];</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle(title, tag);</span>
+<span class="l">  oled.drawStr(0, 23, label);</span>
+<span class="l">  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字</span>
+<span class="l">  snprintf(s, sizeof(s), "%d", num);</span>
+<span class="l">  oled.drawStr(0, 48, s);</span>
+<span class="l">  int w = oled.getStrWidth(s);</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  snprintf(s, sizeof(s), "/%d", of);</span>
+<span class="l">  oled.drawStr(w + 2, 48, s);</span>
+<span class="l"></span>
+<span class="l">  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }</span>
+<span class="l">  else snprintf(s, sizeof(s), "%s %u", dir &gt; 0 ? "FWD" : "REV", speed);</span>
+<span class="l">  oled.drawStr(40, 23, s);</span>
+<span class="l">  oled.drawFrame(40, 27, 88, 8);                     // 速度條</span>
+<span class="l">  oled.drawBox(42, 29, 84UL * speed / 255, 4);</span>
+<span class="l"></span>
+<span class="l">  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R</span>
+<span class="l">  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);</span>
+<span class="l">  oled.drawStr(40, 55, "L");</span>
+<span class="l">  oled.drawStr(122, 55, "R");</span>
+<span class="l">  if (angle &gt;= 0) {</span>
+<span class="l">    int x = oledSteerX(angle);</span>
+<span class="l">    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);</span>
+<span class="l">    snprintf(s, sizeof(s), "%d", angle);</span>
+<span class="l">    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);</span>
+<span class="l">  }</span>
+<span class="l">  oled.drawStr(0, 63, status);</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 每 OLED_MS 更新一次畫面（loop() 一開始就呼叫，停車時也會更新）</span>
+<span class="l">void oledTick() {</span>
+<span class="l">  if (!oledOk || millis() - oledLastMs &lt; OLED_MS) return;</span>
+<span class="l">  oledLastMs = millis();</span>
+<span class="l">  bool pad = Ps3.isConnected();</span>
+<span class="l">  const char *status = !pad     ? "Press PS on pad"</span>
+<span class="l">                     : failSafe ? "NO SIGNAL: stop"</span>
+<span class="l">                     : locked   ? "LOCK: L-stick center"</span>
+<span class="l">                     :            "READY  X = STOP";</span>
+<span class="l">  oledDrive("PS3 CAR", pad ? "PAD OK" : "NO PAD", "GEAR", gear + 1, GEAR_COUNT,</span>
+<span class="l">            curDir, ledcRead(PIN_PWM1), curAngle, status);</span>
+<span class="l">}</span>
 <span class="l"></span>
 <span class="l">// ---------- 伺服 ----------</span>
 <span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
@@ -365,6 +480,7 @@
 <span class="l">  stopAll();</span>
 <span class="l"></span>
 <span class="l">  Serial.begin(115200);</span>
+<span class="l">  oledBegin();                  // 有接 OLED 就啟用</span>
 <span class="l">  Ps3.attach(onPs3Report);</span>
 <span class="l">  Ps3.attachOnConnect(onPs3Connect);</span>
 <span class="l">  Ps3.attachOnDisconnect(onPs3Disconnect);</span>
@@ -373,6 +489,8 @@
 <span class="l">}</span>
 <span class="l"></span>
 <span class="l">void loop() {</span>
+<span class="l">  oledTick();                   // 更新 OLED 畫面</span>
+<span class="l"></span>
 <span class="l">  unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間</span>
 <span class="l">  unsigned long now  = millis();</span>
 <span class="l"></span>
@@ -436,6 +554,7 @@
       <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換（PS3／PS4／Wi-Fi）</a></td><td>本頁程式加上 Wi-Fi 無線更新的版本：PS3、PS4、Wi-Fi 遙控三種程式用手機上傳 .bin 互相切換，不必接 USB</td></tr>
       <tr><td><a class="lk" href="/appliedElectronics/ps4/ps4.html">應用電子學：PS4 手把＋ESP32</a></td><td>改用 PS4 藍牙手把，配對方式類似</td></tr>
       <tr><td><a class="lk" href="/myProjects/#playstation">我的專題：PlayStation 專題</a></td><td>PS2 無線手把遙控車與 PS2／PS3／PS4 手把單元整理</td></tr>
+      <tr><td><a class="lk" href="../oled/">OLED 顯示（I2C 128×64）</a></td><td>車上 0.96 吋小螢幕的接線、各程式的畫面說明、掃描與測試程式</td></tr>
       <tr><td><a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a></td><td>同一台車的接線圖與自動行駛範例</td></tr>
     </table></div>
   </section>

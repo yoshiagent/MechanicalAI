@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>OLED 顯示（I2C 128×64） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .callout { background: rgba(56,189,248,.07); border: 1px solid rgba(56,189,248,.3); border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  a.lk { color: var(--blue-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  figure.photo { margin: 0; }
+  figure.photo img, svg.wire { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  svg.scr { width: 100%; height: auto; display: block; }
+  svg.scr.main { max-width: 760px; margin: 0 auto 12px; }
+  .scrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+  @media (max-width: 760px) { .scrs { grid-template-columns: minmax(0, 1fr); } }
+  .scrs figure { margin: 0; }
+  .scrs figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; text-align: center; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  .flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+  @media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; }
+  .flow b { display: block; color: var(--blue-soft); margin-bottom: 4px; }
+  details.src { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  details.src summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+  details.src .bar { display: flex; gap: 8px; padding: 0 14px 10px; flex-wrap: wrap; }
+  pre.code { margin: 0; background: var(--deep); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; padding: 14px 16px; overflow: auto; max-height: 620px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code.solo { border: 1px solid var(--line); border-radius: 12px; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
+  .shot { margin: 10px 0 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-family: var(--mono); font-size: 0.85rem; color: #cbd5e1; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>OLED 顯示</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">OLED Display · I2C 128×64</span>
+    <h1>OLED 顯示（I2C 128×64）</h1>
+    <p class="lead">在 ESP32 模型車上加一片 <strong>0.96 吋 OLED</strong>（SSD1306，I2C），車上直接看<strong>檔位、速度、方向盤位置與連線狀態</strong>，不必接電腦看序列埠；用 OTA 換程式時還會顯示<strong>更新進度</strong>。只要 4 條線（VCC、GND、SCL、SDA），直接接 ESP32 的 D22、D21。所有 ESP32 版遙控與範例程式都已加上，三個產生器也能勾選；<strong>沒接 OLED 程式照常跑</strong>。程式用 ESP32 開發板套件 3.2.1 編譯通過（標準版 U8g2 2.36.19 與課程的 U8g2_TW 2.27.6 都試過），<strong>OLED 畫面尚未在實車上測試</strong>。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">模組與接線</h2>
+    <div class="two">
+      <figure class="photo"><a href="oled_module.jpg" target="_blank"><img src="oled_module.jpg" width="800" height="808" loading="lazy" alt="0.96 吋 OLED 模組：藍色電路板，上方 4 支腳位依序印著 VCC、GND、SCL、SDA，中間是黑色的 128×64 顯示面板，下方是排線"></a><figcaption>0.96 吋 128×64 OLED（SSD1306，I2C）。上方 4 支腳位依序是 VCC、GND、SCL、SDA。</figcaption></figure>
+      <div>
+        <div class="tablewrap"><table>
+          <tr><th>OLED</th><th>ESP32</th><th>說明</th></tr>
+          <tr><td><code>VCC</code></td><td><code>3V3</code></td><td>OLED 用 3.3 V 就能工作（模組上有穩壓），<strong>不要接 5V</strong></td></tr>
+          <tr><td><code>GND</code></td><td><code>GND</code></td><td>和整台車共地</td></tr>
+          <tr><td><code>SCL</code></td><td><code>D22</code>（GPIO22）</td><td>I²C 時脈；ESP32 預設的 SCL 腳</td></tr>
+          <tr><td><code>SDA</code></td><td><code>D21</code>（GPIO21）</td><td>I²C 資料；ESP32 預設的 SDA 腳</td></tr>
+        </table></div>
+        <svg class="wire" viewBox="0 0 520 230" role="img" aria-label="接線示意：ESP32 的 3V3 接 OLED VCC、GND 接 GND、D22 接 SCL、D21 接 SDA" style="margin-top:12px">
+          <rect width="520" height="230" fill="#f8fafc"/>
+          <rect x="20" y="20" width="150" height="190" rx="10" fill="#111827"/>
+          <text x="95" y="44" font-size="16" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">ESP32</text>
+          <g font-size="13" font-weight="700" font-family="Consolas,monospace" fill="#fff">
+            <text x="120" y="78" text-anchor="end">3V3</text><text x="120" y="112" text-anchor="end">GND</text>
+            <text x="120" y="146" text-anchor="end">D22</text><text x="120" y="180" text-anchor="end">D21</text>
+          </g>
+          <text x="40" y="198" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">（左排，其他腳略）</text>
+          <circle cx="170" cy="74" r="5" fill="#facc15"/><circle cx="170" cy="108" r="5" fill="#facc15"/><circle cx="170" cy="142" r="5" fill="#facc15"/><circle cx="170" cy="176" r="5" fill="#facc15"/>
+          <line x1="170" y1="74" x2="330" y2="74" stroke="#dc2626" stroke-width="4"/>
+          <line x1="170" y1="108" x2="330" y2="108" stroke="#334155" stroke-width="4"/>
+          <line x1="170" y1="142" x2="330" y2="142" stroke="#0891b2" stroke-width="4"/>
+          <line x1="170" y1="176" x2="330" y2="176" stroke="#db2777" stroke-width="4"/>
+          <rect x="330" y="40" width="170" height="160" rx="10" fill="#1d4ed8"/>
+          <rect x="378" y="60" width="108" height="124" rx="4" fill="#030712"/>
+          <text x="432" y="128" font-size="13" font-weight="700" text-anchor="middle" fill="#7dd3fc" font-family="Consolas,monospace">128×64</text>
+          <g font-size="13" font-weight="700" font-family="Consolas,monospace" fill="#fff">
+            <text x="340" y="78">VCC</text><text x="340" y="112">GND</text><text x="340" y="146">SCL</text><text x="340" y="180">SDA</text>
+          </g>
+          <circle cx="330" cy="74" r="5" fill="#facc15"/><circle cx="330" cy="108" r="5" fill="#facc15"/><circle cx="330" cy="142" r="5" fill="#facc15"/><circle cx="330" cy="176" r="5" fill="#facc15"/>
+          <text x="250" y="30" font-size="12" text-anchor="middle" fill="#475569" font-family="system-ui,sans-serif">直接接，不經電位轉換板</text>
+        </svg>
+      </div>
+    </div>
+    <p class="warnbox">⚠ <strong>先看清楚模組上印的腳位順序。</strong>照片這款是 VCC、GND、SCL、SDA，但市面上也有 <strong>GND、VCC</strong> 順序相反的款式，電源接反可能燒壞模組。OLED 只要 3.3 V 的訊號，所以和馬達、伺服不同，<strong>不經過雙向電位轉換板</strong>；模組上已經有 I²C 上拉電阻，不必另外加。</p>
+    <p style="margin-top:10px">完整的車上接線（含馬達驅動、伺服、轉換板）見 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> 的接線圖，OLED 畫在左下角的虛線框。D21／D22 是 ESP32 的 I²C 腳，之後要加 IMU 等 I²C 感測器也接在同一組線上（每個裝置位址不同，可以共用）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">準備工作：安裝 U8g2 程式庫</h2>
+    <ol>
+      <li>Arduino IDE「程式庫管理員」搜尋 <strong>U8g2</strong>，安裝 <strong>oliver</strong> 的 <strong>U8g2</strong>（本頁用 2.36.19 測試）。</li>
+      <li>已經照應用電子課程裝了 <strong>U8g2_TW</strong>（中文版，2.27.6）的不用再裝，本頁所有程式用它也能編譯。兩個不要同時安裝，以免 IDE 不知道該用哪一個。</li>
+      <li>開發板套件用 Espressif 的 <strong>esp32 3.2.1</strong>（和 PS3／PS4／Wi-Fi 遙控程式相同）。</li>
+    </ol>
+    <p class="callout" style="margin-top:12px"><strong>沒接 OLED 也要裝程式庫。</strong>程式裡有 <code>#include &lt;U8g2lib.h&gt;</code>，沒裝會編譯失敗（<code>U8g2lib.h: No such file or directory</code>）。但執行時程式會先找 OLED，找不到就跳過，不影響開車。</p>
+  </section>
+
+  <section id="test">
+    <h2 class="sec">先測試 OLED</h2>
+    <p>換成遙控程式之前，先用兩支小程式確認接線和程式庫都沒問題（都不會動馬達和伺服，車子不必架高）：</p>
+    <div class="flow">
+      <div><b>① I2C 掃描：oled_scan_esp32.ino</b>每 3 秒列出 D21／D22 這組線上所有裝置的位址。OLED 通常是 <code>0x3C</code>（少數是 <code>0x3D</code>）。不必裝程式庫，可以一邊插拔杜邦線一邊看。</div>
+      <div><b>② 畫面測試：oled_test_esp32.ino</b>開機顯示「OK」兩秒，接著播放行車畫面的示範動畫：檔位 1→2→3、速度條前進／倒車、方向盤左右擺，最下面一行輪流顯示各種狀態。</div>
+    </div>
+    <p>序列埠監控視窗（115200）會看到：</p>
+    <div class="shot">掃描 I2C 位址 0x01～0x7E ...
+  找到裝置：0x3C（OLED）</div>
+    <p style="margin-top:10px">掃描找不到裝置時，看下方的 <a class="lk" href="#trouble">排除問題</a>。</p>
+    <details class="src" id="src-scan">
+      <summary>I2C 掃描：oled_scan_esp32.ino（1.2 KB）</summary>
+      <div class="bar"><button class="btn" type="button" data-copy="code-scan">複製</button><a class="btn" href="oled_scan_esp32.ino" download>下載 .ino</a></div>
+      <pre class="code"><code id="code-scan"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：I2C 掃描</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  列出 SDA＝D21、SCL＝D22 這組 I2C 線上所有裝置的位址。</span>
+<span class="l">  0.96 吋 OLED 通常是 0x3C（少數是 0x3D）。</span>
+<span class="l">  打開序列埠監控視窗（115200），每 3 秒掃一次，可以一邊插拔線一邊看。</span>
+<span class="l"></span>
+<span class="l">  接線：OLED VCC → 3V3、GND → GND、SCL → D22、SDA → D21</span>
+<span class="l">  不必另裝程式庫（Wire 是 ESP32 開發板套件內建的）。</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;Wire.h&gt;</span>
+<span class="l"></span>
+<span class="l">const uint8_t PIN_SDA = 21;  // D21</span>
+<span class="l">const uint8_t PIN_SCL = 22;  // D22</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l">  delay(200);</span>
+<span class="l">  Wire.begin(PIN_SDA, PIN_SCL);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  uint8_t found = 0;</span>
+<span class="l">  Serial.println("掃描 I2C 位址 0x01～0x7E ...");</span>
+<span class="l">  for (uint8_t a = 1; a &lt; 0x7F; a++) {</span>
+<span class="l">    Wire.beginTransmission(a);</span>
+<span class="l">    if (Wire.endTransmission() == 0) {</span>
+<span class="l">      Serial.printf("  找到裝置：0x%02X%s\n", a, (a == 0x3C || a == 0x3D) ? "（OLED）" : "");</span>
+<span class="l">      found++;</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  if (found == 0) {</span>
+<span class="l">    Serial.println("  沒有找到任何裝置：檢查 VCC／GND 有沒有接反、SDA／SCL 有沒有對調、杜邦線有沒有鬆");</span>
+<span class="l">  }</span>
+<span class="l">  Serial.println();</span>
+<span class="l">  delay(3000);</span>
+<span class="l">}</span></code></pre>
+    </details>
+    <details class="src" id="src-test">
+      <summary>畫面測試：oled_test_esp32.ino（6.2 KB）</summary>
+      <div class="bar"><button class="btn" type="button" data-copy="code-test">複製</button><a class="btn" href="oled_test_esp32.ino" download>下載 .ino</a></div>
+      <pre class="code"><code id="code-test"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：OLED 顯示測試</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  不動馬達、不動伺服，只在 OLED 上播放「行車畫面」的示範動畫：</span>
+<span class="l">  檔位 1→2→3、速度條前進／倒車、方向盤左右擺，最下面一行輪流顯示狀態。</span>
+<span class="l">  看得到動畫，就表示接線、程式庫都沒問題，可以換成有 OLED 的遙控程式。</span>
+<span class="l"></span>
+<span class="l">  接線（0.96 吋 128×64 OLED，SSD1306，I2C；看清楚模組上印的腳位順序）</span>
+<span class="l">    OLED VCC → ESP32 3V3（不要接 5V）</span>
+<span class="l">    OLED GND → ESP32 GND</span>
+<span class="l">    OLED SCL → D22（GPIO22）</span>
+<span class="l">    OLED SDA → D21（GPIO21）</span>
+<span class="l">    OLED 直接接 ESP32，不經電位轉換板。</span>
+<span class="l"></span>
+<span class="l">  需要</span>
+<span class="l">    1. ESP32 開發板套件 3.x（本程式用 3.2.1 測試）。</span>
+<span class="l">    2. 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）。</span>
+<span class="l">       已經照「應用電子」課程裝了 U8g2_TW（中文版）也可以，不必再裝。</span>
+<span class="l"></span>
+<span class="l">  序列埠監控視窗（115200）會顯示找到的 OLED 位址；顯示「沒有找到 OLED」</span>
+<span class="l">  請先跑 I2C 掃描程式（oled_scan_esp32.ino）檢查接線。</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;Wire.h&gt;</span>
+<span class="l">#include &lt;U8g2lib.h&gt;</span>
+<span class="l"></span>
+<span class="l">// 示範畫面用到的方向盤角度（和遙控程式的可調參數相同）</span>
+<span class="l">const uint8_t STEER_CENTER = 90;</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;</span>
+<span class="l">const uint8_t GEAR_MAX[]   = { 120, 180, 255 };</span>
+<span class="l">const uint8_t GEAR_COUNT   = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l"></span>
+<span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
+<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
+<span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
+<span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
+<span class="l">bool oledOk = false;                     // 開機時有找到 OLED 才畫</span>
+<span class="l">unsigned long oledLastMs = 0;</span>
+<span class="l"></span>
+<span class="l">// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用</span>
+<span class="l">void oledBegin() {</span>
+<span class="l">  Wire.begin(PIN_SDA, PIN_SCL);</span>
+<span class="l">  const uint8_t addrs[] = { 0x3C, 0x3D };</span>
+<span class="l">  for (uint8_t a : addrs) {</span>
+<span class="l">    Wire.beginTransmission(a);</span>
+<span class="l">    if (Wire.endTransmission() == 0) {</span>
+<span class="l">      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址</span>
+<span class="l">      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms</span>
+<span class="l">      oled.begin();</span>
+<span class="l">      oledOk = true;</span>
+<span class="l">      Serial.printf("OLED 位址 0x%02X\n", a);</span>
+<span class="l">      return;</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  Serial.println("沒有找到 OLED（沒接也能照常使用）");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間</span>
+<span class="l">void oledSend() {</span>
+<span class="l">  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組</span>
+<span class="l">  uint8_t *buf = oled.getBufferPtr();</span>
+<span class="l">  if (memcmp(last, buf, sizeof(last)) == 0) return;</span>
+<span class="l">  memcpy(last, buf, sizeof(last));</span>
+<span class="l">  oled.sendBuffer();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 標題列（反白）：左邊名稱、右邊小標</span>
+<span class="l">void oledTitle(const char *title, const char *tag) {</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  oled.drawBox(0, 0, 128, 11);</span>
+<span class="l">  oled.setDrawColor(0);</span>
+<span class="l">  oled.drawStr(2, 9, title);</span>
+<span class="l">  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);</span>
+<span class="l">  oled.setDrawColor(1);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）</span>
+<span class="l">int oledSteerX(int angle) {</span>
+<span class="l">  if (STEER_LEFT == STEER_RIGHT) return 84;</span>
+<span class="l">  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 行車畫面</span>
+<span class="l">//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5</span>
+<span class="l">//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255</span>
+<span class="l">//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）</span>
+<span class="l">void oledDrive(const char *title, const char *tag, const char *label, int num, int of,</span>
+<span class="l">               int8_t dir, uint8_t speed, int angle, const char *status) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  char s[24];</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle(title, tag);</span>
+<span class="l">  oled.drawStr(0, 23, label);</span>
+<span class="l">  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字</span>
+<span class="l">  snprintf(s, sizeof(s), "%d", num);</span>
+<span class="l">  oled.drawStr(0, 48, s);</span>
+<span class="l">  int w = oled.getStrWidth(s);</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  snprintf(s, sizeof(s), "/%d", of);</span>
+<span class="l">  oled.drawStr(w + 2, 48, s);</span>
+<span class="l"></span>
+<span class="l">  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }</span>
+<span class="l">  else snprintf(s, sizeof(s), "%s %u", dir &gt; 0 ? "FWD" : "REV", speed);</span>
+<span class="l">  oled.drawStr(40, 23, s);</span>
+<span class="l">  oled.drawFrame(40, 27, 88, 8);                     // 速度條</span>
+<span class="l">  oled.drawBox(42, 29, 84UL * speed / 255, 4);</span>
+<span class="l"></span>
+<span class="l">  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R</span>
+<span class="l">  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);</span>
+<span class="l">  oled.drawStr(40, 55, "L");</span>
+<span class="l">  oled.drawStr(122, 55, "R");</span>
+<span class="l">  if (angle &gt;= 0) {</span>
+<span class="l">    int x = oledSteerX(angle);</span>
+<span class="l">    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);</span>
+<span class="l">    snprintf(s, sizeof(s), "%d", angle);</span>
+<span class="l">    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);</span>
+<span class="l">  }</span>
+<span class="l">  oled.drawStr(0, 63, status);</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l">  delay(200);</span>
+<span class="l">  oledBegin();</span>
+<span class="l">  if (oledOk) {                          // 開機畫面：顯示 OK 兩秒</span>
+<span class="l">    oled.clearBuffer();</span>
+<span class="l">    oledTitle("OLED TEST", "128x64");</span>
+<span class="l">    oled.setFont(u8g2_font_logisoso20_tr);  // 有英文字母的大字型</span>
+<span class="l">    oled.drawStr(48, 44, "OK");</span>
+<span class="l">    oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">    oled.drawStr(0, 63, "SDA=D21  SCL=D22");</span>
+<span class="l">    oledSend();</span>
+<span class="l">    delay(2000);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  static unsigned long t0 = millis();</span>
+<span class="l">  unsigned long t = millis() - t0;</span>
+<span class="l">  uint8_t gear = (t / 4000) % GEAR_COUNT;              // 每 4 秒換一檔</span>
+<span class="l">  float phase = (t % 4000) / 4000.0f * 2 * PI;</span>
+<span class="l">  int8_t dir = sinf(phase) &gt;= 0 ? 1 : -1;              // 前半前進、後半倒車</span>
+<span class="l">  uint8_t speed = (uint8_t)(fabsf(sinf(phase)) * GEAR_MAX[gear]);</span>
+<span class="l">  int angle = STEER_CENTER + (int)((STEER_RIGHT - STEER_LEFT) / 2 * sinf(phase * 2));</span>
+<span class="l">  const char *msgs[] = { "READY", "LOCK: L-stick center", "Press PS on pad", "OPEN 192.168.4.1" };</span>
+<span class="l">  const char *status = msgs[(t / 2000) % 4];</span>
+<span class="l"></span>
+<span class="l">  if (millis() - oledLastMs &gt;= OLED_MS) {</span>
+<span class="l">    oledLastMs = millis();</span>
+<span class="l">    oledDrive("OLED TEST", "DEMO", "GEAR", gear + 1, GEAR_COUNT, dir, speed, angle, status);</span>
+<span class="l">  }</span>
+<span class="l">  delay(10);</span>
+<span class="l">}</span></code></pre>
+    </details>
+  </section>
+
+  <section id="screen">
+    <h2 class="sec">畫面說明</h2>
+    <p>下面是 PS4 手把版在 2 檔前進、往右轉時的畫面（依程式裡的座標放大 4 倍畫出來；實際是 128×64 點的小螢幕，字很小）：</p>
+    <svg class="scr main" viewBox="0 0 760 320" role="img" aria-label="行車畫面模擬：標題 PS4 CAR、右上 PAD OK、GEAR 2/3、FWD 180 與速度條、方向盤指在右邊 105 度、最下面 READY X = STOP"><rect x="44" y="10" width="564" height="300" rx="18" fill="#1d4ed8"/><rect x="64" y="26" width="524" height="268" rx="4" fill="#0b1220"/><rect x="70" y="32" width="512" height="256" fill="#030712"/>
+<rect x="70" y="32" width="512" height="44" fill="#d6ecff"/>
+<text x="78" y="68" font-size="40" textLength="168" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">PS4 CAR</text>
+<text x="430" y="68" font-size="40" textLength="144" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">PAD OK</text>
+<text x="70" y="124" font-size="40" textLength="96" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">GEAR</text>
+<text x="70" y="224" font-size="110" textLength="56" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Arial Narrow,Arial,sans-serif" font-weight="700">2</text>
+<text x="134" y="224" font-size="40" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">/3</text>
+<text x="230" y="124" font-size="40" textLength="168" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">FWD 180</text>
+<rect x="230" y="140" width="352" height="4" fill="#d6ecff"/>
+<rect x="230" y="168" width="352" height="4" fill="#d6ecff"/>
+<rect x="230" y="140" width="4" height="32" fill="#d6ecff"/>
+<rect x="578" y="140" width="4" height="32" fill="#d6ecff"/>
+<rect x="238" y="148" width="236" height="16" fill="#d6ecff"/>
+<rect x="230" y="208" width="352" height="4" fill="#d6ecff"/>
+<rect x="402" y="200" width="4" height="20" fill="#d6ecff"/>
+<text x="230" y="252" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L</text>
+<text x="558" y="252" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">R</text>
+<polygon points="474,180 498,180 486,204" fill="#d6ecff"/>
+<text x="370" y="252" font-size="40" textLength="72" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">105</text>
+<text x="70" y="284" font-size="40" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">READY  X = STOP</text><line x1="30" y1="54" x2="72" y2="54" stroke="#f59e0b" stroke-width="2"/><circle cx="30" cy="54" r="14" fill="#f59e0b"/><text x="30" y="60" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">1</text><line x1="730" y1="54" x2="580" y2="54" stroke="#f59e0b" stroke-width="2"/><circle cx="730" cy="54" r="14" fill="#f59e0b"/><text x="730" y="60" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">2</text><line x1="30" y1="176" x2="72" y2="176" stroke="#f59e0b" stroke-width="2"/><circle cx="30" cy="176" r="14" fill="#f59e0b"/><text x="30" y="182" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">3</text><line x1="730" y1="108" x2="580" y2="108" stroke="#f59e0b" stroke-width="2"/><circle cx="730" cy="108" r="14" fill="#f59e0b"/><text x="730" y="114" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">4</text><line x1="730" y1="156" x2="580" y2="156" stroke="#f59e0b" stroke-width="2"/><circle cx="730" cy="156" r="14" fill="#f59e0b"/><text x="730" y="162" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">5</text><line x1="730" y1="216" x2="580" y2="216" stroke="#f59e0b" stroke-width="2"/><circle cx="730" cy="216" r="14" fill="#f59e0b"/><text x="730" y="222" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">6</text><line x1="30" y1="270" x2="72" y2="270" stroke="#f59e0b" stroke-width="2"/><circle cx="30" cy="270" r="14" fill="#f59e0b"/><text x="30" y="276" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif">7</text></svg>
+    <div class="tablewrap"><table>
+      <tr><th>#</th><th>位置</th><th>內容</th></tr>
+      <tr><td><span class="num">1</span></td><td>標題列（反白）</td><td>現在跑的是哪一支程式：<code>PS3 CAR</code>、<code>PS4 CAR</code>、<code>WIFI</code>、<code>S-PATH</code></td></tr>
+      <tr><td><span class="num">2</span></td><td>右上小標</td><td>手把版：<code>PAD OK</code>／<code>NO PAD</code>；Wi-Fi 版與 OTA 版：車子的 Wi-Fi 名稱（<code>Car-01</code>）；S 形：<code>ROUND 1/1</code>（第幾輪）</td></tr>
+      <tr><td><span class="num">3</span></td><td>大數字</td><td>遙控程式是 <code>GEAR</code> 目前檔位／總檔數；S 形是 <code>STEP</code> 目前第幾步／總步數</td></tr>
+      <tr><td><span class="num">4</span></td><td>方向與速度</td><td><code>FWD 180</code>＝前進、馬達 PWM 180（0～255）；<code>REV</code>＝倒車；<code>STOP</code>＝停止</td></tr>
+      <tr><td><span class="num">5</span></td><td>速度條</td><td>PWM 值的長條圖，255 是全滿</td></tr>
+      <tr><td><span class="num">6</span></td><td>方向盤</td><td>橫線左端是 <code>STEER_LEFT</code>、右端是 <code>STEER_RIGHT</code>，中間短直線是 <code>STEER_CENTER</code>；三角形指出伺服目前的角度，下方數字是角度</td></tr>
+      <tr><td><span class="num">7</span></td><td>狀態列</td><td>現在該做什麼，見下表</td></tr>
+    </table></div>
+
+    <h3 style="margin:18px 0 8px">狀態列的意思</h3>
+    <div class="tablewrap"><table>
+      <tr><th>顯示</th><th>程式</th><th>意思／要做什麼</th></tr>
+      <tr><td><code>Press PS on pad</code></td><td>PS3／PS4</td><td>手把還沒連上 → 按手把的 PS 鍵</td></tr>
+      <tr><td><code>OPEN 192.168.4.1</code></td><td>Wi-Fi</td><td>還沒有手機打開遙控頁 → 手機連車子的 Wi-Fi，瀏覽器開這個網址</td></tr>
+      <tr><td><code>LOCK: L-stick center</code></td><td>PS3／PS4</td><td>剛連線或斷訊恢復，先鎖住 → 左搖桿放回中間就解鎖</td></tr>
+      <tr><td><code>LOCK: throttle mid</code></td><td>Wi-Fi</td><td>同上 → 遙控頁的油門放回中間</td></tr>
+      <tr><td><code>READY  X = STOP</code>／<code>READY</code></td><td>全部</td><td>可以開了；手把版提醒 ✕ 是急停鍵</td></tr>
+      <tr><td><code>NO SIGNAL: stop</code></td><td>全部</td><td>超過 0.5 秒沒收到手把或手機的資料，車子自動停住（離太遠、手機關螢幕）</td></tr>
+      <tr><td><code>START in 2 s</code>、<code>STEER</code>、<code>GO</code>、<code>RETURN (reverse)</code>、<code>PAUSE</code>、<code>DONE</code></td><td>S 形</td><td>開機等待、轉方向盤、前進、倒車返回、終點停留、跑完</td></tr>
+    </table></div>
+    <p style="margin-top:10px">用產生器做的程式，鎖住提示會跟著操控方式改，例如賽車遊戲式是 <code>LOCK: release R2 L2</code>、十字鍵是 <code>LOCK: release UP/DN</code>、單搖桿是 <code>LOCK: stick center</code>；<code>READY</code> 後面顯示你選的急停鍵。Wi-Fi 產生器選「連家裡 Wi-Fi」時，狀態列顯示車子拿到的 IP（<code>OPEN 192.168.x.x</code>），右上顯示 IDE 網路連接埠名稱。</p>
+
+    <div class="scrs">
+      <figure><svg class="scr" viewBox="0 0 600 300" role="img" aria-label="Wi-Fi 版畫面模擬：WIFI、Car-01、GEAR 1/3、STOP、方向盤置中 90 度、OPEN 192.168.4.1"><rect x="0" y="0" width="600" height="300" rx="18" fill="#1d4ed8"/><rect x="22" y="22" width="556" height="256" rx="6" fill="#0b1220" stroke="#334155" stroke-width="2"/><rect x="44" y="22" width="512" height="256" fill="#030712"/>
+<rect x="44" y="22" width="512" height="44" fill="#d6ecff"/>
+<text x="52" y="58" font-size="40" textLength="96" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">WIFI</text>
+<text x="404" y="58" font-size="40" textLength="144" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">Car-01</text>
+<text x="44" y="114" font-size="40" textLength="96" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">GEAR</text>
+<text x="44" y="214" font-size="110" textLength="56" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Arial Narrow,Arial,sans-serif" font-weight="700">1</text>
+<text x="108" y="214" font-size="40" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">/3</text>
+<text x="204" y="114" font-size="40" textLength="96" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">STOP</text>
+<rect x="204" y="130" width="352" height="4" fill="#d6ecff"/>
+<rect x="204" y="158" width="352" height="4" fill="#d6ecff"/>
+<rect x="204" y="130" width="4" height="32" fill="#d6ecff"/>
+<rect x="552" y="130" width="4" height="32" fill="#d6ecff"/>
+<rect x="204" y="198" width="352" height="4" fill="#d6ecff"/>
+<rect x="376" y="190" width="4" height="20" fill="#d6ecff"/>
+<text x="204" y="242" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L</text>
+<text x="532" y="242" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">R</text>
+<polygon points="364,170 388,170 376,194" fill="#d6ecff"/>
+<text x="356" y="242" font-size="40" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">90</text>
+<text x="44" y="274" font-size="40" textLength="384" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">OPEN 192.168.4.1</text></svg><figcaption>Wi-Fi 版：還沒有手機連上</figcaption></figure>
+      <figure><svg class="scr" viewBox="0 0 600 300" role="img" aria-label="S 形範例畫面模擬：S-PATH、ROUND 1/1、STEP 2/5、FWD 160、方向盤在左邊 60 度、GO"><rect x="0" y="0" width="600" height="300" rx="18" fill="#1d4ed8"/><rect x="22" y="22" width="556" height="256" rx="6" fill="#0b1220" stroke="#334155" stroke-width="2"/><rect x="44" y="22" width="512" height="256" fill="#030712"/>
+<rect x="44" y="22" width="512" height="44" fill="#d6ecff"/>
+<text x="52" y="58" font-size="40" textLength="144" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">S-PATH</text>
+<text x="332" y="58" font-size="40" textLength="216" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">ROUND 1/1</text>
+<text x="44" y="114" font-size="40" textLength="96" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">STEP</text>
+<text x="44" y="214" font-size="110" textLength="56" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Arial Narrow,Arial,sans-serif" font-weight="700">2</text>
+<text x="108" y="214" font-size="40" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">/5</text>
+<text x="204" y="114" font-size="40" textLength="168" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">FWD 160</text>
+<rect x="204" y="130" width="352" height="4" fill="#d6ecff"/>
+<rect x="204" y="158" width="352" height="4" fill="#d6ecff"/>
+<rect x="204" y="130" width="4" height="32" fill="#d6ecff"/>
+<rect x="552" y="130" width="4" height="32" fill="#d6ecff"/>
+<rect x="212" y="138" width="208" height="16" fill="#d6ecff"/>
+<rect x="204" y="198" width="352" height="4" fill="#d6ecff"/>
+<rect x="376" y="190" width="4" height="20" fill="#d6ecff"/>
+<text x="204" y="242" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L</text>
+<text x="532" y="242" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">R</text>
+<polygon points="200,170 224,170 212,194" fill="#d6ecff"/>
+<text x="356" y="242" font-size="40" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">60</text>
+<text x="44" y="274" font-size="40" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">GO</text></svg><figcaption>S 形範例：第 2 步左彎前進</figcaption></figure>
+      <figure><svg class="scr" viewBox="0 0 600 300" role="img" aria-label="無線更新畫面模擬：OTA UPDATE、版本 1.2、63%、進度條、Do not power off"><rect x="0" y="0" width="600" height="300" rx="18" fill="#1d4ed8"/><rect x="22" y="22" width="556" height="256" rx="6" fill="#0b1220" stroke="#334155" stroke-width="2"/><rect x="44" y="22" width="512" height="256" fill="#030712"/>
+<rect x="44" y="22" width="512" height="44" fill="#d6ecff"/>
+<text x="52" y="58" font-size="40" textLength="240" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">OTA UPDATE</text>
+<text x="476" y="58" font-size="40" textLength="72" lengthAdjust="spacingAndGlyphs" fill="#030712" font-family="Consolas,'Cascadia Mono','Courier New',monospace">1.2</text>
+<text x="228" y="182" font-size="110" textLength="112" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Arial Narrow,Arial,sans-serif" font-weight="700">63</text>
+<text x="348" y="182" font-size="40" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">%</text>
+<rect x="44" y="202" width="512" height="4" fill="#d6ecff"/>
+<rect x="44" y="230" width="512" height="4" fill="#d6ecff"/>
+<rect x="44" y="202" width="4" height="32" fill="#d6ecff"/>
+<rect x="552" y="202" width="4" height="32" fill="#d6ecff"/>
+<rect x="52" y="210" width="312" height="16" fill="#d6ecff"/>
+<text x="44" y="274" font-size="40" textLength="384" lengthAdjust="spacingAndGlyphs" fill="#d6ecff" font-family="Consolas,'Cascadia Mono','Courier New',monospace">Do not power off</text></svg><figcaption>OTA 更新中：63%</figcaption></figure>
+    </div>
+    <p style="margin-top:12px">有 OTA 的程式（<a class="lk" href="../wifi-ota/">Wi-Fi 遙控 OTA 版</a>、<a class="lk" href="../ota-switch/">OTA 程式切換</a> 的三支、產生器勾了「無線更新」的程式）在收到新程式時，畫面換成 <code>OTA UPDATE</code>：右上是目前的版本、中間是百分比和進度條（每 2% 更新一次），最下面提醒 <code>Do not power off</code>（不要關電源）。傳完車子重新開機，畫面就換成新程式的標題。</p>
+    <p class="callout" style="margin-top:12px"><strong>黃藍雙色的 OLED</strong>：有些 0.96 吋模組上面 16 行是黃色、下面是藍色（顏色是面板本身的，程式改不了）。本頁的畫面標題列剛好落在黃色區，看起來會更清楚。</p>
+  </section>
+
+  <section id="programs">
+    <h2 class="sec">哪些程式有 OLED</h2>
+    <div class="tablewrap"><table>
+      <tr><th>程式</th><th>標題</th><th>說明</th></tr>
+      <tr><td><a class="lk" href="../ps3-control/">PS3 手把遙控程式</a></td><td><code>PS3 CAR</code></td><td>檔位、速度、方向盤、手把連線狀態</td></tr>
+      <tr><td><a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td><code>PS4 CAR</code></td><td>同上（燈條顏色仍然顯示檔位）</td></tr>
+      <tr><td><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a></td><td><code>WIFI</code></td><td>右上顯示 Wi-Fi 名稱，沒手機連線時提示要開的網址</td></tr>
+      <tr><td><a class="lk" href="../wifi-ota/">Wi-Fi 遙控 OTA 版</a>（1.1 版）</td><td><code>WIFI</code></td><td>同上，加上更新進度畫面</td></tr>
+      <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換</a>（PS3／PS4 1.2 版、Wi-Fi 1.1 版）</td><td><code>PS3 CAR</code>／<code>PS4 CAR</code>／<code>WIFI</code></td><td>右上都顯示 Wi-Fi 名稱；換程式時看標題就知道現在是哪一支，更新時顯示進度</td></tr>
+      <tr><td><a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a></td><td><code>S-PATH</code></td><td>第幾步、第幾輪、前進或倒車、轉向角度</td></tr>
+      <tr><td><a class="lk" href="../ps3-builder/">PS3</a>／<a class="lk" href="../ps4-builder/">PS4</a>／<a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a></td><td>依程式</td><td>勾「OLED 顯示（選用）」；可選 0.96 吋（SSD1306）或 1.3 吋（SH1106），也能改 SDA、SCL 腳位</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">程式說明</h2>
+    <ul>
+      <li><strong>開機自動偵測</strong>：<code>oledBegin()</code> 用 <code>Wire.begin(21, 22)</code> 開 I²C，依序試 <code>0x3C</code>、<code>0x3D</code> 兩個位址，有回應才啟用（<code>oledOk = true</code>），序列埠印出「OLED 位址 0x3C」；都沒回應就印「沒有找到 OLED」，之後所有畫圖函式直接跳過。</li>
+      <li><strong>U8g2 的完整畫面模式</strong>：<code>U8G2_SSD1306_128X64_NONAME_F_HW_I2C</code> 的 <code>F</code> 是 full buffer，先在 ESP32 記憶體裡畫好整張（128×64 點 ÷ 8 ＝ 1024 位元組），再用 <code>sendBuffer()</code> 一次送出，畫面不會閃。</li>
+      <li><strong>不拖慢遙控</strong>：畫面最快每 0.2 秒（<code>OLED_MS</code>）更新一次；I²C 開到 400 kHz，送一張約 25 ms。<code>oledSend()</code> 先和上一張比較（<code>memcmp</code>），一樣就不送，停車不動時幾乎不佔時間。送畫面的那 25 ms 裡馬達維持原來的速度，比斷訊停車的 0.5 秒短很多。</li>
+      <li><strong>不必改馬達程式</strong>：畫面上的速度用 <code>ledcRead(PIN_PWM1)</code> 直接讀馬達 PWM 的現值，方向和角度用程式原本就記錄的 <code>curDir</code>、<code>curAngle</code>，所以原本的控制程式完全沒動，只在 <code>loop()</code> 開頭多呼叫一次 <code>oledTick()</code>。</li>
+      <li><strong>只用英文和數字</strong>：用 U8g2 內建的 <code>u8g2_font_6x10_tf</code>（一行 21 個字）與大數字字型 <code>u8g2_font_logisoso20_tn</code>，不需要中文字型，程式比較小，標準版 U8g2 和課程的 U8g2_TW 都能用。</li>
+    </ul>
+  </section>
+
+  <section id="own">
+    <h2 class="sec">在自己的程式加 OLED</h2>
+    <p>最簡單的做法是用產生器勾「OLED 顯示」。要加到自己寫的程式，照下面三步（行車畫面函式 <code>oledDrive()</code> 用到 <code>STEER_LEFT</code>、<code>STEER_RIGHT</code>、<code>STEER_CENTER</code>，車子的程式裡都有）：</p>
+    <ol>
+      <li>程式最上面加 <code>#include &lt;Wire.h&gt;</code> 和 <code>#include &lt;U8g2lib.h&gt;</code>。</li>
+      <li>從 <a class="lk" href="#src-test">畫面測試程式</a> 複製「OLED 顯示」那一段（<code>PIN_SDA</code> 到 <code>oledDrive()</code> 結束），貼在 <code>STEER_*</code> 參數的下面。</li>
+      <li><code>setup()</code> 裡在 <code>Serial.begin()</code> 之後呼叫 <code>oledBegin()</code>；<code>loop()</code> 裡每 <code>OLED_MS</code> 畫一次：</li>
+    </ol>
+    <pre class="code solo" style="margin-top:10px"><code><span class="l">void loop() {</span>
+<span class="l">  // …原本的遙控程式…</span>
+<span class="l">  if (millis() - oledLastMs &gt;= OLED_MS) {</span>
+<span class="l">    oledLastMs = millis();</span>
+<span class="l">    // 標題、右上小標、GEAR、目前檔位、總檔數、方向(1/-1/0)、PWM、伺服角度、狀態</span>
+<span class="l">    oledDrive("MY CAR", "v1", "GEAR", gear + 1, GEAR_COUNT, dir, speed, angle, "READY");</span>
+<span class="l">  }</span>
+<span class="l">}</span></code></pre>
+    <p style="margin-top:10px">想畫自己的內容，可以直接用 U8g2 的函式：<code>oled.clearBuffer()</code> 清畫面、<code>oled.drawStr(x, y, "文字")</code>（y 是字的底線）、<code>oled.drawBox()</code>／<code>drawFrame()</code> 畫實心／空心方框，最後 <code>oledSend()</code> 送出。函式說明見 <a class="lk" href="https://github.com/olikraus/u8g2/wiki/u8g2reference" target="_blank" rel="noopener">U8g2 reference ↗</a> ，字型清單見 <a class="lk" href="https://github.com/olikraus/u8g2/wiki/fntlistall" target="_blank" rel="noopener">fntlistall ↗</a> 。</p>
+  </section>
+
+  <section id="trouble">
+    <h2 class="sec">排除問題</h2>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>可能原因與處理</th></tr>
+      <tr><td>序列埠顯示「沒有找到 OLED」／掃描找不到裝置</td><td>VCC、GND 接反（先看模組印的順序）；SDA、SCL 對調（SDA→D21、SCL→D22）；杜邦線鬆脫或麵包板沒插到底；VCC 接到沒有電的腳</td></tr>
+      <tr><td>編譯錯誤 <code>U8g2lib.h: No such file or directory</code></td><td>沒裝 U8g2 → 程式庫管理員搜尋 U8g2 安裝（沒接 OLED 也要裝）</td></tr>
+      <tr><td>掃描找到 <code>0x3C</code>，但畫面全黑</td><td>可能是 1.3 吋的 SH1106 晶片 → 把程式裡的 <code>U8G2_SSD1306_128X64_NONAME_F_HW_I2C</code> 改成 <code>U8G2_SH1106_128X64_NONAME_F_HW_I2C</code>（產生器選「1.3 吋（SH1106）」）</td></tr>
+      <tr><td>畫面左右偏 2 點、右邊有一條亂碼</td><td>同上，是 SH1106 用了 SSD1306 的設定</td></tr>
+      <tr><td>模組有 6～7 支腳（CS、DC、RES…）</td><td>那是 SPI 版，本頁程式只支援 4 支腳的 I2C 版；有些可以用背面的電阻改成 I2C，最簡單是換 I2C 版</td></tr>
+      <tr><td>畫面偶爾亂掉或出現雜點</td><td>I²C 線太長或靠近馬達線 → 線縮短、和馬達線分開走；或把 <code>setBusClock(400000)</code> 改成 <code>100000</code></td></tr>
+      <tr><td>畫面更新好像慢半拍</td><td>正常：畫面最快每 0.2 秒更新（<code>OLED_MS</code>），刻意不更快以免佔用遙控的時間；可以改成 100，不建議再小</td></tr>
+      <tr><td>接了 OLED 後馬達一動 ESP32 就重開</td><td>和 OLED 無關，是 5 V 電源不夠力（OLED 只吃約 20 mA）→ 換新電池，馬達與伺服由電源模組供電並共地</td></tr>
+    </table></div>
+  </section>
+
+  <section id="related">
+    <h2 class="sec">相關網頁</h2>
+    <div class="tablewrap"><table>
+      <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a></td><td>整台車的接線圖（含 OLED）、腳位選擇的理由</td></tr>
+      <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換（PS3／PS4／Wi-Fi）</a></td><td>三支有 OLED 的遙控程式用手機上傳 .bin 互相切換，換的時候 OLED 顯示進度</td></tr>
+      <tr><td><a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>手把配對與操作</td></tr>
+      <tr><td><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a></td><td>手機瀏覽器遙控</td></tr>
+      <tr><td><a class="lk" href="../ps3-builder/">PS3</a>／<a class="lk" href="../ps4-builder/">PS4</a>／<a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a></td><td>勾「OLED 顯示」產生自己的版本</td></tr>
+    </table></div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · OLED 顯示（I2C 128×64）</footer>
+</main>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText).then(function () { b.textContent = '已複製'; });
+    });
+  });
+</script>
+</body>
+</html>

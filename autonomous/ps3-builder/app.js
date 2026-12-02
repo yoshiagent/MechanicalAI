@@ -58,7 +58,7 @@
   }
 
   function renderPins() {
-    ["c_pinPwm", "c_pinDir", "c_pinServo"].forEach(function (id) {
+    ["c_pinPwm", "c_pinDir", "c_pinServo", "c_pinSda", "c_pinScl"].forEach(function (id) {
       var s = $(id);
       s.innerHTML = "";
       B.PINS.forEach(function (n) { s.appendChild(el("option", { value: String(n) }, B.pinLabel(n) + "（GPIO" + n + "）")); });
@@ -68,7 +68,7 @@
   // ---------- 表單 ↔ 設定 ----------
   var FIELDS = ["mac", "pinPwm", "pinDir", "pinServo", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
     "minSpeed", "deadzone", "gears", "startGear", "timeoutMs", "reversePauseMs", "btnGearUp", "btnGearDown", "btnStop",
-    "rumbleConnect", "rumbleGear", "rumbleStop", "rumblePower", "rumbleMs", "ota", "otaIde", "ssid", "pass", "channel", "hostname", "otaPass", "fwVersion", "sketch"];
+    "rumbleConnect", "rumbleGear", "rumbleStop", "rumblePower", "rumbleMs", "ota", "otaIde", "ssid", "pass", "channel", "hostname", "otaPass", "fwVersion", "oled", "oledChip", "pinSda", "pinScl", "sketch"];
 
   function fillForm() {
     FIELDS.forEach(function (k) {
@@ -96,6 +96,7 @@
   function update() {
     var c = B.norm(cfg);
     // 十字鍵模式隱藏最低速度、死區
+    document.querySelectorAll("[data-oled]").forEach(function (n) { n.hidden = !c.oled; });  // OLED：沒勾就隱藏
     // 無線更新：沒勾就隱藏相關欄位；IDE 名稱只在允許 IDE 上傳時顯示
     document.querySelectorAll("[data-ota]").forEach(function (n) { n.hidden = !c.ota || (n.hasAttribute("data-ide") && !c.otaIde); });
     document.querySelectorAll("[data-show=stick]").forEach(function (n) { n.hidden = c.mode === "dpad"; });

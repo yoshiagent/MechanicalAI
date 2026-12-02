@@ -17,6 +17,7 @@
     方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。
     更新時馬達停、方向盤回正，並關掉藍牙讓 Wi-Fi 獨佔天線（上傳才快又穩）；
     寫完自動重新開機。上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。
+    有接 OLED 時，更新中會顯示進度百分比；標題列右邊顯示車子的 Wi-Fi 名稱。
 
   安全設計
     1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。
@@ -34,13 +35,17 @@
     MG90S 伺服馬達（轉向）
       D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND
     ESP32 由 VIN 腳接 5V 供電，全部共地。
+    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作
+      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）
+      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
 
-  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 4 點）
+  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 5 點）
     1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。
     2. 程式庫「PS4Controller」（Juan Pablo Marquez，程式庫管理員搜尋 PS4Controller）。
     3. 手把裡記錄的主機位址要和下方 PS4_MAC 相同：
        用 USB 線把手把接電腦，以 SixaxisPairTool 讀出或改寫這個位址。
-    4. 工具 → Partition Scheme 選「Minimal SPIFFS (1.9MB APP with OTA)」：
+    4. 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）：OLED 顯示用，沒接 OLED 也要裝。
+    5. 工具 → Partition Scheme 選「Minimal SPIFFS (1.9MB APP with OTA)」：
        藍牙＋Wi-Fi 程式約 1.7 MB，預設分割區（每區 1.2 MB）放不下。
        換分割區後第一次要用 USB 燒錄，之後才能無線更新。
 
@@ -62,6 +67,8 @@
 #include <HTTPUpdateServer.h>
 #include <Update.h>
 #include <ArduinoOTA.h>
+#include <Wire.h>
+#include <U8g2lib.h>   // 程式庫「U8g2」：OLED 顯示
 
 #if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3
 #error "請到開發板管理員把 esp32 套件換成 3.2.1 版"
@@ -72,7 +79,7 @@ const char *PS4_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（
 
 // ---------- 無線更新（OTA） ----------
 const char *FW_NAME    = "PS4 手把遙控";  // 顯示在狀態頁
-const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，更新後在狀態頁確認
+const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，更新後在狀態頁確認
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
@@ -139,6 +146,112 @@ int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止
 int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）
 bool    rumbling = false;  // 手把正在震動
 unsigned long rumbleEndMs = 0;
+
+// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------
+// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21
+// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
+const uint8_t PIN_SDA = 21;              // D21 → OLED SDA
+const uint8_t PIN_SCL = 22;              // D22 → OLED SCL
+const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次
+// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+bool oledOk = false;                     // 開機時有找到 OLED 才畫
+unsigned long oledLastMs = 0;
+
+// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用
+void oledBegin() {
+  Wire.begin(PIN_SDA, PIN_SCL);
+  const uint8_t addrs[] = { 0x3C, 0x3D };
+  for (uint8_t a : addrs) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址
+      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms
+      oled.begin();
+      oledOk = true;
+      Serial.printf("OLED 位址 0x%02X\n", a);
+      return;
+    }
+  }
+  Serial.println("沒有找到 OLED（沒接也能照常使用）");
+}
+
+// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間
+void oledSend() {
+  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組
+  uint8_t *buf = oled.getBufferPtr();
+  if (memcmp(last, buf, sizeof(last)) == 0) return;
+  memcpy(last, buf, sizeof(last));
+  oled.sendBuffer();
+}
+
+// 標題列（反白）：左邊名稱、右邊小標
+void oledTitle(const char *title, const char *tag) {
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawBox(0, 0, 128, 11);
+  oled.setDrawColor(0);
+  oled.drawStr(2, 9, title);
+  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);
+  oled.setDrawColor(1);
+}
+
+// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）
+int oledSteerX(int angle) {
+  if (STEER_LEFT == STEER_RIGHT) return 84;
+  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);
+}
+
+// 行車畫面
+//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5
+//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255
+//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）
+void oledDrive(const char *title, const char *tag, const char *label, int num, int of,
+               int8_t dir, uint8_t speed, int angle, const char *status) {
+  if (!oledOk) return;
+  char s[24];
+  oled.clearBuffer();
+  oledTitle(title, tag);
+  oled.drawStr(0, 23, label);
+  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字
+  snprintf(s, sizeof(s), "%d", num);
+  oled.drawStr(0, 48, s);
+  int w = oled.getStrWidth(s);
+  oled.setFont(u8g2_font_6x10_tf);
+  snprintf(s, sizeof(s), "/%d", of);
+  oled.drawStr(w + 2, 48, s);
+
+  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }
+  else snprintf(s, sizeof(s), "%s %u", dir > 0 ? "FWD" : "REV", speed);
+  oled.drawStr(40, 23, s);
+  oled.drawFrame(40, 27, 88, 8);                     // 速度條
+  oled.drawBox(42, 29, 84UL * speed / 255, 4);
+
+  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R
+  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);
+  oled.drawStr(40, 55, "L");
+  oled.drawStr(122, 55, "R");
+  if (angle >= 0) {
+    int x = oledSteerX(angle);
+    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);
+    snprintf(s, sizeof(s), "%d", angle);
+    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);
+  }
+  oled.drawStr(0, 63, status);
+  oledSend();
+}
+
+// 每 OLED_MS 更新一次畫面（loop() 一開始就呼叫，停車時也會更新）
+void oledTick() {
+  if (!oledOk || millis() - oledLastMs < OLED_MS) return;
+  oledLastMs = millis();
+  bool pad = PS4.isConnected();
+  const char *status = !pad     ? "Press PS on pad"
+                     : failSafe ? "NO SIGNAL: stop"
+                     : locked   ? "LOCK: L-stick center"
+                     :            "READY  X = STOP";
+  oledDrive("PS4 CAR", AP_SSID, "GEAR", gear + 1, GEAR_COUNT,
+            curDir, ledcRead(PIN_PWM1), curAngle, status);
+}
 
 WebServer server(80);           // 狀態頁＋/update
 HTTPUpdateServer httpUpdater;
@@ -229,6 +342,24 @@ void clearPairedDevices() {
 }
 
 // ---------- 無線更新 ----------
+// 無線更新進度畫面（更新時馬達已經停住）
+void oledProgress(int pct) {
+  if (!oledOk) return;
+  char s[8];
+  oled.clearBuffer();
+  oledTitle("OTA UPDATE", FW_VERSION);
+  oled.setFont(u8g2_font_logisoso20_tn);
+  snprintf(s, sizeof(s), "%d", pct);
+  int w = oled.getStrWidth(s);
+  oled.drawStr(64 - w / 2 - 4, 40, s);
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(64 + w / 2 - 2, 40, "%");
+  oled.drawFrame(0, 45, 128, 8);
+  oled.drawBox(2, 47, 124L * constrain(pct, 0, 100) / 100, 4);
+  oled.drawStr(0, 63, "Do not power off");
+  oledSend();
+}
+
 // 更新開始：停車、鎖住、關掉藍牙（第一次收到更新進度時執行）
 // 藍牙和 Wi-Fi 共用一組天線，藍牙開著時 Wi-Fi 上傳會慢好幾倍、甚至斷線；
 // 關掉後要重新開機才會恢復，所以更新失敗或中斷也一律重新開機（回到原本的程式）
@@ -238,6 +369,7 @@ void otaBegin() {
   locked = true;
   rumbling = false;
   stopAll();
+  oledProgress(0);
   Serial.println("開始無線更新：停車、關閉藍牙");
   esp_bluedroid_disable();
   esp_bluedroid_deinit();
@@ -248,6 +380,12 @@ void otaBegin() {
 void otaProgress(size_t done, size_t total) {
   if (!updating) otaBegin();
   otaLastMs = millis();
+  static int shownPct = -1;                  // OLED 每 2% 更新一次（畫一次約 25 ms）
+  int pct = total ? done * 100 / total : 0;
+  if (pct >= shownPct + 2 || (pct == 100 && shownPct != 100)) {
+    shownPct = pct;
+    oledProgress(pct);
+  }
   if (done / 1024 >= otaShownKB + 100) {     // 每 100 KB 印一次
     otaShownKB = done / 1024;
     Serial.printf("更新中：已寫入 %u KB\n", (unsigned)otaShownKB);
@@ -299,6 +437,7 @@ void setup() {
   stopAll();
 
   Serial.begin(115200);
+  oledBegin();                  // 有接 OLED 就啟用
   PS4.attach(onPs4Report);
   PS4.attachOnConnect(onPs4Connect);
   PS4.attachOnDisconnect(onPs4Disconnect);
@@ -351,6 +490,8 @@ void loop() {
     }
     return;
   }
+
+  oledTick();                   // 更新 OLED 畫面
 
   unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間
   unsigned long now  = millis();

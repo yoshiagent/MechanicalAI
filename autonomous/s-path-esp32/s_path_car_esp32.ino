@@ -11,6 +11,10 @@
     MG90S 伺服馬達（轉向）
       D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND
     ESP32 由 VIN 腳接 5V 供電，全部共地。
+    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作
+      需要程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2；沒接 OLED 也要裝）
+      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）
+      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
 
   和 Uno 版的差別
     1. ESP32 的 GPIO 是 3.3 V，驅動模組的 74AC08 接 5V 時 3.3 V 不保證算 HIGH，
@@ -32,6 +36,9 @@
     4. PATH[] 的時間：決定直線長度與 S 形的大小
     5. ROUNDS：想來回多次就改大（例如 2）
 */
+
+#include <Wire.h>
+#include <U8g2lib.h>   // 程式庫「U8g2」：OLED 顯示
 
 #if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3
 #error "請到開發板管理員把 esp32 套件更新到 3.x 以上版本"
@@ -81,6 +88,109 @@ const Step PATH[] = {
 };
 const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);
 
+// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------
+// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21
+// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
+const uint8_t PIN_SDA = 21;              // D21 → OLED SDA
+const uint8_t PIN_SCL = 22;              // D22 → OLED SCL
+const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次
+// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+bool oledOk = false;                     // 開機時有找到 OLED 才畫
+unsigned long oledLastMs = 0;
+
+// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用
+void oledBegin() {
+  Wire.begin(PIN_SDA, PIN_SCL);
+  const uint8_t addrs[] = { 0x3C, 0x3D };
+  for (uint8_t a : addrs) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址
+      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms
+      oled.begin();
+      oledOk = true;
+      Serial.printf("OLED 位址 0x%02X\n", a);
+      return;
+    }
+  }
+  Serial.println("沒有找到 OLED（沒接也能照常使用）");
+}
+
+// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間
+void oledSend() {
+  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組
+  uint8_t *buf = oled.getBufferPtr();
+  if (memcmp(last, buf, sizeof(last)) == 0) return;
+  memcpy(last, buf, sizeof(last));
+  oled.sendBuffer();
+}
+
+// 標題列（反白）：左邊名稱、右邊小標
+void oledTitle(const char *title, const char *tag) {
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawBox(0, 0, 128, 11);
+  oled.setDrawColor(0);
+  oled.drawStr(2, 9, title);
+  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);
+  oled.setDrawColor(1);
+}
+
+// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）
+int oledSteerX(int angle) {
+  if (STEER_LEFT == STEER_RIGHT) return 84;
+  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);
+}
+
+// 行車畫面
+//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5
+//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255
+//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）
+void oledDrive(const char *title, const char *tag, const char *label, int num, int of,
+               int8_t dir, uint8_t speed, int angle, const char *status) {
+  if (!oledOk) return;
+  char s[24];
+  oled.clearBuffer();
+  oledTitle(title, tag);
+  oled.drawStr(0, 23, label);
+  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字
+  snprintf(s, sizeof(s), "%d", num);
+  oled.drawStr(0, 48, s);
+  int w = oled.getStrWidth(s);
+  oled.setFont(u8g2_font_6x10_tf);
+  snprintf(s, sizeof(s), "/%d", of);
+  oled.drawStr(w + 2, 48, s);
+
+  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }
+  else snprintf(s, sizeof(s), "%s %u", dir > 0 ? "FWD" : "REV", speed);
+  oled.drawStr(40, 23, s);
+  oled.drawFrame(40, 27, 88, 8);                     // 速度條
+  oled.drawBox(42, 29, 84UL * speed / 255, 4);
+
+  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R
+  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);
+  oled.drawStr(40, 55, "L");
+  oled.drawStr(122, 55, "R");
+  if (angle >= 0) {
+    int x = oledSteerX(angle);
+    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);
+    snprintf(s, sizeof(s), "%d", angle);
+    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);
+  }
+  oled.drawStr(0, 63, status);
+  oledSend();
+}
+
+uint8_t curStep  = 0;  // 目前第幾步（OLED 顯示用）
+uint8_t curRound = 1;  // 目前第幾輪
+
+// 顯示目前步驟：status＝最下面一行；dir：1 前進、-1 倒車、0 停止
+void oledStep(const char *status, int8_t dir, uint8_t angle) {
+  char tag[16];
+  snprintf(tag, sizeof(tag), "ROUND %u/%u", curRound, ROUNDS);
+  oledDrive("S-PATH", tag, "STEP", curStep, PATH_LEN, dir, dir ? SPEED : 0, angle, status);
+}
+
 // ---------- 伺服 ----------
 // 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期
 void servoWrite(uint8_t angle) {
@@ -114,7 +224,9 @@ void stopFor(unsigned long ms) {
 // 執行一步：先停車轉好方向，再行駛
 void doStep(const Step &s, bool forward) {
   motorStop();
+  oledStep("STEER", 0, s.angle);
   holdSteer(s.angle, STEER_SETTLE_MS);  // 先轉向（停著轉，路徑較準）
+  oledStep(forward ? "GO" : "RETURN (reverse)", forward ? 1 : -1, s.angle);
   motorRun(forward, SPEED);
   delay(s.ms);
   motorStop();
@@ -122,12 +234,14 @@ void doStep(const Step &s, bool forward) {
 
 void runPathForward() {
   for (uint8_t i = 0; i < PATH_LEN; i++) {
+    curStep = i + 1;
     doStep(PATH[i], true);
   }
 }
 
 void runPathBackward() {
   for (int8_t i = PATH_LEN - 1; i >= 0; i--) {  // 倒序執行
+    curStep = i + 1;
     doStep(PATH[i], false);
   }
 }
@@ -141,18 +255,25 @@ void setup() {
   ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);
   motorStop();
 
+  Serial.begin(115200);
+  oledBegin();                    // 有接 OLED 就啟用
+  oledStep("START in 2 s", 0, STEER_CENTER);
   holdSteer(STEER_CENTER, 2000);  // 開機：回正並等 2 秒，方便放好車子
 
   for (uint8_t r = 0; r < ROUNDS; r++) {
+    curRound = r + 1;
     runPathForward();              // 直線 → S 形 → 直線
+    oledStep("PAUSE", 0, PATH[PATH_LEN - 1].angle);
     stopFor(PAUSE_AT_END_MS);      // 停 2 秒
     runPathBackward();             // 原路倒車返回，回到起點停車
     if (r < ROUNDS - 1) {
+      oledStep("NEXT ROUND", 0, STEER_CENTER);
       holdSteer(STEER_CENTER, PAUSE_ROUND_MS);  // 回正，稍停再跑下一輪
     }
   }
   motorStop();
   servoWrite(STEER_CENTER);       // 方向盤回正
+  oledStep("DONE", 0, STEER_CENTER);
 }
 
 void loop() {

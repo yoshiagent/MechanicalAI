@@ -26,12 +26,16 @@
     MG90S 伺服馬達（轉向）
       D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND
     ESP32 由 VIN 腳接 5V 供電，全部共地。
+    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作
+      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）
+      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
 
   需要
     1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。
     2. 程式庫「PS4Controller」（Juan Pablo Marquez，程式庫管理員搜尋 PS4Controller）。
     3. 手把裡記錄的主機位址要和下方 PS4_MAC 相同：
        用 USB 線把手把接電腦，以 SixaxisPairTool 讀出或改寫這個位址。
+    4. 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）：OLED 顯示用，沒接 OLED 也要裝。
 
   第一次使用請先調整下方「可調參數」：
     1. PS4_MAC：改成你的手把記錄的位址
@@ -43,6 +47,8 @@
 
 #include <PS4Controller.h>
 #include <esp_gap_bt_api.h>
+#include <Wire.h>
+#include <U8g2lib.h>   // 程式庫「U8g2」：OLED 顯示
 
 #if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3
 #error "請到開發板管理員把 esp32 套件換成 3.2.1 版"
@@ -109,6 +115,112 @@ int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止
 int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）
 bool    rumbling = false;  // 手把正在震動
 unsigned long rumbleEndMs = 0;
+
+// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------
+// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21
+// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
+const uint8_t PIN_SDA = 21;              // D21 → OLED SDA
+const uint8_t PIN_SCL = 22;              // D22 → OLED SCL
+const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次
+// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+bool oledOk = false;                     // 開機時有找到 OLED 才畫
+unsigned long oledLastMs = 0;
+
+// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用
+void oledBegin() {
+  Wire.begin(PIN_SDA, PIN_SCL);
+  const uint8_t addrs[] = { 0x3C, 0x3D };
+  for (uint8_t a : addrs) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址
+      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms
+      oled.begin();
+      oledOk = true;
+      Serial.printf("OLED 位址 0x%02X\n", a);
+      return;
+    }
+  }
+  Serial.println("沒有找到 OLED（沒接也能照常使用）");
+}
+
+// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間
+void oledSend() {
+  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組
+  uint8_t *buf = oled.getBufferPtr();
+  if (memcmp(last, buf, sizeof(last)) == 0) return;
+  memcpy(last, buf, sizeof(last));
+  oled.sendBuffer();
+}
+
+// 標題列（反白）：左邊名稱、右邊小標
+void oledTitle(const char *title, const char *tag) {
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawBox(0, 0, 128, 11);
+  oled.setDrawColor(0);
+  oled.drawStr(2, 9, title);
+  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);
+  oled.setDrawColor(1);
+}
+
+// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）
+int oledSteerX(int angle) {
+  if (STEER_LEFT == STEER_RIGHT) return 84;
+  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);
+}
+
+// 行車畫面
+//   label、num、of：左邊的大數字，例如 GEAR 2/3、STEP 3/5
+//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255
+//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）
+void oledDrive(const char *title, const char *tag, const char *label, int num, int of,
+               int8_t dir, uint8_t speed, int angle, const char *status) {
+  if (!oledOk) return;
+  char s[24];
+  oled.clearBuffer();
+  oledTitle(title, tag);
+  oled.drawStr(0, 23, label);
+  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字
+  snprintf(s, sizeof(s), "%d", num);
+  oled.drawStr(0, 48, s);
+  int w = oled.getStrWidth(s);
+  oled.setFont(u8g2_font_6x10_tf);
+  snprintf(s, sizeof(s), "/%d", of);
+  oled.drawStr(w + 2, 48, s);
+
+  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }
+  else snprintf(s, sizeof(s), "%s %u", dir > 0 ? "FWD" : "REV", speed);
+  oled.drawStr(40, 23, s);
+  oled.drawFrame(40, 27, 88, 8);                     // 速度條
+  oled.drawBox(42, 29, 84UL * speed / 255, 4);
+
+  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R
+  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);
+  oled.drawStr(40, 55, "L");
+  oled.drawStr(122, 55, "R");
+  if (angle >= 0) {
+    int x = oledSteerX(angle);
+    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);
+    snprintf(s, sizeof(s), "%d", angle);
+    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);
+  }
+  oled.drawStr(0, 63, status);
+  oledSend();
+}
+
+// 每 OLED_MS 更新一次畫面（loop() 一開始就呼叫，停車時也會更新）
+void oledTick() {
+  if (!oledOk || millis() - oledLastMs < OLED_MS) return;
+  oledLastMs = millis();
+  bool pad = PS4.isConnected();
+  const char *status = !pad     ? "Press PS on pad"
+                     : failSafe ? "NO SIGNAL: stop"
+                     : locked   ? "LOCK: L-stick center"
+                     :            "READY  X = STOP";
+  oledDrive("PS4 CAR", pad ? "PAD OK" : "NO PAD", "GEAR", gear + 1, GEAR_COUNT,
+            curDir, ledcRead(PIN_PWM1), curAngle, status);
+}
 
 // ---------- 伺服 ----------
 // 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送
@@ -216,6 +328,7 @@ void setup() {
   stopAll();
 
   Serial.begin(115200);
+  oledBegin();                  // 有接 OLED 就啟用
   PS4.attach(onPs4Report);
   PS4.attachOnConnect(onPs4Connect);
   PS4.attachOnDisconnect(onPs4Disconnect);
@@ -235,6 +348,8 @@ void setup() {
 }
 
 void loop() {
+  oledTick();                   // 更新 OLED 畫面
+
   unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間
   unsigned long now  = millis();
 
