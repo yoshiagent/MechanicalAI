@@ -47,7 +47,7 @@
   <header class="hero">
     <span class="eyebrow">PS3 Controller</span>
     <h1>PS3 手把遙控程式（ESP32 版）</h1>
-    <p class="lead">用 <strong>PS3 藍牙手把</strong>遙控 ESP32 模型車：左搖桿控制油門（比例調速，可前進、倒車），右搖桿控制轉向角度，R1／L1 換三段速度，<span class="key">✕</span> 緊急停車。ESP32 內建藍牙，不必另外加接收器。硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> <strong>完全相同，不用改線</strong>，換上本頁程式就能遙控。程式用 ESP32 開發板套件 3.2.1 編譯，已燒進照片中的車子，<strong>手把連線已實測成功（2026-12-02）</strong>；前進方向、轉向與各檔速度請依下方「調整參數」確認，第一次使用請先把車架高試。</p>
+    <p class="lead">用 <strong>PS3 藍牙手把</strong>遙控 ESP32 模型車：左搖桿控制油門（比例調速，可前進、倒車），右搖桿控制轉向角度，R1／L1 換三段速度，<span class="key">✕</span> 緊急停車。ESP32 內建藍牙，不必另外加接收器。硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> <strong>完全相同，不用改線</strong>，換上本頁程式就能遙控。程式用 ESP32 開發板套件 3.2.1 編譯，已燒進照片中的車子，<strong>手把連線已實測成功（2026-12-02）</strong>；前進方向、轉向與各檔速度請依下方「調整參數」確認，第一次使用請先把車架高試。想換成單搖桿、R2／L2 扳機或十字鍵操控，或自己指定按鍵、震動、速度與腳位，可以用 <a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a>。</p>
   </header>
 
   <section id="video">
@@ -428,6 +428,7 @@
     <h2 class="sec">相關網頁</h2>
     <div class="tablewrap"><table>
       <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a></td><td>線上選操控方式（雙搖桿／單搖桿／賽車遊戲式／十字鍵）、按鍵、震動、速度與腳位，自動產生本頁這類程式</td></tr>
       <tr><td><a class="lk" href="/appliedElectronics/ps3/ps3.html">應用電子學：PS3 手把＋ESP32</a></td><td>PS3 函式庫與 SixaxisPairTool 的原始教材、讀取按鍵與搖桿的範例程式</td></tr>
       <tr><td><a class="lk" href="/appliedElectronics/ps3/ps3Car.html">應用電子學：PS3 手把控制輪型機器人</a></td><td>ESP32＋PS3 手把控制左右輪差速的機器人：十字鍵前進、後退、原地旋轉，✕ 停止；按住 L1 或 R1 時左右搖桿分別控制左右輪</td></tr>
       <tr><td><a class="lk" href="/appliedElectronics/ps4/ps4.html">應用電子學：PS4 手把＋ESP32</a></td><td>改用 PS4 藍牙手把，配對方式類似</td></tr>
