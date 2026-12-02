@@ -12,7 +12,8 @@
     方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1 → 按「更新程式」
             （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。
     方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。
-    更新時馬達停、方向盤回正；上傳失敗舊程式照常執行，OTA_STALL_MS 沒進度就恢復遙控。
+    更新時馬達停、方向盤回正，並關掉藍牙讓 Wi-Fi 獨佔天線（上傳才快又穩）；
+    寫完自動重新開機。上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。
 
   安全設計
     1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。
@@ -49,6 +50,8 @@
 */
 
 #include <Ps3Controller.h>
+#include <esp_bt.h>
+#include <esp_bt_main.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
@@ -65,14 +68,14 @@ const char *PS3_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（
 
 // ---------- 無線更新（OTA） ----------
 const char *FW_NAME    = "PS3 手把遙控";  // 顯示在狀態頁
-const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，更新後在狀態頁確認
+const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，更新後在狀態頁確認
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
 const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）
 const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號
 const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）
-const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷
+const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）
 
 // ---------- 腳位 ----------
 const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉
@@ -184,13 +187,18 @@ void showGear() {
 }
 
 // ---------- 無線更新 ----------
-// 更新開始：停車、鎖住（第一次收到更新進度時執行）
+// 更新開始：停車、鎖住、關掉藍牙（第一次收到更新進度時執行）
+// 藍牙和 Wi-Fi 共用一組天線，藍牙開著時 Wi-Fi 上傳會慢好幾倍、甚至斷線；
+// 關掉後要重新開機才會恢復，所以更新失敗或中斷也一律重新開機（回到原本的程式）
 void otaBegin() {
   updating = true;
   otaShownKB = 0;
   locked = true;
   stopAll();
-  Serial.println("開始無線更新：停車");
+  Serial.println("開始無線更新：停車、關閉藍牙");
+  esp_bluedroid_disable();
+  esp_bluedroid_deinit();
+  esp_bt_controller_disable();
 }
 
 // Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）
@@ -261,8 +269,11 @@ void setup() {
   ArduinoOTA.setPassword(OTA_PASS);
   ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });
   ArduinoOTA.onError([](ota_error_t e) {
-    Serial.printf("無線更新失敗（錯誤 %u），繼續執行原本的程式\n", (unsigned)e);
-    updating = false;
+    Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e);
+    if (updating) {         // 藍牙已關掉 → 重新開機回到原本的程式
+      delay(200);
+      ESP.restart();
+    }
   });
   ArduinoOTA.begin();
   MDNS.addService("http", "tcp", 80);
@@ -278,10 +289,11 @@ void setup() {
 void loop() {
   server.handleClient();  // 狀態頁與 /update（上傳時會在這裡把整個檔案收完）
   ArduinoOTA.handle();    // Arduino IDE 網路上傳
-  if (updating) {         // 更新中：不動馬達；太久沒進度就恢復
+  if (updating) {         // 更新中：不動馬達；太久沒進度（或上傳失敗）就重新開機
     if (millis() - otaLastMs > OTA_STALL_MS) {
-      updating = false;
-      Serial.println("更新中斷，恢復遙控（原本的程式不受影響）");
+      Serial.println("更新中斷，重新開機回到原本的程式");
+      delay(200);
+      ESP.restart();
     }
     return;
   }

@@ -54,7 +54,7 @@
   <header class="hero">
     <span class="eyebrow">OTA Program Switch</span>
     <h1>OTA 程式切換（PS3／PS4／Wi-Fi）</h1>
-    <p class="lead">同一台車有三種遙控程式：<strong>Wi-Fi 網頁遙控</strong>、<strong>PS3 手把</strong>、<strong>PS4 手把</strong>。三支程式都內建 OTA 無線更新，而且都會開同一個 Wi-Fi <code>Car-01</code>，所以<strong>想換哪一種，用手機上傳對應的 .bin 就好，不必拆車接 USB</strong>。第一次用 USB 燒錄（分割區選 Minimal SPIFFS）之後，就能一直互相切換下去。三支程式用 ESP32 開發板套件 3.2.1 編譯通過，實機切換尚待實測。</p>
+    <p class="lead">同一台車有三種遙控程式：<strong>Wi-Fi 網頁遙控</strong>、<strong>PS3 手把</strong>、<strong>PS4 手把</strong>。三支程式都內建 OTA 無線更新，而且都會開同一個 Wi-Fi <code>Car-01</code>，所以<strong>想換哪一種，用手機上傳對應的 .bin 就好，不必拆車接 USB</strong>。第一次用 USB 燒錄（分割區選 Minimal SPIFFS）之後，就能一直互相切換下去。三支程式用 ESP32 開發板套件 3.2.1 編譯通過，已在照片中的車子實測（2026-12-02）：用 USB 燒一次之後，<strong>Wi-Fi → PS4 → PS3 → PS4 → PS3 → Wi-Fi 全程無線切換成功</strong>，手機與 PS3／PS4 手把遙控都正常；用瀏覽器上傳，手把版約 18 秒、Wi-Fi 版約 10 秒。</p>
   </header>
 
   <section id="programs">
@@ -70,13 +70,13 @@
       <div class="prog">
         <h3><span class="dot" style="background:#3b82f6"></span>PS3 手把遙控</h3>
         <p>按 PS3 手把的 PS 鍵連線，左搖桿油門、右搖桿轉向、R1／L1 換檔、✕ 急停。</p>
-        <span class="size">1.63 MB · 版本 1.0</span>
+        <span class="size">1.63 MB · 版本 1.1</span>
         <div class="acts"><a class="btn pri" href="firmware/car-ps3.bin" download>下載 car-ps3.bin</a><a class="btn" href="#src-ps3">程式</a></div>
       </div>
       <div class="prog">
         <h3><span class="dot" style="background:#a855f7"></span>PS4 手把遙控</h3>
         <p>按 PS4 手把的 PS 鍵連線，操作和 PS3 版相同，燈條顏色顯示檔位。</p>
-        <span class="size">1.63 MB · 版本 1.0</span>
+        <span class="size">1.63 MB · 版本 1.1</span>
         <div class="acts"><a class="btn pri" href="firmware/car-ps4.bin" download>下載 car-ps4.bin</a><a class="btn" href="#src-ps4">程式</a></div>
       </div>
     </div>
@@ -128,7 +128,7 @@
     <div class="flow">
       <div><b>藍牙和 Wi-Fi 同時開</b>ESP32 只有一組天線，藍牙（手把）和 Wi-Fi 會輪流使用；手把照常遙控，同時手機可以連 <code>Car-01</code> 看狀態頁或更新程式。</div>
       <div><b>狀態頁 http://192.168.4.1</b>顯示目前程式名稱、版本、手把有沒有連線，以及「更新程式」按鈕。換程式前先看一眼，確認現在跑的是哪一支。</div>
-      <div><b>更新時自動停車</b>收到第一段新程式就停馬達、方向盤回正、鎖住；15 秒沒有進度當作中斷，恢復遙控。</div>
+      <div><b>更新時停車並關掉藍牙</b>收到第一段新程式就停馬達、方向盤回正、鎖住，並關掉藍牙讓 Wi-Fi 獨佔天線（實測藍牙開著時上傳會斷線，關掉後約 18 秒傳完）。上傳失敗或 15 秒沒有進度就重新開機，回到原本的程式。</div>
       <div><b>失敗不會變磚</b>新程式寫在另一個程式區，完整寫完才切換；上傳中斷、選錯檔案時，舊程式照常執行。</div>
     </div>
   </section>
@@ -153,6 +153,8 @@
       <tr><th>現象</th><th>可能原因與處理</th></tr>
       <tr><td>上傳手把版顯示 Update error</td><td>車子還是預設分割區（空間不足）→ 照「第一次」接 USB、選 Minimal SPIFFS 重燒一次</td></tr>
       <tr><td>換成手把版後手把連不上</td><td>手把記錄的主機位址和 <code>PS3_MAC</code>／<code>PS4_MAC</code> 不同 → 用 SixaxisPairTool 改手把，或改程式後重新匯出 .bin。打開 <code>http://192.168.4.1</code> 狀態頁可以確認新程式有在跑</td></tr>
+      <tr><td>PS3 手把亮的燈號不對（例如亮 3 號燈）、一直震動</td><td>剛換程式後第一次連線，手把狀態沒同步 → 長按 PS 鍵約 10 秒把手把關掉，再按一下 PS 鍵重新連線（實測重連後就正常）</td></tr>
+      <tr><td>在手把版用瀏覽器上傳，傳到一半斷線</td><td>舊的 1.0 版手把程式更新時沒有關藍牙，Wi-Fi 會被擠到斷線 → 改用 Arduino IDE 網路上傳換成本頁的 1.1 版；1.1 版之後瀏覽器上傳就正常</td></tr>
       <tr><td>上傳了沒有 OTA 的程式後再也不能無線更新</td><td>例如 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 原版沒有 Wi-Fi → 接 USB 燒回本頁任一支程式</td></tr>
       <tr><td>連不上 <code>Car-01</code></td><td>車子剛重開機要等幾秒；手機可能自動跳回家裡的 Wi-Fi（因為 Car-01 沒有網路）→ 手機選「保持連線」</td></tr>
       <tr><td>開 /update 一直要求登入</td><td>帳號 <code>admin</code>，密碼是 <code>OTA_PASS</code>（不是 Wi-Fi 密碼）</td></tr>
@@ -163,7 +165,7 @@
     <h2 class="sec">程式碼</h2>
     <p>手把版是在 <a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 上加了「無線更新（OTA）」設定、<code>handleRoot()</code> 狀態頁、<code>otaBegin()</code>／<code>otaProgress()</code>，並在 <code>setup()</code> 開 Wi-Fi、<code>loop()</code> 開頭處理 <code>server.handleClient()</code> 和 <code>ArduinoOTA.handle()</code>；遙控邏輯完全相同。需要的程式庫和原版一樣（PS3 用 Fork of PS3 Controller Host、PS4 用 PS4Controller），OTA 相關的都是開發板套件內建。</p>
     <details class="src" id="src-ps3">
-      <summary>PS3 手把＋OTA：ps3_ota_esp32.ino（14.7 KB）</summary>
+      <summary>PS3 手把＋OTA：ps3_ota_esp32.ino（15.3 KB）</summary>
       <div class="bar"><button class="btn" type="button" data-copy="code-ps3">複製</button><a class="btn" href="ps3_ota_esp32.ino" download>下載 .ino</a></div>
       <pre class="code"><code id="code-ps3"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：PS3 藍牙手把遙控＋Wi-Fi 無線更新（OTA）</span>
@@ -179,7 +181,8 @@
 <span class="l">    方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1 → 按「更新程式」</span>
 <span class="l">            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。</span>
 <span class="l">    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。</span>
-<span class="l">    更新時馬達停、方向盤回正；上傳失敗舊程式照常執行，OTA_STALL_MS 沒進度就恢復遙控。</span>
+<span class="l">    更新時馬達停、方向盤回正，並關掉藍牙讓 Wi-Fi 獨佔天線（上傳才快又穩）；</span>
+<span class="l">    寫完自動重新開機。上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。</span>
 <span class="l"></span>
 <span class="l">  安全設計</span>
 <span class="l">    1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。</span>
@@ -216,6 +219,8 @@
 <span class="l">*/</span>
 <span class="l"></span>
 <span class="l">#include &lt;Ps3Controller.h&gt;</span>
+<span class="l">#include &lt;esp_bt.h&gt;</span>
+<span class="l">#include &lt;esp_bt_main.h&gt;</span>
 <span class="l">#include &lt;WiFi.h&gt;</span>
 <span class="l">#include &lt;WebServer.h&gt;</span>
 <span class="l">#include &lt;ESPmDNS.h&gt;</span>
@@ -232,14 +237,14 @@
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS3 手把遙控";  // 顯示在狀態頁</span>
-<span class="l">const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
 <span class="l">const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
 <span class="l">const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號</span>
 <span class="l">const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）</span>
-<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷</span>
+<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）</span>
 <span class="l"></span>
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
@@ -351,13 +356,18 @@
 <span class="l">}</span>
 <span class="l"></span>
 <span class="l">// ---------- 無線更新 ----------</span>
-<span class="l">// 更新開始：停車、鎖住（第一次收到更新進度時執行）</span>
+<span class="l">// 更新開始：停車、鎖住、關掉藍牙（第一次收到更新進度時執行）</span>
+<span class="l">// 藍牙和 Wi-Fi 共用一組天線，藍牙開著時 Wi-Fi 上傳會慢好幾倍、甚至斷線；</span>
+<span class="l">// 關掉後要重新開機才會恢復，所以更新失敗或中斷也一律重新開機（回到原本的程式）</span>
 <span class="l">void otaBegin() {</span>
 <span class="l">  updating = true;</span>
 <span class="l">  otaShownKB = 0;</span>
 <span class="l">  locked = true;</span>
 <span class="l">  stopAll();</span>
-<span class="l">  Serial.println("開始無線更新：停車");</span>
+<span class="l">  Serial.println("開始無線更新：停車、關閉藍牙");</span>
+<span class="l">  esp_bluedroid_disable();</span>
+<span class="l">  esp_bluedroid_deinit();</span>
+<span class="l">  esp_bt_controller_disable();</span>
 <span class="l">}</span>
 <span class="l"></span>
 <span class="l">// Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）</span>
@@ -428,8 +438,11 @@
 <span class="l">  ArduinoOTA.setPassword(OTA_PASS);</span>
 <span class="l">  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });</span>
 <span class="l">  ArduinoOTA.onError([](ota_error_t e) {</span>
-<span class="l">    Serial.printf("無線更新失敗（錯誤 %u），繼續執行原本的程式\n", (unsigned)e);</span>
-<span class="l">    updating = false;</span>
+<span class="l">    Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e);</span>
+<span class="l">    if (updating) {         // 藍牙已關掉 → 重新開機回到原本的程式</span>
+<span class="l">      delay(200);</span>
+<span class="l">      ESP.restart();</span>
+<span class="l">    }</span>
 <span class="l">  });</span>
 <span class="l">  ArduinoOTA.begin();</span>
 <span class="l">  MDNS.addService("http", "tcp", 80);</span>
@@ -445,10 +458,11 @@
 <span class="l">void loop() {</span>
 <span class="l">  server.handleClient();  // 狀態頁與 /update（上傳時會在這裡把整個檔案收完）</span>
 <span class="l">  ArduinoOTA.handle();    // Arduino IDE 網路上傳</span>
-<span class="l">  if (updating) {         // 更新中：不動馬達；太久沒進度就恢復</span>
+<span class="l">  if (updating) {         // 更新中：不動馬達；太久沒進度（或上傳失敗）就重新開機</span>
 <span class="l">    if (millis() - otaLastMs &gt; OTA_STALL_MS) {</span>
-<span class="l">      updating = false;</span>
-<span class="l">      Serial.println("更新中斷，恢復遙控（原本的程式不受影響）");</span>
+<span class="l">      Serial.println("更新中斷，重新開機回到原本的程式");</span>
+<span class="l">      delay(200);</span>
+<span class="l">      ESP.restart();</span>
 <span class="l">    }</span>
 <span class="l">    return;</span>
 <span class="l">  }</span>
@@ -504,7 +518,7 @@
 <span class="l">}</span></code></pre>
     </details>
     <details class="src" id="src-ps4">
-      <summary>PS4 手把＋OTA：ps4_ota_esp32.ino（17.1 KB）</summary>
+      <summary>PS4 手把＋OTA：ps4_ota_esp32.ino（17.7 KB）</summary>
       <div class="bar"><button class="btn" type="button" data-copy="code-ps4">複製</button><a class="btn" href="ps4_ota_esp32.ino" download>下載 .ino</a></div>
       <pre class="code"><code id="code-ps4"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：PS4 藍牙手把遙控＋Wi-Fi 無線更新（OTA）</span>
@@ -523,7 +537,8 @@
 <span class="l">    方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1 → 按「更新程式」</span>
 <span class="l">            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。</span>
 <span class="l">    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。</span>
-<span class="l">    更新時馬達停、方向盤回正；上傳失敗舊程式照常執行，OTA_STALL_MS 沒進度就恢復遙控。</span>
+<span class="l">    更新時馬達停、方向盤回正，並關掉藍牙讓 Wi-Fi 獨佔天線（上傳才快又穩）；</span>
+<span class="l">    寫完自動重新開機。上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。</span>
 <span class="l"></span>
 <span class="l">  安全設計</span>
 <span class="l">    1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。</span>
@@ -561,6 +576,8 @@
 <span class="l"></span>
 <span class="l">#include &lt;PS4Controller.h&gt;</span>
 <span class="l">#include &lt;esp_gap_bt_api.h&gt;</span>
+<span class="l">#include &lt;esp_bt.h&gt;</span>
+<span class="l">#include &lt;esp_bt_main.h&gt;</span>
 <span class="l">#include &lt;WiFi.h&gt;</span>
 <span class="l">#include &lt;WebServer.h&gt;</span>
 <span class="l">#include &lt;ESPmDNS.h&gt;</span>
@@ -577,14 +594,14 @@
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4 手把遙控";  // 顯示在狀態頁</span>
-<span class="l">const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
 <span class="l">const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
 <span class="l">const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號</span>
 <span class="l">const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）</span>
-<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷</span>
+<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）</span>
 <span class="l"></span>
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
@@ -734,14 +751,19 @@
 <span class="l">}</span>
 <span class="l"></span>
 <span class="l">// ---------- 無線更新 ----------</span>
-<span class="l">// 更新開始：停車、鎖住（第一次收到更新進度時執行）</span>
+<span class="l">// 更新開始：停車、鎖住、關掉藍牙（第一次收到更新進度時執行）</span>
+<span class="l">// 藍牙和 Wi-Fi 共用一組天線，藍牙開著時 Wi-Fi 上傳會慢好幾倍、甚至斷線；</span>
+<span class="l">// 關掉後要重新開機才會恢復，所以更新失敗或中斷也一律重新開機（回到原本的程式）</span>
 <span class="l">void otaBegin() {</span>
 <span class="l">  updating = true;</span>
 <span class="l">  otaShownKB = 0;</span>
 <span class="l">  locked = true;</span>
 <span class="l">  rumbling = false;</span>
 <span class="l">  stopAll();</span>
-<span class="l">  Serial.println("開始無線更新：停車");</span>
+<span class="l">  Serial.println("開始無線更新：停車、關閉藍牙");</span>
+<span class="l">  esp_bluedroid_disable();</span>
+<span class="l">  esp_bluedroid_deinit();</span>
+<span class="l">  esp_bt_controller_disable();</span>
 <span class="l">}</span>
 <span class="l"></span>
 <span class="l">// Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）</span>
@@ -823,8 +845,11 @@
 <span class="l">  ArduinoOTA.setPassword(OTA_PASS);</span>
 <span class="l">  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });</span>
 <span class="l">  ArduinoOTA.onError([](ota_error_t e) {</span>
-<span class="l">    Serial.printf("無線更新失敗（錯誤 %u），繼續執行原本的程式\n", (unsigned)e);</span>
-<span class="l">    updating = false;</span>
+<span class="l">    Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e);</span>
+<span class="l">    if (updating) {         // 藍牙已關掉 → 重新開機回到原本的程式</span>
+<span class="l">      delay(200);</span>
+<span class="l">      ESP.restart();</span>
+<span class="l">    }</span>
 <span class="l">  });</span>
 <span class="l">  ArduinoOTA.begin();</span>
 <span class="l">  MDNS.addService("http", "tcp", 80);</span>
@@ -840,10 +865,11 @@
 <span class="l">void loop() {</span>
 <span class="l">  server.handleClient();  // 狀態頁與 /update（上傳時會在這裡把整個檔案收完）</span>
 <span class="l">  ArduinoOTA.handle();    // Arduino IDE 網路上傳</span>
-<span class="l">  if (updating) {         // 更新中：不動馬達；太久沒進度就恢復</span>
+<span class="l">  if (updating) {         // 更新中：不動馬達；太久沒進度（或上傳失敗）就重新開機</span>
 <span class="l">    if (millis() - otaLastMs &gt; OTA_STALL_MS) {</span>
-<span class="l">      updating = false;</span>
-<span class="l">      Serial.println("更新中斷，恢復遙控（原本的程式不受影響）");</span>
+<span class="l">      Serial.println("更新中斷，重新開機回到原本的程式");</span>
+<span class="l">      delay(200);</span>
+<span class="l">      ESP.restart();</span>
 <span class="l">    }</span>
 <span class="l">    return;</span>
 <span class="l">  }</span>
