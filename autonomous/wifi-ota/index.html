@@ -48,7 +48,7 @@
   <header class="hero">
     <span class="eyebrow">Wi-Fi Remote + OTA</span>
     <h1>Wi-Fi 遙控 OTA 版（ESP32）</h1>
-    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，已燒進照片中的車子，<strong>無線更新實測成功（2026-12-02）</strong>：用 /update 上傳 1.07 MB 的 v1.1 只花約 10 秒，重新開機後遙控頁顯示 v1.1；Arduino IDE 網路上傳的密碼驗證也通過（資料傳輸要先在 Windows 防火牆允許 espota）。</p>
+    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，已燒進照片中的車子，<strong>兩種無線更新都實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳 1.07 MB 的 v1.1 約 10 秒，Arduino IDE 網路連接埠（espota）上傳 v1.2 約 17 秒，重新開機後遙控頁都顯示新版本。</p>
   </header>
 
   <section>
@@ -103,7 +103,7 @@ Arduino IDE 網路連接埠：car01</div>
       <li>電腦連 Wi-Fi <code>Car-01</code>。</li>
       <li>Arduino IDE 點連接埠選單（或「工具 → 連接埠」），等幾秒會出現網路連接埠 <strong><code>car01 at 192.168.4.1</code></strong>，選它。</li>
       <li>按「上傳」，IDE 會問密碼，輸入 <code>car12345</code>（<code>OTA_PASS</code>）。進度跑完車子自動重新開機。</li>
-      <li><strong>第一次會跳 Windows 防火牆</strong>詢問是否允許 <code>espota</code>／Python 連線，請勾「私人網路」並按允許；上傳時 ESP32 要反過來連回電腦，被擋住就會一直卡在等待。</li>
+      <li><strong>第一次會跳 Windows 防火牆</strong>詢問是否允許 <code>espota</code> 連線，請按允許，而且<strong>「公用網路」也要勾</strong>（Windows 會把車子的 Wi-Fi 當成公用網路）；上傳時 ESP32 要反過來連回電腦，被擋住就會一直卡在等待。</li>
     </ol>
     <p class="warnbox">⚠ 網路上傳時序列埠監控視窗收不到東西（沒接 USB）。要看除錯訊息，可以暫時接 USB 看序列埠，或把訊息顯示在遙控頁上。</p>
   </section>
@@ -125,7 +125,7 @@ Arduino IDE 網路連接埠：car01</div>
       <tr><td>開 <code>/update</code> 一直要求登入</td><td>帳號密碼不對；帳號是 <code>admin</code>（<code>OTA_USER</code>），密碼是 <code>OTA_PASS</code>，不是 Wi-Fi 密碼</td></tr>
       <tr><td>上傳後顯示 Update error</td><td>選錯檔案（例如選了 <code>.merged.bin</code>）、檔案太大，或 Partition Scheme 不是預設 → 重新匯出、選 <code>.ino.bin</code>；車子會繼續跑舊程式</td></tr>
       <tr><td>IDE 沒有出現網路連接埠</td><td>電腦沒連上 Car-01；或 mDNS 被擋 → 重開 Arduino IDE 再看；還是不行就用方法一</td></tr>
-      <tr><td>IDE 上傳顯示 Authenticating...OK 之後 No response from device</td><td>密碼對了，但 ESP32 連不回電腦：Windows 防火牆擋住 → 允許 espota 的私人網路連線（或暫時改用方法一）</td></tr>
+      <tr><td>IDE 上傳顯示 Authenticating...OK 之後 No response from device</td><td>密碼對了，但 ESP32 連不回電腦：Windows 防火牆擋住 → 在「Windows 安全性 → 防火牆與網路保護 → 允許應用程式通過防火牆」允許 <code>espota.exe</code> 的<strong>私人和公用</strong>網路（或暫時改用方法一）</td></tr>
       <tr><td>用 curl 或自己寫的程式上傳，一直回 401</td><td>ESP32 3.x 的更新頁會檢查 <code>Origin</code> 標頭（防 CSRF），瀏覽器會自動帶；curl 要加 <code>-H "Origin: http://192.168.4.1"</code>，例如 <code>curl -u admin:car12345 -H "Origin: http://192.168.4.1" -F "firmware=@wifi_ota_esp32.ino.bin" http://192.168.4.1/update</code></td></tr>
       <tr><td>更新成功但版本沒變</td><td>忘了改 <code>FW_VERSION</code>；或瀏覽器還開著舊的遙控頁 → 重新整理</td></tr>
       <tr><td>更新後再也連不上</td><td>新程式的 Wi-Fi 設定不同（名稱、密碼改了），或新程式沒有 OTA／有錯當機 → 接 USB 看序列埠，用 USB 重新燒錄</td></tr>
