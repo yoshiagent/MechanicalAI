@@ -36,6 +36,8 @@
   pre.code .l{counter-increment:ln}
   pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
   a.lk { color: var(--blue-soft); }
+  .video { position: relative; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
 </head>
 <body>
@@ -47,6 +49,12 @@
     <h1>PS3 手把遙控程式（ESP32 版）</h1>
     <p class="lead">用 <strong>PS3 藍牙手把</strong>遙控 ESP32 模型車：左搖桿控制油門（比例調速，可前進、倒車），右搖桿控制轉向角度，R1／L1 換三段速度，<span class="key">✕</span> 緊急停車。ESP32 內建藍牙，不必另外加接收器。硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> <strong>完全相同，不用改線</strong>，換上本頁程式就能遙控。程式用 ESP32 開發板套件 3.2.1 編譯，已燒進照片中的車子，<strong>手把連線已實測成功（2026-12-02）</strong>；前進方向、轉向與各檔速度請依下方「調整參數」確認，第一次使用請先把車架高試。</p>
   </header>
+
+  <section id="video">
+    <h2 class="sec">實車影片</h2>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/yMTA59FkLtc" title="PS3 手把遙控模型車（YouTube）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <p style="margin-top:8px">用本頁程式以 PS3 手把遙控 ESP32 模型車。<a class="lk" href="https://www.youtube.com/watch?v=yMTA59FkLtc" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
+  </section>
 
   <section>
     <h2 class="sec">車子與操作方式</h2>
