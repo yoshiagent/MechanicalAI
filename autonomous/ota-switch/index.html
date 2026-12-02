@@ -54,7 +54,7 @@
   <header class="hero">
     <span class="eyebrow">OTA Program Switch</span>
     <h1>OTA 程式切換（PS3／PS4／Wi-Fi）</h1>
-    <p class="lead">同一台車有三種遙控程式：<strong>Wi-Fi 網頁遙控</strong>、<strong>PS3 手把</strong>、<strong>PS4 手把</strong>。三支程式都內建 OTA 無線更新，而且都會開同一個 Wi-Fi <code>Car-01</code>，所以<strong>想換哪一種，用手機上傳對應的 .bin 就好，不必拆車接 USB</strong>。第一次用 USB 燒錄（分割區選 Minimal SPIFFS）之後，就能一直互相切換下去。三支程式用 ESP32 開發板套件 3.2.1 編譯通過，已在照片中的車子實測（2026-12-02）：用 USB 燒一次之後，<strong>Wi-Fi → PS4 → PS3 → PS4 → PS3 → Wi-Fi 全程無線切換成功</strong>，手機與 PS3／PS4 手把遙控都正常；用瀏覽器上傳，手把版約 18 秒、Wi-Fi 版約 10 秒。加上 OLED 顯示（選用）的這一版，OLED 畫面尚未實測。</p>
+    <p class="lead">同一台車有三種遙控程式：<strong>Wi-Fi 網頁遙控</strong>、<strong>PS3 手把</strong>、<strong>PS4 手把</strong>。三支程式都內建 OTA 無線更新，而且都會開同一個 Wi-Fi <code>Car-01</code>，所以<strong>想換哪一種，用手機上傳對應的 .bin 就好，不必拆車接 USB</strong>。第一次用 USB 燒錄（分割區選 Minimal SPIFFS）之後，就能一直互相切換下去。三支程式用 ESP32 開發板套件 3.2.1 編譯通過，已在照片中的車子實測（2026-12-02）：用 USB 燒一次之後，<strong>Wi-Fi → PS4 → PS3 → PS4 → PS3 → Wi-Fi 全程無線切換成功</strong>，手機與 PS3／PS4 手把遙控都正常；用瀏覽器上傳，手把版約 18 秒、Wi-Fi 版約 10 秒。Wi-Fi 1.1 版的 OLED 畫面已實測正常（2026-12-02），手把 1.2 版用同一段 OLED 程式，尚未上車實測。</p>
   </header>
 
   <section id="programs">

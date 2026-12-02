@@ -48,7 +48,7 @@
   <header class="hero">
     <span class="eyebrow">Wi-Fi Remote + OTA</span>
     <h1>Wi-Fi 遙控 OTA 版（ESP32）</h1>
-    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>；車上接了 OLED 小螢幕會顯示更新進度。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，<strong>兩種無線更新都已在照片中的車子實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳約 10 秒，Arduino IDE 網路連接埠（espota）約 17 秒，重新開機後遙控頁都顯示新版本。目前的 1.1 版加上了 OLED 顯示與更新進度畫面（選用），OLED 部分尚未實測。</p>
+    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>；車上接了 OLED 小螢幕會顯示更新進度。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，<strong>兩種無線更新都已在照片中的車子實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳約 10 秒，Arduino IDE 網路連接埠（espota）約 17 秒，重新開機後遙控頁都顯示新版本。目前的 1.1 版加上了 OLED 顯示與更新進度畫面（選用），<strong>已用無線更新燒進同一台車，OLED 顯示正常（2026-12-02）</strong>。</p>
   </header>
 
   <section>
