@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>PS4 遙控程式產生器 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 1280px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  .layout > * { min-width: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .side-col { position: sticky; top: 12px; display: grid; gap: 18px; }
+  @media (max-width: 960px) { .side-col { position: static; } }
+  .card2 { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card2 + .card2 { margin-top: 18px; }
+  .card2 h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .btn { font: inherit; font-size: 0.88rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--blue); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-weight: 600; }
+  input, select { font: inherit; font-size: 0.88rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid rgba(59,130,246,.5); border-color: var(--blue); }
+  select option:disabled { color: #64748b; }
+  .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .modes { grid-template-columns: minmax(0, 1fr); } }
+  .mode { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; text-align: left; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .mode input { margin: 3px 0 0; accent-color: #3b82f6; }
+  .mode b { font-size: 0.98rem; }
+  .mode .en { color: var(--muted); font-size: 0.78rem; margin-left: 4px; font-weight: 400; }
+  .mode span.d { grid-column: 2; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+  .mode:has(input:checked) { border-color: #3b82f6; background: rgba(59,130,246,.10); }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
+  .opts label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  .opts label.chk { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+  .opts input, .opts select { width: 100%; }
+  .opts label.chk input { width: auto; }
+  .opts label[hidden] { display: none; }
+  .grp { font-size: 0.8rem; color: var(--orange); font-family: var(--mono); letter-spacing: .06em; margin: 14px 0 0; grid-column: 1 / -1; }
+  .grp:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 0.82rem; margin: 8px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; font-size: 0.8rem; }
+  td:first-child { white-space: nowrap; font-weight: 700; color: var(--fg); }
+  tr:last-child td { border-bottom: 0; }
+  .warnbox { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.4); color: #fca5a5; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; margin-top: 10px; }
+  .warnbox ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .okbox { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.35); color: #86efac; border-radius: 10px; padding: 8px 14px; font-size: 0.9rem; margin-top: 10px; }
+  pre.code { margin: 10px 0 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 620px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; overflow-wrap: normal; }
+  ol.how { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: 0.92rem; }
+  a.lk { color: var(--blue-soft); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>PS4 遙控程式產生器</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">PS4 Remote Builder</span>
+    <h1>PS4 遙控程式產生器</h1>
+    <p class="lead">選好操控方式、按鍵、震動、燈條、速度與腳位，下方自動產生 <strong>ESP32</strong> 的 PS4 手把（DualShock 4）遙控程式，複製或下載就能上傳。硬體和 <a class="lk" href="../ps4-control/">PS4 手把遙控程式（ESP32 版）</a> 相同（接線同 <a class="lk" href="../s-path-esp32/">S 形來回範例 ESP32 版</a>）；手把配對、開發板套件 <strong>3.2.1</strong> 與「PS4Controller」程式庫的安裝，見 <a class="lk" href="../ps4-control/#pair">PS4 手把連線方法</a>。用 PS3 手把的話請改用 <a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a>。</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="card2" aria-labelledby="h-mode">
+        <h2 id="h-mode">1. 操控方式</h2>
+        <div class="modes" id="modes" role="radiogroup" aria-labelledby="h-mode"></div>
+      </section>
+
+      <section class="card2" aria-labelledby="h-keys">
+        <h2 id="h-keys">2. 按鍵、燈條與震動</h2>
+        <div class="opts">
+          <label>升檔鍵<select id="c_btnGearUp"></select></label>
+          <label>降檔鍵<select id="c_btnGearDown"></select></label>
+          <label>急停鍵（一定要有）<select id="c_btnStop"></select></label>
+          <div class="grp">燈條</div>
+          <div class="chips" id="gear-colors" aria-label="各檔燈條顏色"></div>
+          <label class="chk"><input type="checkbox" id="c_lockFlash"> 鎖住時燈條閃爍（解鎖後恆亮）</label>
+          <div class="grp">手把震動回饋</div>
+          <label class="chk"><input type="checkbox" id="c_rumbleConnect"> 連線成功時震一下</label>
+          <label class="chk"><input type="checkbox" id="c_rumbleGear"> 換檔時震一下</label>
+          <label class="chk"><input type="checkbox" id="c_rumbleStop"> 急停時震一下</label>
+          <label>震動強度 1～100<input type="number" id="c_rumblePower" min="1" max="100" step="5"></label>
+          <label>震動時間（ms）<input type="number" id="c_rumbleMs" min="50" max="2000" step="50"></label>
+        </div>
+        <p class="hint">灰色的鍵已經被目前的操控方式拿來開車，不能再指定。燈條顏色依檔位數自動配（慢→快：藍、綠、黃、橘、紅），產生的程式裡 <code>GEAR_COLOR[]</code> 可以自己改。</p>
+      </section>
+
+      <section class="card2" aria-labelledby="h-param">
+        <h2 id="h-param">3. 速度與轉向</h2>
+        <div class="opts">
+          <label>各檔最高速度（0～255，逗號隔開，1～5 檔）<input type="text" id="c_gears" inputmode="numeric"></label>
+          <label>開機檔位<input type="number" id="c_startGear" min="1" max="5" step="1"></label>
+          <label data-show="stick">最低速度 MIN_SPEED<input type="number" id="c_minSpeed" min="0" max="255" step="5"></label>
+          <label data-show="stick">死區 DEADZONE（±127 中）<input type="number" id="c_deadzone" min="0" max="100" step="1"></label>
+          <label>前進時 DIR1<select id="c_forwardDir"><option value="HIGH">HIGH</option><option value="LOW">LOW（車子往後跑時選）</option></select></label>
+          <label>直走角度<input type="number" id="c_center" min="0" max="180"></label>
+          <label>最左角度<input type="number" id="c_left" min="0" max="180"></label>
+          <label>最右角度<input type="number" id="c_right" min="0" max="180"></label>
+          <label>伺服脈寬 0°（µs）<input type="number" id="c_servoMinUs" min="300" max="1500" step="10"></label>
+          <label>伺服脈寬 180°（µs）<input type="number" id="c_servoMaxUs" min="1500" max="2800" step="10"></label>
+          <label>斷訊停車（ms）<input type="number" id="c_timeoutMs" min="100" max="5000" step="100"></label>
+          <label>換向停頓（ms）<input type="number" id="c_reversePauseMs" min="0" max="2000" step="50"></label>
+        </div>
+        <p class="hint">左右轉反了就把最左、最右角度對調。十字鍵模式不用最低速度與死區：按 ↑↓ 直接用目前檔位的最高速。</p>
+      </section>
+
+      <section class="card2" aria-labelledby="h-pins">
+        <h2 id="h-pins">4. 手把與腳位</h2>
+        <div class="opts">
+          <label>PS4_MAC（手把記錄的主機位址）<input type="text" id="c_mac" spellcheck="false" autocomplete="off"></label>
+          <label>PWM1 腳位（另接 2.2 kΩ 下拉）<select id="c_pinPwm"></select></label>
+          <label>DIR1 腳位<select id="c_pinDir"></select></label>
+          <label>伺服訊號腳位<select id="c_pinServo"></select></label>
+        </div>
+        <p class="hint">PS4_MAC 要和用 SixaxisPairTool 寫進手把的位址一樣；教室多台車請每組用不同位址（例如最後一組改 01、02…）。腳位清單已排除 ESP32 的開機設定腳（0、2、5、12、15）、快閃記憶體腳與只能輸入的腳。</p>
+      </section>
+    </div>
+
+    <div class="side-col">
+      <section class="card2" aria-labelledby="h-map">
+        <h2 id="h-map">按鍵對照</h2>
+        <div class="tablewrap"><table><thead><tr><th>手把</th><th>動作</th></tr></thead><tbody id="keymap"></tbody></table></div>
+        <div id="status"></div>
+        <div class="bar" style="margin-top:12px">
+          <label class="hint" for="c_sketch" style="margin:0">程式名稱</label><input type="text" id="c_sketch" maxlength="60" style="width:11em" spellcheck="false">
+        </div>
+        <div class="bar" style="margin-top:10px">
+          <button type="button" id="copy" class="primary">複製程式</button>
+          <button type="button" id="dl">下載 .ino</button>
+          <button type="button" id="reset">還原預設</button>
+        </div>
+        <p class="hint">設定會記在這台電腦的瀏覽器裡。</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="card2" aria-labelledby="h-code" style="margin-top:18px">
+    <h2 id="h-code">5. 產生的程式</h2>
+    <ol class="how">
+      <li>Arduino IDE：開發板管理員裝 <strong>esp32 3.2.1</strong>、程式庫管理員裝 <strong>PS4Controller</strong>（步驟見 <a class="lk" href="../ps4-control/#pair">PS4 手把連線方法</a>）。</li>
+      <li>下載的 .ino 要放在<strong>同名資料夾</strong>裡（例如 <code id="folder-note">ps4_car</code> 資料夾），用 Arduino IDE 開啟，開發板選 <strong>ESP32 Dev Module</strong> 上傳；卡在「Connecting…」就按住 BOOT 鍵。</li>
+      <li>先把車架高，打開序列埠監控視窗（115200），按手把 PS 鍵連線，確認前進方向與左右轉向都正確再放到地上開。</li>
+    </ol>
+    <pre class="code"><code id="code"></code></pre>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · PS4 遙控程式產生器</footer>
+</main>
+<script src="builder.js?v=20261202"></script>
+<script src="app.js?v=20261202"></script>
+</body>
+</html>

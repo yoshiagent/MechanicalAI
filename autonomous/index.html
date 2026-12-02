@@ -28,7 +28,7 @@
     </div>
     <div class="short-row" style="margin-top:16px">
       <div class="short" style="width:min(100%,480px);aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/yMTA59FkLtc" title="PS3 手把遙控模型車（YouTube）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-      <p class="callout">PS3 手把遙控模型車：ESP32 內建藍牙連 PS3 手把，左搖桿控制油門、右搖桿控制轉向。程式與配對步驟見 <a href="ps3-control/">PS3 手把遙控程式（ESP32 版）</a>。<br><a href="https://www.youtube.com/watch?v=yMTA59FkLtc" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
+      <p class="callout">PS3 手把遙控模型車：ESP32 內建藍牙連 PS3 手把，左搖桿控制油門、右搖桿控制轉向。程式與配對步驟見 <a href="ps3-control/">PS3 手把遙控程式（ESP32 版）</a>；改用 PS4 手把見 <a href="ps4-control/">PS4 手把遙控程式</a>。<br><a href="https://www.youtube.com/watch?v=yMTA59FkLtc" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
     </div>
   </section>
 
@@ -137,6 +137,34 @@
           <li>即時檢查設定、產生 ESP32 程式，複製或下載就能上傳</li>
         </ul>
         <div class="meta"><span class="tag">線上工具</span><span class="tag">ESP32</span><span class="tag">PS3 手把</span><span class="tag">4 種操控</span></div>
+        <span class="go">開啟產生器 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="ps4-control/">
+      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34 H70 C82 34 90 46 92 62 C94 76 86 82 78 76 L68 66 H32 L22 76 C14 82 6 76 8 62 C10 46 18 34 30 34 Z" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><rect x="40" y="38" width="20" height="13" rx="3" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><path d="M38 28 H62" stroke="#22c55e" stroke-width="5"/><path d="M24 46 V58 M18 52 H30" stroke="#94a3b8" stroke-width="4"/><circle cx="74" cy="45" r="3.2" fill="#22c55e" stroke="none"/><circle cx="81" cy="52" r="3.2" fill="#ef4444" stroke="none"/><circle cx="67" cy="52" r="3.2" fill="#ec4899" stroke="none"/><circle cx="74" cy="59" r="3.2" fill="#3b82f6" stroke="none"/><path d="M40 14 A14 14 0 0 1 60 14" stroke="#fb923c" stroke-width="4"/></svg></div>
+      <div class="body">
+        <h2>PS4 手把遙控程式（ESP32 版）<span class="en">PS4 Controller</span></h2>
+        <ul>
+          <li>改用 PS4 手把（DualShock 4）：操作和 PS3 版相同，左搖桿油門、右搖桿轉向</li>
+          <li>燈條顏色顯示檔位、鎖住時燈條閃爍，急停與連線時手把震動</li>
+          <li>同一套接線，PS4 配對步驟、和 PS3 版的差異與完整程式碼</li>
+        </ul>
+        <div class="meta"><span class="tag">ESP32</span><span class="tag">藍牙</span><span class="tag">PS4 手把</span><span class="tag">.ino 下載</span></div>
+        <span class="go">看程式 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="ps4-builder/">
+      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6 0)"><path d="M22 30 H58 C68 30 74 40 76 52 C78 63 71 68 65 63 L57 55 H23 L15 63 C9 68 2 63 4 52 C6 40 12 30 22 30 Z" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><rect x="31" y="34" width="16" height="10" rx="2.5" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><path d="M30 24 H48" stroke="#22c55e" stroke-width="4.5"/><path d="M17 41 V51 M12 46 H22" stroke="#94a3b8" stroke-width="3.5"/><circle cx="58" cy="40" r="2.8" fill="#22c55e" stroke="none"/><circle cx="64" cy="46" r="2.8" fill="#ef4444" stroke="none"/><circle cx="52" cy="46" r="2.8" fill="#ec4899" stroke="none"/><circle cx="58" cy="52" r="2.8" fill="#3b82f6" stroke="none"/></g><rect x="58" y="62" width="34" height="28" rx="4" fill="#0b1624" stroke="#fb923c" stroke-width="3.5"/><path d="M66 70 L71 76 L66 82 M75 82 H84" stroke="#fb923c" stroke-width="3.5"/></svg></div>
+      <div class="body">
+        <h2>PS4 遙控程式產生器<span class="en">PS4 Remote Builder</span></h2>
+        <ul>
+          <li>四種操控方式：雙搖桿、單搖桿、賽車遊戲式（R2／L2 扳機）、十字鍵</li>
+          <li>自訂換檔鍵（含 SHARE、OPTIONS、觸控板）、急停鍵、燈條閃爍、震動、速度與腳位</li>
+          <li>即時檢查設定、產生 ESP32 程式，複製或下載就能上傳</li>
+        </ul>
+        <div class="meta"><span class="tag">線上工具</span><span class="tag">ESP32</span><span class="tag">PS4 手把</span><span class="tag">4 種操控</span></div>
         <span class="go">開啟產生器 →</span>
       </div>
     </a>

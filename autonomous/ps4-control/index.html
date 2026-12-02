@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>PS4 手把遙控程式（ESP32 版） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .two { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 720px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .photo { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .photo figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .key { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: -0.05em; margin-right: 3px; }
+  .codehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .codehead h2 { margin: 0; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--blue); }
+  pre.code { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 680px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
+  a.lk { color: var(--blue-soft); }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>PS4 手把遙控程式（ESP32 版）</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">PS4 Controller</span>
+    <h1>PS4 手把遙控程式（ESP32 版）</h1>
+    <p class="lead">用 <strong>PS4 藍牙手把</strong>（DualShock 4）遙控 ESP32 模型車：左搖桿控制油門（比例調速，可前進、倒車），右搖桿控制轉向角度，R1／L1 換三段速度，<strong>手把燈條的顏色顯示目前檔位</strong>，<span class="key">✕</span> 緊急停車並震一下。操作方式和 <a class="lk" href="../ps3-control/">PS3 手把遙控程式</a> 相同，硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> <strong>完全相同，不用改線</strong>，換上本頁程式就能改用 PS4 手把。程式用 ESP32 開發板套件 3.2.1 加 PS4Controller 1.1.0 程式庫<strong>編譯通過，還沒有用 PS4 手把實車測試</strong>，第一次使用請先把車架高試。想換成單搖桿、R2／L2 扳機或十字鍵操控，或自己指定按鍵、震動、燈條、速度與腳位，可以用 <a class="lk" href="../ps4-builder/">PS4 遙控程式產生器</a>。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">車子與操作方式</h2>
+    <div class="two">
+      <figure class="photo"><a href="../ps3-control/car.jpg" target="_blank"><img src="../ps3-control/car.jpg" width="800" height="979" loading="lazy" alt="ESP32 模型車俯視照片：上方是前輪與 MG90S 轉向伺服，中間麵包板上有 ESP32 DevKit、綠色 PWM 雙馬達驅動模組、藍色雙向電位轉換板與藍色麵包板電源模組，下方是 TT 馬達驅動的綠色差速器與後輪"></a><figcaption>和 PS3 版同一台 ESP32 模型車（上方為車頭）：麵包板上有 ESP32 DevKit、PWM 雙馬達驅動模組（綠）、雙向電位轉換板（藍，中）、麵包板降壓穩壓模組（藍，右）。PS3 版的實車影片見 <a class="lk" href="../ps3-control/#video">PS3 手把遙控程式</a>，PS4 版開起來一樣。</figcaption></figure>
+      <div>
+        <div class="tablewrap"><table>
+          <tr><th>手把</th><th>動作</th></tr>
+          <tr><td>左搖桿 上／下</td><td>油門：往上推前進、往下拉倒車，推越多越快</td></tr>
+          <tr><td>右搖桿 左／右</td><td>轉向：推越多彎越大，放開自動回正</td></tr>
+          <tr><td><span class="key">R1</span>／<span class="key">L1</span></td><td>升檔／降檔（1～3 檔，最高速 120／180／255）；燈條顏色：<span class="dot" style="background:#22c55e"></span>綠＝1 檔、<span class="dot" style="background:#eab308"></span>黃＝2 檔、<span class="dot" style="background:#ef4444"></span>紅＝3 檔</td></tr>
+          <tr><td><span class="key">✕</span></td><td>緊急停車，方向盤回正，手把震一下；左搖桿放回中間後才會再動</td></tr>
+          <tr><td><span class="key">PS</span></td><td>開機後按一下，手把連上 ESP32（連上時震一下）</td></tr>
+        </table></div>
+        <h3 style="margin:16px 0 8px">燈條與安全設計</h3>
+        <ul>
+          <li><strong>燈條恆亮＝可以開，閃爍＝鎖住中</strong>：剛連線或按 <span class="key">✕</span> 之後先鎖住油門、燈條閃爍，左搖桿回到中間才解鎖、燈條恢復恆亮，不會一連上就衝出去。</li>
+          <li><strong>斷線自動停車</strong>：手把沒電、走太遠斷線，或超過 0.5 秒沒收到手把資料，馬達停、方向盤回正。</li>
+          <li><strong>換向緩衝</strong>：前進、倒車切換時先停 0.1 秒，保護 TT 馬達和差速器齒輪。</li>
+          <li><strong>死區</strong>：搖桿中間 ±12（全幅 ±127）當作沒推，手放開時車子不會慢慢爬。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">PS4 和 PS3 版有什麼不同</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>PS3 版</th><th>PS4 版（本頁）</th></tr>
+      <tr><td>程式庫</td><td>Fork of PS3 Controller Host</td><td><strong>PS4Controller</strong>（Juan Pablo Marquez）</td></tr>
+      <tr><td>檔位顯示</td><td>手把的 LED 1～4</td><td><strong>燈條顏色</strong>（RGB 可自訂），鎖住時燈條閃爍</td></tr>
+      <tr><td>震動</td><td>函式庫指定時間，自動停</td><td>函式庫只能設強度，程式自己計時關掉</td></tr>
+      <tr><td>搖桿範圍</td><td>−128～127，往上推是負值</td><td>用 <code>PS4.LStickY()</code> 讀，−127～127，<strong>往上推是正值</strong></td></tr>
+      <tr><td>按鍵</td><td>SELECT、START</td><td>SHARE、OPTIONS、觸控板按鍵</td></tr>
+      <tr><td>USB 線（配對、充電）</td><td>mini USB</td><td><strong>micro USB</strong></td></tr>
+      <tr><td>配對工具</td><td colspan="2">都用 SixaxisPairTool：讓手把記錄的主機位址＝程式裡的位址</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">接線（和 ESP32 版 S 形範例、PS3 版相同）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>ESP32</th><th>轉換板</th><th>接到</th><th>作用</th></tr>
+      <tr><td><code>D25</code></td><td>LV1 → HV1</td><td>驅動模組 <code>PWM1</code></td><td>M1 速度（0～255）；<strong>另接 2.2 kΩ 到 GND</strong></td></tr>
+      <tr><td><code>D26</code></td><td>LV2 → HV2</td><td>驅動模組 <code>DIR1</code></td><td>M1 方向（HIGH／LOW）</td></tr>
+      <tr><td><code>D27</code></td><td>LV3 → HV3</td><td>MG90S 訊號線（橘）</td><td>前輪轉向角度</td></tr>
+      <tr><td><code>3V3</code>／<code>VIN</code>／<code>GND</code></td><td>3V3／5V／GND</td><td>電源模組 5V、驅動模組 J3、MG90S 紅線</td><td>電源；<strong>全部共地</strong></td></tr>
+    </table></div>
+    <p style="margin-top:10px">完整接線圖、腳位選擇的理由與 D25 下拉電阻的說明，見 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a>。</p>
+    <p class="warnbox">⚠ 藍牙連線時 ESP32 的瞬間電流會比只跑程式時大。若手把一連上 ESP32 就重開機，多半是 5 V 電源不夠力或電池快沒電；伺服機與馬達請由電源模組供電，並與 ESP32 共地。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">準備工作</h2>
+    <ol>
+      <li><strong>開發板套件</strong>：Arduino IDE「開發板管理員」搜尋 <strong>esp32</strong>，安裝 Espressif Systems 的 <strong>3.2.1</strong> 版（第一次用 ESP32 要先在「偏好設定 → 額外的開發板管理員網址」加上 <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code> ）。和 PS3 版用同一個版本，兩種手把可以共用。</li>
+      <li><strong>程式庫</strong>：「程式庫管理員」搜尋 <strong>PS4Controller</strong>，安裝 Juan Pablo Marquez 的 <strong>PS4Controller</strong>（1.1.0 版）。它是 <a class="lk" href="/appliedElectronics/ps4/ps4.html">應用電子學「PS4 手把＋ESP32」</a> 用的 aed3/PS4-esp32 的延續版，針對新版開發板套件修正過，程式寫法相同。和 PS3 的程式庫可以同時安裝。</li>
+      <li><strong>手把配對位址</strong>：用 <strong>SixaxisPairTool</strong> 讓手把記錄的主機位址和程式第 52 行的 <code>PS4_MAC</code> 一樣，每支手把做一次就好；步驟見下一節 <a class="lk" href="#pair">PS4 手把連線方法</a>。</li>
+    </ol>
+    <p class="warnbox">⚠ <strong>開發板套件版本</strong>：本頁程式在 <strong>3.2.1 編譯通過</strong>（程式約佔 81% 程式空間）；4.x、3.3.x 沒有測試。舊的 aed3/PS4-esp32 程式庫在新版套件會編譯失敗（應用電子學 PS4 頁提到的問題），請改裝 PS4Controller。編譯時出現幾行函式庫內部的 warning（<code>esp_spp_init</code> deprecated、<code>format '%x'</code>）是正常的。其中 <code>format '%x'</code> 是函式庫的 <code>PS4.begin(位址)</code> 解析位址時會寫出陣列範圍，所以本頁程式改成自己解析位址再交給函式庫，不呼叫有問題的那一段。</p>
+  </section>
+
+  <section id="pair">
+    <h2 class="sec">PS4 手把連線方法</h2>
+    <p><strong>原理</strong>：PS4 手把和 PS3 手把一樣，只會去連<strong>手把裡記錄的那一個「主機位址」</strong>（平常是 PS4 主機的藍牙位址，用 USB 線接過哪台主機就記哪台）。程式啟動時把 ESP32 的藍牙位址改成 <code>PS4_MAC</code>，手把以為找到了自己的主機，就會連上 ESP32。所以只要讓<strong>手把記錄的位址＝程式的 <code>PS4_MAC</code></strong>，按 PS 鍵就能連線。不需要按 SHARE＋PS 進入手機配對模式。</p>
+
+    <h3 style="margin:16px 0 8px">需要的工具</h3>
+    <div class="tablewrap"><table>
+      <tr><th>工具</th><th>用途</th><th>下載</th></tr>
+      <tr><td><strong>SixaxisPairTool 0.3.1</strong>（Windows）</td><td>讀取、修改手把記錄的主機位址（PS3、PS4 手把都能用）</td><td><a class="lk" href="https://hwangp.asuscomm.com/electronics/ps4/files/sixaxispairtoolsetup-0.3.1.exe.zip" target="_blank" rel="noopener">課程站備份（zip，26.9 MB）</a> ；備用：<a class="lk" href="https://sixaxispairtool.en.lo4d.com/windows" target="_blank" rel="noopener">lo4d 下載站 ↗</a>（第三方網站，頁面上的廣告按鈕不要按）</td></tr>
+      <tr><td><strong>micro USB 傳輸線</strong></td><td>手把接電腦（PS4 手把是 micro USB 接頭）；也用來充電。要用能傳資料的線，只能充電的線讀不到手把</td><td>－</td></tr>
+      <tr><td>PS4Controller</td><td>ESP32 端的 PS4 程式庫（Arduino IDE 程式庫管理員直接安裝）</td><td><a class="lk" href="https://github.com/pablomarquez76/PS4_Controller_Host" target="_blank" rel="noopener">GitHub ↗</a>（範例在 examples 資料夾）</td></tr>
+      <tr><td>sixaxispairer（Mac／Linux）</td><td>SixaxisPairTool 只有 Windows 版；Mac、Linux 可用這個開源命令列工具（要自己編譯）</td><td><a class="lk" href="https://github.com/user-none/sixaxispairer" target="_blank" rel="noopener">GitHub ↗</a></td></tr>
+    </table></div>
+    <p style="margin-top:8px">SixaxisPairTool 的安裝、Windows SmartScreen 警告的處理，和 <a class="lk" href="../ps3-control/#pair">PS3 版的說明</a> 相同。</p>
+
+    <h3 style="margin:16px 0 8px">步驟一：設定手把的主機位址（每支手把做一次）</h3>
+    <div class="two">
+      <figure class="photo"><img src="../ps3-control/sixaxis-pair-tool.png" width="292" height="158" loading="lazy" alt="Sixaxis Pair Tool 視窗：上方 Current Master 顯示手把目前記錄的位址（已遮蔽），下方 Change Master 欄位可輸入新位址，右下有 Update 與 Cancel 按鈕"><figcaption>Sixaxis Pair Tool：Current Master＝手把目前記錄的位址；Change Master 填新位址後按 Update。</figcaption></figure>
+      <ol>
+        <li>用 micro USB 線把 PS4 手把接到電腦，開啟 <strong>SixaxisPairTool</strong>。</li>
+        <li><strong>Current Master</strong> 會顯示手把目前記錄的位址。接下來二選一：
+          <ul style="margin-top:6px">
+            <li><strong>改手把（建議）</strong>：在 <strong>Change Master</strong> 輸入 <code>00:1a:7d:da:71:10</code>（和程式預設的 <code>PS4_MAC</code> 一樣），按 <strong>Update</strong>，Current Master 變成新位址就完成，程式不用改。</li>
+            <li><strong>改程式</strong>：把 Current Master 顯示的位址抄下來，填進程式的 <code>PS4_MAC</code>。</li>
+          </ul>
+        </li>
+        <li>拔掉 USB 線。</li>
+      </ol>
+    </div>
+
+    <h3 style="margin:16px 0 8px">步驟二：連線</h3>
+    <ol>
+      <li>打開車子電源（ESP32 開機）。接著電腦時，序列埠監控視窗（115200）會出現 ESP32 的藍牙位址和「等待手把連線」；這個位址應該和 <code>PS4_MAC</code> 一樣。</li>
+      <li>按手把中間的 <span class="key">PS</span> 鍵：燈條一閃一閃，表示正在找主機。</li>
+      <li>連上後手把震一下，燈條變<strong>綠色恆亮</strong>（1 檔），序列埠出現「手把已連線」「已解鎖，可以開車」，就可以開了。燈條還在閃，表示左搖桿沒放在中間。</li>
+    </ol>
+
+    <h3 style="margin:16px 0 8px">連不上時</h3>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>可能原因與處理</th></tr>
+      <tr><td>燈條一直閃，一陣子後熄滅</td><td>手把記錄的位址和 <code>PS4_MAC</code> 不一樣 → 用 SixaxisPairTool 再確認一次；或 ESP32 沒在跑程式（看序列埠有沒有「等待手把連線」）</td></tr>
+      <tr><td>SixaxisPairTool 讀不到手把</td><td>換一條確定能傳資料的 micro USB 線；手把先充一下電再試</td></tr>
+      <tr><td>連上一下子就斷，ESP32 重開機</td><td>電源不夠力，見上方「接線」的電源提醒</td></tr>
+      <tr><td>手把之前和手機、電腦配對過，現在連不上</td><td>程式開機時會清掉 ESP32 記住的舊配對；仍連不上就用 SixaxisPairTool 重新寫一次位址</td></tr>
+      <tr><td>副廠手把連不上</td><td>部分副廠 PS4 手把的藍牙行為和原廠不同，可能無法使用；請先用原廠 DualShock 4 測試</td></tr>
+    </table></div>
+    <p class="warnbox">⚠ <strong>教室多台車：每組用不同的位址。</strong>兩台 ESP32 用同一個 <code>PS4_MAC</code>，手把會連到先回應的那一台。建議每組只改最後一組數字，例如第 1 組 <code>00:1a:7d:da:71:01</code>、第 2 組 <code>00:1a:7d:da:71:02</code>，手把和程式都改成自己那組的位址。<strong>第一組數字要是偶數</strong>（例如 <code>00</code>），奇數是群播位址，ESP32 不接受。PS3 和 PS4 的車混在一起時也一樣，位址不要重複。<br>改過位址的手把不會再自動連 PS4 主機；要拿回 PS4 用，用 USB 線把手把接到 PS4 主機一次，按 PS 鍵就會改回主機的位址。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">使用步驟</h2>
+    <ol>
+      <li>下載 <a class="lk" href="ps4_car_esp32.ino">ps4_car_esp32.ino</a>，放在同名資料夾 <code>ps4_car_esp32</code> 裡，用 Arduino IDE 開啟，改好 <code>PS4_MAC</code>。</li>
+      <li>開發板選 <strong>ESP32 Dev Module</strong>，上傳。卡在「Connecting…」時按住板上的 <strong>BOOT</strong> 鍵直到開始寫入再放開。</li>
+      <li>把車子架高（輪子離地），開「序列埠監控視窗」（115200），依 <a class="lk" href="#pair">PS4 手把連線方法</a> 的步驟二按 <span class="key">PS</span> 鍵連線，手把震一下、燈條變綠。</li>
+      <li>輕推左搖桿確認前進方向、推右搖桿確認左右轉向，按 <span class="key">R1</span> 看燈條變黃、變紅，都正確再放到地上開。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 class="sec">調整參數（程式開頭「可調參數」）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>參數</th><th>預設</th><th>什麼時候改</th></tr>
+      <tr><td><code>PS4_MAC</code></td><td>00:1a:7d:da:71:10</td><td>改成你的手把記錄的位址（SixaxisPairTool 讀出來的值）</td></tr>
+      <tr><td><code>FORWARD_DIR</code></td><td>HIGH</td><td>左搖桿往上推，車子卻往後跑 → 改成 <code>LOW</code></td></tr>
+      <tr><td><code>STEER_LEFT</code>／<code>STEER_RIGHT</code></td><td>60／120</td><td>左右轉反了 → 兩個數值對調；想彎得大一點 → 往兩邊拉開（例如 50／130，注意別讓轉向機構卡死）</td></tr>
+      <tr><td><code>STEER_CENTER</code></td><td>90</td><td>放開右搖桿時直走會偏 → 微調（例如 88、92）</td></tr>
+      <tr><td><code>MIN_SPEED</code></td><td>70</td><td>搖桿輕推時馬達只嗡嗡叫、不會轉 → 調大</td></tr>
+      <tr><td><code>GEAR_MAX[]</code>／<code>GEAR_COLOR[]</code></td><td>120, 180, 255／綠、黃、紅</td><td>各檔最高速度與燈條顏色（紅, 綠, 藍，0～255）；多加一檔時兩個陣列都要多加一筆</td></tr>
+      <tr><td><code>RUMBLE_LEVEL</code>／<code>RUMBLE_MS</code></td><td>150／200</td><td>震動強度（0～255）與時間（ms）；不想震就把強度設 0</td></tr>
+      <tr><td><code>DEADZONE</code></td><td>12</td><td>手放開時車子還會慢慢動或微微轉 → 調大</td></tr>
+      <tr><td><code>SIGNAL_TIMEOUT_MS</code></td><td>500</td><td>沒收到手把資料多久就停車（ms）</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">程式說明</h2>
+    <ul>
+      <li><strong>讀搖桿</strong>：<code>PS4.LStickY()</code>、<code>PS4.RStickX()</code> 是搖桿位置，範圍 −127～127，<strong>往上推、往右推是正值</strong>（函式庫已經把 Y 軸的正負號反過來），所以油門直接用，不必取負號。</li>
+      <li><strong>回呼函式只做記錄</strong>：程式庫每收到手把一筆資料就呼叫 <code>onPs4Report()</code>，它在藍牙工作裡執行，所以只記下時間和「按了 R1／L1／✕」的旗標；真正動馬達、伺服的事都在 <code>loop()</code> 裡做，每 10 ms 一次。</li>
+      <li><strong>按鍵用「按下事件」</strong>：<code>PS4.event.button_down.r1</code> 只在按下的那一瞬間為真，按住不放也只換一檔。</li>
+      <li><strong>燈條、閃爍、震動一起送</strong>：<code>setLed()</code>、<code>setFlashRate()</code>、<code>setRumble()</code> 只是把設定存起來，<code>sendToController()</code> 才真的送給手把。送太頻繁會塞爆藍牙緩衝區，所以 <code>sendOutput()</code> 只在換檔、鎖住／解鎖、震動開始或結束時才送。</li>
+      <li><strong>震動自己計時</strong>：PS4 手把收到震動強度後會一直震，<code>buzz()</code> 記下結束時間，時間到了 <code>loop()</code> 再送一次強度 0 讓它停。</li>
+      <li><strong>藍牙位址</strong>：程式用 <code>sscanf</code> 把 <code>PS4_MAC</code> 轉成 6 個位元組，交給 <code>ps4SetBluetoothMacAddress()</code> 設成 ESP32 的藍牙位址，再呼叫 <code>PS4.begin()</code>。</li>
+      <li><strong>比例控制、馬達與伺服</strong>：和 PS3 版相同；用 <code>map()</code> 把推桿量換成速度與轉向角，LEDC 硬體 PWM 驅動馬達（1 kHz、8 位元）與伺服（50 Hz、16 位元）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_car_esp32.ino" download>下載 .ino（11.5 KB）</a></span></div>
+    <pre class="code"><code id="ino-src"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：PS4 藍牙手把遙控</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  操作</span>
+<span class="l">    左搖桿上下：油門（往上推前進、往下拉倒車，推越多越快）</span>
+<span class="l">    右搖桿左右：轉向（推越多彎越大）</span>
+<span class="l">    R1／L1    ：換速度檔（1～3 檔，燈條顏色顯示目前檔位：綠＝1、黃＝2、紅＝3）</span>
+<span class="l">    ✕         ：緊急停車，手把震一下；左搖桿放回中間後才會再動</span>
+<span class="l"></span>
+<span class="l">  燈條</span>
+<span class="l">    恆亮＝可以開車；閃爍＝鎖住中（剛連線或按 ✕ 之後），左搖桿放回中間就恢復恆亮。</span>
+<span class="l"></span>
+<span class="l">  安全設計</span>
+<span class="l">    1. 手把斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到手把資料 → 馬達停、方向盤回正。</span>
+<span class="l">    2. 剛連線或按 ✕ 之後先「鎖住」，左搖桿回到中間才解鎖，避免一連上就暴衝。</span>
+<span class="l">    3. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。</span>
+<span class="l"></span>
+<span class="l">  硬體（和「S 形來回範例程式（ESP32 版）」、PS3 遙控版完全相同，不必改線）</span>
+<span class="l">    ESP32 DevKit（ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）</span>
+<span class="l">    雙向電位轉換板（4 路，LV＝3.3 V 側、HV＝5 V 側）</span>
+<span class="l">      ESP32 3V3 → 轉換板 3V3；5V → 轉換板 5V；GND 相連</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
+<span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
+<span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
+<span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l"></span>
+<span class="l">  需要</span>
+<span class="l">    1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。</span>
+<span class="l">    2. 程式庫「PS4Controller」（Juan Pablo Marquez，程式庫管理員搜尋 PS4Controller）。</span>
+<span class="l">    3. 手把裡記錄的主機位址要和下方 PS4_MAC 相同：</span>
+<span class="l">       用 USB 線把手把接電腦，以 SixaxisPairTool 讀出或改寫這個位址。</span>
+<span class="l"></span>
+<span class="l">  第一次使用請先調整下方「可調參數」：</span>
+<span class="l">    1. PS4_MAC：改成你的手把記錄的位址</span>
+<span class="l">    2. FORWARD_DIR：左搖桿往上推車子卻往後跑 → HIGH 改成 LOW</span>
+<span class="l">    3. STEER_LEFT／STEER_RIGHT：轉向相反就把兩個數值對調</span>
+<span class="l">    4. STEER_CENTER：直走會偏就微調（例如 88、92）</span>
+<span class="l">    5. MIN_SPEED：搖桿輕推時馬達轉不動就調大</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;PS4Controller.h&gt;</span>
+<span class="l">#include &lt;esp_gap_bt_api.h&gt;</span>
+<span class="l"></span>
+<span class="l">#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR &lt; 3</span>
+<span class="l">#error "請到開發板管理員把 esp32 套件換成 3.2.1 版"</span>
+<span class="l">#endif</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把 ----------</span>
+<span class="l">const char *PS4_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（用 SixaxisPairTool 查）</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
+<span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
+<span class="l"></span>
+<span class="l">// ---------- LEDC 硬體 PWM ----------</span>
+<span class="l">const uint8_t  CH_MOTOR    = 0;     // 馬達用 LEDC 通道</span>
+<span class="l">const uint32_t MOTOR_FREQ  = 1000;  // 馬達 PWM 頻率 1 kHz</span>
+<span class="l">const uint8_t  MOTOR_BITS  = 8;     // 8 位元：0～255</span>
+<span class="l">const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）</span>
+<span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
+<span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：右搖桿推到最左</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：右搖桿推到最右</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const int     DEADZONE  = 12;              // 搖桿中間的死區（-127～127 中的 ±12 當作沒推）</span>
+<span class="l">const uint8_t MIN_SPEED = 70;              // 搖桿剛推出死區時的速度（太小馬達轉不動）</span>
+<span class="l">const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
+<span class="l">const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l">const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）</span>
+<span class="l"></span>
+<span class="l">// 各檔燈條顏色（紅, 綠, 藍；0～255）</span>
+<span class="l">const uint8_t GEAR_COLOR[][3] = {</span>
+<span class="l">  {   0, 160,   0 },  // 1 檔：綠</span>
+<span class="l">  { 160, 110,   0 },  // 2 檔：黃</span>
+<span class="l">  { 200,   0,   0 },  // 3 檔：紅</span>
+<span class="l">};</span>
+<span class="l"></span>
+<span class="l">const uint8_t RUMBLE_LEVEL = 150;  // 震動強度 0～255</span>
+<span class="l">const unsigned long RUMBLE_MS = 200;  // 震動時間（ms）</span>
+<span class="l">const uint8_t FLASH_MS10 = 25;     // 鎖住時燈條閃爍：亮 250 ms、暗 250 ms（單位 10 ms）</span>
+<span class="l"></span>
+<span class="l">const unsigned long SIGNAL_TIMEOUT_MS = 500;  // 超過這麼久沒收到手把資料就停車</span>
+<span class="l">const unsigned long REVERSE_PAUSE_MS  = 100;  // 前進、倒車切換時先停的時間</span>
+<span class="l">const unsigned long LOOP_MS           = 10;   // 每 10 ms 更新一次馬達與伺服</span>
+<span class="l"></span>
+<span class="l">// ---------- 狀態 ----------</span>
+<span class="l">volatile unsigned long lastReportMs = 0;  // 最後一次收到手把資料的時間</span>
+<span class="l">volatile bool reqGearUp   = false;        // 按了 R1</span>
+<span class="l">volatile bool reqGearDown = false;        // 按了 L1</span>
+<span class="l">volatile bool reqStop     = false;        // 按了 ✕</span>
+<span class="l">volatile bool reqConnect  = false;        // 剛連線，要設定燈條</span>
+<span class="l"></span>
+<span class="l">uint8_t gear     = START_GEAR;</span>
+<span class="l">bool    locked   = true;   // true＝鎖住：左搖桿回中間才解鎖</span>
+<span class="l">bool    failSafe = true;   // true＝目前因斷線／逾時而停車</span>
+<span class="l">int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止</span>
+<span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
+<span class="l">bool    rumbling = false;  // 手把正在震動</span>
+<span class="l">unsigned long rumbleEndMs = 0;</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服 ----------</span>
+<span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
+<span class="l">void servoWrite(int angle) {</span>
+<span class="l">  if (angle == curAngle) return;</span>
+<span class="l">  curAngle = angle;</span>
+<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
+<span class="l">  ledcWrite(PIN_SERVO, duty);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorStop() {</span>
+<span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  curDir = 0;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// dir：1 前進、-1 倒車；speed：0～255</span>
+<span class="l">void motorRun(int8_t dir, uint8_t speed) {</span>
+<span class="l">  if (curDir != 0 &amp;&amp; dir != curDir) {  // 換方向：先停一下</span>
+<span class="l">    motorStop();</span>
+<span class="l">    delay(REVERSE_PAUSE_MS);</span>
+<span class="l">  }</span>
+<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  ledcWrite(PIN_PWM1, speed);</span>
+<span class="l">  curDir = dir;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車＋方向盤回正</span>
+<span class="l">void stopAll() {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  servoWrite(STEER_CENTER);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把回呼（在藍牙工作中執行，只記錄、不動馬達） ----------</span>
+<span class="l">void onPs4Report() {</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  if (PS4.event.button_down.r1)    reqGearUp   = true;</span>
+<span class="l">  if (PS4.event.button_down.l1)    reqGearDown = true;</span>
+<span class="l">  if (PS4.event.button_down.cross) reqStop     = true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPs4Connect() {</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  reqConnect = true;</span>
+<span class="l">  Serial.println("手把已連線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPs4Disconnect() {</span>
+<span class="l">  Serial.println("手把已斷線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把輸出（燈條＋閃爍＋震動一起送；只在狀態改變時送，送太頻繁會塞爆） ----------</span>
+<span class="l">void sendOutput() {</span>
+<span class="l">  const uint8_t *c = GEAR_COLOR[gear];</span>
+<span class="l">  PS4.setLed(c[0], c[1], c[2]);</span>
+<span class="l">  if (locked) PS4.setFlashRate(FLASH_MS10, FLASH_MS10);</span>
+<span class="l">  else        PS4.setFlashRate(0, 0);          // 0, 0＝恆亮</span>
+<span class="l">  PS4.setRumble(0, rumbling ? RUMBLE_LEVEL : 0);  // 參數：小馬達, 大馬達</span>
+<span class="l">  PS4.sendToController();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 手把震一下（RUMBLE_MS 後在 loop() 裡關掉）</span>
+<span class="l">void buzz() {</span>
+<span class="l">  rumbling = true;</span>
+<span class="l">  rumbleEndMs = millis() + RUMBLE_MS;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void showGear() {</span>
+<span class="l">  Serial.printf("速度 %u 檔（最高 %u）\n", gear + 1, GEAR_MAX[gear]);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ESP32 記住的舊藍牙配對有時會讓手把連不上，開機先清掉</span>
+<span class="l">void clearPairedDevices() {</span>
+<span class="l">  int n = esp_bt_gap_get_bond_device_num();</span>
+<span class="l">  if (n &lt;= 0) return;</span>
+<span class="l">  esp_bd_addr_t list[20];</span>
+<span class="l">  if (n &gt; 20) n = 20;</span>
+<span class="l">  if (esp_bt_gap_get_bond_device_list(&amp;n, list) == ESP_OK) {</span>
+<span class="l">    for (int i = 0; i &lt; n; i++) esp_bt_gap_remove_bond_device(list[i]);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 搖桿換算 ----------</span>
+<span class="l">// 右搖桿 X（-127～127）→ 伺服角度</span>
+<span class="l">int stickToAngle(int x) {</span>
+<span class="l">  if (x &gt; DEADZONE)  return map(x, DEADZONE, 127, STEER_CENTER, STEER_RIGHT);</span>
+<span class="l">  if (x &lt; -DEADZONE) return map(x, -DEADZONE, -127, STEER_CENTER, STEER_LEFT);</span>
+<span class="l">  return STEER_CENTER;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 推桿量（DEADZONE～127）→ 速度（MIN_SPEED～目前檔位最高速）</span>
+<span class="l">uint8_t throttleToSpeed(int t) {</span>
+<span class="l">  long s = map(t, DEADZONE, 127, MIN_SPEED, GEAR_MAX[gear]);</span>
+<span class="l">  return (uint8_t)constrain(s, 0, 255);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
+<span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l"></span>
+<span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
+<span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>
+<span class="l">  stopAll();</span>
+<span class="l"></span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l">  PS4.attach(onPs4Report);</span>
+<span class="l">  PS4.attachOnConnect(onPs4Connect);</span>
+<span class="l">  PS4.attachOnDisconnect(onPs4Disconnect);</span>
+<span class="l">  // 自己把 PS4_MAC 轉成 6 個位元組再交給函式庫</span>
+<span class="l">  // （函式庫的 PS4.begin(PS4_MAC) 解析位址時會寫出陣列範圍，所以不用它）</span>
+<span class="l">  uint8_t mac[6];</span>
+<span class="l">  if (sscanf(PS4_MAC, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",</span>
+<span class="l">             &amp;mac[0], &amp;mac[1], &amp;mac[2], &amp;mac[3], &amp;mac[4], &amp;mac[5]) == 6) {</span>
+<span class="l">    ps4SetBluetoothMacAddress(mac);</span>
+<span class="l">  } else {</span>
+<span class="l">    Serial.println("PS4_MAC 格式錯誤，請改成像 00:1a:7d:da:71:10 的寫法");</span>
+<span class="l">  }</span>
+<span class="l">  PS4.begin();</span>
+<span class="l">  clearPairedDevices();</span>
+<span class="l">  Serial.printf("ESP32 藍牙位址：%s\n", PS4.getAddress().c_str());</span>
+<span class="l">  Serial.println("等待手把連線：按手把中間的 PS 鍵");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間</span>
+<span class="l">  unsigned long now  = millis();</span>
+<span class="l"></span>
+<span class="l">  // 1. 斷線或太久沒收到資料 → 停車、回正、鎖住</span>
+<span class="l">  if (!PS4.isConnected() || now - last &gt; SIGNAL_TIMEOUT_MS) {</span>
+<span class="l">    if (!failSafe) Serial.println("沒有手把訊號：停車");</span>
+<span class="l">    failSafe = true;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    rumbling = false;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    delay(LOOP_MS);</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l">  failSafe = false;</span>
+<span class="l"></span>
+<span class="l">  // 2. 處理按鍵（有變化才送燈條／震動給手把）</span>
+<span class="l">  bool changed = false;</span>
+<span class="l">  if (reqConnect)  { reqConnect = false; showGear(); buzz(); changed = true; }</span>
+<span class="l">  if (reqGearUp)   { reqGearUp = false;   if (gear &lt; GEAR_COUNT - 1) gear++; showGear(); changed = true; }</span>
+<span class="l">  if (reqGearDown) { reqGearDown = false; if (gear &gt; 0) gear--;              showGear(); changed = true; }</span>
+<span class="l">  if (reqStop) {</span>
+<span class="l">    reqStop = false;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    buzz();</span>
+<span class="l">    changed = true;</span>
+<span class="l">    Serial.println("緊急停車：左搖桿放回中間後才會再動");</span>
+<span class="l">  }</span>
+<span class="l">  if (rumbling &amp;&amp; (long)(now - rumbleEndMs) &gt;= 0) { rumbling = false; changed = true; }  // 震動時間到</span>
+<span class="l"></span>
+<span class="l">  // 3. 讀搖桿（LStickY 往上推是正值）</span>
+<span class="l">  int throttle = PS4.LStickY();  // -127～127，正＝前進</span>
+<span class="l">  int steerX   = PS4.RStickX();  // -127～127，正＝往右</span>
+<span class="l"></span>
+<span class="l">  // 4. 轉向：隨時都可以轉</span>
+<span class="l">  servoWrite(stickToAngle(steerX));</span>
+<span class="l"></span>
+<span class="l">  // 5. 油門：鎖住時要先回中間</span>
+<span class="l">  if (locked) {</span>
+<span class="l">    if (abs(throttle) &lt;= DEADZONE) {</span>
+<span class="l">      locked = false;</span>
+<span class="l">      changed = true;  // 燈條改回恆亮</span>
+<span class="l">      Serial.println("已解鎖，可以開車");</span>
+<span class="l">    }</span>
+<span class="l">    motorStop();</span>
+<span class="l">  } else if (throttle &gt; DEADZONE) {</span>
+<span class="l">    motorRun(1, throttleToSpeed(throttle));    // 前進</span>
+<span class="l">  } else if (throttle &lt; -DEADZONE) {</span>
+<span class="l">    motorRun(-1, throttleToSpeed(-throttle));  // 倒車</span>
+<span class="l">  } else {</span>
+<span class="l">    motorStop();</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  if (changed) sendOutput();</span>
+<span class="l">  delay(LOOP_MS);</span>
+<span class="l">}</span></code></pre>
+  </section>
+
+  <section id="related">
+    <h2 class="sec">相關網頁</h2>
+    <div class="tablewrap"><table>
+      <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../ps4-builder/">PS4 遙控程式產生器</a></td><td>線上選操控方式（雙搖桿／單搖桿／賽車遊戲式／十字鍵）、按鍵、震動、燈條、速度與腳位，自動產生本頁這類程式</td></tr>
+      <tr><td><a class="lk" href="../ps3-control/">PS3 手把遙控程式（ESP32 版）</a></td><td>同一台車改用 PS3 手把；有實車影片與 SixaxisPairTool 的詳細說明</td></tr>
+      <tr><td><a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a></td><td>PS3 手把版的程式產生器</td></tr>
+      <tr><td><a class="lk" href="/appliedElectronics/ps4/ps4.html">應用電子學：PS4 手把＋ESP32</a></td><td>PS4 程式庫的原始教材、讀取按鍵與搖桿的範例、PS4 手把控制輪型機器人</td></tr>
+      <tr><td><a class="lk" href="/appliedElectronics/ps3/ps3.html">應用電子學：PS3 手把＋ESP32</a></td><td>PS3 版的原始教材</td></tr>
+      <tr><td><a class="lk" href="/myProjects/#playstation">我的專題：PlayStation 專題</a></td><td>PS2 無線手把遙控車與 PS2／PS3／PS4 手把單元整理</td></tr>
+      <tr><td><a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a></td><td>同一台車的接線圖與自動行駛範例</td></tr>
+    </table></div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · PS4 手把遙控程式（ESP32 版）</footer>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText(document.getElementById('ino-src').innerText).then(function () { b.textContent = '已複製'; });
+  });
+</script>
+</body>
+</html>
