@@ -68,7 +68,7 @@
   // ---------- 表單 ↔ 設定 ----------
   var FIELDS = ["mac", "pinPwm", "pinDir", "pinServo", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
     "minSpeed", "deadzone", "gears", "startGear", "timeoutMs", "reversePauseMs", "btnGearUp", "btnGearDown", "btnStop",
-    "rumbleConnect", "rumbleGear", "rumbleStop", "rumblePower", "rumbleMs", "sketch"];
+    "rumbleConnect", "rumbleGear", "rumbleStop", "rumblePower", "rumbleMs", "ota", "otaIde", "ssid", "pass", "channel", "hostname", "otaPass", "fwVersion", "sketch"];
 
   function fillForm() {
     FIELDS.forEach(function (k) {
@@ -96,6 +96,8 @@
   function update() {
     var c = B.norm(cfg);
     // 十字鍵模式隱藏最低速度、死區
+    // 無線更新：沒勾就隱藏相關欄位；IDE 名稱只在允許 IDE 上傳時顯示
+    document.querySelectorAll("[data-ota]").forEach(function (n) { n.hidden = !c.ota || (n.hasAttribute("data-ide") && !c.otaIde); });
     document.querySelectorAll("[data-show=stick]").forEach(function (n) { n.hidden = c.mode === "dpad"; });
     // 換檔相關欄位：只有一個檔位時停用
     ["c_btnGearUp", "c_btnGearDown", "c_rumbleGear"].forEach(function (id) { $(id).disabled = !c.hasGears; });

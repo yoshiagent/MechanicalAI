@@ -16,6 +16,9 @@
     btnGearUp: "r1", btnGearDown: "l1", btnStop: "cross",
     rumbleConnect: true, rumbleGear: false, rumbleStop: true,
     rumblePower: 60, rumbleMs: 200,
+    ota: false, otaIde: true,             // 無線更新（OTA，選用）
+    ssid: "Car-01", pass: "12345678", channel: 6, hostname: "car01",
+    otaPass: "car12345", fwVersion: "1.0",
     sketch: "ps3_car"
   };
 
@@ -80,6 +83,7 @@
     c.gearList = parseGears(c.gears).map(function (v) { return Math.round(v); });
     c.rumbleConnect = !!c.rumbleConnect; c.rumbleGear = !!c.rumbleGear; c.rumbleStop = !!c.rumbleStop;
     c.sketch = sanitizeName(c.sketch);
+    otaNorm(c);
     c.hasGears = c.gearList.length > 1;
     c.useUp = c.hasGears && c.btnGearUp !== "none";
     c.useDown = c.hasGears && c.btnGearDown !== "none";
@@ -131,6 +135,7 @@
       if (c.rumblePower < 1 || c.rumblePower > 100) w.push("震動強度要在 1～100。");
       if (c.rumbleMs < 50 || c.rumbleMs > 2000) w.push("震動時間請設在 50～2000 ms。");
     }
+    otaValidate(c, w);
     return w.filter(function (v, k, a) { return a.indexOf(v) === k; });
   }
 
@@ -149,6 +154,7 @@
     }
     rows.push([btnShort(c.btnStop), "緊急停車，方向盤回正" + (c.rumbleStop ? "，手把震一下" : "") + "；" + neutralText(c) + "後才會再動"]);
     rows.push(["PS", "開機後按一下，手把連上 ESP32" + (c.rumbleConnect ? "（連上時震一下）" : "")]);
+    if (c.ota) rows.push(otaKeyRow(c));
     return rows;
   }
   function neutralText(c) {
@@ -163,6 +169,179 @@
   }
   function pad(s, n) { s = String(s); var w = dispWidth(s); while (w < n) { s += " "; w++; } return s; }
 
+
+  // ---------- 無線更新（OTA，選用）：寫法和「OTA 程式切換」頁實測過的 v1.1 相同 ----------
+  function cstr(s) { return String(s).replace(/[\u0000-\u001f\u007f]/g, "").replace(/\\/g, "\\\\").replace(/"/g, "\\\""); }
+  function cmt(s) { return String(s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\*\//g, "* /"); }
+  function utf8Len(s) { return encodeURIComponent(s).replace(/%[0-9A-F]{2}/gi, "x").length; }
+
+  function otaNorm(c) {
+    c.ota = !!c.ota;
+    c.otaIde = c.ota && !!c.otaIde;
+    c.ssid = String(c.ssid == null ? "" : c.ssid);
+    c.pass = String(c.pass == null ? "" : c.pass);
+    c.channel = int(c.channel, DEFAULT_CFG.channel);
+    c.hostname = String(c.hostname || "").trim().toLowerCase();
+    c.otaPass = String(c.otaPass == null ? "" : c.otaPass);
+    c.fwVersion = String(c.fwVersion == null ? "" : c.fwVersion).trim();
+  }
+
+  function otaValidate(c, w) {
+    if (!c.ota) return;
+    if (!c.ssid.length) w.push("車子的 Wi-Fi 名稱不能空白。");
+    else if (utf8Len(c.ssid) > 32) w.push("車子的 Wi-Fi 名稱太長（最多 32 個位元組，中文一個字算 3 個）。");
+    if (/[\u0000-\u001f\u007f<>&"]/.test(c.ssid)) w.push("車子的 Wi-Fi 名稱不能有換行或 < > & \" 這些符號。");
+    if (c.pass.length < 8 || c.pass.length > 63) w.push("Wi-Fi 密碼要 8～63 個字（少於 8 個字基地台開不起來）。");
+    if (/[^\x20-\x7e]/.test(c.pass)) w.push("Wi-Fi 密碼只能用英文、數字和半形符號。");
+    if (c.channel < 1 || c.channel > 13) w.push("Wi-Fi 頻道要在 1～13。");
+    if (c.otaIde && !/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(c.hostname)) w.push("IDE 網路連接埠名稱只能用英文小寫、數字和 -（1～24 個字，頭尾不能是 -），例如 car01。");
+    if (!/^[\x21-\x7e]{8,32}$/.test(c.otaPass)) w.push("更新密碼要 8～32 個英文、數字或半形符號（不能有空白）。");
+    if (!/^[A-Za-z0-9._-]{1,12}$/.test(c.fwVersion)) w.push("程式版本只能用英文、數字和 . _ -（1～12 個字），例如 1.0。");
+  }
+
+  function otaKeyRow(c) {
+    return ["更新程式", "手機連 Wi-Fi「" + c.ssid + "」，開 http://192.168.4.1 按「更新程式」上傳 .bin" +
+      (c.otaIde ? "（Arduino IDE 也能選網路連接埠 " + c.hostname + "）" : "") + "；更新時車子自動停住"];
+  }
+
+  // where：header｜need｜include｜const｜state｜func｜setup｜loop
+  // obj：手把物件（PS4／Ps3）；fwName：狀態頁顯示的程式名稱；extraStop：停車時多做的事（程式碼行）
+  function otaEmit(p, c, where, obj, fwName, extraStop) {
+    if (!c.ota) return;
+    if (where === "header") {
+      p("  無線更新（OTA）：不必接 USB 就能換程式（例如換成 Wi-Fi 網頁遙控版、另一種手把版）");
+      p("    車子開機後同時開 Wi-Fi 基地台 AP_SSID（藍牙手把照常使用）。");
+      p("    方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1 → 按「更新程式」");
+      p("            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。");
+      if (c.otaIde) p("    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。");
+      p("    更新時馬達停、方向盤回正，並關掉藍牙讓 Wi-Fi 獨佔天線（上傳才快又穩）；");
+      p("    上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。");
+      p("");
+    } else if (where === "need") {
+      p("    4. 工具 → Partition Scheme 選「Minimal SPIFFS (1.9MB APP with OTA)」：");
+      p("       藍牙＋Wi-Fi 程式約 1.7 MB，預設分割區（每區 1.2 MB）放不下。");
+      p("       換分割區後第一次要用 USB 燒錄，之後才能無線更新。");
+    } else if (where === "include") {
+      p("#include <esp_bt.h>");
+      p("#include <esp_bt_main.h>");
+      p("#include <WiFi.h>");
+      p("#include <WebServer.h>");
+      if (c.otaIde) p("#include <ESPmDNS.h>");
+      p("#include <HTTPUpdateServer.h>");
+      p("#include <Update.h>");
+      if (c.otaIde) p("#include <ArduinoOTA.h>");
+    } else if (where === "const") {
+      p("// ---------- 無線更新（OTA） ----------");
+      p("const char *FW_NAME    = \"" + cstr(fwName) + "\";  // 顯示在狀態頁");
+      p("const char *FW_VERSION = \"" + cstr(c.fwVersion) + "\";  // 程式版本：每次改程式順便改，更新後在狀態頁確認");
+      p("const char *AP_SSID    = \"" + cstr(c.ssid) + "\";  // 車子的 Wi-Fi 名稱（每台車不同；和其他 OTA 版設成一樣，換程式後手機不用重設）");
+      p("const char *AP_PASS    = \"" + cstr(c.pass) + "\";  // Wi-Fi 密碼（至少 8 個字）");
+      p("const uint8_t AP_CHANNEL = " + c.channel + ";  // Wi-Fi 頻道 1～13（車多時錯開 1、6、11）");
+      if (c.otaIde) p("const char *HOSTNAME   = \"" + cstr(c.hostname) + "\";  // Arduino IDE 網路連接埠名稱（每台車不同）");
+      p("const char *OTA_USER   = \"admin\";  // 瀏覽器更新的帳號");
+      p("const char *OTA_PASS   = \"" + cstr(c.otaPass) + "\";  // 更新密碼" + (c.otaIde ? "（瀏覽器與 Arduino IDE 共用）" : ""));
+      p("const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）");
+      p("");
+    } else if (where === "state") {
+      p("WebServer server(80);           // 狀態頁＋/update");
+      p("HTTPUpdateServer httpUpdater;");
+      p("bool updating = false;          // true＝正在無線更新，不動馬達");
+      p("unsigned long otaLastMs = 0;    // 最後一次收到更新資料的時間");
+      p("size_t otaShownKB = 0;          // 序列埠已印到的進度（KB）");
+      p("");
+    } else if (where === "func") {
+      p("// ---------- 無線更新 ----------");
+      p("// 更新開始：停車、鎖住、關掉藍牙（第一次收到更新進度時執行）");
+      p("// 藍牙和 Wi-Fi 共用一組天線，藍牙開著時 Wi-Fi 上傳會慢好幾倍、甚至斷線；");
+      p("// 關掉後要重新開機才會恢復，所以更新失敗或中斷也一律重新開機（回到原本的程式）");
+      p("void otaBegin() {");
+      p("  updating = true;");
+      p("  otaShownKB = 0;");
+      p("  locked = true;");
+      (extraStop || []).forEach(function (s) { p("  " + s); });
+      p("  stopAll();");
+      p("  Serial.println(\"開始無線更新：停車、關閉藍牙\");");
+      p("  esp_bluedroid_disable();");
+      p("  esp_bluedroid_deinit();");
+      p("  esp_bt_controller_disable();");
+      p("}");
+      p("");
+      p("// Update 每寫入一段就呼叫一次（瀏覽器 /update" + (c.otaIde ? " 和 Arduino IDE 網路上傳" : "") + "都會）");
+      p("void otaProgress(size_t done, size_t total) {");
+      p("  if (!updating) otaBegin();");
+      p("  otaLastMs = millis();");
+      p("  if (done / 1024 >= otaShownKB + 100) {     // 每 100 KB 印一次");
+      p("    otaShownKB = done / 1024;");
+      p("    Serial.printf(\"更新中：已寫入 %u KB\\n\", (unsigned)otaShownKB);");
+      p("  }");
+      p("}");
+      p("");
+      p("// 狀態頁 http://192.168.4.1");
+      p("void handleRoot() {");
+      p("  String h = F(\"<!DOCTYPE html><html lang=\\\"zh-Hant\\\"><head><meta charset=\\\"utf-8\\\">\"");
+      p("               \"<meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>\");");
+      p("  h += AP_SSID;");
+      p("  h += F(\"</title><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:24px;line-height:1.6}\"");
+      p("         \"h1{font-size:1.3rem;margin:0 0 4px}.c{max-width:460px;margin:auto;background:#131f2e;border:1px solid #334155;border-radius:14px;padding:20px}\"");
+      p("         \"p{margin:8px 0}b{color:#7dd3fc}a.b{display:block;text-align:center;margin-top:16px;padding:12px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700}\"");
+      p("         \"small{color:#94a3b8}</style></head><body><div class=\\\"c\\\"><h1>\");");
+      p("  h += AP_SSID;");
+      p("  h += F(\"</h1><p>目前程式：<b>\");");
+      p("  h += FW_NAME;");
+      p("  h += F(\"</b>　版本 <b>\");");
+      p("  h += FW_VERSION;");
+      p("  h += F(\"</b></p><p>手把：<b>\");");
+      p("  h += " + obj + ".isConnected() ? F(\"已連線\") : F(\"未連線（按手把中間的 PS 鍵）\");");
+      p("  h += F(\"</b></p><a class=\\\"b\\\" href=\\\"/update\\\">更新程式（換成別的 .bin）</a>\"");
+      p("         \"<p><small>帳號 admin；選 .bin 後按 Firmware 的 Update，寫完會自動重新開機。更新時車子會停住。</small></p></div></body></html>\");");
+      p("  server.send(200, \"text/html; charset=utf-8\", h);");
+      p("}");
+      p("");
+    } else if (where === "setup") {
+      p("");
+      p("  // Wi-Fi 基地台＋無線更新（和藍牙同時運作）");
+      p("  WiFi.mode(WIFI_AP);");
+      p("  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);");
+      if (c.otaIde) {
+        p("  ArduinoOTA.setHostname(HOSTNAME);");
+        p("  ArduinoOTA.setPassword(OTA_PASS);");
+        p("  ArduinoOTA.onEnd([]() { Serial.println(\"更新完成，重新開機\"); });");
+        p("  ArduinoOTA.onError([](ota_error_t e) {");
+        p("    Serial.printf(\"無線更新失敗（錯誤 %u）\\n\", (unsigned)e);");
+        p("    if (updating) {         // 藍牙已關掉 → 重新開機回到原本的程式");
+        p("      delay(200);");
+        p("      ESP.restart();");
+        p("    }");
+        p("  });");
+        p("  ArduinoOTA.begin();");
+        p("  MDNS.addService(\"http\", \"tcp\", 80);");
+      }
+      p("  server.on(\"/\", handleRoot);");
+      p("  httpUpdater.setup(&server, \"/update\", OTA_USER, OTA_PASS);");
+      p("  Update.onProgress(otaProgress);");
+      p("  server.begin();");
+      p("  Serial.printf(\"Wi-Fi：%s（密碼 %s），瀏覽器開 http://192.168.4.1\\n\", AP_SSID, AP_PASS);");
+      if (c.otaIde) {
+        p("  Serial.printf(\"程式：%s %s；無線更新：/update（帳號 %s）；Arduino IDE 網路連接埠：%s\\n\",");
+        p("                FW_NAME, FW_VERSION, OTA_USER, HOSTNAME);");
+      } else {
+        p("  Serial.printf(\"程式：%s %s；無線更新：/update（帳號 %s）\\n\", FW_NAME, FW_VERSION, OTA_USER);");
+      }
+    } else if (where === "loop") {
+      p("  server.handleClient();  // 狀態頁與 /update（上傳時會在這裡把整個檔案收完）");
+      if (c.otaIde) p("  ArduinoOTA.handle();    // Arduino IDE 網路上傳");
+      p("  if (updating) {         // 更新中：不動馬達；太久沒進度（或上傳失敗）就重新開機");
+      p("    if (millis() - otaLastMs > OTA_STALL_MS) {");
+      p("      Serial.println(\"更新中斷，重新開機回到原本的程式\");");
+      p("      delay(200);");
+      p("      ESP.restart();");
+      p("    }");
+      p("    return;");
+      p("  }");
+      p("");
+    }
+  }
+
   function genCode(cfg) {
     var c = norm(cfg), L = [];
     function p(s) { L.push(s == null ? "" : s); }
@@ -172,7 +351,7 @@
 
     // ---------- 開頭說明 ----------
     p("/*");
-    p("  模型車（ESP32 版）：PS3 藍牙手把遙控－" + MODES[m].name + "操控");
+    p("  模型車（ESP32 版）：PS3 藍牙手把遙控－" + MODES[m].name + "操控" + (c.ota ? "＋Wi-Fi 無線更新（OTA）" : ""));
     p("  由「PS3 遙控程式產生器」產生：");
     p("  https://yoshiagent.github.io/MechanicalAI/autonomous/ps3-builder/");
     p("  ---------------------------------------------------------------");
@@ -184,6 +363,7 @@
     p("    2. 剛連線或按急停鍵之後先「鎖住」，" + neutralText(c) + "才解鎖，避免一連上就暴衝。");
     p("    3. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。");
     p("");
+    otaEmit(p, c, "header", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("  硬體（和「S 形來回範例程式（ESP32 版）」相同，腳位見下方「腳位」）");
     p("    ESP32 DevKit（ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）");
     p("    雙向電位轉換板（LV＝3.3 V 側、HV＝5 V 側）：ESP32 3V3 → 3V3；5V → 5V；GND 相連");
@@ -199,9 +379,11 @@
     p("    1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32；4.x 版無法編譯 PS3 函式庫）。");
     p("    2. 程式庫「Fork of PS3 Controller Host」（程式庫管理員搜尋 PS3；不要和原版同時安裝）。");
     p("    3. 手把裡記錄的主機位址要和下方 PS3_MAC 相同（用 SixaxisPairTool 讀出或改寫）。");
+    otaEmit(p, c, "need", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("*/");
     p("");
     p("#include <Ps3Controller.h>");
+    otaEmit(p, c, "include", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("");
     p("#if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3");
     p("#error \"請到開發板管理員把 esp32 套件換成 3.2.1 版\"");
@@ -210,6 +392,7 @@
     p("// ---------- 手把 ----------");
     p("const char *PS3_MAC = \"" + c.mac.replace(/[^0-9a-f:]/g, "") + "\";  // 手把裡記錄的主機位址（用 SixaxisPairTool 查）");
     p("");
+    otaEmit(p, c, "const", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("// ---------- 腳位 ----------");
     p("const uint8_t PIN_PWM1  = " + pad(c.pinPwm + ";", 4) + "  // " + pinLabel(c.pinPwm) + "，經轉換板到驅動模組 PWM1；另接 2.2 kΩ 下拉");
     p("const uint8_t PIN_DIR1  = " + pad(c.pinDir + ";", 4) + "  // " + pinLabel(c.pinDir) + "，經轉換板到驅動模組 DIR1");
@@ -263,6 +446,7 @@
     p("int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止");
     p("int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）");
     p("");
+    otaEmit(p, c, "state", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("// ---------- 伺服 ----------");
     p("// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送");
     p("void servoWrite(int angle) {");
@@ -343,6 +527,7 @@
       p("}");
     }
     p("");
+    otaEmit(p, c, "func", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("void setup() {");
     p("  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住");
     p("  digitalWrite(PIN_PWM1, LOW);");
@@ -358,9 +543,11 @@
     p("  Ps3.attachOnDisconnect(onPs3Disconnect);");
     p("  Ps3.begin(PS3_MAC);");
     p("  Serial.println(\"等待手把連線：按手把中間的 PS 鍵\");");
+    otaEmit(p, c, "setup", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("}");
     p("");
     p("void loop() {");
+    otaEmit(p, c, "loop", "Ps3", "PS3 手把遙控（" + MODES[m].name + "）", []);
     p("  unsigned long last = lastReportMs;  // 先讀最後收到的時間，再讀現在時間");
     p("  unsigned long now  = millis();");
     p("");
