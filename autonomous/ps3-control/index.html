@@ -90,9 +90,57 @@
     <ol>
       <li><strong>開發板套件</strong>：Arduino IDE「開發板管理員」搜尋 <strong>esp32</strong>，安裝 Espressif Systems 的 <strong>3.2.1</strong> 版（第一次用 ESP32 要先在「偏好設定 → 額外的開發板管理員網址」加上 <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code> ）。</li>
       <li><strong>程式庫</strong>：「程式庫管理員」搜尋 <strong>PS3</strong>，安裝 <strong>Fork of PS3 Controller Host</strong>（1.1.1-idf5.4 版）。程式寫法和 <a class="lk" href="/appliedElectronics/ps3/ps3.html">應用電子學「PS3 手把＋ESP32」</a> 用的 PS3 Controller Host 相同，這是它針對新版開發板套件修正的版本。<strong>兩個不要同時安裝</strong>，已經裝了原版的請先移除。</li>
-      <li><strong>手把配對位址</strong>：PS3 手把只會連「它記錄的主機位址」。用 USB 線把手把接到電腦，以 <strong>SixaxisPairTool</strong> 讀出目前的位址（或改成你要的位址），把程式第 48 行的 <code>PS3_MAC</code> 改成一樣。程式啟動時會把 ESP32 的藍牙位址設成 <code>PS3_MAC</code>，所以手把以為連上的是 PS3 主機。工具下載與步驟見 <a class="lk" href="/appliedElectronics/ps3/ps3.html">應用電子學「PS3 手把＋ESP32」</a>。</li>
+      <li><strong>手把配對位址</strong>：用 <strong>SixaxisPairTool</strong> 讓手把記錄的主機位址和程式第 48 行的 <code>PS3_MAC</code> 一樣，每支手把做一次就好；步驟見下一節 <a class="lk" href="#pair">PS3 手把連線方法</a>。</li>
     </ol>
     <p class="warnbox">⚠ <strong>開發板套件版本很重要。</strong>PS3 程式庫用到 ESP32 藍牙的底層函式，新版套件把其中幾個拿掉了：原版 PS3 Controller Host 在 3.x 以上無法編譯；本頁用的 fork 在 <strong>3.2.1 編譯通過</strong>（程式約佔 81% 程式空間），但在 4.0.0 仍然失敗（<code>esp_spp_init</code>、<code>esp_bt_dev_set_device_name</code> 找不到）；3.3.x 沒有測試。已裝其他版本的請在開發板管理員改選 3.2.1 再安裝。編譯時出現幾行函式庫內部的 warning（deprecated、discards const）是正常的，不影響使用。</p>
+  </section>
+
+  <section id="pair">
+    <h2 class="sec">PS3 手把連線方法</h2>
+    <p><strong>原理</strong>：PS3 手把（DualShock 3／SIXAXIS）不像一般藍牙裝置可以搜尋配對，它只會去連<strong>手把裡記錄的那一個「主機位址」</strong>（平常是 PS3 主機的藍牙位址，用 USB 線接過哪台主機就記哪台）。程式啟動時，函式庫把 ESP32 的藍牙位址改成 <code>PS3_MAC</code>，手把以為找到了自己的主機，就會連上 ESP32。所以只要讓<strong>手把記錄的位址＝程式的 <code>PS3_MAC</code></strong>，按 PS 鍵就能連線。</p>
+
+    <h3 style="margin:16px 0 8px">需要的工具</h3>
+    <div class="tablewrap"><table>
+      <tr><th>工具</th><th>用途</th><th>下載</th></tr>
+      <tr><td><strong>SixaxisPairTool 0.3.1</strong>（Windows）</td><td>讀取、修改手把記錄的主機位址</td><td><a class="lk" href="https://hwangp.asuscomm.com/electronics/ps3/files/sixaxispairtoolsetup-0.3.1.exe.zip" target="_blank" rel="noopener">課程站備份（zip，26.9 MB）</a> ；備用：<a class="lk" href="https://sixaxispairtool.en.lo4d.com/windows" target="_blank" rel="noopener">lo4d 下載站 ↗</a>（第三方網站，頁面上的廣告按鈕不要按）</td></tr>
+      <tr><td><strong>mini USB 傳輸線</strong></td><td>手把接電腦（PS3 手把是 mini USB 接頭，不是 micro USB）；也用來充電</td><td>－</td></tr>
+      <tr><td>Fork of PS3 Controller Host</td><td>ESP32 端的 PS3 函式庫（Arduino IDE 程式庫管理員直接安裝）</td><td><a class="lk" href="https://docs.arduino.cc/libraries/fork-of-ps3-controller-host/" target="_blank" rel="noopener">Arduino 程式庫頁 ↗</a> ；用法與範例見原版 <a class="lk" href="https://github.com/jvpernis/esp32-ps3" target="_blank" rel="noopener">jvpernis/esp32-ps3 ↗</a></td></tr>
+      <tr><td>sixaxispairer（Mac／Linux）</td><td>SixaxisPairTool 只有 Windows 版；Mac、Linux 可用這個開源命令列工具（沒有現成執行檔，要自己編譯）</td><td><a class="lk" href="https://github.com/user-none/sixaxispairer" target="_blank" rel="noopener">GitHub ↗</a></td></tr>
+    </table></div>
+    <p style="margin-top:8px">原作者 Dancing Pixel Studios 的舊下載網址現在會被轉到不相關的網站，請不要從那裡下載。舊的安裝檔沒有數位簽章，Windows 可能跳出 SmartScreen 警告，確認來源是上面的連結再選「仍要執行」。</p>
+
+    <h3 style="margin:16px 0 8px">步驟一：設定手把的主機位址（每支手把做一次）</h3>
+    <div class="two">
+      <figure class="photo"><img src="sixaxis-pair-tool.png" width="292" height="158" loading="lazy" alt="Sixaxis Pair Tool 視窗：上方 Current Master 顯示手把目前記錄的位址（已遮蔽），下方 Change Master 欄位可輸入新位址，右下有 Update 與 Cancel 按鈕"><figcaption>Sixaxis Pair Tool：Current Master＝手把目前記錄的位址；Change Master 填新位址後按 Update。</figcaption></figure>
+      <ol>
+        <li>下載上面的 zip，解壓縮後執行 <code>sixaxispairtoolsetup-0.3.1.exe</code> 安裝。</li>
+        <li>用 mini USB 線把手把接到電腦，開啟 <strong>SixaxisPairTool</strong>。</li>
+        <li><strong>Current Master</strong> 會顯示手把目前記錄的位址。接下來二選一：
+          <ul style="margin-top:6px">
+            <li><strong>改手把（建議）</strong>：在 <strong>Change Master</strong> 輸入 <code>00:1a:7d:da:71:10</code>（和程式預設的 <code>PS3_MAC</code> 一樣），按 <strong>Update</strong>，Current Master 變成新位址就完成，程式不用改。</li>
+            <li><strong>改程式</strong>：把 Current Master 顯示的位址抄下來，填進程式的 <code>PS3_MAC</code>。</li>
+          </ul>
+        </li>
+        <li>拔掉 USB 線。</li>
+      </ol>
+    </div>
+
+    <h3 style="margin:16px 0 8px">步驟二：連線</h3>
+    <ol>
+      <li>打開車子電源（ESP32 開機）。接著電腦時，序列埠監控視窗（115200）會出現「等待手把連線」。</li>
+      <li>按手把中間的 <span class="key">PS</span> 鍵：手把上的 4 顆紅色 LED 一起閃，表示正在找主機。</li>
+      <li>連上後只剩 <strong>LED 1</strong> 恆亮（代表 1 檔），序列埠出現「手把已連線」。把左搖桿放在中間（出現「已解鎖，可以開車」）就可以開了。</li>
+    </ol>
+
+    <h3 style="margin:16px 0 8px">連不上時</h3>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>可能原因與處理</th></tr>
+      <tr><td>4 顆 LED 一直閃，幾十秒後熄滅</td><td>手把記錄的位址和 <code>PS3_MAC</code> 不一樣 → 用 SixaxisPairTool 再確認一次；或 ESP32 沒在跑程式（看序列埠有沒有「等待手把連線」）</td></tr>
+      <tr><td>SixaxisPairTool 的 Current Master 是空的、讀不到</td><td>換一條確定能傳資料的 mini USB 線（有些線只能充電）；手把先充一下電再試</td></tr>
+      <tr><td>連上一下子就斷，ESP32 重開機</td><td>電源不夠力，見上方「接線」的電源提醒</td></tr>
+      <tr><td>手把連到別組的車</td><td>兩台車用了同一個 <code>PS3_MAC</code>，見下方「教室多台車」</td></tr>
+    </table></div>
+    <p class="warnbox">⚠ <strong>教室多台車：每組用不同的位址。</strong>兩台 ESP32 用同一個 <code>PS3_MAC</code>，手把會連到先回應的那一台。建議每組只改最後一組數字，例如第 1 組 <code>00:1a:7d:da:71:01</code>、第 2 組 <code>00:1a:7d:da:71:02</code>，手把和程式都改成自己那組的位址。<strong>第一組數字要是偶數</strong>（例如 <code>00</code>），奇數是群播位址，ESP32 不接受。<br>改過位址的手把不會再自動連 PS3 主機；要拿回 PS3 用，用 USB 線把手把接到 PS3 主機一次，就會改回主機的位址。</p>
   </section>
 
   <section>
@@ -100,7 +148,7 @@
     <ol>
       <li>下載 <a class="lk" href="ps3_car_esp32.ino">ps3_car_esp32.ino</a>，放在同名資料夾 <code>ps3_car_esp32</code> 裡，用 Arduino IDE 開啟，改好 <code>PS3_MAC</code>。</li>
       <li>開發板選 <strong>ESP32 Dev Module</strong>，上傳。卡在「Connecting…」時按住板上的 <strong>BOOT</strong> 鍵直到開始寫入再放開。</li>
-      <li>把車子架高（輪子離地），開「序列埠監控視窗」（115200）。按手把中間的 <span class="key">PS</span> 鍵，出現「手把已連線」，手把 LED 1 亮（1 檔）。</li>
+      <li>把車子架高（輪子離地），開「序列埠監控視窗」（115200），依 <a class="lk" href="#pair">PS3 手把連線方法</a> 的步驟二按 <span class="key">PS</span> 鍵連線，出現「手把已連線」、手把 LED 1 亮（1 檔）。</li>
       <li>先把左搖桿放在中間（出現「已解鎖，可以開車」），再輕推左搖桿確認前進方向、推右搖桿確認左右轉向，都正確再放到地上開。</li>
     </ol>
   </section>
