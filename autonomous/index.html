@@ -28,7 +28,7 @@
     </div>
     <div class="short-row" style="margin-top:16px">
       <div class="short" style="width:min(100%,480px);aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/yMTA59FkLtc" title="PS3 手把遙控模型車（YouTube）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-      <p class="callout">PS3 手把遙控模型車：ESP32 內建藍牙連 PS3 手把，左搖桿控制油門、右搖桿控制轉向。程式與配對步驟見 <a href="ps3-control/">PS3 手把遙控程式（ESP32 版）</a>；改用 PS4 手把見 <a href="ps4-control/">PS4 手把遙控程式</a>。<br><a href="https://www.youtube.com/watch?v=yMTA59FkLtc" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
+      <p class="callout">PS3 手把遙控模型車：ESP32 內建藍牙連 PS3 手把，左搖桿控制油門、右搖桿控制轉向。程式與配對步驟見 <a href="ps3-control/">PS3 手把遙控程式（ESP32 版）</a>；改用 PS4 手把見 <a href="ps4-control/">PS4 手把遙控程式</a>；不用手把、改用手機網頁經 Wi-Fi 遙控見 <a href="wifi-control/">Wi-Fi 網頁遙控程式</a>。<br><a href="https://www.youtube.com/watch?v=yMTA59FkLtc" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
     </div>
   </section>
 
@@ -166,6 +166,20 @@
         </ul>
         <div class="meta"><span class="tag">線上工具</span><span class="tag">ESP32</span><span class="tag">PS4 手把</span><span class="tag">4 種操控</span></div>
         <span class="go">開啟產生器 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="wifi-control/">
+      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="34" width="40" height="58" rx="7" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M44 40 H56" stroke="#94a3b8" stroke-width="3"/><rect x="36" y="50" width="8" height="30" rx="4" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><circle cx="40" cy="60" r="4.5" fill="#3b82f6" stroke="none"/><rect x="49" y="61" width="16" height="8" rx="4" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><circle cx="60" cy="65" r="4.5" fill="#3b82f6" stroke="none"/><rect x="49" y="74" width="16" height="7" rx="2.5" fill="#ef4444" stroke="none"/><path d="M34 22 A22 22 0 0 1 66 22" stroke="#22c55e" stroke-width="4"/><path d="M40 27 A13 13 0 0 1 60 27" stroke="#22c55e" stroke-width="4"/><circle cx="50" cy="30" r="2.8" fill="#22c55e" stroke="none"/></svg></div>
+      <div class="body">
+        <h2>Wi-Fi 網頁遙控程式（ESP32 版）<span class="en">Wi-Fi Web Remote</span></h2>
+        <ul>
+          <li>不用手把：ESP32 開 Wi-Fi 基地台，手機瀏覽器開 192.168.4.1 就能遙控，不必裝 App</li>
+          <li>觸控雙搖桿（油門、轉向可同時操作）、三段速度、急停；電腦可用鍵盤</li>
+          <li>斷訊自動停車、連線先鎖住、只讓一支手機控制；可線上預覽遙控頁</li>
+        </ul>
+        <div class="meta"><span class="tag">ESP32</span><span class="tag">Wi-Fi</span><span class="tag">WebSocket</span><span class="tag">手機遙控</span></div>
+        <span class="go">看程式 →</span>
       </div>
     </a>
 

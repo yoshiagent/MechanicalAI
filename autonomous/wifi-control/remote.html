@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Wi-Fi 遙控車</title>
+<style>
+  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; overscroll-behavior:none; }
+  body { display:flex; flex-direction:column; padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); gap:10px; user-select:none; -webkit-user-select:none; touch-action:none; }
+  header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:15px; }
+  header b.name { font-size:17px; }
+  .pill { padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; }
+  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }
+  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }
+  .spacer { flex:1; }
+  #banner { min-height:22px; font-size:14px; color:var(--amber); text-align:center; }
+  main { flex:1; display:grid; grid-template-columns:1fr minmax(120px, 170px) 1fr; gap:12px; min-height:0; }
+  .pad { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; touch-action:none; overflow:hidden; }
+  .pad .track { position:absolute; background:#0b1624; border:1px solid var(--line); border-radius:999px; }
+  .pad.v .track { left:50%; top:8%; bottom:8%; width:56px; transform:translateX(-50%); }
+  .pad.h .track { top:50%; left:8%; right:8%; height:56px; transform:translateY(-50%); }
+  .pad .mark { position:absolute; background:var(--line); }
+  .pad.v .mark { left:50%; top:50%; width:80px; height:2px; transform:translate(-50%,-50%); }
+  .pad.h .mark { left:50%; top:50%; width:2px; height:80px; transform:translate(-50%,-50%); }
+  .pad .knob { position:absolute; left:50%; top:50%; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .pad.active { border-color:var(--blue); }
+  .pad .lbl { position:absolute; left:12px; top:10px; color:var(--muted); font-size:14px; }
+  .pad .val { position:absolute; right:12px; top:10px; font-variant-numeric:tabular-nums; font-size:14px; }
+  .pad .hint { position:absolute; left:0; right:0; bottom:8px; text-align:center; color:#64748b; font-size:12px; }
+  .mid { display:flex; flex-direction:column; gap:10px; justify-content:center; }
+  .gears { display:grid; grid-template-columns:repeat(auto-fit, minmax(44px, 1fr)); gap:8px; }
+  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 0; font-size:18px; font-weight:700; touch-action:manipulation; }
+  button.on { background:var(--blue); border-color:var(--blue); }
+  #stop { background:var(--red); border-color:var(--red); font-size:22px; padding:22px 0; border-radius:16px; }
+  #stop:active { filter:brightness(.85); }
+  .gearlbl { text-align:center; color:var(--muted); font-size:13px; }
+  footer { color:#64748b; font-size:12px; text-align:center; }
+  .rotate { display:none; text-align:center; color:var(--muted); font-size:13px; }
+  @media (orientation:portrait) {
+    .rotate { display:block; }
+    footer { display:none; }
+    main { grid-template-columns:1fr 1fr; grid-template-rows:1fr auto; }
+    .mid { grid-column:1 / -1; grid-row:2; flex-direction:row; align-items:stretch; }
+    .mid .gearwrap { flex:1; }
+    #stop { flex:1; padding:14px 0; }
+    .pad.h .track { left:6%; right:6%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <b class="name" id="name">Wi-Fi 遙控車</b>
+  <span class="pill" id="conn">連線中…</span>
+  <span class="spacer"></span>
+  <span class="pill" id="gearinfo">1 檔</span>
+</header>
+<div id="banner"></div>
+<div class="rotate">把手機橫放，轉向比較好操作</div>
+<main>
+  <div class="pad v" id="thr"><div class="track"></div><div class="mark"></div><div class="knob"></div><span class="lbl">油門</span><span class="val" id="tv">0</span><span class="hint">上推前進．下拉倒車</span></div>
+  <div class="mid">
+    <div class="gearwrap"><div class="gearlbl">速度檔</div><div class="gears" id="gears"></div></div>
+    <button id="stop" type="button">急停</button>
+  </div>
+  <div class="pad h" id="str"><div class="track"></div><div class="mark"></div><div class="knob"></div><span class="lbl">轉向</span><span class="val" id="sv">0</span><span class="hint">左右推．放開回正</span></div>
+</main>
+<footer>電腦鍵盤：W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停、數字鍵 換檔</footer>
+<script>
+(function () {
+  "use strict";
+  var DEMO = location.protocol !== "http:";        // 不是從車子開的（例如網站上的預覽）→ 示範模式
+  var $ = function (id) { return document.getElementById(id); };
+  var thr = 0, str = 0, keyT = 0, keyS = 0, padT = null, padS = null;
+  var ws = null, live = false, gear = 1, gearCount = 3, gearMax = [120, 180, 255], locked = true;
+
+  function setConn(text, cls) { var c = $("conn"); c.textContent = text; c.className = "pill" + (cls ? " " + cls : ""); }
+  function banner(t) { $("banner").textContent = t || ""; }
+  function showGear() {
+    var g = $("gears");
+    if (g.children.length !== gearCount) {
+      g.innerHTML = "";
+      for (var i = 1; i <= gearCount; i++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = i; b.dataset.g = i;
+        b.addEventListener("click", function () { send("G," + this.dataset.g); if (DEMO) { gear = +this.dataset.g; showGear(); } });
+        g.appendChild(b);
+      }
+    }
+    for (var k = 0; k < g.children.length; k++) g.children[k].classList.toggle("on", k + 1 === gear);
+    $("gearinfo").textContent = gear + " 檔（最高 " + (gearMax[gear - 1] || "") + "）";
+  }
+  function showLock() {
+    if (!live && !DEMO) return;
+    banner(locked ? "鎖住中：把油門放回中間就解鎖" : "");
+  }
+
+  function send(msg) { if (ws && ws.readyState === 1) ws.send(msg); }
+
+  function connect() {
+    if (DEMO) { setConn("示範模式（沒有連到車子）", "bad"); banner("這是預覽：手機連上車子的 Wi-Fi 後開 http://192.168.4.1 才能開車"); return; }
+    setConn("連線中…");
+    ws = new WebSocket("ws://" + location.hostname + ":81/");
+    ws.onopen = function () { live = true; setConn("已連線", "ok"); };
+    ws.onclose = function () { live = false; setConn("沒有連線，重新連線中…", "bad"); banner("沒有連線：車子已自動停車"); setTimeout(connect, 1000); };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    ws.onmessage = function (ev) {
+      var p = String(ev.data).split(",");
+      if (p[0] === "S") {                          // S,檔位,鎖住,檔數,各檔最高速…
+        gear = +p[1]; locked = p[2] === "1"; gearCount = +p[3]; gearMax = p.slice(4).map(Number);
+        showGear(); showLock();
+      } else if (p[0] === "N") {
+        $("name").textContent = p[1]; document.title = p[1] + " 遙控";
+      } else if (p[0] === "B") {
+        live = false; ws.onclose = null; setConn("無法控制", "bad");
+        banner("另一支手機正在控制這台車；等它離開後重新整理本頁");
+      }
+    };
+  }
+
+  // ---------- 觸控搖桿（每根手指各自追蹤，可同時操作油門與轉向） ----------
+  function pad(el, vertical, onChange) {
+    var knob = el.querySelector(".knob"), id = null;
+    function update(e) {
+      var r = el.getBoundingClientRect(), v;
+      if (vertical) v = (r.top + r.height / 2 - e.clientY) / (r.height * 0.42 - 37);
+      else v = (e.clientX - (r.left + r.width / 2)) / (r.width * 0.42 - 37);
+      v = Math.max(-1, Math.min(1, v));
+      set(Math.round(v * 100));
+    }
+    function set(v) {
+      var r = el.getBoundingClientRect(), px = v / 100 * (vertical ? r.height * 0.42 - 37 : r.width * 0.42 - 37);
+      knob.style.transform = vertical ? "translateY(" + (-px) + "px)" : "translateX(" + px + "px)";
+      onChange(v);
+    }
+    el.addEventListener("pointerdown", function (e) { id = e.pointerId; el.setPointerCapture(id); el.classList.add("active"); update(e); e.preventDefault(); });
+    el.addEventListener("pointermove", function (e) { if (e.pointerId === id) update(e); });
+    function end(e) { if (e.pointerId !== id) return; id = null; el.classList.remove("active"); set(0); }
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("lostpointercapture", end);
+    return { set: set, busy: function () { return id !== null; } };
+  }
+  padT = pad($("thr"), true, function (v) { thr = v; $("tv").textContent = v; });
+  padS = pad($("str"), false, function (v) { str = v; $("sv").textContent = v; });
+
+  $("stop").addEventListener("click", function () { send("X"); padT.set(0); if (DEMO) { locked = true; showLock(); } });
+
+  // ---------- 電腦鍵盤 ----------
+  var keys = {};
+  function keyUpdate() {
+    keyT = (keys.up ? 100 : 0) - (keys.down ? 100 : 0);
+    keyS = (keys.right ? 100 : 0) - (keys.left ? 100 : 0);
+    if (!padT.busy()) padT.set(keyT);
+    if (!padS.busy()) padS.set(keyS);
+  }
+  var MAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  addEventListener("keydown", function (e) {
+    if (MAP[e.code]) { keys[MAP[e.code]] = true; keyUpdate(); e.preventDefault(); }
+    else if (e.code === "Space") { $("stop").click(); e.preventDefault(); }
+    else if (/^Digit[1-9]$/.test(e.code) && +e.code.slice(5) <= gearCount) { send("G," + e.code.slice(5)); if (DEMO) { gear = +e.code.slice(5); showGear(); } }
+  });
+  addEventListener("keyup", function (e) { if (MAP[e.code]) { keys[MAP[e.code]] = false; keyUpdate(); } });
+  addEventListener("blur", function () { keys = {}; keyUpdate(); });
+
+  // ---------- 每 0.1 秒送一次指令（也是心跳：停送 0.5 秒車子就停） ----------
+  setInterval(function () {
+    if (document.hidden) return;
+    send("D," + thr + "," + str);
+    if (DEMO && locked && Math.abs(thr) <= 8) { locked = false; showLock(); }
+  }, 100);
+
+  showGear();
+  connect();
+})();
+</script>
+</body>
+</html>
