@@ -168,7 +168,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><strong>底盤</strong> chassis</td><td>1</td><td>112 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座 ×2、伺服座、前樑墊高塊。底面的 Technic 孔不做沉頭。兩條上橫樑（含上卡唇）底下懸空約 19 mm，要開支撐（建議樹狀支撐）</td></tr>
+        <tr><td><strong>底盤</strong> chassis</td><td>1</td><td>112 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座 ×2、伺服座、前樑墊高塊。底面的 Technic 孔不做沉頭。兩條上橫樑（含上卡唇）懸空，要開支撐，設定見下方<a class="lk" href="#print">列印須知</a></td></tr>
         <tr><td><strong>前樑</strong> front_beam</td><td>1</td><td>平躺列印，兩端主銷座</td></tr>
         <tr><td><strong>轉向節</strong> knuckle（左、右）</td><td>各 1</td><td>上耳＋轉向臂那面朝下印，下耳一小段需支撐</td></tr>
         <tr><td><strong>前輪短軸</strong> stub_axle</td><td>2</td><td>十字端朝下直立列印</td></tr>
@@ -184,9 +184,32 @@
     </table></div>
   </section>
 
+  <section id="print">
+    <h2 class="sec">列印須知（底盤要開支撐）</h2>
+    <p>底盤兩條上橫樑（TT 馬達嵌座上方）只連在內側牆上，往外懸伸約 21 mm，末端往下的上卡唇底下全空。不開支撐，Bambu Studio 切片時會警告「物件有浮空區域」。其他零件照零件清單的方向列印即可。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Bambu Studio 設定（工藝 → 支撐）</th><th>值</th><th>原因</th></tr></thead>
+      <tbody>
+        <tr><td>開啟支撐</td><td>勾選</td><td>撐住上橫樑和上卡唇</td></tr>
+        <tr><td>型別</td><td>樹狀（自動）</td><td>只長在需要的地方，從馬達槽拆比較好拆</td></tr>
+        <tr><td>僅在列印板生成</td><td><strong>不要勾</strong></td><td>支撐要站在底盤板面上，不是列印板上；勾了就不會長支撐</td></tr>
+        <tr><td>支撐／筏層主體</td><td>預設（PLA）</td><td>省支撐材</td></tr>
+        <tr><td>支撐／筏層介面</td><td>Support for PLA</td><td>上橫樑下表面就是 TT 馬達滑進去貼的那一面，槽寬照馬達厚度、沒有餘量；介面用 PLA 拆完會毛，馬達可能滑不進去</td></tr>
+        <tr><td>頂部 Z 距離</td><td>0 mm</td><td>介面用支撐材時可以貼齊，表面較平（選了支撐材 Bambu 通常會自動建議）</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>雙噴嘴機（如 X2D）會自動把 Support for PLA 分到輔助噴嘴，不用來回換料；單噴嘴＋AMS 也可以，只是多換幾次料。</li>
+      <li>手邊沒有 Support for PLA 時，介面用 PLA 也能印，拆完用小刀或砂紙把上橫樑下表面修平。</li>
+      <li>支撐長在 TT 馬達槽裡，從槽後方和外側開口拆掉。</li>
+      <li><strong>chassis.3mf</strong> 是已設定好的 Bambu Studio 專案（Bambu Lab X2D、0.16 mm High Quality、PLA＋Support for PLA），打開後切片即可；其他機型打開後換成自己的印表機，支撐設定會保留。</li>
+    </ul>
+  </section>
+
   <section id="dl">
     <h2 class="sec">下載</h2>
     <div class="dl">
+      <a class="btn" href="files/chassis.3mf" download>底盤 Bambu 專案 3MF（已設定支撐）</a>
       <a class="btn" href="files/chassis.stl" download>底盤 STL</a>
       <a class="btn" href="files/front_beam.stl" download>前樑 STL</a>
       <a class="btn" href="files/knuckle_right.stl" download>右轉向節 STL</a>

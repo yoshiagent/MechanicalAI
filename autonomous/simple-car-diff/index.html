@@ -141,7 +141,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><strong>差速版底盤</strong> chassis_diff</td><td>1</td><td>104 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座（橫放）、三座輪軸塔＋小齒輪塔、差速器開槽、6 根立柱、伺服座、前樑墊高塊。上橫樑底下懸空約 19 mm，要開支撐</td></tr>
+        <tr><td><strong>差速版底盤</strong> chassis_diff</td><td>1</td><td>104 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座（橫放）、三座輪軸塔＋小齒輪塔、差速器開槽、6 根立柱、伺服座、前樑墊高塊。上橫樑（含上卡唇）懸空，要開支撐，設定見下方<a class="lk" href="#print">列印須知</a></td></tr>
         <tr><td><strong>TT 輪轉接頭</strong> hub_adapter</td><td>2</td><td>十字孔朝下直立列印。十字孔每邊間隙 0.15 mm（和教學模型實測可推入的值相同），D 形短軸比 TT 輪 D 孔小 0.05 mm</td></tr>
         <tr><td>差速器：冠狀齒輪半殼、行星架、十字銷、行星齒輪 ×2、側齒輪 ×2、小齒輪、軸套 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/differential-model.html">開放式差速器教學模型</a>的檔案直接印（不用印它的底座、輪子和搖把）</td></tr>
         <tr><td>TT 軸轉 LEGO 聯軸器</td><td>1</td><td><a class="lk" href="/3dp-portfolio/works/tt-motor-technic.html">TT 馬達 Technic 座與聯軸器</a>的 tt_technic_coupler</td></tr>
@@ -154,6 +154,23 @@
         <tr><td>LEGO 2L 無摩擦 pin ／ 3L 無摩擦 pin ／ 半軸套</td><td>4 ／ 2 ／ 2</td><td>前輪轉向（同兩馬達版）</td></tr>
       </tbody>
     </table></div>
+  </section>
+
+  <section id="print">
+    <h2 class="sec">列印須知（底盤要開支撐）</h2>
+    <p>差速版底盤的 TT 馬達嵌座橫放，上橫樑一樣只連在內側牆上往外懸伸，末端的上卡唇底下全空，不開支撐 Bambu Studio 會警告「物件有浮空區域」。支撐設定和兩馬達版相同：</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Bambu Studio 設定（工藝 → 支撐）</th><th>值</th></tr></thead>
+      <tbody>
+        <tr><td>開啟支撐</td><td>勾選</td></tr>
+        <tr><td>型別</td><td>樹狀（自動）</td></tr>
+        <tr><td>僅在列印板生成</td><td><strong>不要勾</strong>（支撐要站在底盤板面上）</td></tr>
+        <tr><td>支撐／筏層主體</td><td>預設（PLA）</td></tr>
+        <tr><td>支撐／筏層介面</td><td>Support for PLA（上橫樑下表面是馬達滑入貼合面，要平整）</td></tr>
+        <tr><td>頂部 Z 距離</td><td>0 mm</td></tr>
+      </tbody>
+    </table></div>
+    <p>每項的原因、沒有支撐材時的替代做法，見<a class="lk" href="../simple-car/#print">兩馬達版的列印須知</a>。支撐長在馬達槽裡，從槽的開口拆掉。TT 輪轉接頭不需要支撐。</p>
   </section>
 
   <section>
