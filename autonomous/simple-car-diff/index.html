@@ -44,7 +44,21 @@
   #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
   #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
   #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
-  .dl { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* 檔案下載表：同 3DP 作品頁（assets/style.css 的 table.files） */
+  table.files th, table.files td { padding: 10px 8px; }
+  table.files th { font-weight: 500; font-size: .85rem; }
+  table.files .fn { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  table.files .sz { color: var(--muted); white-space: nowrap; font-size: .85rem; }
+  table.files td.pv { width: 112px; padding-right: 4px; }
+  .fthumb { display: block; width: 104px; height: 78px; object-fit: contain; background: #eef2f7; border: 1px solid var(--line); border-radius: 8px; }
+  a.fthumb-link:hover .fthumb { border-color: var(--blue); }
+  .fthumb-none { display: flex; align-items: center; justify-content: center; width: 104px; height: 78px; border: 1px dashed var(--line); border-radius: 8px; color: #3b4f68; font: 600 .8rem var(--mono); }
+  @media (max-width: 560px) { table.files td.pv { width: 76px; } .fthumb, .fthumb-none { width: 68px; height: 51px; } }
+  .badge { border-radius: 6px; padding: 1px 8px; font-size: .78rem; border: 1px solid var(--line); white-space: nowrap; }
+  .t-fc { color: var(--blue-soft); border-color: rgba(59,130,246,.45); }
+  .t-mf { color: var(--orange); border-color: rgba(251,146,60,.45); }
+  .t-src { color: var(--muted); }
+  .none { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -174,15 +188,19 @@
   </section>
 
   <section>
-    <h2 class="sec">下載</h2>
-    <div class="dl">
-      <a class="btn" href="files/chassis_diff.stl" download>差速版底盤 STL</a>
-      <a class="btn" href="files/hub_adapter.stl" download>TT 輪轉接頭 STL（印 2 個）</a>
-      <a class="btn" href="files/simple_car_diff_step.zip" download>STEP（底盤、轉接頭、組合件，zip）</a>
-      <a class="btn" href="files/car_diff.glb" download>組合件 GLB</a>
-      <a class="btn" href="files/simple_car_diff_src.zip" download>建模原始碼（build123d，zip）</a>
-    </div>
-    <p style="margin-top:10px">STL 已是列印方向。差速器零件、聯軸器、前輪轉向零件請到上面連結的頁面下載。原始碼直接 import 教學模型的 <code>differential_parts.py</code>（不修改），差速版的尺寸在 <code>diff_parts.py</code> 開頭。</p>
+    <h2 class="sec">檔案下載</h2>
+    <div class="tablewrap"><table class="files">
+      <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
+      <tbody>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff.FCStd.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff.FCStd.jpg" alt="car_diff.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（72 個零件：新列印件、差速器齒輪、LEGO 十字軸、沿用件與替身，保留名稱與顏色）<br><a class="fn" href="files/car_diff.FCStd" download>car_diff.FCStd</a></td><td class="sz">1.5 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_diff.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_diff.jpg" alt="chassis_diff.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>差速版底盤（底面朝下，要開支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis_diff.stl" download>chassis_diff.stl</a></td><td class="sz">2.9 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/hub_adapter.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/hub_adapter.jpg" alt="hub_adapter.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>TT 輪轉接頭（印 2 個，十字孔朝下直立）<br><a class="fn" href="files/hub_adapter.stl" download>hub_adapter.stl</a></td><td class="sz">20 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP：底盤、轉接頭＋整車組合件（zip）<br><a class="fn" href="files/simple_car_diff_step.zip" download>simple_car_diff_step.zip</a></td><td class="sz">5.5 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/drive.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/drive.jpg" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_diff.glb" download>car_diff.glb</a></td><td class="sz">6.9 MB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_diff_src.zip" download>simple_car_diff_src.zip</a></td><td class="sz">28 KB</td></tr>
+      </tbody>
+    </table></div>
+    <p class="none" style="margin-top:10px">FCStd 用 FreeCAD 1.1 開啟（整車組立圖，單一檔案、不連結其他檔）；STL 已是列印方向。差速器零件、聯軸器、前輪轉向零件請到上面連結的頁面下載。原始碼直接 import 教學模型的 <code>differential_parts.py</code>（不修改），差速版的尺寸在 <code>diff_parts.py</code> 開頭。</p>
   </section>
 
   <section>

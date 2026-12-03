@@ -41,7 +41,21 @@
   #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
   #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
   #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
-  .dl { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* 檔案下載表：同 3DP 作品頁（assets/style.css 的 table.files） */
+  table.files th, table.files td { padding: 10px 8px; }
+  table.files th { font-weight: 500; font-size: .85rem; }
+  table.files .fn { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  table.files .sz { color: var(--muted); white-space: nowrap; font-size: .85rem; }
+  table.files td.pv { width: 112px; padding-right: 4px; }
+  .fthumb { display: block; width: 104px; height: 78px; object-fit: contain; background: #eef2f7; border: 1px solid var(--line); border-radius: 8px; }
+  a.fthumb-link:hover .fthumb { border-color: var(--blue); }
+  .fthumb-none { display: flex; align-items: center; justify-content: center; width: 104px; height: 78px; border: 1px dashed var(--line); border-radius: 8px; color: #3b4f68; font: 600 .8rem var(--mono); }
+  @media (max-width: 560px) { table.files td.pv { width: 76px; } .fthumb, .fthumb-none { width: 68px; height: 51px; } }
+  .badge { border-radius: 6px; padding: 1px 8px; font-size: .78rem; border: 1px solid var(--line); white-space: nowrap; }
+  .t-fc { color: var(--blue-soft); border-color: rgba(59,130,246,.45); }
+  .t-mf { color: var(--orange); border-color: rgba(251,146,60,.45); }
+  .t-src { color: var(--muted); }
+  .none { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -207,19 +221,23 @@
   </section>
 
   <section id="dl">
-    <h2 class="sec">下載</h2>
-    <div class="dl">
-      <a class="btn" href="files/chassis.3mf" download>底盤 Bambu 專案 3MF（已設定支撐）</a>
-      <a class="btn" href="files/chassis.stl" download>底盤 STL</a>
-      <a class="btn" href="files/front_beam.stl" download>前樑 STL</a>
-      <a class="btn" href="files/knuckle_right.stl" download>右轉向節 STL</a>
-      <a class="btn" href="files/knuckle_left.stl" download>左轉向節 STL</a>
-      <a class="btn" href="files/stub_axle.stl" download>短軸 STL（印 2 支）</a>
-      <a class="btn" href="files/simple_car_step.zip" download>STEP 全套（含組合件，zip）</a>
-      <a class="btn" href="files/car_simple.glb" download>組合件 GLB</a>
-      <a class="btn" href="files/simple_car_src.zip" download>建模原始碼（build123d，zip）</a>
-    </div>
-    <p style="margin-top:10px">STL 已是列印方向，直接拖進 Bambu Studio 切片；沿用件請到上面連結的作品頁下載。建模用 <a class="lk" href="https://github.com/gumyr/build123d" target="_blank" rel="noopener">build123d</a>（Python 參數化 CAD），所有尺寸都在 <code>simple_parts.py</code> 開頭。</p>
+    <h2 class="sec">檔案下載</h2>
+    <div class="tablewrap"><table class="files">
+      <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
+      <tbody>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple.FCStd.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple.FCStd.jpg" alt="car_simple.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（61 個零件：新列印件、沿用件、TT 馬達與 MG90S 替身、LEGO pin，保留名稱與顏色）<br><a class="fn" href="files/car_simple.FCStd" download>car_simple.FCStd</a></td><td class="sz">930 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.3mf.jpg" alt="chassis.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>底盤 Bambu Studio 專案（已設定支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis.3mf" download>chassis.3mf</a></td><td class="sz">518 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.jpg" alt="chassis.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>底盤（底面朝下，要開支撐）<br><a class="fn" href="files/chassis.stl" download>chassis.stl</a></td><td class="sz">2.5 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/front_beam.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/front_beam.jpg" alt="front_beam.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前樑（平躺列印）<br><a class="fn" href="files/front_beam.stl" download>front_beam.stl</a></td><td class="sz">577 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_right.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_right.jpg" alt="knuckle_right.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>右轉向節（上耳＋轉向臂朝下，下耳少量支撐）<br><a class="fn" href="files/knuckle_right.stl" download>knuckle_right.stl</a></td><td class="sz">95 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_left.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_left.jpg" alt="knuckle_left.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>左轉向節（同右）<br><a class="fn" href="files/knuckle_left.stl" download>knuckle_left.stl</a></td><td class="sz">96 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/stub_axle.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/stub_axle.jpg" alt="stub_axle.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前輪短軸（印 2 支，十字端朝下直立）<br><a class="fn" href="files/stub_axle.stl" download>stub_axle.stl</a></td><td class="sz">47 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP 全套：5 個新列印件＋整車組合件（zip）<br><a class="fn" href="files/simple_car_step.zip" download>simple_car_step.zip</a></td><td class="sz">3.6 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/top.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/top.jpg" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_simple.glb" download>car_simple.glb</a></td><td class="sz">6.2 MB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_src.zip" download>simple_car_src.zip</a></td><td class="sz">27 KB</td></tr>
+      </tbody>
+    </table></div>
+    <p class="none" style="margin-top:10px">FCStd 用 FreeCAD 1.1 開啟（整車組立圖，單一檔案、不連結其他檔）；3MF 拖進 Bambu Studio 即可切片；STL 已是列印方向。沿用件請到上面連結的作品頁下載。建模用 <a class="lk" href="https://github.com/gumyr/build123d" target="_blank" rel="noopener">build123d</a>（Python 參數化 CAD），所有尺寸都在 <code>simple_parts.py</code> 開頭。</p>
   </section>
 
   <section>
