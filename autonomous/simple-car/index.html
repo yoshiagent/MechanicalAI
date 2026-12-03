@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>簡易版模型車（TT 馬達輪） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .warnbox ul { margin-top: 6px; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  a.lk { color: var(--blue-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  figure.photo { margin: 0; }
+  figure.photo img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: #f3f4f6; }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  .steps { list-style: none; padding-left: 0 !important; }
+  .steps li { display: grid; grid-template-columns: 1.8em 1fr; gap: 8px; align-items: start; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .specs div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .specs b { display: block; font-size: 1.15rem; color: var(--fg); }
+  .specs span { font-size: 0.82rem; color: var(--muted); }
+  #viewer { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #eef1f5; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
+  #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+  #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
+  .dl { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>簡易版模型車</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Simple Car · TT Motor Wheels</span>
+    <h1>簡易版模型車（TT 馬達輪）</h1>
+    <p class="lead">把原本的差速轉向車簡化：四輪都換成常見的黃色 TT 馬達輪，後輪 2 顆 TT 馬達各自驅動、不用差速器；TT 馬達和 MG90S 不用 Technic 座，直接嵌進一體列印的底盤。底板保留 Technic 孔，電池座和麵包板座沿用原件，用 LEGO pin 插上去。</p>
+  </header>
+
+  <section>
+    <figure class="photo"><img src="img/hero.jpg" width="1400" height="875" alt="簡易版模型車 3D 模型斜視圖：白色 Technic 孔底盤、後方兩顆黃色 TT 馬達嵌在底盤上接黑色 TT 輪，中間是背對背的電池座與麵包板座，前方橘色曲柄與拉桿帶動前輪轉向"><figcaption>3D 模型（2026-12-03 設計，尚未試印）。白色＝新列印件、淺灰＝沿用原件、黃／灰＝TT 馬達、藍＝MG90S。</figcaption></figure>
+  </section>
+
+  <section>
+    <h2 class="sec">規格</h2>
+    <div class="specs">
+      <div><b>164 × 238 × 65</b><span>外形 寬 × 長 × 高（mm）</span></div>
+      <div><b>160 mm</b><span>軸距（同原車）</span></div>
+      <div><b>139 mm</b><span>輪距（前後相同）</span></div>
+      <div><b>Ø65 × 25 mm</b><span>TT 馬達輪 × 4</span></div>
+      <div><b>13.7 mm</b><span>底板離地高</span></div>
+      <div><b>內 32° ／ 外 26°</b><span>最大轉向角（阿克曼）</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">互動 3D 模型</h2>
+    <div id="viewer"><div class="ph"><img src="img/hero.jpg" alt=""><div><button class="btn" id="load3d" type="button">載入 3D 模型（約 6 MB）</button><span style="font-size:.85rem">滑鼠拖曳旋轉、滾輪縮放、右鍵平移；手機單指旋轉、雙指縮放</span></div></div></div>
+  </section>
+
+  <section>
+    <h2 class="sec">和原車的差異</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>項目</th><th>原車（<a class="lk" href="/3dp-portfolio/works/car-model.html">差速轉向車</a>）</th><th>簡易版</th></tr></thead>
+      <tbody>
+        <tr><td>輪子</td><td>LEGO 機車輪（後）、LEGO 氣球胎（前）</td><td>四輪都是 TT 馬達輪 Ø65 × 25</td></tr>
+        <tr><td>後輪驅動</td><td>1 顆 TT 馬達 → 傘齒輪差速器 → 左右軸</td><td>2 顆單出軸 TT 馬達，各帶一輪（電子差速：左右轉速可分別控制）</td></tr>
+        <tr><td>TT 馬達固定</td><td>裝在 9L Technic 外框，再用 pin 接底盤</td><td><strong>直接壓進底盤的嵌座</strong>，不用 Technic 座、不用螺絲</td></tr>
+        <tr><td>MG90S 固定</td><td>Technic 側裝座＋側蓋＋兩片側支架</td><td><strong>直接放進底盤的伺服座方孔</strong>，2 顆 M2 自攻螺絲鎖耳片</td></tr>
+        <tr><td>轉向連桿</td><td>直驅曲柄＋拉桿＋轉向節＋轉向架</td><td>曲柄與拉桿沿用原件；轉向節改裝列印短軸，轉向架改成一片「前樑」</td></tr>
+        <tr><td>電池＋麵包板</td><td>背對背接好，架在 4 根立柱上</td><td>背對背接好，<strong>直接用 2L pin 插在底板上</strong>（底板開窗讓電池盒穿過）</td></tr>
+        <tr><td>新列印件</td><td>4 盤 28 件</td><td>5 種 6 件（底盤、前樑、左右轉向節、短軸 ×2）</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">TT 馬達怎麼固定</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/motor_mount.jpg" width="1200" height="900" alt="右後 TT 馬達嵌座特寫：馬達抬高在嵌座上方，前端凸片對準前擋牆的開口槽，內側牆和後方 U 形卡座等著馬達壓下去"><figcaption>右後嵌座特寫（馬達抬高，表示由上往下壓入）</figcaption></figure>
+      <div>
+        <p>馬達平放在底板上，<strong>出軸朝外</strong>接後輪、馬達罐朝車尾。底板頂面就是齒輪箱底面，出軸剛好在輪軸高度 32.5 mm。</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span>馬達對準嵌座，由上往下直直壓。</span></li>
+          <li><span class="num">2</span><span>齒輪箱前端的小凸片落進前擋牆的開口槽。</span></li>
+          <li><span class="num">3</span><span>內側牆和 U 形卡座的牆被撐開，到底後卡扣唇彈回來扣住。</span></li>
+          <li><span class="num">4</span><span>最後才把 TT 輪套上出軸（輪子內面離齒輪箱 1.5 mm）。</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <thead><tr><th>方向</th><th>靠什麼擋住</th></tr></thead>
+      <tbody>
+        <tr><td>往下</td><td>底板</td></tr>
+        <tr><td>往前</td><td>前擋牆（5 mm 厚，離齒輪箱前端 0.2 mm）</td></tr>
+        <tr><td>往後</td><td>U 形卡座前端面頂住齒輪箱後端：齒輪箱比馬達罐每邊寬約 1.7 mm，卡在這個台階</td></tr>
+        <tr><td>往車中間</td><td>內側牆（3 mm 厚，和齒輪箱等長）</td></tr>
+        <tr><td>往輪子那邊</td><td>凸片卡在開口槽（槽寬 4.1、凸片 3.6）＋U 形卡座外側牆擋住馬達罐</td></tr>
+        <tr><td>往上</td><td>內側牆頂的卡扣唇（伸出 1 mm）扣住齒輪箱上緣；U 形卡座兩邊的卡扣唇（各 1.2 mm）扣住馬達罐圓頂</td></tr>
+      </tbody>
+    </table></div>
+    <p class="callout" style="margin-top:12px">為什麼外側沒有牆？後輪離齒輪箱只有 1.5 mm，齒輪箱外側整面都在輪子範圍內，放不下牆，所以外側只靠前端凸片和後方的 U 形卡座。拆的時候先拔輪子，再把內側牆和卡座往外扳開，就能把馬達拿出來。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">MG90S 怎麼固定</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/servo_mount.jpg" width="1200" height="900" alt="MG90S 伺服座特寫：伺服機抬高在方孔上方，方孔四周是 Technic 孔底板，座頂有一個螺絲預鑽孔"><figcaption>伺服座特寫（伺服機抬高，表示由上往下放入）</figcaption></figure>
+      <div>
+        <ol class="steps">
+          <li><span class="num">1</span><span>輸出軸朝上、出軸端朝車頭，把本體從上面放進伺服座方孔（上下貫穿，四周各留 0.3 mm）。</span></li>
+          <li><span class="num">2</span><span>兩片耳片架在座頂（離地 36.4 mm），這個高度決定整組轉向連桿的高度。</span></li>
+          <li><span class="num">3</span><span>用伺服機附的 2 顆 <strong>M2 自攻螺絲</strong>穿過耳片孔，鎖進座頂的 Ø1.8 預鑽孔（深 8 mm）。</span></li>
+          <li><span class="num">4</span><span>電線從方孔前端底部的缺口（寬 5 mm）或方孔底部往下拉出。</span></li>
+          <li><span class="num">5</span><span>直驅曲柄直接套在輸出軸的齒上，用舵盤螺絲鎖住，再接兩根拉桿。</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">前輪轉向</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/lock.jpg" width="1400" height="875" alt="模型車前輪打到底的斜視圖：曲柄轉動，拉桿把兩個轉向節推向同一邊，內側輪轉角較大"><figcaption>曲柄轉 17.5°，內輪 32.3°、外輪 25.9°（理想阿克曼 25.5°）</figcaption></figure>
+      <ul>
+        <li>連桿幾何沿用原車：主銷 (±40, 40)、轉向臂 18 mm 內傾 19°、曲柄銷 (±8, 27)，對軸距 160 mm 的阿克曼；推導見 <a class="lk" href="../../Mechanism/ackermann/">阿克曼轉向</a>。</li>
+        <li>輪子變大（輪軸高 32.5 mm），轉向這一層整體比原車高 4.6 mm；曲柄和拉桿的相對高度不變，所以<strong>原件不用改</strong>。</li>
+        <li>前樑平躺列印，用 4 根 2L pin 插在底盤前端的墊高塊上；轉向節用 3L 無摩擦 pin 當主銷。</li>
+        <li>前輪不帶馬達：列印短軸一端是 D 形（插 TT 輪），中段在轉向節孔裡轉，45° 錐面靠在孔口的沉頭座上，內端十字段套 LEGO 半軸套擋住。</li>
+        <li>後軸中點的最小轉彎半徑約 <strong>29 cm</strong>（160 ÷ tan 32.3° ＋ 40）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">電池座與麵包板座</h2>
+    <ul>
+      <li>沿用原件：<a class="lk" href="/3dp-portfolio/works/battery-18650x2-technic.html">雙 18650 電池盒 Technic 底座</a>（倒扣在下）＋<a class="lk" href="/3dp-portfolio/works/breadboard-technic.html">麵包板 Technic 底座</a>（在上），照原車用 8 根 2L pin 背對背接成一組。</li>
+      <li>倒扣電池座頂面的 Technic 孔，用另外 <strong>8 根 2L pin</strong> 直接插進底板（4 個角＋x = ±24 四個孔），不用立柱。</li>
+      <li>倒扣後，電池盒和電池會從電池座的開口面往下突出，所以底板開了 77 × 43.6 mm 的窗讓它們穿過去。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">零件清單</h2>
+    <figure class="photo" style="margin-bottom:12px"><img src="img/print_parts.jpg" width="1400" height="875" alt="新列印零件攤開：大片白色底盤、淺藍色前樑、兩個橘色轉向節、兩支藍色短軸"><figcaption>新列印件（列印方向）</figcaption></figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>底盤</strong> chassis</td><td>1</td><td>112 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座 ×2、伺服座、前樑墊高塊。底面的 Technic 孔不做沉頭</td></tr>
+        <tr><td><strong>前樑</strong> front_beam</td><td>1</td><td>平躺列印，兩端主銷座</td></tr>
+        <tr><td><strong>轉向節</strong> knuckle（左、右）</td><td>各 1</td><td>上耳＋轉向臂那面朝下印，下耳一小段需支撐</td></tr>
+        <tr><td><strong>前輪短軸</strong> stub_axle</td><td>2</td><td>十字端朝下直立列印</td></tr>
+        <tr><td>直驅曲柄、拉桿 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 前輪轉向機構</a>的 steer_crank_direct、steer_tierod</td></tr>
+        <tr><td>雙 18650 電池座、麵包板座</td><td>沿用</td><td>見上一節連結</td></tr>
+        <tr><td>TT 馬達（單出軸）＋TT 輪</td><td>2 ＋ 4</td><td>購買件</td></tr>
+        <tr><td>MG90S 伺服機</td><td>1</td><td>購買件，附 M2 自攻螺絲</td></tr>
+        <tr><td>LEGO 2L pin</td><td>20</td><td>電池座↔底板 8、電池座↔麵包板座 8、前樑↔底盤 4</td></tr>
+        <tr><td>LEGO 2L 無摩擦 pin</td><td>4</td><td>拉桿兩端</td></tr>
+        <tr><td>LEGO 3L 無摩擦 pin</td><td>2</td><td>主銷</td></tr>
+        <tr><td>LEGO 半軸套</td><td>2</td><td>套在短軸內端</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">下載</h2>
+    <div class="dl">
+      <a class="btn" href="files/chassis.stl" download>底盤 STL</a>
+      <a class="btn" href="files/front_beam.stl" download>前樑 STL</a>
+      <a class="btn" href="files/knuckle_right.stl" download>右轉向節 STL</a>
+      <a class="btn" href="files/knuckle_left.stl" download>左轉向節 STL</a>
+      <a class="btn" href="files/stub_axle.stl" download>短軸 STL（印 2 支）</a>
+      <a class="btn" href="files/simple_car_step.zip" download>STEP 全套（含組合件，zip）</a>
+      <a class="btn" href="files/car_simple.glb" download>組合件 GLB</a>
+      <a class="btn" href="files/simple_car_src.zip" download>建模原始碼（build123d，zip）</a>
+    </div>
+    <p style="margin-top:10px">STL 已是列印方向，直接拖進 Bambu Studio 切片；沿用件請到上面連結的作品頁下載。建模用 <a class="lk" href="https://github.com/gumyr/build123d" target="_blank" rel="noopener">build123d</a>（Python 參數化 CAD），所有尺寸都在 <code>simple_parts.py</code> 開頭。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">檢查結果與注意事項</h2>
+    <ul>
+      <li><strong>干涉檢查</strong>：方向回正、左打到底、右打到底三種姿態，所有零件都沒有重疊。</li>
+      <li><strong>關鍵間隙</strong>：前輪打到底離車身最近 10.3 mm、後輪離馬達嵌座 1.0 mm、拉桿離前樑 8.6 mm、半軸套離主銷座 0.7 mm。</li>
+      <li><strong>可列印性</strong>（FDM、PLA、0.4 噴嘴，通用規則）：唯一的薄壁警告是 Ø6.2 孔沉頭離邊 3.7 mm 留下的 0.6 mm 外緣，這是 Technic 標準尺寸，和原車已印過的零件相同。</li>
+    </ul>
+    <div class="warnbox"><strong>尚未試印，以下尺寸沒有實測，裝不上時要調整：</strong>
+      <ul>
+        <li>TT 馬達外形沿用原車的替身尺寸（齒輪箱 18.8 × 22 mm、凸片位置、馬達罐兩平面距 15.4 mm）；卡扣太緊或太鬆可調卡扣唇伸出量、牆厚或 0.2 mm 間隙。</li>
+        <li>卡扣彈性還沒試過，不知道壓入的手感。</li>
+        <li>MG90S 兩耳片螺絲孔距用規格書的 27.8 mm。</li>
+        <li>TT 輪 D 孔（Ø5.4、平面距 3.7）與輪轂深度；短軸 D 形端做小 0.05 mm。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 簡易版模型車（2026-12-03）</footer>
+</main>
+
+<script>
+document.getElementById('load3d').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '載入中…';
+  var base = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+  var libs = ['build/three.min.js', 'examples/js/controls/OrbitControls.js', 'examples/js/loaders/GLTFLoader.js'];
+  (function next(i) {
+    if (i === libs.length) return start();
+    var s = document.createElement('script');
+    s.src = base + libs[i];
+    s.onload = function () { next(i + 1); };
+    s.onerror = function () { btn.textContent = '載入失敗，請重新整理再試'; };
+    document.head.appendChild(s);
+  })(0);
+
+  function start() {
+    var box = document.getElementById('viewer');
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef1f5);
+    var camera = new THREE.PerspectiveCamera(35, 1, 0.001, 10);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 0.9));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(0.3, 0.6, 0.4);
+    scene.add(sun);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    new THREE.GLTFLoader().load('files/car_simple.glb', function (gltf) {
+      var model = gltf.scene;
+      var bb = new THREE.Box3().setFromObject(model);
+      var c = bb.getCenter(new THREE.Vector3());
+      var r = bb.getSize(new THREE.Vector3()).length() / 2;
+      model.position.sub(c);
+      scene.add(model);
+      camera.position.set(r * 1.6, r * 1.1, -r * 1.9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      box.innerHTML = '';
+      box.appendChild(renderer.domElement);
+      resize();
+      (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+    }, function (e) {
+      if (e.total) btn.textContent = '載入中… ' + Math.round(e.loaded / e.total * 100) + '%';
+    }, function () { btn.textContent = '模型載入失敗'; });
+    function resize() {
+      var w = box.clientWidth, h = box.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+  }
+});
+</script>
+</body>
+</html>
