@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>簡易版模型車・差速版（一顆 TT 馬達） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .warnbox ul { margin-top: 6px; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  a.lk { color: var(--blue-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  figure.photo { margin: 0; }
+  figure.photo img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: #f3f4f6; }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  .steps { list-style: none; padding-left: 0 !important; }
+  .steps li { display: grid; grid-template-columns: 1.8em 1fr; gap: 8px; align-items: start; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .specs div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .specs b { display: block; font-size: 1.15rem; color: var(--fg); }
+  .specs span { font-size: 0.82rem; color: var(--muted); }
+  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.92rem; }
+  .chain span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+  .chain i { color: var(--muted); font-style: normal; }
+  #viewer { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #eef1f5; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
+  #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+  #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
+  .dl { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><a href="../simple-car/">簡易版模型車</a><span>/</span><span>差速版</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Simple Car · Differential</span>
+    <h1>簡易版模型車・差速版（一顆 TT 馬達）</h1>
+    <p class="lead"><a class="lk" href="../simple-car/">簡易版模型車</a>的另一個版本：後輪不再用兩顆 TT 馬達各自驅動，改成<strong>一顆 TT 馬達經過傘齒輪差速器帶兩個後輪</strong>。差速器整組沿用<a class="lk" href="/3dp-portfolio/works/differential-model.html">開放式差速器教學模型</a>（33:11＝3:1，齒輪一個參數都沒改），新設計的只有底盤和兩個 TT 輪轉接頭；前輪 MG90S 轉向、電池座、麵包板座都和兩馬達版相同。</p>
+  </header>
+
+  <section>
+    <figure class="photo"><img src="img/hero.jpg" width="1400" height="875" alt="差速版模型車 3D 模型，從右後方斜看：白色 Technic 孔底盤後方是金黃色的冠狀齒輪差速器，左右各一支灰色 LEGO 十字軸穿過白色軸承塔，接藍色轉接頭和黑色 TT 輪；電池座與麵包板座架高在四根白色立柱上，前方是橘色轉向機構"><figcaption>3D 模型（2026-12-03 設計，尚未試印）。白色＝新列印件、金黃＝沿用的差速器齒輪、藍＝轉接頭與聯軸器、灰＝LEGO 十字軸、淺灰＝沿用的電池座與麵包板座。</figcaption></figure>
+  </section>
+
+  <section>
+    <h2 class="sec">規格</h2>
+    <div class="specs">
+      <div><b>171 × 236 × 92</b><span>外形 寬 × 長 × 高（mm）</span></div>
+      <div><b>160 mm</b><span>軸距（同兩馬達版）</span></div>
+      <div><b>前 139 ／ 後 146</b><span>輪距（mm）</span></div>
+      <div><b>3 : 1</b><span>差速器減速比（33 齒冠狀齒輪 ÷ 11 齒小齒輪）</span></div>
+      <div><b>1 : 144</b><span>總減速（TT 齒輪箱 1:48 × 3）</span></div>
+      <div><b>7.4 mm</b><span>冠狀齒輪最低點離地</span></div>
+      <div><b>內 32° ／ 外 26°</b><span>最大轉向角（同兩馬達版）</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">互動 3D 模型</h2>
+    <div id="viewer"><div class="ph"><img src="img/hero.jpg" alt=""><div><button class="btn" id="load3d" type="button">載入 3D 模型（約 7 MB）</button><span style="font-size:.85rem">滑鼠拖曳旋轉、滾輪縮放、右鍵平移；手機單指旋轉、雙指縮放</span></div></div></div>
+  </section>
+
+  <section>
+    <h2 class="sec">和兩馬達版的差異</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>項目</th><th><a class="lk" href="../simple-car/">兩馬達版</a></th><th>差速版（本頁）</th></tr></thead>
+      <tbody>
+        <tr><td>後輪驅動</td><td>2 顆單出軸 TT 馬達，各帶一輪；左右轉速要靠程式分別控制（電子差速）</td><td>1 顆 TT 馬達 → 聯軸器 → 3L 十字軸 → 小齒輪 → 冠狀齒輪 → 差速器 → 左右 LEGO 十字軸；轉彎時左右輪速差由差速器自動分配</td></tr>
+        <tr><td>馬達驅動模組</td><td>需要兩路（M1、M2）</td><td>只要一路</td></tr>
+        <tr><td>輪速 ／ 扭力</td><td>TT 馬達直接帶輪</td><td>多一級 3:1 減速：同樣電壓下輪速約 1/3、輪上扭力約 3 倍（不計齒輪損失）</td></tr>
+        <tr><td>TT 馬達嵌座</td><td>兩組，出軸朝外，從車尾往前滑入</td><td>同一套外框式嵌座轉 90° 放在車中線：出軸朝車尾，<strong>從車左側往右滑入</strong></td></tr>
+        <tr><td>後輪怎麼接</td><td>TT 輪直接套在馬達出軸</td><td>LEGO 十字軸穿過軸承塔，外端套列印的「TT 輪轉接頭」（十字孔 → D 形短軸）再插 TT 輪</td></tr>
+        <tr><td>電池座＋麵包板座</td><td>直接 pin 在底板上（底板開窗）</td><td>馬達在中間擋住，改成<strong>架高在 6 根立柱上</strong>（立柱和底盤一體列印），底板不開窗</td></tr>
+        <tr><td>新列印件</td><td>底盤、前樑、轉向節 ×2、短軸 ×2</td><td>差速版底盤、TT 輪轉接頭 ×2；前樑、轉向節、短軸同兩馬達版；差速器零件照教學模型印</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">傳動路線</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/drive.jpg" width="1200" height="900" alt="拿掉電池座的後半部，從右後上方看：TT 馬達橫放在車中線，出軸朝車尾接藍色聯軸器，經小齒輪塔帶動小齒輪咬合冠狀齒輪，差速器殼裝在底板開槽上方，左右十字軸穿過三座白色軸承塔接到後輪"><figcaption>拿掉電池座與麵包板座的後半部（從右後上方看）</figcaption></figure>
+      <div>
+        <div class="chain"><span>TT 馬達</span><i>→</i><span>聯軸器</span><i>→</i><span>LEGO 3L 軸</span><i>→</i><span>11 齒小齒輪</span><i>→</i><span>33 齒冠狀齒輪</span><i>→</i><span>行星齒輪 ×2</span><i>→</i><span>側齒輪 ×2</span><i>→</i><span>4L ／ 10L 軸</span><i>→</i><span>轉接頭</span><i>→</i><span>TT 輪</span></div>
+        <ul style="margin-top:12px">
+          <li>差速器的位置是讓<strong>小齒輪軸剛好在車中線</strong>：差速器殼偏向車右，所以右軸用 4L、左軸用 10L，左邊多一座外側軸承塔撐住長軸。</li>
+          <li>冠狀齒輪半徑 25 mm，比底板還低，所以底板開了一個 36 × 53 mm 的槽讓它轉；最低點離地 7.4 mm。</li>
+          <li>差速器殼（冠狀齒輪＋行星架）轉一圈，離底盤最近 <strong>1.0 mm</strong>。</li>
+          <li>軸承塔、小齒輪塔的位置和孔徑（Ø5.4）照教學模型的底座，所以教學模型的兩個軸套可以直接用，把差速器殼夾在兩座內側塔中間不會左右滑。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">組裝順序</h2>
+    <p>TT 馬達只能沿 x 方向滑進嵌座，但聯軸器要沿 y 方向套上 3L 軸，所以 3L 軸要先往後退開、等馬達裝好再推回來：</p>
+    <ol class="steps">
+      <li><span class="num">1</span><span>照<a class="lk" href="/3dp-portfolio/works/differential-model.html">教學模型</a>的步驟組好差速器殼（側齒輪、十字銷＋行星齒輪、行星架插進冠狀齒輪那半），先放旁邊。</span></li>
+      <li><span class="num">2</span><span>把小齒輪放在小齒輪塔後面（齒朝車尾），3L 十字軸從車頭那側穿過小齒輪塔的圓孔、插進小齒輪，<strong>一直推到軸的前端縮進塔孔裡</strong>（軸往後退約 10 mm，後端會頂到車中線那座軸承塔）。</span></li>
+      <li><span class="num">3</span><span>聯軸器的 D 孔套上 TT 馬達出軸。馬達出軸朝車尾、凸片朝車右，從車左側往右推進嵌座，直到凸片進方孔、彈片「喀」一聲卡住凸點。</span></li>
+      <li><span class="num">4</span><span>從小齒輪後面把 3L 軸往車頭推回來，讓它插進聯軸器的十字孔（約 8 mm）。</span></li>
+      <li><span class="num">5</span><span>差速器殼從上面放進兩座內側軸承塔中間，一邊放一邊轉，讓冠狀齒輪和小齒輪咬合；兩邊放上軸套。</span></li>
+      <li><span class="num">6</span><span>右軸 4L 從車右穿過軸承塔、軸套插進側齒輪；左軸 10L 從車左穿過外側塔、內側塔、軸套插進側齒輪。</span></li>
+      <li><span class="num">7</span><span>兩個 TT 輪轉接頭的十字孔套上軸端，D 形短軸插進 TT 輪。左邊轉接頭內面離外側塔 0.5 mm、右邊離內側塔 2.1 mm。</span></li>
+      <li><span class="num">8</span><span>前輪轉向、伺服機照<a class="lk" href="../simple-car/">兩馬達版</a>裝；電池座＋麵包板座背對背接好後，倒扣電池座用 6 根 2L pin 插在立柱頂上。</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 class="sec">電池座與麵包板座</h2>
+    <ul>
+      <li>TT 馬達放在車中線、嵌座的上橫樑頂到 47.3 mm，所以電池座整組往上抬 30.9 mm：倒扣電池座的開口面在 52.6 mm，電池盒下緣離上橫樑約 0.6 mm。</li>
+      <li>6 根立柱和底盤一體列印，位置是電池座原本就有的 Technic 孔（x = ±48、y 離中心 ±32 的四個角，加上前排 x = ±24），避開差速器；每根頂上一個 pin 孔，用 2L pin 接電池座。</li>
+      <li>立柱頂到 52.4 mm，比冠狀齒輪最高點低，但都在差速器殼外側，電池座離冠狀齒輪最近約 3.4 mm。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">零件清單</h2>
+    <figure class="photo" style="margin-bottom:12px"><img src="img/print_parts.jpg" width="1400" height="875" alt="差速版新列印件：白色底盤上有馬達嵌座、輪軸塔、小齒輪塔、差速器開槽和六根立柱，旁邊兩個藍色 TT 輪轉接頭"><figcaption>差速版新列印件（列印方向）</figcaption></figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>差速版底盤</strong> chassis_diff</td><td>1</td><td>104 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座（橫放）、三座輪軸塔＋小齒輪塔、差速器開槽、6 根立柱、伺服座、前樑墊高塊。上橫樑底下懸空約 19 mm，要開支撐</td></tr>
+        <tr><td><strong>TT 輪轉接頭</strong> hub_adapter</td><td>2</td><td>十字孔朝下直立列印。十字孔每邊間隙 0.15 mm（和教學模型實測可推入的值相同），D 形短軸比 TT 輪 D 孔小 0.05 mm</td></tr>
+        <tr><td>差速器：冠狀齒輪半殼、行星架、十字銷、行星齒輪 ×2、側齒輪 ×2、小齒輪、軸套 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/differential-model.html">開放式差速器教學模型</a>的檔案直接印（不用印它的底座、輪子和搖把）</td></tr>
+        <tr><td>TT 軸轉 LEGO 聯軸器</td><td>1</td><td><a class="lk" href="/3dp-portfolio/works/tt-motor-technic.html">TT 馬達 Technic 座與聯軸器</a>的 tt_technic_coupler</td></tr>
+        <tr><td>前樑、轉向節 ×2、前輪短軸 ×2</td><td>同兩馬達版</td><td>到<a class="lk" href="../simple-car/#dl">兩馬達版下載</a></td></tr>
+        <tr><td>直驅曲柄、拉桿 ×2、雙 18650 電池座、麵包板座</td><td>沿用</td><td>同兩馬達版</td></tr>
+        <tr><td>TT 馬達（單出軸）＋TT 輪</td><td>1 ＋ 4</td><td>購買件</td></tr>
+        <tr><td>MG90S 伺服機</td><td>1</td><td>購買件，附 M2 自攻螺絲</td></tr>
+        <tr><td>LEGO 十字軸</td><td>3L、4L、10L 各 1</td><td>3L 是小齒輪輸入軸、4L 右後軸、10L 左後軸</td></tr>
+        <tr><td>LEGO 2L pin</td><td>18</td><td>電池座↔立柱 6、電池座↔麵包板座 8、前樑↔底盤 4</td></tr>
+        <tr><td>LEGO 2L 無摩擦 pin ／ 3L 無摩擦 pin ／ 半軸套</td><td>4 ／ 2 ／ 2</td><td>前輪轉向（同兩馬達版）</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">下載</h2>
+    <div class="dl">
+      <a class="btn" href="files/chassis_diff.stl" download>差速版底盤 STL</a>
+      <a class="btn" href="files/hub_adapter.stl" download>TT 輪轉接頭 STL（印 2 個）</a>
+      <a class="btn" href="files/simple_car_diff_step.zip" download>STEP（底盤、轉接頭、組合件，zip）</a>
+      <a class="btn" href="files/car_diff.glb" download>組合件 GLB</a>
+      <a class="btn" href="files/simple_car_diff_src.zip" download>建模原始碼（build123d，zip）</a>
+    </div>
+    <p style="margin-top:10px">STL 已是列印方向。差速器零件、聯軸器、前輪轉向零件請到上面連結的頁面下載。原始碼直接 import 教學模型的 <code>differential_parts.py</code>（不修改），差速版的尺寸在 <code>diff_parts.py</code> 開頭。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">檢查結果與注意事項</h2>
+    <ul>
+      <li><strong>干涉檢查</strong>：方向回正、左打到底、右打到底三種姿態，70 個零件都沒有重疊。</li>
+      <li><strong>差速器旋轉</strong>：冠狀齒輪、行星架、十字銷、行星齒輪轉一圈掃過的範圍，和底盤零重疊，最近 1.0 mm。</li>
+      <li><strong>組裝路徑</strong>：3L 軸往後退 10.5 mm 時前端縮進小齒輪塔孔 2 mm、離底盤 0.15 mm、不碰小齒輪；馬達帶著聯軸器從車左 80 mm 外一路滑進嵌座，聯軸器不碰底盤、離退開的 3L 軸最近 2.7 mm。為了讓軸退得開，車中線那座軸承塔只做後肋、不做前肋。</li>
+      <li><strong>關鍵間隙</strong>：聯軸器離小齒輪塔 0.67 mm、左轉接頭離外側塔 0.5 mm、右轉接頭離內側塔 2.1 mm、後輪離車身 8.7 mm、電池座離冠狀齒輪 3.4 mm。</li>
+      <li><strong>可列印性</strong>（FDM、PLA、0.4 噴嘴，通用規則）：和兩馬達版相同，只有板邊 Ø6.2 沉頭留下的 0.6 mm 外緣與上橫樑懸空；小齒輪背面的延伸齒比板頂低 0.86 mm，底板在那裡挖了 1.5 mm 淺槽。</li>
+    </ul>
+    <div class="warnbox"><strong>尚未試印，以下沒有實測，裝不上時要調整：</strong>
+      <ul>
+        <li>TT 馬達出軸長度用 8.5 mm（和電動差速器作品相同的假設值），它決定馬達的前後位置：出軸實際較短時聯軸器會套不到底。</li>
+        <li>TT 馬達嵌座和兩馬達版同一套參數（兩馬達版的新嵌座也還沒試印）。</li>
+        <li>轉接頭十字孔 0.15 mm 間隙靠摩擦固定；太鬆會往外滑，可在轉接頭外面加一個 LEGO 半軸套。</li>
+        <li>差速器齒輪本身的強度沒有驗證；教學模型原本是手搖展示，用 TT 馬達帶車子跑時若打滑或斷齒，要加大模數或改用尼龍／PETG 印。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 簡易版模型車・差速版（2026-12-03）</footer>
+</main>
+
+<script>
+document.getElementById('load3d').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '載入中…';
+  var base = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+  var libs = ['build/three.min.js', 'examples/js/controls/OrbitControls.js', 'examples/js/loaders/GLTFLoader.js'];
+  (function next(i) {
+    if (i === libs.length) return start();
+    var s = document.createElement('script');
+    s.src = base + libs[i];
+    s.onload = function () { next(i + 1); };
+    s.onerror = function () { btn.textContent = '載入失敗，請重新整理再試'; };
+    document.head.appendChild(s);
+  })(0);
+
+  function start() {
+    var box = document.getElementById('viewer');
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef1f5);
+    var camera = new THREE.PerspectiveCamera(35, 1, 0.001, 10);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 0.9));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(0.3, 0.6, 0.4);
+    scene.add(sun);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    new THREE.GLTFLoader().load('files/car_diff.glb', function (gltf) {
+      var model = gltf.scene;
+      var bb = new THREE.Box3().setFromObject(model);
+      var c = bb.getCenter(new THREE.Vector3());
+      var r = bb.getSize(new THREE.Vector3()).length() / 2;
+      model.position.sub(c);
+      scene.add(model);
+      camera.position.set(r * 1.6, r * 1.1, r * 1.9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      box.innerHTML = '';
+      box.appendChild(renderer.domElement);
+      resize();
+      (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+    }, function (e) {
+      if (e.total) btn.textContent = '載入中… ' + Math.round(e.loaded / e.total * 100) + '%';
+    }, function () { btn.textContent = '模型載入失敗'; });
+    function resize() {
+      var w = box.clientWidth, h = box.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+  }
+});
+</script>
+</body>
+</html>
