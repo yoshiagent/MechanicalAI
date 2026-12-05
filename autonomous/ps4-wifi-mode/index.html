@@ -51,7 +51,7 @@
   <header class="hero">
     <span class="eyebrow">PS4 / Wi-Fi Mode Switch</span>
     <h1>PS4 手把／Wi-Fi 模式切換（ESP32）</h1>
-    <p class="lead">一支程式、兩種模式，<strong>一次只開一種無線電</strong>：手把模式只開藍牙、Wi-Fi 模式只開 Wi-Fi，換模式時 ESP32 <strong>重新開機</strong>（約 3 秒）。和同時開兩種的 <a class="lk" href="../ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a> 相比，藍牙和 Wi-Fi 不必搶天線、搶記憶體，<strong>手機開車和純 Wi-Fi 版一樣順，程式也簡單很多</strong>；代價是換手要等重開機。Wi-Fi 模式內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是這支：2026-12-05 實車測過手把開車、OPTIONS 換 Wi-Fi 模式、手機開車、網頁按兩下換回手把模式，以及沒人連線時自動換模式，全部正常；用 /update 無線上傳約 17 秒（以上是 1.0 版）。1.1 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變。</p>
+    <p class="lead">一支程式、兩種模式，<strong>一次只開一種無線電</strong>：手把模式只開藍牙、Wi-Fi 模式只開 Wi-Fi，換模式時 ESP32 <strong>重新開機</strong>（約 3 秒）。和同時開兩種的 <a class="lk" href="../ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a> 相比，藍牙和 Wi-Fi 不必搶天線、搶記憶體，<strong>手機開車和純 Wi-Fi 版一樣順，程式也簡單很多</strong>；代價是換手要等重開機。Wi-Fi 模式內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是這支：2026-12-05 實車測過手把開車、OPTIONS 換 Wi-Fi 模式、手機開車、網頁按兩下換回手把模式，以及沒人連線時自動換模式，全部正常；用 /update 無線上傳約 17 秒（以上是 1.0 版）。1.1 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變；已用 /update 燒進照片中的車子（約 15 秒），OLED 顯示正常（2026-12-05）。</p>
   </header>
 
   <section>
