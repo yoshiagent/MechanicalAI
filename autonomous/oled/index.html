@@ -485,6 +485,7 @@
     <div class="tablewrap"><table>
       <tr><th>現象</th><th>可能原因與處理</th></tr>
       <tr><td>序列埠顯示「沒有找到 OLED」／掃描找不到裝置</td><td>VCC、GND 接反（先看模組印的順序）；SDA、SCL 對調（SDA→RX2、SCL→D4）；還接在舊的 D21／D22（程式是 2026-12-05 以前的版本才用舊腳）；杜邦線鬆脫或麵包板沒插到底；VCC 接到沒有電的腳</td></tr>
+      <tr><td><strong>OLED 亮幾秒就熄</strong>，序列埠顯示「沒有找到 OLED」，掃描也找不到</td><td><strong>OLED 的 GND 沒接好</strong>（2026-12-05 換新 ESP32 板時遇到，重插 GND 就好）：VCC 有電、SDA／SCL 也接對，但晶片沒有接地，只能從 SDA、SCL 偷到一點電，所以會短暫亮一下又熄，I²C 也完全不回應，很像程式或腳位錯。用三用電表量 OLED 的 GND 腳到 ESP32 GND 要導通、VCC 對 GND 約 3.3 V；在<a class="lk" href="../breadboard/">麵包板配置圖</a>上是右板 <code>e29→f29</code> 這條線和 OLED 插在 h29 的腳。程式只在開機時找一次 OLED，接好後要按 EN 或重新上電</td></tr>
       <tr><td>編譯錯誤 <code>U8g2lib.h: No such file or directory</code></td><td>沒裝 U8g2 → 程式庫管理員搜尋 U8g2 安裝（沒接 OLED 也要裝）</td></tr>
       <tr><td>掃描找到 <code>0x3C</code>，但畫面全黑</td><td>可能是 1.3 吋的 SH1106 晶片 → 把程式裡的 <code>U8G2_SSD1306_128X64_NONAME_F_HW_I2C</code> 改成 <code>U8G2_SH1106_128X64_NONAME_F_HW_I2C</code>（產生器選「1.3 吋（SH1106）」）</td></tr>
       <tr><td>畫面左右偏 2 點、右邊有一條亂碼</td><td>同上，是 SH1106 用了 SSD1306 的設定</td></tr>
