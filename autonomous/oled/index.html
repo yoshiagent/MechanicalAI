@@ -59,7 +59,7 @@
   <header class="hero">
     <span class="eyebrow">OLED Display · I2C 128×64</span>
     <h1>OLED 顯示（I2C 128×64）</h1>
-    <p class="lead">在 ESP32 模型車上加一片 <strong>0.96 吋 OLED</strong>（SSD1306，I2C），車上直接看<strong>檔位、速度、方向盤位置與連線狀態</strong>，不必接電腦看序列埠；用 OTA 換程式時還會顯示<strong>更新進度</strong>。只要 4 條線（VCC、GND、SCL、SDA），直接接 ESP32 的 D22、D21。所有 ESP32 版遙控與範例程式都已加上，三個產生器也能勾選；<strong>沒接 OLED 程式照常跑</strong>。程式用 ESP32 開發板套件 3.2.1 編譯通過（標準版 U8g2 2.36.19 與課程的 U8g2_TW 2.27.6 都試過），<strong>已在照片中的車子實測：Wi-Fi OTA 1.1 版用無線更新燒進去後，OLED 顯示正常（2026-12-02）</strong>；手把版與 S 形範例用同一段 OLED 程式，尚未逐一上車實測。</p>
+    <p class="lead">在 ESP32 模型車上加一片 <strong>0.96 吋 OLED</strong>（SSD1306，I2C），車上直接看<strong>檔位、速度、方向盤位置與連線狀態</strong>，不必接電腦看序列埠；用 OTA 換程式時還會顯示<strong>更新進度</strong>。只要 4 條線（VCC、GND、SCL、SDA），直接接 ESP32 的 D4、RX2（GPIO4、GPIO16；2026-12-05 起，之前是 D22、D21）。所有 ESP32 版遙控與範例程式都已加上，三個產生器也能勾選；<strong>沒接 OLED 程式照常跑</strong>。程式用 ESP32 開發板套件 3.2.1 編譯通過（標準版 U8g2 2.36.19 與課程的 U8g2_TW 2.27.6 都試過），<strong>已在照片中的車子實測：Wi-Fi OTA 1.1 版用無線更新燒進去後，OLED 顯示正常（2026-12-02）</strong>；手把版與 S 形範例用同一段 OLED 程式，尚未逐一上車實測。</p>
   </header>
 
   <section>
@@ -71,18 +71,18 @@
           <tr><th>OLED</th><th>ESP32</th><th>說明</th></tr>
           <tr><td><code>VCC</code></td><td><code>3V3</code></td><td>OLED 用 3.3 V 就能工作（模組上有穩壓），<strong>不要接 5V</strong></td></tr>
           <tr><td><code>GND</code></td><td><code>GND</code></td><td>和整台車共地</td></tr>
-          <tr><td><code>SCL</code></td><td><code>D22</code>（GPIO22）</td><td>I²C 時脈；ESP32 預設的 SCL 腳</td></tr>
-          <tr><td><code>SDA</code></td><td><code>D21</code>（GPIO21）</td><td>I²C 資料；ESP32 預設的 SDA 腳</td></tr>
+          <tr><td><code>SCL</code></td><td><code>D4</code>（GPIO4）</td><td>I²C 時脈</td></tr>
+          <tr><td><code>SDA</code></td><td><code>RX2</code>（GPIO16）</td><td>I²C 資料；板上印 RX2</td></tr>
         </table></div>
-        <svg class="wire" viewBox="0 0 520 230" role="img" aria-label="接線示意：ESP32 的 3V3 接 OLED VCC、GND 接 GND、D22 接 SCL、D21 接 SDA" style="margin-top:12px">
+        <svg class="wire" viewBox="0 0 520 230" role="img" aria-label="接線示意：ESP32 的 3V3 接 OLED VCC、GND 接 GND、D4 接 SCL、RX2 接 SDA" style="margin-top:12px">
           <rect width="520" height="230" fill="#f8fafc"/>
           <rect x="20" y="20" width="150" height="190" rx="10" fill="#111827"/>
           <text x="95" y="44" font-size="16" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">ESP32</text>
           <g font-size="13" font-weight="700" font-family="Consolas,monospace" fill="#fff">
             <text x="120" y="78" text-anchor="end">3V3</text><text x="120" y="112" text-anchor="end">GND</text>
-            <text x="120" y="146" text-anchor="end">D22</text><text x="120" y="180" text-anchor="end">D21</text>
+            <text x="120" y="146" text-anchor="end">D4</text><text x="120" y="180" text-anchor="end">RX2</text>
           </g>
-          <text x="40" y="198" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">（左排，其他腳略）</text>
+          <text x="40" y="198" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">（只畫用到的腳）</text>
           <circle cx="170" cy="74" r="5" fill="#facc15"/><circle cx="170" cy="108" r="5" fill="#facc15"/><circle cx="170" cy="142" r="5" fill="#facc15"/><circle cx="170" cy="176" r="5" fill="#facc15"/>
           <line x1="170" y1="74" x2="330" y2="74" stroke="#dc2626" stroke-width="4"/>
           <line x1="170" y1="108" x2="330" y2="108" stroke="#334155" stroke-width="4"/>
@@ -100,7 +100,8 @@
       </div>
     </div>
     <p class="warnbox">⚠ <strong>先看清楚模組上印的腳位順序。</strong>照片這款是 VCC、GND、SCL、SDA，但市面上也有 <strong>GND、VCC</strong> 順序相反的款式，電源接反可能燒壞模組。OLED 只要 3.3 V 的訊號，所以和馬達、伺服不同，<strong>不經過雙向電位轉換板</strong>；模組上已經有 I²C 上拉電阻，不必另外加。</p>
-    <p style="margin-top:10px">完整的車上接線（含馬達驅動、伺服、轉換板）見 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> 的接線圖，OLED 畫在左下角的虛線框。D21／D22 是 ESP32 的 I²C 腳，之後要加 IMU 等 I²C 感測器也接在同一組線上（每個裝置位址不同，可以共用）。</p>
+    <p style="margin-top:10px">完整的車上接線（含馬達驅動、伺服、轉換板）見 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> 的接線圖，OLED 畫在左下角的虛線框。</p>
+    <p style="margin-top:10px"><strong>為什麼用 D4／RX2？</strong>ESP32 的 I²C 可以指定任何一般腳位。D4、RX2 在 ESP32 右排下方，緊鄰 GND 和 3V3：OLED 照片中那樣側放、排針插在 ESP32 右邊那塊麵包板的另一半（同一排對齊 ESP32 的 RX2、D4、GND、3V3 往下兩排），GND、VCC 各用一條短線跨過中間溝槽，SDA、SCL 也只要斜跳兩排，4 條線都很短、不交叉。隔壁的 D2、D15 雖然更近但是開機設定腳，<strong>D2 被 OLED 的上拉電阻拉高會讓 USB 燒錄失敗</strong>，所以不用。之後要加 IMU 等 I²C 感測器也接在同一組線上（每個裝置位址不同，可以共用）。</p>
   </section>
 
   <section>
@@ -117,7 +118,7 @@
     <h2 class="sec">先測試 OLED</h2>
     <p>換成遙控程式之前，先用兩支小程式確認接線和程式庫都沒問題（都不會動馬達和伺服，車子不必架高）：</p>
     <div class="flow">
-      <div><b>① I2C 掃描：oled_scan_esp32.ino</b>每 3 秒列出 D21／D22 這組線上所有裝置的位址。OLED 通常是 <code>0x3C</code>（少數是 <code>0x3D</code>）。不必裝程式庫，可以一邊插拔杜邦線一邊看。</div>
+      <div><b>① I2C 掃描：oled_scan_esp32.ino</b>每 3 秒列出 RX2／D4 這組線上所有裝置的位址。OLED 通常是 <code>0x3C</code>（少數是 <code>0x3D</code>）。不必裝程式庫，可以一邊插拔杜邦線一邊看。</div>
       <div><b>② 畫面測試：oled_test_esp32.ino</b>開機顯示「OK」兩秒，接著播放行車畫面的示範動畫：檔位 1→2→3、速度條前進／倒車、方向盤左右擺，最下面一行輪流顯示各種狀態。</div>
     </div>
     <p>序列埠監控視窗（115200）會看到：</p>
@@ -130,18 +131,18 @@
       <pre class="code"><code id="code-scan"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：I2C 掃描</span>
 <span class="l">  ---------------------------------------------------------------</span>
-<span class="l">  列出 SDA＝D21、SCL＝D22 這組 I2C 線上所有裝置的位址。</span>
+<span class="l">  列出 SDA＝RX2、SCL＝D4 這組 I2C 線上所有裝置的位址。</span>
 <span class="l">  0.96 吋 OLED 通常是 0x3C（少數是 0x3D）。</span>
 <span class="l">  打開序列埠監控視窗（115200），每 3 秒掃一次，可以一邊插拔線一邊看。</span>
 <span class="l"></span>
-<span class="l">  接線：OLED VCC → 3V3、GND → GND、SCL → D22、SDA → D21</span>
+<span class="l">  接線：OLED VCC → 3V3、GND → GND、SCL → D4、SDA → RX2</span>
 <span class="l">  不必另裝程式庫（Wire 是 ESP32 開發板套件內建的）。</span>
 <span class="l">*/</span>
 <span class="l"></span>
 <span class="l">#include &lt;Wire.h&gt;</span>
 <span class="l"></span>
-<span class="l">const uint8_t PIN_SDA = 21;  // D21</span>
-<span class="l">const uint8_t PIN_SCL = 22;  // D22</span>
+<span class="l">const uint8_t PIN_SDA = 16;  // RX2（GPIO16）</span>
+<span class="l">const uint8_t PIN_SCL = 4;   // D4（GPIO4）</span>
 <span class="l"></span>
 <span class="l">void setup() {</span>
 <span class="l">  Serial.begin(115200);</span>
@@ -179,8 +180,8 @@
 <span class="l">  接線（0.96 吋 128×64 OLED，SSD1306，I2C；看清楚模組上印的腳位順序）</span>
 <span class="l">    OLED VCC → ESP32 3V3（不要接 5V）</span>
 <span class="l">    OLED GND → ESP32 GND</span>
-<span class="l">    OLED SCL → D22（GPIO22）</span>
-<span class="l">    OLED SDA → D21（GPIO21）</span>
+<span class="l">    OLED SCL → D4（GPIO4）</span>
+<span class="l">    OLED SDA → RX2（GPIO16）</span>
 <span class="l">    OLED 直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  需要</span>
@@ -203,10 +204,10 @@
 <span class="l">const uint8_t GEAR_COUNT   = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
@@ -305,7 +306,7 @@
 <span class="l">    oled.setFont(u8g2_font_logisoso20_tr);  // 有英文字母的大字型</span>
 <span class="l">    oled.drawStr(48, 44, "OK");</span>
 <span class="l">    oled.setFont(u8g2_font_6x10_tf);</span>
-<span class="l">    oled.drawStr(0, 63, "SDA=D21  SCL=D22");</span>
+<span class="l">    oled.drawStr(0, 63, "SDA=RX2  SCL=D4");</span>
 <span class="l">    oledSend();</span>
 <span class="l">    delay(2000);</span>
 <span class="l">  }</span>
@@ -483,7 +484,7 @@
     <h2 class="sec">排除問題</h2>
     <div class="tablewrap"><table>
       <tr><th>現象</th><th>可能原因與處理</th></tr>
-      <tr><td>序列埠顯示「沒有找到 OLED」／掃描找不到裝置</td><td>VCC、GND 接反（先看模組印的順序）；SDA、SCL 對調（SDA→D21、SCL→D22）；杜邦線鬆脫或麵包板沒插到底；VCC 接到沒有電的腳</td></tr>
+      <tr><td>序列埠顯示「沒有找到 OLED」／掃描找不到裝置</td><td>VCC、GND 接反（先看模組印的順序）；SDA、SCL 對調（SDA→RX2、SCL→D4）；還接在舊的 D21／D22（程式是 2026-12-05 以前的版本才用舊腳）；杜邦線鬆脫或麵包板沒插到底；VCC 接到沒有電的腳</td></tr>
       <tr><td>編譯錯誤 <code>U8g2lib.h: No such file or directory</code></td><td>沒裝 U8g2 → 程式庫管理員搜尋 U8g2 安裝（沒接 OLED 也要裝）</td></tr>
       <tr><td>掃描找到 <code>0x3C</code>，但畫面全黑</td><td>可能是 1.3 吋的 SH1106 晶片 → 把程式裡的 <code>U8G2_SSD1306_128X64_NONAME_F_HW_I2C</code> 改成 <code>U8G2_SH1106_128X64_NONAME_F_HW_I2C</code>（產生器選「1.3 吋（SH1106）」）</td></tr>
       <tr><td>畫面左右偏 2 點、右邊有一條亂碼</td><td>同上，是 SH1106 用了 SSD1306 的設定</td></tr>

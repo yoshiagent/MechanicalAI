@@ -48,7 +48,7 @@
   <header class="hero">
     <span class="eyebrow">Wi-Fi Remote + OTA</span>
     <h1>Wi-Fi 遙控 OTA 版（ESP32）</h1>
-    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>；車上接了 OLED 小螢幕會顯示更新進度。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，<strong>兩種無線更新都已在照片中的車子實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳約 10 秒，Arduino IDE 網路連接埠（espota）約 17 秒，重新開機後遙控頁都顯示新版本。目前的 1.1 版加上了 OLED 顯示與更新進度畫面（選用），<strong>已用無線更新燒進同一台車，OLED 顯示正常（2026-12-02）</strong>。</p>
+    <p class="lead"><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a> 加上 <strong>OTA（Over-The-Air）無線更新</strong>：第一次用 USB 燒錄之後，<strong>改程式不必再拆車接線</strong>，用瀏覽器開車子的 <code>/update</code> 上傳 .bin，或在 Arduino IDE 選「網路連接埠」直接上傳，寫完自動重新開機。遙控方式、接線和 Wi-Fi 版完全相同，遙控頁右上角多了程式版本和「更新程式」連結；<strong>更新時車子會自動停住</strong>；車上接了 OLED 小螢幕會顯示更新進度。和課程 <a class="lk" href="/myProjects/OTA_ROM_template.html">ESP8266 的 OTA 樣板</a> 用的是同一套做法（<code>HTTPUpdateServer</code>＋<code>/update</code>）。本頁程式由 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a> 勾選「無線更新」產生，用 ESP32 開發板套件 3.2.1 編譯通過，<strong>兩種無線更新都已在照片中的車子實測成功（2026-12-02）</strong>：瀏覽器 /update 上傳約 10 秒，Arduino IDE 網路連接埠（espota）約 17 秒，重新開機後遙控頁都顯示新版本。1.1 版加上了 OLED 顯示與更新進度畫面（選用），<strong>已用無線更新燒進同一台車，OLED 顯示正常（2026-12-02）</strong>。</p>
   </header>
 
   <section>
@@ -62,13 +62,13 @@
       <tr><td>更新網址</td><td><code>http://192.168.4.1/update</code></td><td>遙控頁右上角「更新程式」也會開這頁</td></tr>
       <tr><td>帳號／密碼</td><td><code>admin</code>／<code>car12345</code></td><td>程式裡的 <code>OTA_USER</code>／<code>OTA_PASS</code>；Arduino IDE 網路上傳也用這組密碼。<strong>請改成自己的</strong>，以免同學幫你「更新」</td></tr>
       <tr><td>IDE 網路連接埠</td><td><code>car01</code></td><td>程式裡的 <code>HOSTNAME</code>；教室多台車請每台不同</td></tr>
-      <tr><td>程式版本</td><td><code>1.1</code></td><td>程式裡的 <code>FW_VERSION</code>，顯示在遙控頁右上角；每次改程式順便改，更新完一看就知道有沒有成功</td></tr>
+      <tr><td>程式版本</td><td><code>1.2</code></td><td>程式裡的 <code>FW_VERSION</code>，顯示在遙控頁右上角；每次改程式順便改，更新完一看就知道有沒有成功</td></tr>
     </table></div>
   </section>
 
   <section id="preview">
     <div class="codehead"><h2 class="sec">遙控頁預覽</h2><span><a class="btn" href="remote.html" target="_blank">在新分頁開啟</a></span></div>
-    <p>燒進 ESP32 的遙控頁（示範模式，不會連到車子）。右上角多了版本 <span class="key">v1.1</span> 和 <span class="key">更新程式</span>；在車上點「更新程式」會離開遙控頁、WebSocket 斷線，車子依設計自動停車。</p>
+    <p>燒進 ESP32 的遙控頁（示範模式，不會連到車子）。右上角多了版本 <span class="key">v1.2</span> 和 <span class="key">更新程式</span>；在車上點「更新程式」會離開遙控頁、WebSocket 斷線，車子依設計自動停車。</p>
     <div class="preview"><iframe src="remote.html" title="Wi-Fi 遙控 OTA 版遙控頁預覽（示範模式）" loading="lazy"></iframe></div>
   </section>
 
@@ -82,7 +82,7 @@
     <div class="shot">Wi-Fi：Car-01（密碼 12345678）
 手機連上後用瀏覽器開 http://192.168.4.1
 OLED 位址 0x3C
-程式版本 1.1；無線更新：瀏覽器開 /update（帳號 admin）
+程式版本 1.2；無線更新：瀏覽器開 /update（帳號 admin）
 Arduino IDE 網路連接埠：car01</div>
     <p style="margin-top:10px">之後只要新程式裡<strong>也有 OTA 功能</strong>，就能一直無線更新下去。如果上傳了沒有 OTA 的程式（例如 PS4 手把版），下次就得再接 USB。</p>
   </section>
@@ -137,7 +137,7 @@ Arduino IDE 網路連接埠：car01</div>
     <h2 class="sec">OTA 相關參數（程式開頭）</h2>
     <div class="tablewrap"><table>
       <tr><th>參數</th><th>預設</th><th>什麼時候改</th></tr>
-      <tr><td><code>FW_VERSION</code></td><td>"1.1"</td><td>每次改程式都改一下（1.1、1.2…），更新後在遙控頁確認</td></tr>
+      <tr><td><code>FW_VERSION</code></td><td>"1.2"</td><td>每次改程式都改一下（1.1、1.2…），更新後在遙控頁確認</td></tr>
       <tr><td><code>OTA_USER</code>／<code>OTA_PASS</code></td><td>admin／car12345</td><td>瀏覽器更新的帳號密碼；<code>OTA_PASS</code> 也是 IDE 網路上傳的密碼。<strong>建議改掉</strong></td></tr>
       <tr><td><code>HOSTNAME</code></td><td>"car01"</td><td>IDE 網路連接埠名稱；教室多台車每台不同（英文小寫、數字、-）</td></tr>
       <tr><td><code>OTA_STALL_MS</code></td><td>15000</td><td>更新中多久沒進度就當作中斷、恢復遙控（ms）</td></tr>
@@ -199,7 +199,7 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">      D27（GPIO27）→ 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
 <span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
-<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
 <span class="l">      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  需要</span>
@@ -232,7 +232,7 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">const char *CAR_NAME = "Car-01";  // 遙控頁上顯示的車名</span>
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
-<span class="l">const char *FW_VERSION = "1.1";  // 程式版本：改程式時順便改，更新後遙控頁會顯示新版本</span>
+<span class="l">const char *FW_VERSION = "1.2";  // 程式版本：改程式時順便改，更新後遙控頁會顯示新版本</span>
 <span class="l">const char *OTA_USER   = "admin";  // 瀏覽器 /update 的帳號</span>
 <span class="l">const char *OTA_PASS   = "car12345";  // 瀏覽器 /update 的密碼；Arduino IDE 網路上傳也用這組</span>
 <span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中超過這麼久沒有進度，就當作中斷、恢復遙控</span>
@@ -485,10 +485,10 @@ Arduino IDE 網路連接埠：car01</div>
 <span class="l">unsigned long lastLoopMs = 0;</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>

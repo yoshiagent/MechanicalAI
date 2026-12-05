@@ -20,7 +20,7 @@
     ssid: "Car-01", pass: "12345678", channel: 6, hostname: "car01",
     otaPass: "car12345", fwVersion: "1.0",
     oled: false, oledChip: "ssd1306",     // OLED 顯示（選用）：ssd1306 0.96 吋｜sh1106 1.3 吋
-    pinSda: 21, pinScl: 22,               // OLED 的 I2C 腳位
+    pinSda: 16, pinScl: 4,                // OLED 的 I2C 腳位
     sketch: "ps3_car"
   };
 

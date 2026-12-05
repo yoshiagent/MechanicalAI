@@ -64,24 +64,24 @@
       <div class="prog">
         <h3><span class="dot" style="background:#22c55e"></span>Wi-Fi 網頁遙控</h3>
         <p>手機連 <code>Car-01</code>，瀏覽器開 <code>http://192.168.4.1</code> 用雙搖桿遙控。不需要手把。</p>
-        <span class="size">1.05 MB · 版本 1.1</span>
+        <span class="size">1.05 MB · 版本 1.2</span>
         <div class="acts"><a class="btn pri" href="firmware/car-wifi.bin" download>下載 car-wifi.bin</a><a class="btn" href="../wifi-ota/">說明與程式</a></div>
       </div>
       <div class="prog">
         <h3><span class="dot" style="background:#3b82f6"></span>PS3 手把遙控</h3>
         <p>按 PS3 手把的 PS 鍵連線，左搖桿油門、右搖桿轉向、R1／L1 換檔、✕ 急停。</p>
-        <span class="size">1.66 MB · 版本 1.2</span>
+        <span class="size">1.66 MB · 版本 1.3</span>
         <div class="acts"><a class="btn pri" href="firmware/car-ps3.bin" download>下載 car-ps3.bin</a><a class="btn" href="#src-ps3">程式</a></div>
       </div>
       <div class="prog">
         <h3><span class="dot" style="background:#a855f7"></span>PS4 手把遙控</h3>
         <p>按 PS4 手把的 PS 鍵連線，操作和 PS3 版相同，燈條顏色顯示檔位。</p>
-        <span class="size">1.66 MB · 版本 1.2</span>
+        <span class="size">1.66 MB · 版本 1.3</span>
         <div class="acts"><a class="btn pri" href="firmware/car-ps4.bin" download>下載 car-ps4.bin</a><a class="btn" href="#src-ps4">程式</a></div>
       </div>
     </div>
     <p style="margin-top:12px">想要<strong>手把和手機都能開</strong>？另有第四支 <a class="lk" href="../ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a>（手把優先、按 OPTIONS 交給手機，同樣用 Minimal SPIFFS、可以和這三支互相切換），.bin 在它的頁面下載。這支為了省記憶體關掉 mDNS，Arduino IDE 看不到網路連接埠，請用 <code>/update</code> 網頁上傳。還有第五支 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a>（一次只開一種無線電，換模式重新開機；<strong>開機是手把模式、沒有 Wi-Fi</strong>，要無線更新先讓它進 Wi-Fi 模式）。</p>
-    <p style="margin-top:12px">車上接了 <a class="lk" href="../oled/">OLED 小螢幕</a>（選用，SDA→D21、SCL→D22）時，三支程式都會顯示目前是哪一支（WIFI／PS3 CAR／PS4 CAR）、檔位、速度與連線狀態；<strong>上傳新程式時改顯示進度百分比</strong>，不用看手機也知道傳到哪裡。沒接 OLED 照常使用。</p>
+    <p style="margin-top:12px">車上接了 <a class="lk" href="../oled/">OLED 小螢幕</a>（選用，SDA→RX2、SCL→D4）時，三支程式都會顯示目前是哪一支（WIFI／PS3 CAR／PS4 CAR）、檔位、速度與連線狀態；<strong>上傳新程式時改顯示進度百分比</strong>，不用看手機也知道傳到哪裡。沒接 OLED 照常使用。</p>
   </section>
 
   <section>
@@ -144,7 +144,7 @@
       <tr><td><code>OTA_PASS</code></td><td>car12345</td><td>更新密碼（瀏覽器與 Arduino IDE 共用），建議改成自己的</td></tr>
       <tr><td><code>HOSTNAME</code></td><td>car01</td><td>Arduino IDE 網路連接埠名稱，每台車不同</td></tr>
       <tr><td><code>PS3_MAC</code>／<code>PS4_MAC</code></td><td>00:1a:7d:da:71:10</td><td>手把裡記錄的主機位址（用 SixaxisPairTool 查／改），見 <a class="lk" href="../ps3-control/">PS3</a>、<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td></tr>
-      <tr><td><code>FW_VERSION</code></td><td>"1.1"（Wi-Fi）／"1.2"（手把）</td><td>程式版本，顯示在狀態頁或遙控頁右上角；每次改程式順便改</td></tr>
+      <tr><td><code>FW_VERSION</code></td><td>"1.2"（Wi-Fi）／"1.3"（手把）</td><td>程式版本，顯示在狀態頁或遙控頁右上角；每次改程式順便改</td></tr>
     </table></div>
     <p style="margin-top:10px">匯出 .bin：「草稿碼 → 匯出已編譯的二進位檔」，用 <code>build/esp32.esp32.esp32/</code> 裡的 <code>.ino.bin</code>（不要選 <code>.merged.bin</code>）。也可以用產生器勾「無線更新」產生自己的版本（操控方式、按鍵、腳位都能改）：<a class="lk" href="../wifi-builder/">Wi-Fi 遙控</a>、<a class="lk" href="../ps3-builder/">PS3 遙控</a>、<a class="lk" href="../ps4-builder/">PS4 遙控程式產生器</a>。</p>
   </section>
@@ -156,7 +156,7 @@
       <tr><td>上傳手把版顯示 Update error</td><td>車子還是預設分割區（空間不足）→ 照「第一次」接 USB、選 Minimal SPIFFS 重燒一次</td></tr>
       <tr><td>換成手把版後手把連不上</td><td>手把記錄的主機位址和 <code>PS3_MAC</code>／<code>PS4_MAC</code> 不同 → 用 SixaxisPairTool 改手把，或改程式後重新匯出 .bin。打開 <code>http://192.168.4.1</code> 狀態頁可以確認新程式有在跑</td></tr>
       <tr><td>PS3 手把亮的燈號不對（例如亮 3 號燈）、一直震動</td><td>剛換程式後第一次連線，手把狀態沒同步 → 長按 PS 鍵約 10 秒把手把關掉，再按一下 PS 鍵重新連線（實測重連後就正常）</td></tr>
-      <tr><td>在手把版用瀏覽器上傳，傳到一半斷線</td><td>舊的 1.0 版手把程式更新時沒有關藍牙，Wi-Fi 會被擠到斷線 → 改用 Arduino IDE 網路上傳換成本頁的新版；手把版 1.1 之後（現在是 1.2）瀏覽器上傳就正常</td></tr>
+      <tr><td>在手把版用瀏覽器上傳，傳到一半斷線</td><td>舊的 1.0 版手把程式更新時沒有關藍牙，Wi-Fi 會被擠到斷線 → 改用 Arduino IDE 網路上傳換成本頁的新版；手把版 1.1 之後（現在是 1.3）瀏覽器上傳就正常</td></tr>
       <tr><td>上傳了沒有 OTA 的程式後再也不能無線更新</td><td>例如 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 原版沒有 Wi-Fi → 接 USB 燒回本頁任一支程式</td></tr>
       <tr><td>連不上 <code>Car-01</code></td><td>車子剛重開機要等幾秒；手機可能自動跳回家裡的 Wi-Fi（因為 Car-01 沒有網路）→ 手機選「保持連線」</td></tr>
       <tr><td>開 /update 一直要求登入</td><td>帳號 <code>admin</code>，密碼是 <code>OTA_PASS</code>（不是 Wi-Fi 密碼）</td></tr>
@@ -165,7 +165,7 @@
 
   <section id="src">
     <h2 class="sec">程式碼</h2>
-    <p>手把版是在 <a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 上加了「無線更新（OTA）」設定、<code>handleRoot()</code> 狀態頁、<code>otaBegin()</code>／<code>otaProgress()</code>，並在 <code>setup()</code> 開 Wi-Fi、<code>loop()</code> 開頭處理 <code>server.handleClient()</code> 和 <code>ArduinoOTA.handle()</code>；遙控邏輯完全相同。需要的程式庫和原版一樣（PS3 用 Fork of PS3 Controller Host、PS4 用 PS4Controller，OLED 用 U8g2，沒接 OLED 也要裝），OTA 相關的都是開發板套件內建。1.2 版加了 OLED 顯示與更新進度畫面。</p>
+    <p>手把版是在 <a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 上加了「無線更新（OTA）」設定、<code>handleRoot()</code> 狀態頁、<code>otaBegin()</code>／<code>otaProgress()</code>，並在 <code>setup()</code> 開 Wi-Fi、<code>loop()</code> 開頭處理 <code>server.handleClient()</code> 和 <code>ArduinoOTA.handle()</code>；遙控邏輯完全相同。需要的程式庫和原版一樣（PS3 用 Fork of PS3 Controller Host、PS4 用 PS4Controller，OLED 用 U8g2，沒接 OLED 也要裝），OTA 相關的都是開發板套件內建。1.2 版加了 OLED 顯示與更新進度畫面；2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳（手把 1.3、Wi-Fi 1.2）。</p>
     <details class="src" id="src-ps3">
       <summary>PS3 手把＋OTA：ps3_ota_esp32.ino（20.9 KB）</summary>
       <div class="bar"><button class="btn" type="button" data-copy="code-ps3">複製</button><a class="btn" href="ps3_ota_esp32.ino" download>下載 .ino</a></div>
@@ -204,7 +204,7 @@
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
 <span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
-<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
 <span class="l">      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 5 點）</span>
@@ -246,7 +246,7 @@
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS3 手把遙控";  // 顯示在狀態頁</span>
-<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -302,10 +302,10 @@
 <span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
@@ -701,7 +701,7 @@
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
 <span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
-<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
 <span class="l">      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 5 點）</span>
@@ -744,7 +744,7 @@
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4 手把遙控";  // 顯示在狀態頁</span>
-<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -813,10 +813,10 @@
 <span class="l">unsigned long rumbleEndMs = 0;</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>

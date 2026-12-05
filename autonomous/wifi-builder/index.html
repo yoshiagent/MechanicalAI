@@ -167,7 +167,7 @@
           <label data-oled>SDA 腳位<select id="c_pinSda" data-pins="1"></select></label>
           <label data-oled>SCL 腳位<select id="c_pinScl" data-pins="1"></select></label>
         </div>
-        <p class="hint">接線：OLED 的 VCC → 3V3、GND → GND，SCL、SDA 接上面選的腳位（預設 D22、D21），直接接 ESP32、不經電位轉換板。沒接 OLED 程式也照常跑，但要先在程式庫管理員裝 <strong>U8g2</strong>。畫面說明與測試程式見 <a class="lk" href="../oled/">OLED 顯示</a>。</p>
+        <p class="hint">接線：OLED 的 VCC → 3V3、GND → GND，SCL、SDA 接上面選的腳位（預設 D4、RX2；2026-12-05 前是 D22、D21，這台瀏覽器若存過舊設定會沿用舊腳位，請改選），直接接 ESP32、不經電位轉換板。沒接 OLED 程式也照常跑，但要先在程式庫管理員裝 <strong>U8g2</strong>。畫面說明與測試程式見 <a class="lk" href="../oled/">OLED 顯示</a>。</p>
       </section>
     </div>
 
@@ -207,7 +207,7 @@
 
   <footer>MechanicalAI · 自駕車 · Wi-Fi 遙控程式產生器</footer>
 </main>
-<script src="builder.js?v=20261203"></script>
-<script src="app.js?v=20261203"></script>
+<script src="builder.js?v=20261205"></script>
+<script src="app.js?v=20261205"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
       D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND
     ESP32 由 VIN 腳接 5V 供電，全部共地。
     OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作
-      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）
+      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）
       OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
 
   需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 5 點）
@@ -79,7 +79,7 @@ const char *PS4_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（
 
 // ---------- 無線更新（OTA） ----------
 const char *FW_NAME    = "PS4 手把遙控";  // 顯示在狀態頁
-const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，更新後在狀態頁確認
+const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，更新後在狀態頁確認
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
@@ -148,10 +148,10 @@ bool    rumbling = false;  // 手把正在震動
 unsigned long rumbleEndMs = 0;
 
 // ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------
-// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21
+// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2
 // OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
-const uint8_t PIN_SDA = 21;              // D21 → OLED SDA
-const uint8_t PIN_SCL = 22;              // D22 → OLED SCL
+const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA
+const uint8_t PIN_SCL = 4;               // D4 → OLED SCL
 const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次
 // 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);

@@ -49,7 +49,7 @@
 
   <section>
     <h2 class="sec">接線</h2>
-    <figure class="photo" style="margin-bottom:16px"><a href="wiring.svg" target="_blank"><img src="wiring.svg" width="1000" height="750" loading="lazy" alt="接線圖：ESP32 的 D27、D26、D25 分別接雙向電位轉換板 LV3、LV2、LV1，轉換板 HV3 接 MG90S 訊號線、HV2 接驅動模組 DIR1、HV1 接 PWM1；D25 另接 2.2 kΩ 下拉到 GND；轉換板 3V3 接 ESP32 3V3、5V 接 5V；ESP32 VIN、驅動模組 J3 與伺服接 5V，全部共地；選用的 OLED 接 D21（SDA）、D22（SCL）、3V3、GND"></a><figcaption>接線圖（點圖放大）：同名的網路標籤（3V3、5V）彼此相連，所有接地符號接在一起；灰字腳位本範例沒用到；虛線框的 OLED 是選用的。</figcaption></figure>
+    <figure class="photo" style="margin-bottom:16px"><a href="wiring.svg" target="_blank"><img src="wiring.svg" width="1000" height="750" loading="lazy" alt="接線圖：ESP32 的 D27、D26、D25 分別接雙向電位轉換板 LV3、LV2、LV1，轉換板 HV3 接 MG90S 訊號線、HV2 接驅動模組 DIR1、HV1 接 PWM1；D25 另接 2.2 kΩ 下拉到 GND；轉換板 3V3 接 ESP32 3V3、5V 接 5V；ESP32 VIN、驅動模組 J3 與伺服接 5V，全部共地；選用的 OLED 接 RX2（SDA）、D4（SCL）、3V3、GND"></a><figcaption>接線圖（點圖放大）：同名的網路標籤（3V3、5V）彼此相連，所有接地符號接在一起；灰字腳位本範例沒用到；虛線框的 OLED 是選用的。</figcaption></figure>
     <div class="two">
       <figure class="photo"><a href="car_esp32.jpg" target="_blank"><img src="car_esp32.jpg" width="800" height="1265" loading="lazy" alt="模型車麵包板上的配置：上方 ESP32 DevKit，右上綠色 PWM 雙馬達驅動模組，中間藍色雙向電位轉換板，下方麵包板降壓穩壓模組，前後各有一塊轉接板接馬達與伺服的線"></a><figcaption>車上的配置：ESP32 DevKit（上）、PWM 雙馬達驅動模組（右上，綠）、雙向電位轉換板（中，藍）、麵包板降壓穩壓模組（下）。各模組之間依上方的接線圖接線。</figcaption></figure>
       <div>
@@ -61,10 +61,10 @@
           <tr><td><code>3V3</code></td><td>3V3</td><td>－</td><td>轉換板低壓側參考電壓</td></tr>
           <tr><td><code>VIN</code></td><td>5V</td><td>電源模組 5V、驅動模組 J3 <code>4V5</code>、MG90S 紅線</td><td>5 V 電源網路（ESP32 由 VIN 供電）</td></tr>
           <tr><td><code>GND</code></td><td>GND（兩側）</td><td>所有 GND</td><td><strong>全部共地</strong></td></tr>
-          <tr><td><code>D21</code>／<code>D22</code></td><td>不經過</td><td>OLED <code>SDA</code>／<code>SCL</code>（VCC→3V3、GND→GND）</td><td><strong>選用</strong>：0.96 吋 OLED 顯示步驟與狀態</td></tr>
+          <tr><td><code>RX2</code>／<code>D4</code></td><td>不經過</td><td>OLED <code>SDA</code>／<code>SCL</code>（VCC→3V3、GND→GND）</td><td><strong>選用</strong>：0.96 吋 OLED 顯示步驟與狀態</td></tr>
         </table></div>
         <p style="margin-top:10px">轉換板第 4 路（LV4／HV4）備用。驅動模組的 J1 接 TT 馬達，3V／GND 接 <a class="lk" href="/myProducts/PowerModule/">麵包板降壓穩壓模組</a> 的 +M2− 馬達電源，和 Uno 版一樣。轉換板的腳位與原理見 <a class="lk" href="../s-path-esp8266/">ESP8266 版</a>。</p>
-        <p class="callout" style="margin-top:10px"><strong>為什麼選 D25／D26／D27？</strong>ESP32 有幾支腳不適合：GPIO0、2、5、12、15 是開機設定腳，其中 <strong>GPIO12 開機時若被轉換板拉成 HIGH，快閃記憶體電壓會被設成 1.8 V，開不了機</strong>；GPIO6～11 接內部快閃記憶體；GPIO34～39 只能輸入；GPIO1／3 是 USB 序列埠；GPIO21／22 是 I²C，接選用的 OLED；之後加 IMU 等 I²C 感測器也接在同一組（每個裝置位址不同）。D25～D27 在同一側、緊鄰，都沒有這些限制。</p>
+        <p class="callout" style="margin-top:10px"><strong>為什麼選 D25／D26／D27？</strong>ESP32 有幾支腳不適合：GPIO0、2、5、12、15 是開機設定腳，其中 <strong>GPIO12 開機時若被轉換板拉成 HIGH，快閃記憶體電壓會被設成 1.8 V，開不了機</strong>；GPIO6～11 接內部快閃記憶體；GPIO34～39 只能輸入；GPIO1／3 是 USB 序列埠；選用的 OLED 用 I²C，ESP32 的 I²C 可指定任意一般腳，這裡用 RX2（GPIO16）／D4（GPIO4），因為緊鄰 GND、3V3，OLED 可以插在旁邊、線最短；之後加 IMU 等 I²C 感測器也接在同一組（每個裝置位址不同）。D25～D27 在同一側、緊鄰，都沒有這些限制。</p>
       </div>
     </div>
     <p class="warnbox">⚠ <strong>D25 一定要加 2.2 kΩ 下拉電阻到 GND。</strong>ESP32 開機、按 EN 重開或燒錄程式時，GPIO 還沒被程式設定，轉換板的上拉電阻會把 PWM1 拉成 HIGH，驅動模組就讓馬達<strong>全速轉</strong>。在 3.3 V 側加下拉後，沒驅動時 PWM1 保持 LOW。這個推論依轉換板的一般電路，<strong>尚未實測</strong>；第一次上電仍建議先把車架高。</p>
@@ -139,7 +139,7 @@
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
 <span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
 <span class="l">      需要程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2；沒接 OLED 也要裝）</span>
-<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
 <span class="l">      OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
 <span class="l"></span>
 <span class="l">  和 Uno 版的差別</span>
@@ -215,10 +215,10 @@
 <span class="l">const uint8_t PATH_LEN = sizeof(PATH) / sizeof(PATH[0]);</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>

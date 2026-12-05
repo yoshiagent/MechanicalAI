@@ -51,7 +51,7 @@
   <header class="hero">
     <span class="eyebrow">PS4 + Wi-Fi Dual Remote</span>
     <h1>PS4 手把＋Wi-Fi 雙遙控（ESP32）</h1>
-    <p class="lead">把 <a class="lk" href="../ps4-control/">PS4 手把遙控</a> 和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控</a> 合成一支程式：ESP32 <strong>同時開藍牙和 Wi-Fi</strong>，手把和手機都能開同一台車，<strong>手把優先</strong>——手把連線時由手把開，手機只看狀態、可換檔與急停；手把按 <span class="key">OPTIONS</span> 就把控制權交給手機（再按一次取回），手把關機或斷線也會自動換手機開。內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是 1.1 版：2026-12-05 實車測過手把開車、手機開車、按 OPTIONS 交出與取回控制權、兩邊急停，全部正常，也沒有再當機重開。想要更穩、更簡單的做法，見一次只開一種無線電的 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a>。</p>
+    <p class="lead">把 <a class="lk" href="../ps4-control/">PS4 手把遙控</a> 和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控</a> 合成一支程式：ESP32 <strong>同時開藍牙和 Wi-Fi</strong>，手把和手機都能開同一台車，<strong>手把優先</strong>——手把連線時由手把開，手機只看狀態、可換檔與急停；手把按 <span class="key">OPTIONS</span> 就把控制權交給手機（再按一次取回），手把關機或斷線也會自動換手機開。內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），1.1 版：2026-12-05 實車測過手把開車、手機開車、按 OPTIONS 交出與取回控制權、兩邊急停，全部正常，也沒有再當機重開。1.2 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變。想要更穩、更簡單的做法，見一次只開一種無線電的 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a>。</p>
   </header>
 
   <section>
@@ -83,11 +83,11 @@
       <li><strong>車上已經是 OTA 版（Minimal SPIFFS）</strong>：例如 <a class="lk" href="../ota-switch/">OTA 程式切換</a> 的任一支。直接下載下面的 <code>car-ps4wifi.bin</code>，手機連 <code>Car-01</code>、開 <code>http://192.168.4.1/update</code>（帳號 <code>admin</code>、密碼 <code>car12345</code>），選檔按 Update，約 16 秒自動重新開機。這個 .bin 是照片中這台車的設定（Wi-Fi <code>Car-01</code>、手把主機位址 <code>00:1a:7d:da:71:10</code>）。</li>
       <li><strong>第一次或別台車</strong>：下載 <code>ps4_wifi_esp32.ino</code> 和 <code>page.h</code>（壓縮過的遙控網頁），<strong>兩個檔放進同一個 <code>ps4_wifi_esp32</code> 資料夾</strong>，改好 <code>PS4_MAC</code>、<code>AP_SSID</code>、<code>OTA_PASS</code>；開發板選 <strong>ESP32 Dev Module</strong>、<strong>Partition Scheme 選 Minimal SPIFFS (1.9MB APP with OTA)</strong>，用 USB 上傳。程式庫要裝 <strong>PS4Controller</strong>（Juan Pablo Marquez）、<strong>WebSockets</strong>（Markus Sattler）、<strong>U8g2</strong>（oliver），配對方法見 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a>。</li>
     </ol>
-    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi.bin" download>下載 car-ps4wifi.bin（1.69 MB · 版本 1.1）</a><a class="btn" href="ps4_wifi_esp32.ino" download>下載 .ino（33.8 KB）</a><a class="btn" href="page.h" download>下載 page.h（29.4 KB）</a><a class="btn" href="remote.html" download>下載 remote.html（原始網頁）</a></div>
+    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi.bin" download>下載 car-ps4wifi.bin（1.69 MB · 版本 1.2）</a><a class="btn" href="ps4_wifi_esp32.ino" download>下載 .ino（33.8 KB）</a><a class="btn" href="page.h" download>下載 page.h（29.4 KB）</a><a class="btn" href="remote.html" download>下載 remote.html（原始網頁）</a></div>
     <p style="margin-top:12px">開機後序列埠（115200）會印出：</p>
     <div class="shot">OLED 位址 0x3C
 ESP32 藍牙位址：00:1a:7d:da:71:10
-程式：PS4 手把＋Wi-Fi 雙遙控 1.1
+程式：PS4 手把＋Wi-Fi 雙遙控 1.2
 手把：按中間的 PS 鍵連線（連上後由手把優先控制）
 手機：連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http://192.168.4.1
 無線更新：瀏覽器開 http://192.168.4.1/update（帳號 admin）</div>
@@ -193,7 +193,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
 <span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
-<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
 <span class="l"></span>
 <span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 6 點）</span>
 <span class="l">    1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。</span>
@@ -230,7 +230,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l"></span>
 <span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4 手把＋Wi-Fi 雙遙控";  // 顯示在序列埠</span>
-<span class="l">const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -336,10 +336,10 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">unsigned long lastLoopMs = 0;</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>

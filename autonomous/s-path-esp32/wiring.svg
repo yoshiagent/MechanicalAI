@@ -15,16 +15,16 @@
 <text x="92" y="140" fill="#fff">GND</text>
 <text x="92" y="166" fill="#94a3b8">D15</text>
 <text x="92" y="192" fill="#94a3b8">D2</text>
-<text x="92" y="218" fill="#94a3b8">D4</text>
-<text x="92" y="244" fill="#94a3b8">RX2</text>
+<text x="92" y="218" fill="#fff">D4</text>
+<text x="92" y="244" fill="#fff">RX2</text>
 <text x="92" y="270" fill="#94a3b8">TX2</text>
 <text x="92" y="296" fill="#94a3b8">D5</text>
 <text x="92" y="322" fill="#94a3b8">D18</text>
 <text x="92" y="348" fill="#94a3b8">D19</text>
-<text x="92" y="374" fill="#fff">D21</text>
+<text x="92" y="374" fill="#94a3b8">D21</text>
 <text x="92" y="400" fill="#94a3b8">RX0</text>
 <text x="92" y="426" fill="#94a3b8">TX0</text>
-<text x="92" y="452" fill="#fff">D22</text>
+<text x="92" y="452" fill="#94a3b8">D22</text>
 <text x="92" y="478" fill="#94a3b8">D23</text>
 <text x="288" y="114" text-anchor="end" fill="#fff">VIN</text>
 <text x="288" y="140" text-anchor="end" fill="#fff">GND</text>
@@ -140,8 +140,8 @@
 <line x1="650" y1="555" x2="610" y2="555" stroke="#b45309" stroke-width="3"/>
 <rect x="574" y="544" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="592" y="560" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
 <line x1="650" y1="588" x2="616" y2="588" stroke="#334155" stroke-width="3"/><use href="#gnd" x="616" y="588"/>
-<polyline points="80,448 50,448 50,610 110,610" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linejoin="round"/>
-<polyline points="80,370 30,370 30,636 110,636" fill="none" stroke="#db2777" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="80,214 30,214 30,610 110,610" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="80,240 50,240 50,636 110,636" fill="none" stroke="#db2777" stroke-width="3.5" stroke-linejoin="round"/>
 <text x="58" y="605" font-size="11.5" font-weight="700" fill="#0e7490">SCL</text>
 <text x="58" y="631" font-size="11.5" font-weight="700" fill="#be185d">SDA</text>
 <line x1="110" y1="556" x2="100" y2="556" stroke="#dc2626" stroke-width="3"/>
@@ -158,5 +158,5 @@
 <text x="267" y="612" font-size="11.5" text-anchor="middle" fill="#94a3b8">SSD1306 · I²C 0x3C</text>
 <text x="24" y="690" font-size="12.5" fill="#475569"><tspan fill="#7c3aed" font-weight="700">2.2 kΩ 下拉</tspan>：轉換板的上拉電阻會讓 PWM1 在開機／燒錄時變成 HIGH（馬達全速轉）；D25 接 2.2 kΩ 到 GND，沒驅動時 PWM1 保持 LOW。</text>
 <text x="24" y="712" font-size="12.5" fill="#475569">伺服與驅動模組右側的「→ 5V／→ GND」直接接 5V 網路與地。灰字腳位本範例沒用到。</text>
-<text x="24" y="734" font-size="12.5" fill="#475569"><tspan fill="#0e7490" font-weight="700">OLED（選用，虛線框）</tspan>：直接接 ESP32、不經轉換板：VCC→3V3、GND→GND、SCL→D22、SDA→D21。沒接 OLED 程式也照常跑。</text>
+<text x="24" y="734" font-size="12.5" fill="#475569"><tspan fill="#0e7490" font-weight="700">OLED（選用，虛線框）</tspan>：直接接 ESP32、不經轉換板：VCC→3V3、GND→GND、SCL→D4、SDA→RX2。沒接 OLED 程式也照常跑。</text>
 </svg>

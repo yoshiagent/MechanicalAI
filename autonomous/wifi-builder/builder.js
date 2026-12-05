@@ -26,7 +26,7 @@
     otaPass: "car12345",                   // 更新密碼（瀏覽器 /update 帳號 admin，IDE 上傳也用這組）
     fwVersion: "1.0",                      // 程式版本，顯示在遙控頁上
     oled: false, oledChip: "ssd1306",     // OLED 顯示（選用）：ssd1306 0.96 吋｜sh1106 1.3 吋
-    pinSda: 21, pinScl: 22,               // OLED 的 I2C 腳位
+    pinSda: 16, pinScl: 4,                // OLED 的 I2C 腳位
     sketch: "wifi_car"
   };
 

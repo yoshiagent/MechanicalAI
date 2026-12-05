@@ -8,8 +8,8 @@
   接線（0.96 吋 128×64 OLED，SSD1306，I2C；看清楚模組上印的腳位順序）
     OLED VCC → ESP32 3V3（不要接 5V）
     OLED GND → ESP32 GND
-    OLED SCL → D22（GPIO22）
-    OLED SDA → D21（GPIO21）
+    OLED SCL → D4（GPIO4）
+    OLED SDA → RX2（GPIO16）
     OLED 直接接 ESP32，不經電位轉換板。
 
   需要
@@ -32,10 +32,10 @@ const uint8_t GEAR_MAX[]   = { 120, 180, 255 };
 const uint8_t GEAR_COUNT   = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);
 
 // ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------
-// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21
+// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2
 // OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。
-const uint8_t PIN_SDA = 21;              // D21 → OLED SDA
-const uint8_t PIN_SCL = 22;              // D22 → OLED SCL
+const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA
+const uint8_t PIN_SCL = 4;               // D4 → OLED SCL
 const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次
 // 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
@@ -134,7 +134,7 @@ void setup() {
     oled.setFont(u8g2_font_logisoso20_tr);  // 有英文字母的大字型
     oled.drawStr(48, 44, "OK");
     oled.setFont(u8g2_font_6x10_tf);
-    oled.drawStr(0, 63, "SDA=D21  SCL=D22");
+    oled.drawStr(0, 63, "SDA=RX2  SCL=D4");
     oledSend();
     delay(2000);
   }

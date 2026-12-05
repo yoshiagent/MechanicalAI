@@ -51,7 +51,7 @@
   <header class="hero">
     <span class="eyebrow">PS4 / Wi-Fi Mode Switch</span>
     <h1>PS4 手把／Wi-Fi 模式切換（ESP32）</h1>
-    <p class="lead">一支程式、兩種模式，<strong>一次只開一種無線電</strong>：手把模式只開藍牙、Wi-Fi 模式只開 Wi-Fi，換模式時 ESP32 <strong>重新開機</strong>（約 3 秒）。和同時開兩種的 <a class="lk" href="../ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a> 相比，藍牙和 Wi-Fi 不必搶天線、搶記憶體，<strong>手機開車和純 Wi-Fi 版一樣順，程式也簡單很多</strong>；代價是換手要等重開機。Wi-Fi 模式內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是這支：2026-12-05 實車測過手把開車、OPTIONS 換 Wi-Fi 模式、手機開車、網頁按兩下換回手把模式，以及沒人連線時自動換模式，全部正常；用 /update 無線上傳約 17 秒。</p>
+    <p class="lead">一支程式、兩種模式，<strong>一次只開一種無線電</strong>：手把模式只開藍牙、Wi-Fi 模式只開 Wi-Fi，換模式時 ESP32 <strong>重新開機</strong>（約 3 秒）。和同時開兩種的 <a class="lk" href="../ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a> 相比，藍牙和 Wi-Fi 不必搶天線、搶記憶體，<strong>手機開車和純 Wi-Fi 版一樣順，程式也簡單很多</strong>；代價是換手要等重開機。Wi-Fi 模式內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是這支：2026-12-05 實車測過手把開車、OPTIONS 換 Wi-Fi 模式、手機開車、網頁按兩下換回手把模式，以及沒人連線時自動換模式，全部正常；用 /update 無線上傳約 17 秒（以上是 1.0 版）。1.1 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變。</p>
   </header>
 
   <section>
@@ -70,9 +70,9 @@
   </section>
 
   <section>
-    <h2 class="sec">和「雙遙控 1.1」怎麼選</h2>
+    <h2 class="sec">和「雙遙控」怎麼選</h2>
     <div class="tablewrap"><table>
-      <tr><th></th><th>模式切換（本頁）</th><th><a class="lk" href="../ps4-wifi/">雙遙控 1.1</a>（同時開）</th></tr>
+      <tr><th></th><th>模式切換（本頁）</th><th><a class="lk" href="../ps4-wifi/">雙遙控</a>（同時開）</th></tr>
       <tr><td>換手</td><td>重新開機約 3 秒，手機還要重新連 Wi-Fi</td><td>立即（手把按 OPTIONS）</td></tr>
       <tr><td>另一方急停</td><td>不行：手把模式時手機連不上、Wi-Fi 模式時手把連不上</td><td>兩邊的急停隨時都有效</td></tr>
       <tr><td>手機開車</td><td>和純 Wi-Fi 版一樣順</td><td>手把連著時指令偶爾晚到 0.5～1 秒</td></tr>
@@ -80,7 +80,7 @@
       <tr><td>程式</td><td>簡單：就是 PS4 版＋Wi-Fi 版，一次只跑一半</td><td>複雜：網路獨立工作、壓縮網頁、多處記憶體檢查</td></tr>
       <tr><td>Arduino IDE 網路上傳</td><td>可以（Wi-Fi 模式）</td><td>不行（關了 mDNS），只能用 /update</td></tr>
     </table></div>
-    <p style="margin-top:10px">教學、只想穩穩地輪流用手把或手機 → 本頁；需要「手機在旁邊隨時能幫忙急停」→ 雙遙控 1.1。</p>
+    <p style="margin-top:10px">教學、只想穩穩地輪流用手把或手機 → 本頁；需要「手機在旁邊隨時能幫忙急停」→ 雙遙控。</p>
   </section>
 
   <section id="preview">
@@ -96,14 +96,14 @@
       <li><strong>第一次或別台車</strong>：下載 <code>ps4_wifi_mode_esp32.ino</code>，放進同名資料夾，改好 <code>PS4_MAC</code>、<code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>；開發板選 <strong>ESP32 Dev Module</strong>、<strong>Partition Scheme 選 Minimal SPIFFS (1.9MB APP with OTA)</strong>，用 USB 上傳。程式庫要裝 <strong>PS4Controller</strong>（Juan Pablo Marquez）、<strong>WebSockets</strong>（Markus Sattler）、<strong>U8g2</strong>（oliver），配對方法見 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a>。</li>
     </ol>
     <div class="warnbox"><strong>USB 燒錄時輪子一直轉？</strong>燒錄時 ESP32 還沒執行程式，D25 沒人控制，電位轉換板內建的上拉電阻會把 PWM1 拉高。先把車子架高或關掉馬達電源；根本解法是 D25 到 GND 的下拉電阻改小（2.2 kΩ → 1 kΩ）。用 <code>/update</code> 無線更新時程式還在執行，不會有這個問題。</div>
-    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi-mode.bin" download>下載 car-ps4wifi-mode.bin（1.69 MB · 版本 1.0）</a><a class="btn" href="ps4_wifi_mode_esp32.ino" download>下載 .ino（44.5 KB）</a></div>
+    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi-mode.bin" download>下載 car-ps4wifi-mode.bin（1.69 MB · 版本 1.1）</a><a class="btn" href="ps4_wifi_mode_esp32.ino" download>下載 .ino（44.5 KB）</a></div>
     <p style="margin-top:12px">序列埠（115200）會印出（通電開機 → 30 秒沒手把 → 自動換 Wi-Fi 模式）：</p>
-    <div class="shot">程式：PS4／Wi-Fi 模式切換 1.0
+    <div class="shot">程式：PS4／Wi-Fi 模式切換 1.1
 ESP32 藍牙位址：00:1a:7d:da:71:10
 手把模式：按手把中間的 PS 鍵連線；手把按 OPTIONS 換 Wi-Fi 模式
 30 秒沒有手把連線，會自動換成 Wi-Fi 模式
 換成 Wi-Fi 模式：重新開機
-程式：PS4／Wi-Fi 模式切換 1.0
+程式：PS4／Wi-Fi 模式切換 1.1
 Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http://192.168.4.1
 無線更新：/update（帳號 admin）；Arduino IDE 網路連接埠：car01
 60 秒沒有手機連線，會自動換回手把模式</div>
@@ -189,7 +189,7 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
 <span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
 <span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
-<span class="l">      VCC → 3V3、GND → GND、SCL → D22（GPIO22）、SDA → D21（GPIO21）</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
 <span class="l"></span>
 <span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 6 點）</span>
 <span class="l">    1. ESP32 開發板套件 3.2.1（開發板管理員搜尋 esp32）。</span>
@@ -224,7 +224,7 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l"></span>
 <span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4／Wi-Fi 模式切換";  // 顯示在序列埠</span>
-<span class="l">const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -543,10 +543,10 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">unsigned long lastLoopMs = 0;</span>
 <span class="l"></span>
 <span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
-<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D22、SDA→D21</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
 <span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
-<span class="l">const uint8_t PIN_SDA = 21;              // D21 → OLED SDA</span>
-<span class="l">const uint8_t PIN_SCL = 22;              // D22 → OLED SCL</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
 <span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
 <span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
 <span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
