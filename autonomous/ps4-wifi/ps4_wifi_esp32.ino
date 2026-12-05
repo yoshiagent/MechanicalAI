@@ -561,9 +561,9 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
 SET_LOOP_TASK_STACK_SIZE(5 * 1024);
 
 // ---------- 網路工作（獨立執行，不會卡住開車） ----------
-const uint32_t NET_STACK = 5120;
+const uint32_t NET_STACK = 5120;        // 網路工作的堆疊（位元組）：記憶體很緊，夠用就好
 const uint32_t PAGE_MIN_HEAP = 18000;   // 剩餘記憶體少於這個數字就先不送網頁
-const uint8_t  AP_MAX_CONN = 2;         // 最多同時連 2 台（手機＋1 台備用），省記憶體   // 網路工作的堆疊（位元組）：記憶體很緊，夠用就好
+const uint8_t  AP_MAX_CONN = 2;         // 最多同時連 2 台（手機＋1 台備用），省記憶體
 // 藍牙＋Wi-Fi 同時開時，網頁／WebSocket 送資料偶爾會卡住 10 秒以上；
 // 放在 loop() 裡會讓整台車跟著卡住（馬達維持最後指令、斷線保護也不會動）。
 // 所以網路全部放到這個獨立工作，loop() 只管開車，兩邊用上面的旗標溝通。

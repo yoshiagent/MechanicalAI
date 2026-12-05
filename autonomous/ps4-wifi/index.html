@@ -51,7 +51,7 @@
   <header class="hero">
     <span class="eyebrow">PS4 + Wi-Fi Dual Remote</span>
     <h1>PS4 手把＋Wi-Fi 雙遙控（ESP32）</h1>
-    <p class="lead">把 <a class="lk" href="../ps4-control/">PS4 手把遙控</a> 和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控</a> 合成一支程式：ESP32 <strong>同時開藍牙和 Wi-Fi</strong>，手把和手機都能開同一台車，<strong>手把優先</strong>——手把連線時由手把開，手機只看狀態、可換檔與急停；手把按 <span class="key">OPTIONS</span> 就把控制權交給手機（再按一次取回），手把關機或斷線也會自動換手機開。內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是 1.1 版：2026-12-05 實車測過手把開車、手機開車、按 OPTIONS 交出與取回控制權、兩邊急停，全部正常，也沒有再當機重開。</p>
+    <p class="lead">把 <a class="lk" href="../ps4-control/">PS4 手把遙控</a> 和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控</a> 合成一支程式：ESP32 <strong>同時開藍牙和 Wi-Fi</strong>，手把和手機都能開同一台車，<strong>手把優先</strong>——手把連線時由手把開，手機只看狀態、可換檔與急停；手把按 <span class="key">OPTIONS</span> 就把控制權交給手機（再按一次取回），手把關機或斷線也會自動換手機開。內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是 1.1 版：2026-12-05 實車測過手把開車、手機開車、按 OPTIONS 交出與取回控制權、兩邊急停，全部正常，也沒有再當機重開。想要更穩、更簡單的做法，見一次只開一種無線電的 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a>。</p>
   </header>
 
   <section>
@@ -706,9 +706,9 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">SET_LOOP_TASK_STACK_SIZE(5 * 1024);</span>
 <span class="l"></span>
 <span class="l">// ---------- 網路工作（獨立執行，不會卡住開車） ----------</span>
-<span class="l">const uint32_t NET_STACK = 5120;</span>
+<span class="l">const uint32_t NET_STACK = 5120;        // 網路工作的堆疊（位元組）：記憶體很緊，夠用就好</span>
 <span class="l">const uint32_t PAGE_MIN_HEAP = 18000;   // 剩餘記憶體少於這個數字就先不送網頁</span>
-<span class="l">const uint8_t  AP_MAX_CONN = 2;         // 最多同時連 2 台（手機＋1 台備用），省記憶體   // 網路工作的堆疊（位元組）：記憶體很緊，夠用就好</span>
+<span class="l">const uint8_t  AP_MAX_CONN = 2;         // 最多同時連 2 台（手機＋1 台備用），省記憶體</span>
 <span class="l">// 藍牙＋Wi-Fi 同時開時，網頁／WebSocket 送資料偶爾會卡住 10 秒以上；</span>
 <span class="l">// 放在 loop() 裡會讓整台車跟著卡住（馬達維持最後指令、斷線保護也不會動）。</span>
 <span class="l">// 所以網路全部放到這個獨立工作，loop() 只管開車，兩邊用上面的旗標溝通。</span>
@@ -921,6 +921,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
     <h2 class="sec">相關網頁</h2>
     <div class="tablewrap"><table>
       <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a></td><td>一次只開藍牙或 Wi-Fi、換模式重新開機：手機開車更順、程式更簡單</td></tr>
       <tr><td><a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>手把配對（SixaxisPairTool）、操作與參數</td></tr>
       <tr><td><a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控程式</a></td><td>手機連線方法、遙控頁操作與參數</td></tr>
       <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換</a></td><td>PS3／PS4／Wi-Fi 三支 OTA 程式和本程式都能用手機上傳 .bin 互相切換</td></tr>
