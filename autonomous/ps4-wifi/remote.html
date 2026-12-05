@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Car-01 遙控</title>
+<style>
+  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --red:#ef4444; --amber:#f59e0b; --violet:#a78bfa; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; overscroll-behavior:none; }
+  body { display:flex; flex-direction:column; padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); gap:10px; user-select:none; -webkit-user-select:none; touch-action:none; }
+  header { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; }
+  header b.name { font-size:17px; }
+  .pill { padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; }
+  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }
+  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }
+  .pill.pad { color:#ddd6fe; border-color:rgba(167,139,250,.6); }
+  .spacer { flex:1; }
+  a.pill { color:var(--fg); text-decoration:none; }
+  #banner { min-height:22px; font-size:14px; color:var(--amber); text-align:center; }
+  body.padctl #banner { color:var(--violet); }
+  main { flex:1; display:grid; gap:12px; min-height:0; grid-template-columns:1fr minmax(120px, 170px) 1fr; }
+  .pad { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; touch-action:none; overflow:hidden; transition:opacity .2s; }
+  body.padctl .pad { opacity:.35; }
+  .pad .track { position:absolute; background:#0b1624; border:1px solid var(--line); border-radius:999px; }
+  .pad .mark { position:absolute; background:var(--line); }
+  .pad .knob { position:absolute; left:50%; top:50%; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .pad.active { border-color:var(--accent); }
+  .pad .lbl { position:absolute; left:12px; top:10px; color:var(--muted); font-size:14px; }
+  .pad .val { position:absolute; right:12px; top:10px; font-variant-numeric:tabular-nums; font-size:14px; }
+  .pad .hint { position:absolute; left:0; right:0; bottom:8px; text-align:center; color:#64748b; font-size:12px; }
+  .pad.v .track { left:50%; top:8%; bottom:8%; width:56px; transform:translateX(-50%); }
+  .pad.h .track { top:50%; left:8%; right:8%; height:56px; transform:translateY(-50%); }
+  .pad.v .mark { left:50%; top:50%; width:80px; height:2px; transform:translate(-50%,-50%); }
+  .pad.h .mark { left:50%; top:50%; width:2px; height:80px; transform:translate(-50%,-50%); }
+  .mid { display:flex; flex-direction:column; gap:10px; justify-content:center; }
+  .gears { display:grid; grid-template-columns:repeat(auto-fit, minmax(44px, 1fr)); gap:8px; }
+  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 0; font-size:18px; font-weight:700; touch-action:manipulation; }
+  button.on { background:var(--accent); border-color:var(--accent); }
+  #stop { background:var(--red); border-color:var(--red); font-size:22px; padding:22px 0; border-radius:16px; }
+  #stop:active { filter:brightness(.85); }
+  .gearlbl { text-align:center; color:var(--muted); font-size:13px; }
+  footer { color:#64748b; font-size:12px; text-align:center; }
+  .rotate { display:none; text-align:center; color:var(--muted); font-size:13px; }
+  @media (orientation:portrait) {
+    .rotate { display:block; }
+    footer { display:none; }
+    main { grid-template-columns:1fr 1fr; grid-template-rows:1fr auto; }
+    .mid { grid-column:1 / -1; grid-row:2; flex-direction:row; align-items:stretch; }
+    .mid .gearwrap { flex:1; }
+    #stop { flex:1; padding:14px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <b class="name" id="name">Car-01</b>
+  <span class="pill" id="conn">連線中…</span>
+  <span class="pill" id="src">控制：－</span>
+  <span class="spacer"></span>
+  <span class="pill" id="gearinfo"></span>
+  <span class="pill" id="ver">v1.0</span>
+  <a class="pill" id="upd" href="/update">更新程式</a>
+</header>
+<div id="banner"></div>
+<div class="rotate">把手機橫放比較好操作</div>
+<main>
+  <div class="pad v" id="thr"><div class="track"></div><div class="mark"></div><div class="knob"></div><span class="lbl">油門</span><span class="val" id="tv">0</span><span class="hint">上推前進．下拉倒車</span></div>
+  <div class="mid">
+    <div class="gearwrap"><div class="gearlbl">速度檔</div><div class="gears" id="gears"></div></div>
+    <button id="stop" type="button">急停</button>
+  </div>
+  <div class="pad h" id="str"><div class="track"></div><div class="mark"></div><div class="knob"></div><span class="lbl">轉向</span><span class="val" id="sv">0</span><span class="hint">左右推．放開回正</span></div>
+</main>
+<footer>電腦鍵盤：W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停、數字鍵 換檔．PS4 手把連線時由手把優先</footer>
+<script>
+(function () {
+  "use strict";
+  var DEMO = location.protocol !== "http:";        // 不是從車子開的（例如網站上的預覽）→ 示範模式
+  var $ = function (id) { return document.getElementById(id); };
+  var touch = { t: null, s: null }, key = { t: 0, s: 0 }, thr = 0, str = 0;
+  var ws = null, live = false, gear = 1, gearCount = 3, gearMax = [120, 180, 255], locked = true, src = "-";
+
+  function setConn(text, cls) { var e = $("conn"); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }
+  function banner(t) { $("banner").textContent = t || ""; }
+  function showGear() {
+    var g = $("gears");
+    if (g && g.children.length !== gearCount) {
+      g.innerHTML = "";
+      for (var i = 1; i <= gearCount; i++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = i; b.dataset.g = i;
+        b.addEventListener("click", function () { setGear(+this.dataset.g); });
+        g.appendChild(b);
+      }
+    }
+    if (g) for (var k = 0; k < g.children.length; k++) g.children[k].classList.toggle("on", k + 1 === gear);
+    $("gearinfo").textContent = (gearCount > 1 ? gear + " 檔（最高 " : "最高速 ") + (gearMax[gear - 1] || "") + (gearCount > 1 ? "）" : "");
+  }
+  // 誰在控制：P＝PS4 手把、W＝這支手機
+  function showSrc() {
+    var e = $("src"), pad = src === "P";
+    e.textContent = pad ? "控制：PS4 手把" : src === "W" ? "控制：手機" : "控制：－";
+    e.className = "pill" + (pad ? " pad" : src === "W" ? " ok" : "");
+    document.body.classList.toggle("padctl", pad);
+    showLock();
+  }
+  function showLock() {
+    if (src === "P") banner("PS4 手把開車中：這裡可以換檔、急停；手把關機或斷線後換手機開");
+    else if (live || DEMO) banner(locked ? "鎖住中：油門放回中間就解鎖" : "");
+  }
+  function setGear(g) { send("G," + g); if (DEMO) { gear = g; showGear(); } }
+  function send(msg) { if (ws && ws.readyState === 1) ws.send(msg); }
+
+  function connect() {
+    if (DEMO) { setConn("示範模式（沒有連到車子）", "bad"); banner("這是預覽：手機連上車子的 Wi-Fi 後開 http://192.168.4.1 才能開車"); return; }
+    setConn("連線中…");
+    ws = new WebSocket("ws://" + location.hostname + ":81/");
+    ws.onopen = function () { live = true; setConn("已連線", "ok"); };
+    ws.onclose = function () { live = false; src = "-"; showSrc(); setConn("沒有連線，重新連線中…", "bad"); banner("沒有連線"); setTimeout(connect, 1000); };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    ws.onmessage = function (ev) {
+      var p = String(ev.data).split(",");
+      if (p[0] === "S") {                          // S,檔位,鎖住,檔數,各檔最高速…
+        gear = +p[1]; locked = p[2] === "1"; gearCount = +p[3]; gearMax = p.slice(4).map(Number);
+        showGear(); showLock();
+      } else if (p[0] === "M") {                   // M,P（手把控制）／M,W（手機控制）
+        src = p[1]; showSrc();
+      } else if (p[0] === "V") {                   // V,程式版本
+        $("ver").textContent = "v" + p[1];
+      } else if (p[0] === "N") {
+        $("name").textContent = p.slice(1).join(","); document.title = $("name").textContent + " 遙控";
+      } else if (p[0] === "B") {
+        live = false; ws.onclose = null; setConn("無法控制", "bad");
+        banner("另一支手機正在連線這台車；等它離開後重新整理本頁");
+      }
+    };
+  }
+
+  // ---------- 觸控（每根手指各自追蹤，同時支援觸控與滑鼠） ----------
+  function track(el, fn) {
+    var id = null;
+    el.addEventListener("pointerdown", function (e) { if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (err) {} el.classList.add("active"); fn(e); e.preventDefault(); });
+    el.addEventListener("pointermove", function (e) { if (e.pointerId === id) fn(e); });
+    function end(e) { if (e.pointerId !== id) return; id = null; el.classList.remove("active"); fn(null); }
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("lostpointercapture", end);
+  }
+  // 手指位置 → -100～100（vertical：往上為正；否則往右為正）
+  function travel(el, vertical) { var r = el.getBoundingClientRect(); return (vertical ? r.height : r.width) * 0.42 - 37; }
+  function axis(el, e, vertical) {
+    var r = el.getBoundingClientRect();
+    var v = vertical ? (r.top + r.height / 2 - e.clientY) / travel(el, true) : (e.clientX - (r.left + r.width / 2)) / travel(el, false);
+    return Math.round(Math.max(-1, Math.min(1, v)) * 100);
+  }
+  var thrEl = $("thr"), strEl = $("str");
+  track(thrEl, function (e) { touch.t = e ? axis(thrEl, e, true) : null; recompute(); });
+  track(strEl, function (e) { touch.s = e ? axis(strEl, e, false) : null; recompute(); });
+  function draw() {
+    thrEl.querySelector(".knob").style.transform = "translateY(" + (-thr / 100 * travel(thrEl, true)) + "px)";
+    strEl.querySelector(".knob").style.transform = "translateX(" + (str / 100 * travel(strEl, false)) + "px)";
+    $("tv").textContent = thr; $("sv").textContent = str;
+  }
+  function recompute() {
+    thr = touch.t !== null ? touch.t : key.t;
+    str = touch.s !== null ? touch.s : key.s;
+    draw();
+  }
+
+  $("stop").addEventListener("click", function () { send("X"); if (DEMO) { locked = true; showLock(); } });
+  $("upd").addEventListener("click", function (e) {    // 離開遙控頁＝WebSocket 斷線
+    if (DEMO) { e.preventDefault(); banner("示範模式：在車上會開啟無線更新頁 /update"); }
+  });
+
+  // ---------- 電腦鍵盤 ----------
+  var keys = {};
+  var MAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  function keyUpdate() {
+    key.t = (keys.up ? 100 : 0) - (keys.down ? 100 : 0);
+    key.s = (keys.right ? 100 : 0) - (keys.left ? 100 : 0);
+    recompute();
+  }
+  addEventListener("keydown", function (e) {
+    if (MAP[e.code]) { keys[MAP[e.code]] = true; keyUpdate(); e.preventDefault(); }
+    else if (e.code === "Space") { $("stop").click(); e.preventDefault(); }
+    else if (/^Digit[1-9]$/.test(e.code) && +e.code.slice(5) <= gearCount) setGear(+e.code.slice(5));
+  });
+  addEventListener("keyup", function (e) { if (MAP[e.code]) { keys[MAP[e.code]] = false; keyUpdate(); } });
+  addEventListener("blur", function () { keys = {}; keyUpdate(); });
+
+  // ---------- 每 0.1 秒送一次指令（也是心跳：停送一段時間車子就停） ----------
+  setInterval(function () {
+    if (document.hidden) return;
+    send("D," + thr + "," + str);
+    if (DEMO && locked && Math.abs(thr) <= 8) { locked = false; showLock(); }
+  }, 100);
+
+  addEventListener("resize", draw);
+  showGear();
+  showSrc();
+  connect();
+})();
+</script>
+</body>
+</html>
