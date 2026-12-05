@@ -3,6 +3,7 @@
   ---------------------------------------------------------------
   同一個程式同時開「藍牙（PS4 手把）」和「Wi-Fi 基地台（手機網頁）」，兩種都能開車：
     手把連線中     → 由手把開車；手機網頁只看狀態，可以換檔、急停
+    手把按 OPTIONS → 把控制權交給手機（再按一次取回）；交出時燈條變暗白色
     手把關機或斷線 → 自動換成手機網頁開車（先鎖住，油門放回中間才解鎖）
     兩邊都沒有     → 停車
   換手時一律先停車、鎖住，避免交接瞬間暴衝。兩邊的「急停」隨時都有效。
@@ -11,7 +12,8 @@
     左搖桿上下：油門（往上推前進、往下拉倒車，推越多越快）
     右搖桿左右：轉向（推越多彎越大）
     R1／L1    ：換速度檔（燈條顏色：綠＝1、黃＝2、紅＝3）
-    ✕         ：緊急停車，手把震一下；左搖桿放回中間後才會再動
+    ✕         ：緊急停車，手把震一下；左搖桿放回中間後才會再動（交給手機時也有效）
+    OPTIONS   ：交出／取回控制權（手把不必關機就能換手機開）
     燈條恆亮＝可以開車；閃爍＝鎖住中（剛連線、換手或急停之後）
 
   手機網頁操作
@@ -22,12 +24,14 @@
   無線更新（OTA）：不必接 USB 就能換程式
     方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1/update
             （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。
-    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。
+    （這支程式為了省記憶體關掉 mDNS，Arduino IDE 的「網路連接埠」不會出現，請用上面的網頁更新）
     更新時馬達停、方向盤回正，並關掉藍牙讓 Wi-Fi 獨佔天線（上傳才快又穩）；
     上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。
 
   安全設計
-    1. 控制中的那一方斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到資料 → 馬達停、方向盤回正、鎖住。
+    1. 控制中的那一方斷線，或太久沒收到資料（手把 SIGNAL_TIMEOUT_MS、手機 WEB_TIMEOUT_MS）
+       → 馬達停、方向盤回正、鎖住。手機訊號只延遲一下（不到 WEB_LOCK_MS）時只停車不鎖住，
+       訊號回來就照手機目前的油門繼續開（藍牙＋Wi-Fi 搶同一組天線，手機訊號偶爾會晚到）。
     2. 剛連線、換手、急停之後先「鎖住」，油門回到中間才解鎖。
     3. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。
     4. 手機超過 RELEASE_MS 沒送資料（關螢幕、切 App）就讓出連線，換別支手機也能接手。
@@ -64,7 +68,6 @@
 #include <esp_bt.h>
 #include <esp_bt_main.h>
 #include <WiFi.h>
-#include <ESPmDNS.h>
 #include <WebServer.h>
 #include <WebSocketsServer.h>
 #include <HTTPUpdateServer.h>
@@ -82,11 +85,11 @@ const char *PS4_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（
 
 // ---------- Wi-Fi 與無線更新（OTA） ----------
 const char *FW_NAME    = "PS4 手把＋Wi-Fi 雙遙控";  // 顯示在序列埠
-const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，網頁右上角會顯示
+const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
-const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）
+const char *HOSTNAME   = "car01";          // 無線更新用的裝置名稱（每台車不同）
 const char *CAR_NAME   = "Car-01";         // 網頁上顯示的車名
 const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號
 const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）
@@ -131,221 +134,21 @@ const uint8_t GEAR_COLOR[][3] = {
 
 const uint8_t RUMBLE_LEVEL = 150;     // 震動強度 0～255
 const unsigned long RUMBLE_MS = 200;  // 震動時間（ms）
+const uint8_t YIELD_LED = 20;         // 手把交出控制權時燈條：暗白色
 const uint8_t FLASH_MS10 = 25;        // 鎖住時燈條閃爍：亮 250 ms、暗 250 ms（單位 10 ms）
 
 const unsigned long SIGNAL_TIMEOUT_MS = 500;  // 控制中的一方超過這麼久沒資料就停車
-const unsigned long RELEASE_MS        = 3000; // 手機超過這麼久沒送資料，就讓出連線
+const unsigned long WEB_TIMEOUT_MS    = 800;  // 手機開車時超過這麼久沒資料就停車（Wi-Fi 會被藍牙擠，給寬一點）
+const unsigned long WEB_LOCK_MS       = 1500; // 手機斷訊超過這麼久才鎖住；更短的只停車，訊號回來就繼續
+const unsigned long RELEASE_MS        = 5000; // 手機超過這麼久沒送資料，就讓出連線
 const unsigned long REVERSE_PAUSE_MS  = 100;  // 前進、倒車切換時先停的時間
 const unsigned long LOOP_MS           = 10;   // 每 10 ms 更新一次馬達與伺服
 
 // ---------- 遙控頁（存在 ESP32 裡，手機開 http://192.168.4.1 就會載入） ----------
-const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Car-01 遙控</title>
-<style>
-  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --red:#ef4444; --amber:#f59e0b; --violet:#a78bfa; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; overscroll-behavior:none; }
-  body { display:flex; flex-direction:column; padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); gap:10px; user-select:none; -webkit-user-select:none; touch-action:none; }
-  header { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; }
-  header b.name { font-size:17px; }
-  .pill { padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; }
-  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }
-  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }
-  .pill.pad { color:#ddd6fe; border-color:rgba(167,139,250,.6); }
-  .spacer { flex:1; }
-  a.pill { color:var(--fg); text-decoration:none; }
-  #banner { min-height:22px; font-size:14px; color:var(--amber); text-align:center; }
-  body.padctl #banner { color:var(--violet); }
-  main { flex:1; display:grid; gap:12px; min-height:0; grid-template-columns:1fr minmax(120px, 170px) 1fr; }
-  .pad { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; touch-action:none; overflow:hidden; transition:opacity .2s; }
-  body.padctl .pad { opacity:.35; }
-  .pad .track { position:absolute; background:#0b1624; border:1px solid var(--line); border-radius:999px; }
-  .pad .mark { position:absolute; background:var(--line); }
-  .pad .knob { position:absolute; left:50%; top:50%; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); box-shadow:0 4px 14px rgba(0,0,0,.5); }
-  .pad.active { border-color:var(--accent); }
-  .pad .lbl { position:absolute; left:12px; top:10px; color:var(--muted); font-size:14px; }
-  .pad .val { position:absolute; right:12px; top:10px; font-variant-numeric:tabular-nums; font-size:14px; }
-  .pad .hint { position:absolute; left:0; right:0; bottom:8px; text-align:center; color:#64748b; font-size:12px; }
-  .pad.v .track { left:50%; top:8%; bottom:8%; width:56px; transform:translateX(-50%); }
-  .pad.h .track { top:50%; left:8%; right:8%; height:56px; transform:translateY(-50%); }
-  .pad.v .mark { left:50%; top:50%; width:80px; height:2px; transform:translate(-50%,-50%); }
-  .pad.h .mark { left:50%; top:50%; width:2px; height:80px; transform:translate(-50%,-50%); }
-  .mid { display:flex; flex-direction:column; gap:10px; justify-content:center; }
-  .gears { display:grid; grid-template-columns:repeat(auto-fit, minmax(44px, 1fr)); gap:8px; }
-  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 0; font-size:18px; font-weight:700; touch-action:manipulation; }
-  button.on { background:var(--accent); border-color:var(--accent); }
-  #stop { background:var(--red); border-color:var(--red); font-size:22px; padding:22px 0; border-radius:16px; }
-  #stop:active { filter:brightness(.85); }
-  .gearlbl { text-align:center; color:var(--muted); font-size:13px; }
-  footer { color:#64748b; font-size:12px; text-align:center; }
-  .rotate { display:none; text-align:center; color:var(--muted); font-size:13px; }
-  @media (orientation:portrait) {
-    .rotate { display:block; }
-    footer { display:none; }
-    main { grid-template-columns:1fr 1fr; grid-template-rows:1fr auto; }
-    .mid { grid-column:1 / -1; grid-row:2; flex-direction:row; align-items:stretch; }
-    .mid .gearwrap { flex:1; }
-    #stop { flex:1; padding:14px 0; }
-  }
-</style>
-</head>
-<body>
-<header>
-  <b class="name" id="name">Car-01</b>
-  <span class="pill" id="conn">連線中…</span>
-  <span class="pill" id="src">控制：－</span>
-  <span class="spacer"></span>
-  <span class="pill" id="gearinfo"></span>
-  <span class="pill" id="ver">v1.0</span>
-  <a class="pill" id="upd" href="/update">更新程式</a>
-</header>
-<div id="banner"></div>
-<div class="rotate">把手機橫放比較好操作</div>
-<main>
-  <div class="pad v" id="thr"><div class="track"></div><div class="mark"></div><div class="knob"></div><span class="lbl">油門</span><span class="val" id="tv">0</span><span class="hint">上推前進．下拉倒車</span></div>
-  <div class="mid">
-    <div class="gearwrap"><div class="gearlbl">速度檔</div><div class="gears" id="gears"></div></div>
-    <button id="stop" type="button">急停</button>
-  </div>
-  <div class="pad h" id="str"><div class="track"></div><div class="mark"></div><div class="knob"></div><span class="lbl">轉向</span><span class="val" id="sv">0</span><span class="hint">左右推．放開回正</span></div>
-</main>
-<footer>電腦鍵盤：W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停、數字鍵 換檔．PS4 手把連線時由手把優先</footer>
-<script>
-(function () {
-  "use strict";
-  var DEMO = location.protocol !== "http:";        // 不是從車子開的（例如網站上的預覽）→ 示範模式
-  var $ = function (id) { return document.getElementById(id); };
-  var touch = { t: null, s: null }, key = { t: 0, s: 0 }, thr = 0, str = 0;
-  var ws = null, live = false, gear = 1, gearCount = 3, gearMax = [120, 180, 255], locked = true, src = "-";
-
-  function setConn(text, cls) { var e = $("conn"); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }
-  function banner(t) { $("banner").textContent = t || ""; }
-  function showGear() {
-    var g = $("gears");
-    if (g && g.children.length !== gearCount) {
-      g.innerHTML = "";
-      for (var i = 1; i <= gearCount; i++) {
-        var b = document.createElement("button");
-        b.type = "button"; b.textContent = i; b.dataset.g = i;
-        b.addEventListener("click", function () { setGear(+this.dataset.g); });
-        g.appendChild(b);
-      }
-    }
-    if (g) for (var k = 0; k < g.children.length; k++) g.children[k].classList.toggle("on", k + 1 === gear);
-    $("gearinfo").textContent = (gearCount > 1 ? gear + " 檔（最高 " : "最高速 ") + (gearMax[gear - 1] || "") + (gearCount > 1 ? "）" : "");
-  }
-  // 誰在控制：P＝PS4 手把、W＝這支手機
-  function showSrc() {
-    var e = $("src"), pad = src === "P";
-    e.textContent = pad ? "控制：PS4 手把" : src === "W" ? "控制：手機" : "控制：－";
-    e.className = "pill" + (pad ? " pad" : src === "W" ? " ok" : "");
-    document.body.classList.toggle("padctl", pad);
-    showLock();
-  }
-  function showLock() {
-    if (src === "P") banner("PS4 手把開車中：這裡可以換檔、急停；手把關機或斷線後換手機開");
-    else if (live || DEMO) banner(locked ? "鎖住中：油門放回中間就解鎖" : "");
-  }
-  function setGear(g) { send("G," + g); if (DEMO) { gear = g; showGear(); } }
-  function send(msg) { if (ws && ws.readyState === 1) ws.send(msg); }
-
-  function connect() {
-    if (DEMO) { setConn("示範模式（沒有連到車子）", "bad"); banner("這是預覽：手機連上車子的 Wi-Fi 後開 http://192.168.4.1 才能開車"); return; }
-    setConn("連線中…");
-    ws = new WebSocket("ws://" + location.hostname + ":81/");
-    ws.onopen = function () { live = true; setConn("已連線", "ok"); };
-    ws.onclose = function () { live = false; src = "-"; showSrc(); setConn("沒有連線，重新連線中…", "bad"); banner("沒有連線"); setTimeout(connect, 1000); };
-    ws.onerror = function () { try { ws.close(); } catch (e) {} };
-    ws.onmessage = function (ev) {
-      var p = String(ev.data).split(",");
-      if (p[0] === "S") {                          // S,檔位,鎖住,檔數,各檔最高速…
-        gear = +p[1]; locked = p[2] === "1"; gearCount = +p[3]; gearMax = p.slice(4).map(Number);
-        showGear(); showLock();
-      } else if (p[0] === "M") {                   // M,P（手把控制）／M,W（手機控制）
-        src = p[1]; showSrc();
-      } else if (p[0] === "V") {                   // V,程式版本
-        $("ver").textContent = "v" + p[1];
-      } else if (p[0] === "N") {
-        $("name").textContent = p.slice(1).join(","); document.title = $("name").textContent + " 遙控";
-      } else if (p[0] === "B") {
-        live = false; ws.onclose = null; setConn("無法控制", "bad");
-        banner("另一支手機正在連線這台車；等它離開後重新整理本頁");
-      }
-    };
-  }
-
-  // ---------- 觸控（每根手指各自追蹤，同時支援觸控與滑鼠） ----------
-  function track(el, fn) {
-    var id = null;
-    el.addEventListener("pointerdown", function (e) { if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (err) {} el.classList.add("active"); fn(e); e.preventDefault(); });
-    el.addEventListener("pointermove", function (e) { if (e.pointerId === id) fn(e); });
-    function end(e) { if (e.pointerId !== id) return; id = null; el.classList.remove("active"); fn(null); }
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
-    el.addEventListener("lostpointercapture", end);
-  }
-  // 手指位置 → -100～100（vertical：往上為正；否則往右為正）
-  function travel(el, vertical) { var r = el.getBoundingClientRect(); return (vertical ? r.height : r.width) * 0.42 - 37; }
-  function axis(el, e, vertical) {
-    var r = el.getBoundingClientRect();
-    var v = vertical ? (r.top + r.height / 2 - e.clientY) / travel(el, true) : (e.clientX - (r.left + r.width / 2)) / travel(el, false);
-    return Math.round(Math.max(-1, Math.min(1, v)) * 100);
-  }
-  var thrEl = $("thr"), strEl = $("str");
-  track(thrEl, function (e) { touch.t = e ? axis(thrEl, e, true) : null; recompute(); });
-  track(strEl, function (e) { touch.s = e ? axis(strEl, e, false) : null; recompute(); });
-  function draw() {
-    thrEl.querySelector(".knob").style.transform = "translateY(" + (-thr / 100 * travel(thrEl, true)) + "px)";
-    strEl.querySelector(".knob").style.transform = "translateX(" + (str / 100 * travel(strEl, false)) + "px)";
-    $("tv").textContent = thr; $("sv").textContent = str;
-  }
-  function recompute() {
-    thr = touch.t !== null ? touch.t : key.t;
-    str = touch.s !== null ? touch.s : key.s;
-    draw();
-  }
-
-  $("stop").addEventListener("click", function () { send("X"); if (DEMO) { locked = true; showLock(); } });
-  $("upd").addEventListener("click", function (e) {    // 離開遙控頁＝WebSocket 斷線
-    if (DEMO) { e.preventDefault(); banner("示範模式：在車上會開啟無線更新頁 /update"); }
-  });
-
-  // ---------- 電腦鍵盤 ----------
-  var keys = {};
-  var MAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
-  function keyUpdate() {
-    key.t = (keys.up ? 100 : 0) - (keys.down ? 100 : 0);
-    key.s = (keys.right ? 100 : 0) - (keys.left ? 100 : 0);
-    recompute();
-  }
-  addEventListener("keydown", function (e) {
-    if (MAP[e.code]) { keys[MAP[e.code]] = true; keyUpdate(); e.preventDefault(); }
-    else if (e.code === "Space") { $("stop").click(); e.preventDefault(); }
-    else if (/^Digit[1-9]$/.test(e.code) && +e.code.slice(5) <= gearCount) setGear(+e.code.slice(5));
-  });
-  addEventListener("keyup", function (e) { if (MAP[e.code]) { keys[MAP[e.code]] = false; keyUpdate(); } });
-  addEventListener("blur", function () { keys = {}; keyUpdate(); });
-
-  // ---------- 每 0.1 秒送一次指令（也是心跳：停送一段時間車子就停） ----------
-  setInterval(function () {
-    if (document.hidden) return;
-    send("D," + thr + "," + str);
-    if (DEMO && locked && Math.abs(thr) <= 8) { locked = false; showLock(); }
-  }, 100);
-
-  addEventListener("resize", draw);
-  showGear();
-  showSrc();
-  connect();
-})();
-</script>
-</body>
-</html>
-)rawliteral";
+// 遙控網頁放在同資料夾的 page.h（gzip 壓縮過，原始網頁是網站上的 remote.html）。
+// 壓縮後約 5 KB（原本 12 KB）：手機開網頁時車子要暫存的資料少一半以上，
+// 藍牙＋Wi-Fi 同時開、記憶體很緊時才不會因為記憶體不足而當機。
+#include "page.h"
 
 // ---------- 伺服器 ----------
 WebServer        server(80);   // 遙控頁＋/update
@@ -354,28 +157,35 @@ HTTPUpdateServer httpUpdater;
 
 // ---------- 狀態 ----------
 enum Source : uint8_t { SRC_NONE, SRC_PAD, SRC_WEB };   // 目前由誰控制
-Source src = SRC_NONE;
+volatile Source src = SRC_NONE;
 
 volatile unsigned long lastReportMs = 0;  // 最後一次收到手把資料的時間
 volatile bool reqGearUp   = false;        // 手把按了 R1
 volatile bool reqGearDown = false;        // 手把按了 L1
 volatile bool reqStop     = false;        // 手把按了 ✕
 volatile bool reqConnect  = false;        // 手把剛連線
+volatile bool reqYield    = false;        // 手把按了 OPTIONS（交出／取回控制權）
+bool padYield = false;                    // true＝手把已把控制權交給手機（手把仍連著）
 
-int     owner       = -1;   // 連線中的手機（WebSocket 編號），-1＝沒有
-int     cmdThrottle = 0;    // 網頁油門 -100～100，正＝前進
-int     cmdSteer    = 0;    // 網頁轉向 -100～100，正＝往右
-unsigned long lastCmdMs = 0;   // 最後一次收到手機指令的時間
+// 下面這些由「網路工作」（netTask）和 loop() 共用，所以加 volatile
+volatile int  owner       = -1;   // 連線中的手機（WebSocket 編號），-1＝沒有
+volatile int  cmdThrottle = 0;    // 網頁油門 -100～100，正＝前進
+volatile int  cmdSteer    = 0;    // 網頁轉向 -100～100，正＝往右
+volatile unsigned long lastCmdMs = 0;   // 最後一次收到手機指令的時間
+volatile int  reqWebGear  = 0;    // 手機要換的檔位（1 起算），0＝沒有
+volatile bool reqWebStop  = false;     // 手機按了急停
+volatile bool statusDirty = false;     // 要把檔位／鎖住狀態送給手機
+volatile bool sourceDirty = false;     // 要把「誰在控制」送給手機
 
 uint8_t gear     = START_GEAR;
-bool    locked   = true;   // true＝鎖住：油門回中間才解鎖
+volatile bool locked = true;   // true＝鎖住：油門回中間才解鎖
 bool    failSafe = true;   // true＝目前因斷線／逾時而停車
 int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止
 int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）
 bool    rumbling = false;  // 手把正在震動
 unsigned long rumbleEndMs = 0;
 bool    padDirty = false;  // 燈條／閃爍／震動要重送給手把
-bool    updating = false;  // true＝正在無線更新，不動馬達
+volatile bool updating = false;  // true＝正在無線更新，不動馬達
 unsigned long otaLastMs = 0;   // 最後一次收到更新資料的時間
 size_t  otaShownKB = 0;        // 序列埠已印到的進度（KB）
 unsigned long lastLoopMs = 0;
@@ -571,16 +381,17 @@ void sendSource() {
 void setLocked(bool v) {
   if (locked == v) return;
   locked = v;
-  sendStatus();
+  statusDirty = true;
   padDirty = true;
 }
 
 // ---------- 手把回呼（在藍牙工作中執行，只記錄、不動馬達） ----------
 void onPs4Report() {
   lastReportMs = millis();
-  if (PS4.event.button_down.r1)    reqGearUp   = true;
-  if (PS4.event.button_down.l1)    reqGearDown = true;
-  if (PS4.event.button_down.cross) reqStop     = true;
+  if (PS4.event.button_down.r1)      reqGearUp   = true;
+  if (PS4.event.button_down.l1)      reqGearDown = true;
+  if (PS4.event.button_down.cross)   reqStop     = true;
+  if (PS4.event.button_down.options) reqYield    = true;
 }
 
 void onPs4Connect() {
@@ -594,13 +405,23 @@ void onPs4Disconnect() {
 }
 
 // ---------- 手把輸出（燈條＋閃爍＋震動一起送；只在狀態改變時送，送太頻繁會塞爆） ----------
-void sendOutput() {
-  const uint8_t *c = GEAR_COLOR[gear];
-  PS4.setLed(c[0], c[1], c[2]);
-  if (locked) PS4.setFlashRate(FLASH_MS10, FLASH_MS10);
-  else        PS4.setFlashRate(0, 0);          // 0, 0＝恆亮
+// 函式庫每送一次要借一塊約 4 KB 的連續記憶體，借不到時會直接當機重開
+// （藍牙＋Wi-Fi 同時開時記憶體很緊），所以先確認借得到才送；借不到就回傳 false，下一輪再試
+const size_t PAD_SEND_NEED = 4112 + 1024;   // 函式庫要 4112 位元組，再多留 1 KB 給藍牙自己用
+bool sendOutput() {
+  if (heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT) < PAD_SEND_NEED) return false;
+  if (padYield) {                              // 已交給手機：燈條暗白色恆亮
+    PS4.setLed(YIELD_LED, YIELD_LED, YIELD_LED);
+    PS4.setFlashRate(0, 0);
+  } else {
+    const uint8_t *c = GEAR_COLOR[gear];
+    PS4.setLed(c[0], c[1], c[2]);
+    if (locked) PS4.setFlashRate(FLASH_MS10, FLASH_MS10);
+    else        PS4.setFlashRate(0, 0);        // 0, 0＝恆亮
+  }
   PS4.setRumble(0, rumbling ? RUMBLE_LEVEL : 0);  // 參數：小馬達, 大馬達
   PS4.sendToController();
+  return true;
 }
 
 // 手把震一下（RUMBLE_MS 後在 loop() 裡關掉）
@@ -612,7 +433,7 @@ void buzz() {
 
 void showGear() {
   Serial.printf("速度 %u 檔（最高 %u）\n", gear + 1, GEAR_MAX[gear]);
-  sendStatus();
+  statusDirty = true;
   padDirty = true;
 }
 
@@ -621,7 +442,7 @@ void emergencyStop(const char *who) {
   locked = true;
   cmdThrottle = 0;
   stopAll();
-  sendStatus();
+  statusDirty = true;
   buzz();
   Serial.printf("緊急停車（%s）：油門放回中間後才會再動\n", who);
 }
@@ -642,7 +463,8 @@ void clearPairedDevices() {
 // 藍牙和 Wi-Fi 共用一組天線，藍牙開著時 Wi-Fi 上傳會慢好幾倍、甚至斷線；
 // 關掉後要重新開機才會恢復，所以更新失敗或中斷也一律重新開機（回到原本的程式）
 void otaBegin() {
-  updating = true;
+  updating = true;           // loop() 看到後就只停車、不再動馬達和 OLED
+  delay(50);                 // 等 loop() 跑完手上這一輪
   otaShownKB = 0;
   locked = true;
   rumbling = false;
@@ -675,7 +497,7 @@ void otaProgress(size_t done, size_t total) {
   }
 }
 
-// ---------- WebSocket 事件（在 ws.loop() 裡執行，也就是在 loop() 裡） ----------
+// ---------- WebSocket 事件（在網路工作 netTask 裡執行：不直接動馬達，只交給 loop() 處理） ----------
 void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
   switch (type) {
     case WStype_CONNECTED:
@@ -685,7 +507,7 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
       }
       if (owner < 0) {                 // 沒有手機連著 → 這支手機接上
         owner = num;
-        cmdThrottle = cmdSteer = 0;
+        cmdThrottle = 0; cmdSteer = 0;
         lastCmdMs = millis();
         ws.sendTXT(num, String("N,") + CAR_NAME);
         ws.sendTXT(num, String("V,") + FW_VERSION);
@@ -702,7 +524,7 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
     case WStype_DISCONNECTED:
       if (num == owner) {
         owner = -1;
-        cmdThrottle = cmdSteer = 0;
+        cmdThrottle = 0; cmdSteer = 0;
         Serial.printf("手機 #%u 離開\n", num);
       }
       break;
@@ -723,18 +545,53 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
         }
       } else if (msg[0] == 'G') {      // G,檔位（1 起算）：手把控制時也可以換
         int g = atoi(msg + 2);
-        if (g >= 1 && g <= GEAR_COUNT) {
-          gear = g - 1;
-          showGear();
-        }
+        if (g >= 1 && g <= GEAR_COUNT) reqWebGear = g;
       } else if (msg[0] == 'X') {      // 急停：手把控制時也有效
-        emergencyStop("手機");
+        reqWebStop = true;
       }
       break;
     }
 
     default:
       break;
+  }
+}
+
+// loop()（開車）只用到約 2 KB 堆疊，預設給 8 KB 太浪費：改成 5 KB，省下的 3 KB 留給藍牙和 Wi-Fi
+SET_LOOP_TASK_STACK_SIZE(5 * 1024);
+
+// ---------- 網路工作（獨立執行，不會卡住開車） ----------
+const uint32_t NET_STACK = 5120;
+const uint32_t PAGE_MIN_HEAP = 18000;   // 剩餘記憶體少於這個數字就先不送網頁
+const uint8_t  AP_MAX_CONN = 2;         // 最多同時連 2 台（手機＋1 台備用），省記憶體   // 網路工作的堆疊（位元組）：記憶體很緊，夠用就好
+// 藍牙＋Wi-Fi 同時開時，網頁／WebSocket 送資料偶爾會卡住 10 秒以上；
+// 放在 loop() 裡會讓整台車跟著卡住（馬達維持最後指令、斷線保護也不會動）。
+// 所以網路全部放到這個獨立工作，loop() 只管開車，兩邊用上面的旗標溝通。
+void netTask(void *) {
+  for (;;) {
+    server.handleClient();  // 遙控頁與 /update（上傳時會在這裡把整個檔案收完）
+    ws.loop();              // 手機指令
+    ArduinoOTA.handle();    // Arduino IDE 網路上傳
+    unsigned long now = millis();
+    if (updating) {         // 更新中：太久沒進度（或上傳失敗）就重新開機
+      if (now - otaLastMs > OTA_STALL_MS) {
+        Serial.println("更新中斷，重新開機回到原本的程式");
+        delay(200);
+        ESP.restart();
+      }
+    } else {
+      // 手機太久沒聲音（例如關螢幕、走開）→ 讓出連線
+      if (owner >= 0 && now - lastCmdMs > RELEASE_MS) {
+        Serial.printf("手機 #%d 太久沒回應：讓出連線\n", owner);
+        int n = owner;
+        owner = -1;
+        cmdThrottle = 0; cmdSteer = 0;
+        ws.disconnect(n);
+      }
+      if (statusDirty) { statusDirty = false; sendStatus(); }
+      if (sourceDirty) { sourceDirty = false; sendSource(); }
+    }
+    vTaskDelay(2);
   }
 }
 
@@ -763,14 +620,21 @@ void setup() {
   } else {
     Serial.println("PS4_MAC 格式錯誤，請改成像 00:1a:7d:da:71:10 的寫法");
   }
+  // 用「傳統藍牙」模式啟動，並釋放用不到的 BLE 記憶體：
+  // 藍牙＋Wi-Fi 同時開時記憶體很緊，不釋放的話手機開網頁、手把連線都可能因記憶體不足而失敗。
+  // 一定要放在設定位址（上面）之後：藍牙一啟動就固定用當時的位址，手把會找不到車子
+  btStartMode(BT_MODE_CLASSIC_BT);
   PS4.begin();
   clearPairedDevices();
   Serial.printf("ESP32 藍牙位址：%s\n", PS4.getAddress().c_str());
 
   // ----- Wi-Fi：手機網頁＋無線更新（和藍牙同時運作；不可關 Wi-Fi 省電） -----
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);
+  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL, 0, AP_MAX_CONN);
   ArduinoOTA.setHostname(HOSTNAME);
+  // 關掉 mDNS（讓 Arduino IDE 自動找到車子的服務）：可多出約 6 KB 記憶體，
+  // 藍牙＋Wi-Fi 同時開時這 6 KB 很關鍵；代價是 IDE 看不到網路連接埠，改用 /update 網頁更新
+  ArduinoOTA.setMdnsEnabled(false);
   ArduinoOTA.setPassword(OTA_PASS);
   ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });
   ArduinoOTA.onError([](ota_error_t e) {
@@ -781,9 +645,17 @@ void setup() {
     }
   });
   ArduinoOTA.begin();
-  MDNS.addService("http", "tcp", 80);
 
-  server.on("/", []() { server.send(200, "text/html; charset=utf-8", PAGE); });
+  // 遙控頁：直接從快閃記憶體送出壓縮過的網頁（不先複製成字串）；
+  // 記憶體太少時先請手機稍後再試，避免藍牙因為借不到記憶體而當機
+  server.on("/", []() {
+    if (ESP.getFreeHeap() < PAGE_MIN_HEAP) {
+      server.send(503, "text/plain; charset=utf-8", "車子忙碌中，請 2 秒後重新整理");
+      return;
+    }
+    server.sendHeader("Content-Encoding", "gzip");
+    server.send_P(200, "text/html; charset=utf-8", (const char *)PAGE_GZ, sizeof(PAGE_GZ));
+  });
   server.onNotFound([]() {      // 其他網址一律導回遙控頁
     server.sendHeader("Location", "/");
     server.send(302, "text/plain", "");
@@ -793,68 +665,71 @@ void setup() {
   server.begin();
   ws.begin();
   ws.onEvent(onWsEvent);
+  xTaskCreatePinnedToCore(netTask, "net", NET_STACK, nullptr, 1, nullptr, 0);  // 網路放核心 0
 
   Serial.printf("程式：%s %s\n", FW_NAME, FW_VERSION);
   Serial.println("手把：按中間的 PS 鍵連線（連上後由手把優先控制）");
   Serial.printf("手機：連 Wi-Fi %s（密碼 %s），瀏覽器開 http://192.168.4.1\n", AP_SSID, AP_PASS);
-  Serial.printf("無線更新：/update（帳號 %s）；Arduino IDE 網路連接埠：%s\n", OTA_USER, HOSTNAME);
+  Serial.printf("無線更新：瀏覽器開 http://192.168.4.1/update（帳號 %s）\n", OTA_USER);
 }
 
 void loop() {
-  server.handleClient();  // 遙控頁與 /update（上傳時會在這裡把整個檔案收完）
-  ws.loop();              // 手機指令
-  ArduinoOTA.handle();    // Arduino IDE 網路上傳
-  if (updating) {         // 更新中：不動馬達；太久沒進度（或上傳失敗）就重新開機
-    if (millis() - otaLastMs > OTA_STALL_MS) {
-      Serial.println("更新中斷，重新開機回到原本的程式");
-      delay(200);
-      ESP.restart();
-    }
+  if (updating) {         // 無線更新中：不動馬達、不畫 OLED（網路工作負責更新）
+    motorStop();
+    delay(20);
     return;
   }
 
-  oledTick();             // 更新 OLED 畫面
-
   unsigned long now = millis();
-  if (now - lastLoopMs < LOOP_MS) return;
+  if (now - lastLoopMs < LOOP_MS) { delay(1); return; }
+
   lastLoopMs = now;
 
-  // 1. 手機太久沒聲音（例如關螢幕、走開）→ 讓出連線
-  if (owner >= 0 && now - lastCmdMs > RELEASE_MS) {
-    Serial.printf("手機 #%d 太久沒回應：讓出連線\n", owner);
-    int n = owner;
-    owner = -1;
-    cmdThrottle = cmdSteer = 0;
-    ws.disconnect(n);
+  oledTick();             // 更新 OLED 畫面
+
+  // 1. 手把 OPTIONS：交出／取回控制權（手把斷線就自動取消）
+  bool pad = PS4.isConnected();
+  if (reqYield) {
+    reqYield = false;
+    if (pad) {
+      padYield = !padYield;
+      Serial.println(padYield ? "手把按 OPTIONS：控制權交給手機" : "手把按 OPTIONS：手把取回控制權");
+      buzz();
+    }
   }
+  if (!pad) padYield = false;
 
   // 2. 決定由誰控制：手把連線中就是手把，否則是手機；換手時先停車、鎖住
-  bool pad = PS4.isConnected();
-  Source want = pad ? SRC_PAD : (owner >= 0 ? SRC_WEB : SRC_NONE);
+  Source want = (pad && !padYield) ? SRC_PAD : (owner >= 0 ? SRC_WEB : SRC_NONE);
   if (want != src) {
     src = want;
     locked = true;
     stopAll();
-    sendStatus();
-    sendSource();
+    statusDirty = true;
+    sourceDirty = true;
     padDirty = true;
     Serial.println(src == SRC_PAD ? "控制權：PS4 手把" : src == SRC_WEB ? "控制權：手機網頁" : "沒有遙控：停車");
   }
 
-  // 3. 手把按鍵（換檔、急停）
-  if (reqConnect)  { reqConnect = false; showGear(); buzz(); }
+  // 3. 手把按鍵（換檔、急停）＋手機的換檔、急停
+  if (reqConnect)  { reqConnect = false; padYield = false; showGear(); buzz(); }
   if (reqGearUp)   { reqGearUp = false;   if (gear < GEAR_COUNT - 1) gear++; showGear(); }
   if (reqGearDown) { reqGearDown = false; if (gear > 0) gear--;              showGear(); }
   if (reqStop)     { reqStop = false; emergencyStop("手把"); }
+  if (reqWebGear)  { gear = reqWebGear - 1; reqWebGear = 0; showGear(); }
+  if (reqWebStop)  { reqWebStop = false; emergencyStop("手機"); }
   if (rumbling && (long)(now - rumbleEndMs) >= 0) { rumbling = false; padDirty = true; }  // 震動時間到
 
   // 4. 控制中的一方斷線或太久沒資料 → 停車、回正、鎖住
-  unsigned long last = src == SRC_PAD ? lastReportMs : lastCmdMs;
+  unsigned long last  = src == SRC_PAD ? lastReportMs : lastCmdMs;
+  unsigned long limit = src == SRC_PAD ? SIGNAL_TIMEOUT_MS : WEB_TIMEOUT_MS;
   now = millis();                     // 先讀最後收到的時間，再讀現在時間
-  if (src == SRC_NONE || now - last > SIGNAL_TIMEOUT_MS) {
+  unsigned long silent = now - last;  // 多久沒收到資料
+  if (src == SRC_NONE || silent > limit) {
     if (!failSafe && src != SRC_NONE) Serial.println("沒有遙控訊號：停車");
     failSafe = true;
-    setLocked(true);
+    // 手機訊號只是晚到一下：先停車但不鎖，訊號回來就繼續開；斷太久（或手把斷訊）才鎖住
+    if (src != SRC_WEB || silent > WEB_LOCK_MS) setLocked(true);
     stopAll();
   } else {
     failSafe = false;
@@ -892,7 +767,6 @@ void loop() {
 
   // 8. 燈條／閃爍／震動有變化才送給手把
   if (padDirty && pad) {
-    padDirty = false;
-    sendOutput();
+    if (sendOutput()) padDirty = false;   // 記憶體不夠時先不送，下一輪再試
   }
 }

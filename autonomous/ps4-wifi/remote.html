@@ -59,7 +59,7 @@
   <span class="pill" id="src">控制：－</span>
   <span class="spacer"></span>
   <span class="pill" id="gearinfo"></span>
-  <span class="pill" id="ver">v1.0</span>
+  <span class="pill" id="ver">v1.1</span>
   <a class="pill" id="upd" href="/update">更新程式</a>
 </header>
 <div id="banner"></div>
@@ -106,7 +106,7 @@
     showLock();
   }
   function showLock() {
-    if (src === "P") banner("PS4 手把開車中：這裡可以換檔、急停；手把關機或斷線後換手機開");
+    if (src === "P") banner("PS4 手把開車中：這裡可以換檔、急停；手把按 OPTIONS（或關機）就換手機開");
     else if (live || DEMO) banner(locked ? "鎖住中：油門放回中間就解鎖" : "");
   }
   function setGear(g) { send("G," + g); if (DEMO) { gear = g; showGear(); } }
