@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>麵包板配置圖（ESP32 模型車） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .callout { background: rgba(56,189,248,.07); border: 1px solid rgba(56,189,248,.3); border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  a.lk { color: var(--blue-soft); }
+  figure.photo { margin: 0; }
+  figure.photo img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  ol.steps { list-style: none; padding-left: 0; gap: 10px; }
+  ol.steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.94rem; }
+  ol.steps li .num { margin-right: 8px; }
+  .sw { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>麵包板配置圖</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Breadboard Layout · ESP32 Car</span>
+    <h1>麵包板配置圖（ESP32 模型車）</h1>
+    <p class="lead">ESP32 模型車控制電路在兩塊並排的 400 孔麵包板上的<strong>實際孔位配置</strong>（2026-12-05 重排）。重排的目標是<strong>少接線、線短、不交叉</strong>：驅動模組直接插在電位轉換模組旁邊，多數訊號靠麵包板同一排相通，不用拉線；電位轉換模組 HV 端的電源、伺服插頭也都在同一區。腳位：馬達 <code>D25</code>（PWM1）、<code>D26</code>（DIR1）、伺服 <code>D27</code> 不變；<a class="lk" href="../oled/">OLED</a> 改接 <code>RX2</code>（SDA）、<code>D4</code>（SCL）。<strong>2026-12-05 照這張圖重接後，用無線更新燒入 <a class="lk" href="../ps4-wifi-mode/">模式切換 1.1 版</a>，OLED 實車顯示正常</strong>；馬達與伺服的接法和舊配置電路相同（只換了轉換模組的通道與孔位），第一次開車請先把車架高試轉。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">配置圖</h2>
+    <figure class="photo"><a href="layout.svg" target="_blank"><img src="layout.svg" width="1000" height="820" alt="兩塊並排麵包板的孔位配置圖：左板上方是電源模組，左軌 5V、右軌 3.3V；左側綠色驅動模組 J4 插在 a8 到 a11，J3 插在左側電源軌；藍色電位轉換模組 HV 端在 e9 到 e14、LV 端在 h9 到 h14；伺服插頭在 c13 到 c15；f9 到 f23、g11 到 g24、i12 到 i25 三條跳線把轉換模組接到 ESP32 的 D25、D26、D27；j9 到 j13 是 1 kΩ 下拉電阻；j14 接 3.3V 軌；ESP32 跨兩塊板，左排在左板 j16 到 j30、右排在右板 d16 到 d30；OLED 側放在右板，排針在 h27 到 h30，四條短線接 ESP32 的 RX2、D4、GND、3V3"></a><figcaption>點圖放大。灰色橫條是麵包板內部相通的五孔一組；黃點是元件插腳；灰點是 ESP32 沒用到的腳；橙色數字是下方的組裝順序。列號以 ESP32 的 EN 腳插在第 16 排為準，你的麵包板若起點不同，整體平移即可。</figcaption></figure>
+  </section>
+
+  <section>
+    <h2 class="sec">先確認電源軌電壓</h2>
+    <p>左板上方的麵包板電源模組可以左右各自選 5V 或 3.3V。這台車是<strong>左軌 5V（外側＋、內側－）</strong>給驅動模組、伺服、轉換模組 HV 端與 ESP32 的 VIN；<strong>右軌 3.3V</strong>只給轉換模組的 LV 端。</p>
+    <div class="warnbox"><strong>插元件前先用三用電表量兩邊電源軌。</strong>右軌如果是 5V，轉換模組 LV 端會被拉到 5V，等於把 5V 送進 ESP32 的 3.3 V 腳，可能燒掉。ESP32 本身吃左軌 5V（經 VIN 進板上穩壓），不靠右軌。</div>
+  </section>
+
+  <section>
+    <h2 class="sec">元件位置</h2>
+    <div class="tablewrap"><table>
+      <tr><th>元件</th><th>插在</th><th>說明</th></tr>
+      <tr><td>ESP32 DevKit（30 pin，USB 朝下）</td><td>左排 <code>左板 j16～j30</code>；右排 <code>右板 d16～d30</code></td><td>跨兩塊板；EN 在第 16 排、VIN／3V3 在第 30 排</td></tr>
+      <tr><td>電位轉換模組（4 路雙向）</td><td>HV 端 <code>e9～e14</code>；LV 端 <code>h9～h14</code></td><td>跨中間溝槽。由上往下：第 4、3、2、1 路，GND，電源（HV＝5V、LV＝3V3）</td></tr>
+      <tr><td>驅動模組 J4</td><td><code>a8</code> PWM2、<code>a9</code> PWM1、<code>a10</code> DIR2、<code>a11</code> DIR1</td><td>和轉換模組 HV 端同排相通：PWM1＝第 4 路、DIR2＝第 3 路、DIR1＝第 2 路，<strong>不用接線</strong></td></tr>
+      <tr><td>驅動模組 J3（電源）</td><td>直接插左側電源軌</td><td>4V5 → 5V（＋）、GND → －；J1 接 TT 馬達</td></tr>
+      <tr><td>伺服插頭</td><td><code>c13</code> 棕、<code>c14</code> 紅、<code>c15</code> 橘</td><td>棕＝GND、紅＝5V 和 HV 端 GND／5V 同排；橘＝訊號在第 15 排</td></tr>
+      <tr><td>1 kΩ 電阻</td><td><code>j9～j13</code></td><td>D25（第 4 路 LV）下拉到 GND，開機、USB 燒錄時馬達不亂轉</td></tr>
+      <tr><td>OLED（側放）</td><td>排針在 <code>右板 h27～h30</code></td><td>由上往下 SDA、SCL、GND、VCC；本體伸出右板外側</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">跳線清單（共 15 條）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>步驟</th><th>從</th><th>到</th><th>作用</th></tr>
+      <tr><td><span class="num">1</span></td><td>左軌 <code>－</code></td><td><code>左板 a29</code></td><td>ESP32 GND（第 29 排）</td></tr>
+      <tr><td><span class="num">1</span></td><td>左軌 <code>＋</code>（5V）</td><td><code>左板 a30</code></td><td>ESP32 VIN（第 30 排）</td></tr>
+      <tr><td><span class="num">1</span></td><td><code>左板 e29</code></td><td><code>左板 f29</code></td><td>跨溝槽接到 j29（GND）</td></tr>
+      <tr><td><span class="num">1</span></td><td><code>左板 e30</code></td><td><code>左板 f30</code></td><td>跨溝槽接到 j30（VIN）</td></tr>
+      <tr><td><span class="num">2</span></td><td><code>f9</code>（第 4 路 LV）</td><td><code>f23</code></td><td><span class="sw" style="background:#16a34a"></span><code>D25</code> → PWM1 速度</td></tr>
+      <tr><td><span class="num">2</span></td><td><code>g11</code>（第 2 路 LV）</td><td><code>g24</code></td><td><span class="sw" style="background:#7c3aed"></span><code>D26</code> → DIR1 方向</td></tr>
+      <tr><td><span class="num">2</span></td><td><code>i12</code>（第 1 路 LV）</td><td><code>i25</code></td><td><span class="sw" style="background:#ea580c"></span><code>D27</code> → 伺服</td></tr>
+      <tr><td><span class="num">2</span></td><td><code>d12</code>（第 1 路 HV）</td><td><code>d15</code></td><td>升壓後的伺服訊號 → 橘線（c15）</td></tr>
+      <tr><td><span class="num">4</span></td><td><code>a13</code>（HV GND）</td><td>左軌 <code>－</code></td><td>轉換模組＋伺服接地</td></tr>
+      <tr><td><span class="num">4</span></td><td><code>a14</code>（HV 5V）</td><td>左軌 <code>＋</code></td><td>轉換模組 HV 端＋伺服 5V</td></tr>
+      <tr><td><span class="num">4</span></td><td><code>j14</code>（LV 3V3）</td><td>右軌 <code>＋</code>（3.3V）</td><td>轉換模組 LV 端電源</td></tr>
+      <tr><td><span class="num">9</span></td><td><code>右板 e25</code>（RX2）</td><td><code>右板 f27</code></td><td><span class="sw" style="background:#db2777"></span>OLED SDA</td></tr>
+      <tr><td><span class="num">9</span></td><td><code>右板 e26</code>（D4）</td><td><code>右板 f28</code></td><td><span class="sw" style="background:#0891b2"></span>OLED SCL</td></tr>
+      <tr><td><span class="num">9</span></td><td><code>右板 e29</code>／<code>e30</code></td><td><code>右板 f29</code>／<code>f30</code></td><td>OLED GND／VCC（取自 ESP32 的 GND、3V3），2 條</td></tr>
+    </table></div>
+    <p style="margin-top:10px">沒寫「右板」的都在左板。<strong>LV 端的 GND（h13）不用接</strong>：這種轉換模組 LV、HV 的 GND 在板子內部相通，HV 端已經接地（插之前可用三用電表量 h13 和 e13 是否導通確認）。1 kΩ 下拉電阻的下端（j13）就是靠這條內部共地接到 GND。</p>
+    <p><strong>選用：</strong>驅動模組第二路馬達沒用，<code>b8</code> → 左軌 <code>－</code> 一條線把 PWM2 固定在低電位，M2 一定不會動。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">組裝順序</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><strong>ESP32 電源線 4 條</strong>：左軌 －→a29、＋→a30，e29→f29、e30→f30。</li>
+      <li><span class="num">2</span><strong>貼平的訊號跳線 4 條</strong>：f9→f23、g11→g24、i12→i25、d12→d15。<strong>f、g 兩條會被轉換模組蓋住，一定要在裝模組之前插好</strong>，用剪短貼平的跳線。</li>
+      <li><span class="num">3</span><strong>電位轉換模組</strong>：HV 端插 e9～e14、LV 端插 h9～h14（HV 在左、LV 在右，第 4 路在最上面）。</li>
+      <li><span class="num">4</span><strong>電源線 3 條</strong>：a13→左軌 －、a14→左軌 ＋（5V）、j14→右軌 ＋（3.3V）。</li>
+      <li><span class="num">5</span><strong>1 kΩ 下拉電阻</strong>：j9～j13（棕黑紅）。</li>
+      <li><span class="num">6</span><strong>驅動模組</strong>：J4 插 a8～a11（由上往下 PWM2、PWM1、DIR2、DIR1），J3 同時插進左側電源軌；J1 接 TT 馬達。</li>
+      <li><span class="num">7</span><strong>伺服插頭</strong>：c13 棕、c14 紅、c15 橘。</li>
+      <li><span class="num">8</span><strong>ESP32</strong>：USB 朝下，左排插左板 j16～j30、右排插右板 d16～d30，EN 對第 16 排。</li>
+      <li><span class="num">9</span><strong>OLED</strong>：側放，排針插右板 h27～h30，再接 4 條短線（e25→f27、e26→f28、e29→f29、e30→f30）。</li>
+    </ol>
+    <div class="callout" style="margin-top:12px"><strong>通電檢查：</strong>先不插 ESP32，打開電源量 e14 ≈ 5 V、h14 ≈ 3.3 V；再插 ESP32 用 USB 燒程式（或無線更新），把車架高確認輪子方向、伺服回正都正常再放地上。</div>
+  </section>
+
+  <section>
+    <h2 class="sec">為什麼這樣排</h2>
+    <ul>
+      <li><strong>驅動模組直接接轉換模組</strong>：J4 的 4 支腳剛好對齊轉換模組 HV 端的同一排，3 條訊號線免接。轉換模組用哪一路都可以（4 路完全一樣），這裡是照孔位對齊來選，所以和 <a class="lk" href="../s-path-esp32/">S 形範例的電路圖</a>（D25 走第 1 路、D27 走第 3 路）通道編號不同，電路上等效。</li>
+      <li><strong>伺服插頭插在 HV 端旁</strong>：棕、紅兩條直接吃 HV 端同排的 GND、5V，只剩訊號要一條短線 d12→d15。</li>
+      <li><strong>下拉電阻放在 LV 端</strong>：D25 經第 4 路，j9（同排 LV4）到 j13（LV GND），一顆電阻搞定，不用拉線到 GND。舊配置用 2.2 kΩ 時 USB 燒錄輪子還會轉，所以改 1 kΩ。</li>
+      <li><strong>OLED 用 RX2／D4</strong>：這兩支在 ESP32 右排下方，緊鄰 GND、3V3，OLED 側放插旁邊，4 條線都很短。隔壁的 D2、D15 雖然更近但是開機設定腳，<strong>D2 被 OLED 的上拉電阻拉高會讓 USB 燒錄失敗</strong>，所以不用；板子上沒有印「D16」，GPIO16 就是印 <code>RX2</code> 的那支腳。詳見 <a class="lk" href="../oled/">OLED 顯示</a>。</li>
+      <li>D12 也是開機設定腳（開機時不能被拉高），這個配置沒用到它。</li>
+    </ul>
+  </section>
+
+  <section id="related">
+    <h2 class="sec">相關網頁</h2>
+    <div class="tablewrap"><table>
+      <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a></td><td>整台車的電路圖（電路符號版）、腳位選擇的理由</td></tr>
+      <tr><td><a class="lk" href="../oled/">OLED 顯示（I2C 128×64）</a></td><td>OLED 接線、掃描與測試程式、顯示內容</td></tr>
+      <tr><td><a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換版</a></td><td>目前車上燒的程式（1.1 版）</td></tr>
+      <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換（PS3／PS4／Wi-Fi）</a></td><td>用手機上傳 .bin 換程式，不必接 USB</td></tr>
+    </table></div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 麵包板配置圖</footer>
+</main>
+</body>
+</html>

@@ -49,7 +49,7 @@
 
   <section>
     <h2 class="sec">接線</h2>
-    <figure class="photo" style="margin-bottom:16px"><a href="wiring.svg" target="_blank"><img src="wiring.svg" width="1000" height="750" loading="lazy" alt="接線圖：ESP32 的 D27、D26、D25 分別接雙向電位轉換板 LV3、LV2、LV1，轉換板 HV3 接 MG90S 訊號線、HV2 接驅動模組 DIR1、HV1 接 PWM1；D25 另接 2.2 kΩ 下拉到 GND；轉換板 3V3 接 ESP32 3V3、5V 接 5V；ESP32 VIN、驅動模組 J3 與伺服接 5V，全部共地；選用的 OLED 接 RX2（SDA）、D4（SCL）、3V3、GND"></a><figcaption>接線圖（點圖放大）：同名的網路標籤（3V3、5V）彼此相連，所有接地符號接在一起；灰字腳位本範例沒用到；虛線框的 OLED 是選用的。</figcaption></figure>
+    <figure class="photo" style="margin-bottom:16px"><a href="wiring.svg" target="_blank"><img src="wiring.svg" width="1000" height="750" loading="lazy" alt="接線圖：ESP32 的 D27、D26、D25 分別接雙向電位轉換板 LV3、LV2、LV1，轉換板 HV3 接 MG90S 訊號線、HV2 接驅動模組 DIR1、HV1 接 PWM1；D25 另接 2.2 kΩ 下拉到 GND；轉換板 3V3 接 ESP32 3V3、5V 接 5V；ESP32 VIN、驅動模組 J3 與伺服接 5V，全部共地；選用的 OLED 接 RX2（SDA）、D4（SCL）、3V3、GND"></a><figcaption>接線圖（點圖放大）：同名的網路標籤（3V3、5V）彼此相連，所有接地符號接在一起；灰字腳位本範例沒用到；虛線框的 OLED 是選用的。實際在麵包板上怎麼插（孔位、跳線、組裝順序）見 <a class="lk" href="../breadboard/">麵包板配置圖</a>（那邊轉換模組用的通道編號不同，電路等效）。</figcaption></figure>
     <div class="two">
       <figure class="photo"><a href="car_esp32.jpg" target="_blank"><img src="car_esp32.jpg" width="800" height="1265" loading="lazy" alt="模型車麵包板上的配置：上方 ESP32 DevKit，右上綠色 PWM 雙馬達驅動模組，中間藍色雙向電位轉換板，下方麵包板降壓穩壓模組，前後各有一塊轉接板接馬達與伺服的線"></a><figcaption>車上的配置：ESP32 DevKit（上）、PWM 雙馬達驅動模組（右上，綠）、雙向電位轉換板（中，藍）、麵包板降壓穩壓模組（下）。各模組之間依上方的接線圖接線。</figcaption></figure>
       <div>
