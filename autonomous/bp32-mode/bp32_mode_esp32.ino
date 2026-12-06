@@ -36,6 +36,21 @@
     方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。
     更新時馬達停、方向盤回正；上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。
 
+  客製化設定（1.3 版起；用 USB 接電腦，Chrome／Edge 開「客製化燒錄」網頁）
+    熱點名稱與密碼、車名、網路連接埠名稱、伺服正前方校正、左右轉向角、馬達方向、檔位與速度
+    都存在 ESP32 的 NVS 裡：之後重新燒錄（USB 或無線更新）設定都還在，不用改程式。
+    下方「Wi-Fi 與無線更新」「可調參數」的數字只是出廠預設值（沒存過設定才用）。
+    序列埠指令（115200，一行一個，@ 開頭；網頁就是用這些指令）：
+      @get                讀目前設定（回 @cfg {JSON}）
+      @set 名稱 值        改設定（馬上生效，熱點名稱等 Wi-Fi 設定要重新開機才生效）
+                          名稱：ssid pass name host center left right motorRev gears g1 g2 g3 minSpd
+      @servo 角度         校正：伺服直接轉到這個角度（0.1°，例如 900＝90.0°）
+      @steer 量           測轉向：-100～100（用目前的中心與左右角度）
+      @motor 1／-1        測馬達：前進／倒車轉 0.6 秒（先把車架高）
+      @cal 0              結束校正（方向盤回正、鎖住）
+      @save               存進 NVS；@defaults 改回出廠值（還要 @save 才會存）；@reboot 重新開機
+    校正中（最後一個校正指令後 CAL_MS 內）不動馬達、不接受遙控、不自動換模式。
+
   安全設計
     1. 控制中的那一方斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到資料 → 馬達停、方向盤回正、鎖住。
     2. 開機、剛連線、急停之後先「鎖住」，油門回到中間才解鎖。
@@ -82,6 +97,7 @@
 #include <ArduinoOTA.h>
 #include <Wire.h>
 #include <U8g2lib.h>   // 程式庫「U8g2」：OLED 顯示
+#include <Preferences.h>  // 客製化設定存在 NVS（開發板套件內建）
 
 // ---------- 手把（Bluepad32） ----------
 const bool ALLOW_NEW_PADS = true;  // true＝手把模式時接受新手把配對（SHARE＋PS）；
@@ -90,12 +106,13 @@ const bool FORGET_PADS    = false; // true＝開機時忘記所有配對過的�
 
 // ---------- Wi-Fi 與無線更新（OTA） ----------
 const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠
-const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示
-const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
-const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
+const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，網頁右上角會顯示
+// 下面四個是出廠預設值；客製化燒錄網頁存過設定後，改用 NVS 裡的（見 Config）
+const char *DEF_SSID   = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
+const char *DEF_PASS   = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
-const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）
-const char *CAR_NAME   = "Car-01";         // 網頁上顯示的車名
+const char *DEF_HOST   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）
+const char *DEF_NAME   = "Car-01";         // 網頁上顯示的車名
 const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號
 const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）
 const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）
@@ -117,15 +134,17 @@ const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，�
 const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）
 const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535
 
-// ---------- 可調參數 ----------
-const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）
+// ---------- 可調參數（出廠預設值；客製化設定見 Config） ----------
+const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑：網頁勾「馬達反轉」，或改成 LOW）
 
 // 伺服角度單位是 0.1°（900＝90.0°）
-const int STEER_CENTER = 900;   // 直走
-const int STEER_LEFT   = 725;   // 轉向推到最左（伺服 −17.5°）
-const int STEER_RIGHT  = 1075;  // 轉向推到最右（伺服 ＋17.5°）
+const int DEF_CENTER = 900;     // 直走（客製化網頁可校正）
+const int DEF_LEFT   = 175;     // 轉向推到最左：中心 −17.5°
+const int DEF_RIGHT  = 175;     // 轉向推到最右：中心 ＋17.5°
+const int STEER_LIMIT = 175;    // 左右各最多 17.5°（網頁也改不超過這個數）
 // ±17.5° 是 MG90S 阿克曼轉向機構的設計值（內輪 32°／外輪 26°），機構沒有擋塊：
 // 超過約 ±22° 內側輪的連桿會翻過死點卡住、轉不回來，伺服一直硬推會燒掉或扭壞舵臂，不要再加大
+const unsigned long CAL_MS = 120000;  // 校正指令停了這麼久，自動結束校正
 
 const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）
 const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
@@ -133,10 +152,35 @@ const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
 const int     PAD_FULL     = 508;          // 手把搖桿推到底的值（Bluepad32：約 -508～512）
 const int     PAD_DEADZONE = 48;           // 手把搖桿死區（±48 當作沒推，約滿格的 1/10）
 const int     WEB_DEADZONE = 8;            // 網頁油門、轉向死區（-100～100 中的 ±8 當作沒推）
-const uint8_t MIN_SPEED = 70;              // 油門剛推出死區時的速度（太小馬達轉不動）
-const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）
-const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);
+const uint8_t DEF_MIN_SPEED = 70;          // 油門剛推出死區時的速度（太小馬達轉不動）
+const uint8_t DEF_GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）
+const uint8_t MAX_GEARS = sizeof(DEF_GEAR_MAX) / sizeof(DEF_GEAR_MAX[0]);  // 最多 3 檔（燈條三色）
 const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）
+
+// ---------- 客製化設定（存在 NVS，客製化燒錄網頁用序列埠指令改） ----------
+struct Config {
+  char ssid[33];       // 熱點名稱（1～32 字元）
+  char pass[64];       // 熱點密碼（8～63 字元）
+  char name[33];       // 網頁上的車名
+  char host[32];       // Arduino IDE 網路連接埠名稱（小寫英數與 -）
+  int  center;         // 伺服直走角度（0.1°，800～1000：90°±10°）
+  int  left, right;    // 左／右最大轉向（0.1°，0～STEER_LIMIT）
+  bool motorRev;       // true＝馬達方向反過來
+  uint8_t gears;       // 檔數 1～3
+  uint8_t gearMax[MAX_GEARS];  // 各檔最高速度 0～255
+  uint8_t minSpd;      // 起步速度 0～255
+};
+Config cfg;
+Preferences prefs;
+// 由 cfg 算出來的（cfgApply() 更新）
+int STEER_CENTER, STEER_LEFT, STEER_RIGHT;
+uint8_t GEAR_COUNT;
+#define AP_SSID   cfg.ssid
+#define AP_PASS   cfg.pass
+#define HOSTNAME  cfg.host
+#define CAR_NAME  cfg.name
+#define GEAR_MAX  cfg.gearMax
+#define MIN_SPEED cfg.minSpd
 
 // 各檔燈條顏色（紅, 綠, 藍；0～255）
 const uint8_t GEAR_COLOR[][3] = {
@@ -424,6 +468,9 @@ bool    flashOn  = true;   // 鎖住閃爍：目前是亮的那半拍
 unsigned long flashMs = 0;
 bool    padDirty = false;  // 燈條顏色要重送給手把
 bool    updating = false;  // true＝正在無線更新，不動馬達
+bool    calibrating = false;         // true＝客製化網頁校正中（序列埠指令控制伺服）
+unsigned long calLastMs = 0;         // 最後一個校正指令的時間
+unsigned long motorTestUntil = 0;    // 試轉馬達到這個時間停（0＝沒在試轉）
 unsigned long otaLastMs = 0;   // 最後一次收到更新資料的時間
 size_t  otaShownKB = 0;        // 序列埠已印到的進度（KB）
 unsigned long lastLoopMs = 0;
@@ -562,7 +609,8 @@ void oledTick() {
     unsigned left = idle >= limit ? 0 : (limit - idle + 999) / 1000;
     snprintf(wait, sizeof(wait), mode == MODE_PAD ? "PS key | WIFI in %us" : "192.168.4.1|PAD %us", left);
   }
-  const char *status = src == SRC_NONE ? wait
+  const char *status = calibrating     ? "USB SETUP"
+                     : src == SRC_NONE ? wait
                      : failSafe        ? "NO SIGNAL: stop"
                      : locked          ? (src == SRC_PAD ? "LOCK: L-stick center" : "LOCK: throttle mid")
                      :                   "READY";
@@ -592,7 +640,8 @@ void motorRun(int8_t dir, uint8_t speed) {
     motorStop();
     delay(REVERSE_PAUSE_MS);
   }
-  digitalWrite(PIN_DIR1, dir > 0 ? FORWARD_DIR : !FORWARD_DIR);
+  bool fwd = (dir > 0) != cfg.motorRev;   // 勾了「馬達反轉」就反過來
+  digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);
   ledcWrite(CH_MOTOR, speed);
   curDir = dir;
 }
@@ -632,6 +681,241 @@ void setLocked(bool v) {
   locked = v;
   sendStatus();
   padDirty = true;
+}
+
+// ---------- 客製化設定：預設值、讀寫 NVS、檢查範圍 ----------
+void cfgDefaults() {
+  strlcpy(cfg.ssid, DEF_SSID, sizeof(cfg.ssid));
+  strlcpy(cfg.pass, DEF_PASS, sizeof(cfg.pass));
+  strlcpy(cfg.name, DEF_NAME, sizeof(cfg.name));
+  strlcpy(cfg.host, DEF_HOST, sizeof(cfg.host));
+  cfg.center = DEF_CENTER;
+  cfg.left = DEF_LEFT;
+  cfg.right = DEF_RIGHT;
+  cfg.motorRev = false;
+  cfg.gears = MAX_GEARS;
+  for (uint8_t i = 0; i < MAX_GEARS; i++) cfg.gearMax[i] = DEF_GEAR_MAX[i];
+  cfg.minSpd = DEF_MIN_SPEED;
+}
+
+// 由 cfg 算出轉向角度與檔數
+void cfgApply() {
+  STEER_CENTER = cfg.center;
+  STEER_LEFT   = cfg.center - cfg.left;
+  STEER_RIGHT  = cfg.center + cfg.right;
+  GEAR_COUNT   = cfg.gears;
+}
+
+bool validHost(const char *s) {
+  size_t n = strlen(s);
+  if (n < 1 || n > 31) return false;
+  for (size_t i = 0; i < n; i++)
+    if (!(islower(s[i]) || isdigit(s[i]) || s[i] == '-')) return false;
+  return true;
+}
+
+// 改一項設定；錯了回傳原因（nullptr＝成功）
+const char *cfgSet(const char *key, const char *val) {
+  long v = atol(val);
+  if (!strcmp(key, "ssid")) {
+    size_t n = strlen(val);
+    if (n < 1 || n > 32) return "length 1-32";
+    strlcpy(cfg.ssid, val, sizeof(cfg.ssid));
+  } else if (!strcmp(key, "pass")) {
+    size_t n = strlen(val);
+    if (n < 8 || n > 63) return "length 8-63";
+    strlcpy(cfg.pass, val, sizeof(cfg.pass));
+  } else if (!strcmp(key, "name")) {
+    size_t n = strlen(val);
+    if (n < 1 || n > 32) return "length 1-32";
+    strlcpy(cfg.name, val, sizeof(cfg.name));
+  } else if (!strcmp(key, "host")) {
+    if (!validHost(val)) return "a-z 0-9 - only, 1-31";
+    strlcpy(cfg.host, val, sizeof(cfg.host));
+  } else if (!strcmp(key, "center")) {
+    if (v < 800 || v > 1000) return "range 800-1000";
+    cfg.center = v;
+  } else if (!strcmp(key, "left") || !strcmp(key, "right")) {
+    if (v < 0 || v > STEER_LIMIT) return "range 0-175";
+    (key[0] == 'l' ? cfg.left : cfg.right) = v;
+  } else if (!strcmp(key, "motorRev")) {
+    cfg.motorRev = v != 0;
+  } else if (!strcmp(key, "gears")) {
+    if (v < 1 || v > MAX_GEARS) return "range 1-3";
+    cfg.gears = v;
+  } else if (key[0] == 'g' && key[1] >= '1' && key[1] < '1' + MAX_GEARS && key[2] == '\0') {
+    if (v < 0 || v > 255) return "range 0-255";
+    cfg.gearMax[key[1] - '1'] = v;
+  } else if (!strcmp(key, "minSpd")) {
+    if (v < 0 || v > 255) return "range 0-255";
+    cfg.minSpd = v;
+  } else {
+    return "unknown key";
+  }
+  cfgApply();
+  if (gear >= GEAR_COUNT) gear = GEAR_COUNT - 1;
+  return nullptr;
+}
+
+void cfgLoad() {
+  cfgDefaults();
+  prefs.begin("car", true);    // 唯讀打開；沒存過就全部用預設
+  if (prefs.isKey("ssid")) {
+    prefs.getString("ssid", cfg.ssid, sizeof(cfg.ssid));
+    prefs.getString("pass", cfg.pass, sizeof(cfg.pass));
+    prefs.getString("name", cfg.name, sizeof(cfg.name));
+    prefs.getString("host", cfg.host, sizeof(cfg.host));
+    cfg.center   = prefs.getInt("center", DEF_CENTER);
+    cfg.left     = prefs.getInt("left", DEF_LEFT);
+    cfg.right    = prefs.getInt("right", DEF_RIGHT);
+    cfg.motorRev = prefs.getBool("motorRev", false);
+    cfg.gears    = prefs.getUChar("gears", MAX_GEARS);
+    prefs.getBytes("gearMax", cfg.gearMax, sizeof(cfg.gearMax));
+    cfg.minSpd   = prefs.getUChar("minSpd", DEF_MIN_SPEED);
+  }
+  prefs.end();
+  // 存的值壞掉（或超出範圍）就改回預設
+  if (cfg.center < 800 || cfg.center > 1000) cfg.center = DEF_CENTER;
+  if (cfg.left < 0 || cfg.left > STEER_LIMIT) cfg.left = DEF_LEFT;
+  if (cfg.right < 0 || cfg.right > STEER_LIMIT) cfg.right = DEF_RIGHT;
+  if (cfg.gears < 1 || cfg.gears > MAX_GEARS) cfg.gears = MAX_GEARS;
+  if (strlen(cfg.ssid) < 1) strlcpy(cfg.ssid, DEF_SSID, sizeof(cfg.ssid));
+  if (strlen(cfg.pass) < 8) strlcpy(cfg.pass, DEF_PASS, sizeof(cfg.pass));
+  if (!validHost(cfg.host)) strlcpy(cfg.host, DEF_HOST, sizeof(cfg.host));
+  cfgApply();
+}
+
+void cfgSave() {
+  prefs.begin("car", false);
+  prefs.putString("ssid", cfg.ssid);
+  prefs.putString("pass", cfg.pass);
+  prefs.putString("name", cfg.name);
+  prefs.putString("host", cfg.host);
+  prefs.putInt("center", cfg.center);
+  prefs.putInt("left", cfg.left);
+  prefs.putInt("right", cfg.right);
+  prefs.putBool("motorRev", cfg.motorRev);
+  prefs.putUChar("gears", cfg.gears);
+  prefs.putBytes("gearMax", cfg.gearMax, sizeof(cfg.gearMax));
+  prefs.putUChar("minSpd", cfg.minSpd);
+  prefs.end();
+}
+
+// JSON 字串（跳脫 " 和 \，控制字元略過）
+String jsonStr(const char *s) {
+  String o = "\"";
+  for (; *s; s++) {
+    if (*s == '"' || *s == '\\') { o += '\\'; o += *s; }
+    else if ((uint8_t)*s >= 0x20) o += *s;
+  }
+  return o + "\"";
+}
+
+// @cfg {JSON}：網頁讀這一行
+void printCfg() {
+  uint8_t mac[6];
+  esp_read_mac(mac, ESP_MAC_WIFI_STA);
+  char m[18];
+  snprintf(m, sizeof(m), "%02x:%02x:%02x:%02x:%02x:%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  String s = "@cfg {\"fw\":" + jsonStr(FW_VERSION) + ",\"mac\":\"" + m + "\",\"mode\":\"" + (mode == MODE_PAD ? "pad" : "wifi") +
+             "\",\"ssid\":" + jsonStr(cfg.ssid) + ",\"pass\":" + jsonStr(cfg.pass) + ",\"name\":" + jsonStr(cfg.name) +
+             ",\"host\":" + jsonStr(cfg.host) + ",\"center\":" + cfg.center + ",\"left\":" + cfg.left + ",\"right\":" + cfg.right +
+             ",\"limit\":" + STEER_LIMIT + ",\"motorRev\":" + (cfg.motorRev ? 1 : 0) + ",\"gears\":" + cfg.gears + ",\"g\":[";
+  for (uint8_t i = 0; i < MAX_GEARS; i++) s += String(i ? "," : "") + cfg.gearMax[i];
+  s += "],\"minSpd\":" + String(cfg.minSpd) + "}";
+  Serial.println(s);
+}
+
+// ---------- 校正（序列埠指令控制伺服、試轉馬達；這段時間不接受遙控） ----------
+void calTouch() {
+  if (!calibrating) {
+    calibrating = true;
+    motorStop();
+    Serial.println("校正中：不接受遙控");
+  }
+  calLastMs = millis();
+}
+
+void calEnd() {
+  if (!calibrating) return;
+  calibrating = false;
+  motorTestUntil = 0;
+  locked = true;
+  stopAll();
+  idleSinceMs = millis();
+  sendStatus();
+  Serial.println("結束校正");
+}
+
+// 一行指令（@ 開頭）
+void handleCommand(char *line) {
+  char *cmd = strtok(line, " ");
+  char *arg = strtok(nullptr, "");          // 其餘整段（ssid、name 可以有空白）
+  if (!cmd) return;
+  if (!strcmp(cmd, "@get")) {
+    printCfg();
+  } else if (!strcmp(cmd, "@set")) {
+    char *key = arg ? strtok(arg, " ") : nullptr;
+    char *val = key ? strtok(nullptr, "") : nullptr;
+    if (!key || !val) { Serial.println("@err set usage: @set key value"); return; }
+    const char *e = cfgSet(key, val);
+    if (e) Serial.printf("@err %s %s\n", key, e);
+    else   Serial.printf("@ok %s\n", key);
+  } else if (!strcmp(cmd, "@servo")) {
+    calTouch();
+    int a = constrain(arg ? atoi(arg) : STEER_CENTER, 800, 1000);   // 校正範圍 ±10°，不會推到死點
+    servoWrite(a);
+    Serial.printf("@ok servo %d\n", a);
+  } else if (!strcmp(cmd, "@steer")) {
+    calTouch();
+    int x = constrain(arg ? atoi(arg) : 0, -100, 100);
+    servoWrite(steerToAngle(x, 0, 100));
+    Serial.printf("@ok steer %d %d\n", x, curAngle);
+  } else if (!strcmp(cmd, "@motor")) {
+    calTouch();
+    int d = arg ? atoi(arg) : 0;
+    if (d == 0) { motorStop(); motorTestUntil = 0; }
+    else {
+      motorRun(d > 0 ? 1 : -1, GEAR_MAX[0] > MIN_SPEED ? GEAR_MAX[0] : MIN_SPEED);   // 1 檔最高速
+      motorTestUntil = millis() + 600;
+    }
+    Serial.printf("@ok motor %d\n", d);
+  } else if (!strcmp(cmd, "@cal")) {
+    calEnd();
+    Serial.println("@ok cal 0");
+  } else if (!strcmp(cmd, "@save")) {
+    cfgSave();
+    Serial.println("@ok save");
+  } else if (!strcmp(cmd, "@defaults")) {
+    cfgDefaults();
+    cfgApply();
+    if (gear >= GEAR_COUNT) gear = GEAR_COUNT - 1;
+    printCfg();
+  } else if (!strcmp(cmd, "@reboot")) {
+    Serial.println("@ok reboot");
+    stopAll();
+    delay(200);
+    ESP.restart();
+  } else {
+    Serial.printf("@err %s unknown command\n", cmd);
+  }
+}
+
+// 收序列埠資料，湊滿一行就執行（不是 @ 開頭的行不理）
+void serialPoll() {
+  static char buf[128];
+  static size_t n = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') {
+      buf[n] = '\0';
+      if (n && buf[0] == '@') handleCommand(buf);
+      n = 0;
+    } else if (n < sizeof(buf) - 1) {
+      buf[n++] = c;
+    }
+  }
 }
 
 // ---------- 換模式：停車 → 記下模式和檔位 → 重新開機 ----------
@@ -869,6 +1153,7 @@ void setup() {
   ledcAttachPin(PIN_PWM1, CH_MOTOR);
   ledcSetup(CH_SERVO, SERVO_FREQ, SERVO_BITS);
   ledcAttachPin(PIN_SERVO, CH_SERVO);
+  cfgLoad();                    // 客製化設定（伺服中心等）要先讀，方向盤才回得到正確的正前方
   stopAll();
 
   Serial.begin(115200);
@@ -892,6 +1177,7 @@ void setup() {
   }
   if (mode == MODE_PAD) startPadMode();
   else                  startWebMode();
+  printCfg();                   // 客製化燒錄網頁開機時讀這一行
   idleSinceMs = millis();
 }
 
@@ -911,7 +1197,14 @@ void loop() {
     return;
   }
 
+  serialPoll();             // 客製化燒錄網頁的序列埠指令
   oledTick();               // 更新 OLED 畫面
+
+  if (calibrating) {        // 校正中：伺服停在指令的角度，馬達只做試轉
+    if (motorTestUntil && (long)(millis() - motorTestUntil) >= 0) { motorStop(); motorTestUntil = 0; }
+    if (millis() - calLastMs > CAL_MS) calEnd();
+    return;
+  }
 
   unsigned long now = millis();
   if (now - lastLoopMs < LOOP_MS) return;

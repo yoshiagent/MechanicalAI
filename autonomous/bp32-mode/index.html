@@ -53,6 +53,7 @@
     <h1>手把／Wi-Fi 模式切換 Bluepad32 版（ESP32）</h1>
     <p class="lead">和 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a> 功能相同（手把模式、Wi-Fi 模式、OPTIONS／網頁按鈕換模式、OTA 無線更新、OLED），但手把改用 <strong>Bluepad32</strong> 連線：<strong>副廠（相容）PS4 手把也能用</strong>，而且<strong>不用 SixaxisPairTool、不用設定 MAC 位址</strong>，手把第一次按 <span class="key">SHARE</span>＋<span class="key">PS</span> 配對，之後只按 <span class="key">PS</span> 就會回連。起因：2026-12-06 新買的 PS4 手把（藍牙位址 <code>a0:5a:5f…</code>，查不到登記廠商，應是副廠）用原本的 PS4Controller 程式庫怎麼都連不上（主機位址已正確寫入，ESP32 完全收不到連線），換 Bluepad32 就連上了。用 <strong>Bluepad32 開發板套件 4.1.0</strong> 編譯通過（Minimal SPIFFS，程式 1.28 MB、佔 65%，零警告），<strong>2026-12-06 實車測過</strong>：手把開車、換檔、✕ 急停、OPTIONS 換 Wi-Fi 模式、手機開車與急停、網頁換回手把模式、PS 鍵回連、沒人連線時自動換模式、<code>/update</code> 無線更新（14 秒），全部正常。</p>
     <p class="lead"><strong>1.2 版（2026-12-06）</strong>：① <strong>轉向限制在伺服 ±17.5°（72.5°～107.5°）</strong>，這是 <a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 阿克曼轉向機構</a>的設計值（內輪 32°／外輪 26°）；1.0 版的 ±30° 已經超過死點：連桿幾何算出伺服超過約 ±22° 內側輪就會卡死、轉不回來，實車也試過 ±45°、±60° 都會卡。角度改用 0.1° 為單位，才設得出 17.5°。② Wi-Fi 模式把天線優先權交給 Wi-Fi（<code>esp_coex_preference_set(ESP_COEX_PREFER_WIFI)</code>），遙控頁也改成<strong>手指一動就送指令</strong>（最快每 40 ms 一次，原本固定每 0.1 秒），手機開車的延遲變小。實車測過：手把、手機開車與模式切換都正常，沒有誤觸停車；1.2 版用 <code>/update</code> 無線更新（13 秒）。轉向「角度太小、轉不回來」的根本原因是直驅曲柄在伺服軸上鬆動，機構改成 <strong>MG90S＋雙臂舵臂＋曲柄</strong>（2 顆 M2×5 自攻螺絲鎖住），見 <a class="lk" href="../simple-car/">簡易版模型車</a>。<strong>實車裝上舵臂版＋1.2 版測試：轉向正常、會回正。</strong></p>
+    <p class="lead"><strong>1.3 版（2026-12-06）：客製化設定</strong>。熱點名稱與密碼、車名、網路連接埠名稱、伺服正前方、左右轉向角、馬達方向、檔位與速度改存在 ESP32 的 NVS，不必改程式：用 <a class="lk" href="../bp32-setup/"><strong>客製化燒錄網頁</strong></a>（Chrome／Edge 接 USB）燒錄並一邊看輪子一邊校正，設定在重新燒錄、無線更新後都還在。程式開頭的數字變成出廠預設值；序列埠也能直接打 <code>@get</code>、<code>@set 名稱 值</code>、<code>@servo 角度</code> 等指令（指令表在程式開頭註解）。正前方只能在 80°～100° 校正、左右最多 17.5°，避免推過連桿死點。<strong>2026-12-06 實車測過</strong>：網頁燒錄、伺服即時校正、馬達試轉、儲存後重新開機設定都在。</p>
   </header>
 
   <section>
@@ -74,7 +75,7 @@
       <li><strong>Wi-Fi 模式</strong>：手機連 <code>Car-01</code>（密碼 <code>12345678</code>），開 <code>http://192.168.4.1</code>，遙控頁和 <a class="lk" href="../ps4-wifi-mode/#preview">PS4／Wi-Fi 模式切換的遙控頁</a> 相同；右上「換手把模式」按兩下換回手把模式。</li>
       <li><strong>自動換模式</strong>：手把模式 30 秒沒有手把 → Wi-Fi 模式；Wi-Fi 模式 60 秒沒有手機 → 手把模式；關電再開一定是手把模式，換模式時檔位保留。</li>
       <li><strong>同一時間只接一支手把</strong>：第二支連上會被斷開；Wi-Fi 模式時手把按 PS 也會被斷開（序列埠印「Wi-Fi 模式不接手把：斷開」）。</li>
-      <li><strong>轉向角</strong>：程式開頭 <code>STEER_LEFT = 725</code>、<code>STEER_RIGHT = 1075</code>（單位 0.1°，中間 <code>900</code>）。機構沒有擋塊，<strong>不要超過 ±22°</strong>：內側輪的連桿會翻過死點卡住，伺服一直硬推會燒掉或扭壞舵臂。</li>
+      <li><strong>轉向角</strong>：用 <a class="lk" href="../bp32-setup/">客製化燒錄網頁</a> 校正正前方與左右最大轉向（出廠值：正前方 90.0°、左右各 17.5°，程式開頭 <code>DEF_CENTER</code>、<code>DEF_LEFT</code>、<code>DEF_RIGHT</code>，單位 0.1°）。機構沒有擋塊，<strong>不要超過 ±22°</strong>：內側輪的連桿會翻過死點卡住，伺服一直硬推會燒掉或扭壞舵臂。</li>
       <li>Xbox／Switch 手把的對應鍵：換檔＝RB／LB（R／L）、急停＝A（B）、換 Wi-Fi 模式＝Menu（＋）。</li>
     </ul>
   </section>
@@ -84,18 +85,18 @@
     <ol>
       <li><strong>裝 Bluepad32 開發板套件</strong>：Arduino IDE → 檔案 → 偏好設定 → 額外的開發板管理員網址加上<br><code>https://raw.githubusercontent.com/ricardoquesada/esp32-arduino-lib-builder/master/bluepad32_files/package_esp32_bluepad32_index.json</code><br>再到開發板管理員搜尋 <strong>esp32_bluepad32</strong> 安裝 4.1.0（下載約 810 MB：套件 198 MB＋一套舊版編譯工具 613 MB；和一般的 esp32 套件並存，不影響其他程式）。Bluepad32 已經內建，不必另裝程式庫。</li>
       <li><strong>開發板選 esp32_bluepad32 → ESP32 Dev Module</strong>（不是一般 esp32 那個），<strong>Partition Scheme 選 Minimal SPIFFS (1.9MB APP with OTA)</strong>。程式庫要裝 <strong>WebSockets</strong>（Markus Sattler）、<strong>U8g2</strong>（oliver）。</li>
-      <li>下載 <code>bp32_mode_esp32.ino</code>，放進同名資料夾，改好 <code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>（每台車不同），用 USB 上傳。</li>
+      <li><strong>最簡單</strong>：用 <a class="lk" href="../bp32-setup/">客製化燒錄網頁</a> 直接燒（不用前兩步），熱點名稱等在網頁上設定。用 Arduino IDE 的話：下載 <code>bp32_mode_esp32.ino</code>，放進同名資料夾，用 USB 上傳，再用網頁或序列埠指令設定熱點名稱（每台車不同）。</li>
       <li><strong>配對手把</strong>：開機後 30 秒內（OLED 顯示 <code>PAD MODE</code>），手把按住 <span class="key">SHARE</span> 再按住 <span class="key">PS</span>，燈條持續快速雙閃後放開；連上時手把震一下、燈條開始閃（鎖住）。原本用 SixaxisPairTool 配過的原廠手把也要這樣重新配對一次。</li>
     </ol>
-    <p>車上已經是 OTA 版（Minimal SPIFFS）也可以用 <code>/update</code> 上傳下面的 .bin（Wi-Fi <code>Car-01</code>、密碼 <code>car12345</code> 的設定）。<strong>已實測</strong>：Bluepad32 版 → Bluepad32 版無線更新約 14 秒。<strong>尚未實測</strong>：從 esp32 3.2.1 編的 OTA 版（PS4Controller 版等）直接無線更新成本程式——分割區相同、理論上可以，第一次建議接 USB。</p>
+    <p>車上已經是 OTA 版（Minimal SPIFFS）也可以用 <code>/update</code> 上傳下面的 .bin（更新密碼 <code>car12345</code>；Wi-Fi 名稱等用已存的客製化設定，沒存過就是 <code>Car-01</code>）。<strong>已實測</strong>：Bluepad32 版 → Bluepad32 版無線更新約 14 秒。<strong>尚未實測</strong>：從 esp32 3.2.1 編的 OTA 版（PS4Controller 版等）直接無線更新成本程式——分割區相同、理論上可以，第一次建議接 USB。</p>
     <div class="warnbox"><strong>USB 燒錄時輪子一直轉？</strong>燒錄時 ESP32 還沒執行程式，D25 沒人控制；先把車子架高，或把 D25 的下拉電阻改成 1 kΩ（見 <a class="lk" href="../breadboard/">麵包板配置圖</a>）。</div>
-    <div class="dl"><a class="btn pri" href="firmware/car-bp32-mode.bin" download>下載 car-bp32-mode.bin（1.23 MB · 版本 1.2）</a><a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（47.2 KB）</a></div>
+    <div class="dl"><a class="btn pri" href="firmware/car-bp32-mode.bin" download>下載 car-bp32-mode.bin（1.23 MB · 版本 1.3）</a><a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（59.2 KB）</a></div>
     <p style="margin-top:12px">序列埠（115200）會印出（實車紀錄，2026-12-06）：</p>
     <div class="shot">Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
 Version: v4.1.0
 BTstack up and running at A4:CF:12:55:86:AE
 OLED 位址 0x3C
-程式：手把／Wi-Fi 模式切換（Bluepad32） 1.2
+程式：手把／Wi-Fi 模式切換（Bluepad32） 1.3
 ESP32 藍牙位址：a4:cf:12:55:86:ae
 手把模式：按 PS 鍵連線（第一次配對：按住 SHARE 再按住 PS，燈條快速雙閃）；OPTIONS 換 Wi-Fi 模式
 30 秒沒有手把連線，會自動換成 Wi-Fi 模式
@@ -135,7 +136,7 @@ DS4: Failed to create virtual device
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（47.2 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（59.2 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：手把／Wi-Fi 網頁 模式切換（Bluepad32 版）＋無線更新（OTA）</span>
 <span class="l">  ---------------------------------------------------------------</span>
@@ -173,6 +174,21 @@ DS4: Failed to create virtual device
 <span class="l">            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。</span>
 <span class="l">    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。</span>
 <span class="l">    更新時馬達停、方向盤回正；上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。</span>
+<span class="l"></span>
+<span class="l">  客製化設定（1.3 版起；用 USB 接電腦，Chrome／Edge 開「客製化燒錄」網頁）</span>
+<span class="l">    熱點名稱與密碼、車名、網路連接埠名稱、伺服正前方校正、左右轉向角、馬達方向、檔位與速度</span>
+<span class="l">    都存在 ESP32 的 NVS 裡：之後重新燒錄（USB 或無線更新）設定都還在，不用改程式。</span>
+<span class="l">    下方「Wi-Fi 與無線更新」「可調參數」的數字只是出廠預設值（沒存過設定才用）。</span>
+<span class="l">    序列埠指令（115200，一行一個，@ 開頭；網頁就是用這些指令）：</span>
+<span class="l">      @get                讀目前設定（回 @cfg {JSON}）</span>
+<span class="l">      @set 名稱 值        改設定（馬上生效，熱點名稱等 Wi-Fi 設定要重新開機才生效）</span>
+<span class="l">                          名稱：ssid pass name host center left right motorRev gears g1 g2 g3 minSpd</span>
+<span class="l">      @servo 角度         校正：伺服直接轉到這個角度（0.1°，例如 900＝90.0°）</span>
+<span class="l">      @steer 量           測轉向：-100～100（用目前的中心與左右角度）</span>
+<span class="l">      @motor 1／-1        測馬達：前進／倒車轉 0.6 秒（先把車架高）</span>
+<span class="l">      @cal 0              結束校正（方向盤回正、鎖住）</span>
+<span class="l">      @save               存進 NVS；@defaults 改回出廠值（還要 @save 才會存）；@reboot 重新開機</span>
+<span class="l">    校正中（最後一個校正指令後 CAL_MS 內）不動馬達、不接受遙控、不自動換模式。</span>
 <span class="l"></span>
 <span class="l">  安全設計</span>
 <span class="l">    1. 控制中的那一方斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到資料 → 馬達停、方向盤回正、鎖住。</span>
@@ -220,6 +236,7 @@ DS4: Failed to create virtual device
 <span class="l">#include &lt;ArduinoOTA.h&gt;</span>
 <span class="l">#include &lt;Wire.h&gt;</span>
 <span class="l">#include &lt;U8g2lib.h&gt;   // 程式庫「U8g2」：OLED 顯示</span>
+<span class="l">#include &lt;Preferences.h&gt;  // 客製化設定存在 NVS（開發板套件內建）</span>
 <span class="l"></span>
 <span class="l">// ---------- 手把（Bluepad32） ----------</span>
 <span class="l">const bool ALLOW_NEW_PADS = true;  // true＝手把模式時接受新手把配對（SHARE＋PS）；</span>
@@ -228,12 +245,13 @@ DS4: Failed to create virtual device
 <span class="l"></span>
 <span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠</span>
-<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
-<span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
-<span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
+<span class="l">const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">// 下面四個是出廠預設值；客製化燒錄網頁存過設定後，改用 NVS 裡的（見 Config）</span>
+<span class="l">const char *DEF_SSID   = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
+<span class="l">const char *DEF_PASS   = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
-<span class="l">const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
-<span class="l">const char *CAR_NAME   = "Car-01";         // 網頁上顯示的車名</span>
+<span class="l">const char *DEF_HOST   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
+<span class="l">const char *DEF_NAME   = "Car-01";         // 網頁上顯示的車名</span>
 <span class="l">const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號</span>
 <span class="l">const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）</span>
 <span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）</span>
@@ -255,15 +273,17 @@ DS4: Failed to create virtual device
 <span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
 <span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
 <span class="l"></span>
-<span class="l">// ---------- 可調參數 ----------</span>
-<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）</span>
+<span class="l">// ---------- 可調參數（出廠預設值；客製化設定見 Config） ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑：網頁勾「馬達反轉」，或改成 LOW）</span>
 <span class="l"></span>
 <span class="l">// 伺服角度單位是 0.1°（900＝90.0°）</span>
-<span class="l">const int STEER_CENTER = 900;   // 直走</span>
-<span class="l">const int STEER_LEFT   = 725;   // 轉向推到最左（伺服 −17.5°）</span>
-<span class="l">const int STEER_RIGHT  = 1075;  // 轉向推到最右（伺服 ＋17.5°）</span>
+<span class="l">const int DEF_CENTER = 900;     // 直走（客製化網頁可校正）</span>
+<span class="l">const int DEF_LEFT   = 175;     // 轉向推到最左：中心 −17.5°</span>
+<span class="l">const int DEF_RIGHT  = 175;     // 轉向推到最右：中心 ＋17.5°</span>
+<span class="l">const int STEER_LIMIT = 175;    // 左右各最多 17.5°（網頁也改不超過這個數）</span>
 <span class="l">// ±17.5° 是 MG90S 阿克曼轉向機構的設計值（內輪 32°／外輪 26°），機構沒有擋塊：</span>
 <span class="l">// 超過約 ±22° 內側輪的連桿會翻過死點卡住、轉不回來，伺服一直硬推會燒掉或扭壞舵臂，不要再加大</span>
+<span class="l">const unsigned long CAL_MS = 120000;  // 校正指令停了這麼久，自動結束校正</span>
 <span class="l"></span>
 <span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
 <span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
@@ -271,10 +291,35 @@ DS4: Failed to create virtual device
 <span class="l">const int     PAD_FULL     = 508;          // 手把搖桿推到底的值（Bluepad32：約 -508～512）</span>
 <span class="l">const int     PAD_DEADZONE = 48;           // 手把搖桿死區（±48 當作沒推，約滿格的 1/10）</span>
 <span class="l">const int     WEB_DEADZONE = 8;            // 網頁油門、轉向死區（-100～100 中的 ±8 當作沒推）</span>
-<span class="l">const uint8_t MIN_SPEED = 70;              // 油門剛推出死區時的速度（太小馬達轉不動）</span>
-<span class="l">const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
-<span class="l">const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l">const uint8_t DEF_MIN_SPEED = 70;          // 油門剛推出死區時的速度（太小馬達轉不動）</span>
+<span class="l">const uint8_t DEF_GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
+<span class="l">const uint8_t MAX_GEARS = sizeof(DEF_GEAR_MAX) / sizeof(DEF_GEAR_MAX[0]);  // 最多 3 檔（燈條三色）</span>
 <span class="l">const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）</span>
+<span class="l"></span>
+<span class="l">// ---------- 客製化設定（存在 NVS，客製化燒錄網頁用序列埠指令改） ----------</span>
+<span class="l">struct Config {</span>
+<span class="l">  char ssid[33];       // 熱點名稱（1～32 字元）</span>
+<span class="l">  char pass[64];       // 熱點密碼（8～63 字元）</span>
+<span class="l">  char name[33];       // 網頁上的車名</span>
+<span class="l">  char host[32];       // Arduino IDE 網路連接埠名稱（小寫英數與 -）</span>
+<span class="l">  int  center;         // 伺服直走角度（0.1°，800～1000：90°±10°）</span>
+<span class="l">  int  left, right;    // 左／右最大轉向（0.1°，0～STEER_LIMIT）</span>
+<span class="l">  bool motorRev;       // true＝馬達方向反過來</span>
+<span class="l">  uint8_t gears;       // 檔數 1～3</span>
+<span class="l">  uint8_t gearMax[MAX_GEARS];  // 各檔最高速度 0～255</span>
+<span class="l">  uint8_t minSpd;      // 起步速度 0～255</span>
+<span class="l">};</span>
+<span class="l">Config cfg;</span>
+<span class="l">Preferences prefs;</span>
+<span class="l">// 由 cfg 算出來的（cfgApply() 更新）</span>
+<span class="l">int STEER_CENTER, STEER_LEFT, STEER_RIGHT;</span>
+<span class="l">uint8_t GEAR_COUNT;</span>
+<span class="l">#define AP_SSID   cfg.ssid</span>
+<span class="l">#define AP_PASS   cfg.pass</span>
+<span class="l">#define HOSTNAME  cfg.host</span>
+<span class="l">#define CAR_NAME  cfg.name</span>
+<span class="l">#define GEAR_MAX  cfg.gearMax</span>
+<span class="l">#define MIN_SPEED cfg.minSpd</span>
 <span class="l"></span>
 <span class="l">// 各檔燈條顏色（紅, 綠, 藍；0～255）</span>
 <span class="l">const uint8_t GEAR_COLOR[][3] = {</span>
@@ -562,6 +607,9 @@ DS4: Failed to create virtual device
 <span class="l">unsigned long flashMs = 0;</span>
 <span class="l">bool    padDirty = false;  // 燈條顏色要重送給手把</span>
 <span class="l">bool    updating = false;  // true＝正在無線更新，不動馬達</span>
+<span class="l">bool    calibrating = false;         // true＝客製化網頁校正中（序列埠指令控制伺服）</span>
+<span class="l">unsigned long calLastMs = 0;         // 最後一個校正指令的時間</span>
+<span class="l">unsigned long motorTestUntil = 0;    // 試轉馬達到這個時間停（0＝沒在試轉）</span>
 <span class="l">unsigned long otaLastMs = 0;   // 最後一次收到更新資料的時間</span>
 <span class="l">size_t  otaShownKB = 0;        // 序列埠已印到的進度（KB）</span>
 <span class="l">unsigned long lastLoopMs = 0;</span>
@@ -700,7 +748,8 @@ DS4: Failed to create virtual device
 <span class="l">    unsigned left = idle &gt;= limit ? 0 : (limit - idle + 999) / 1000;</span>
 <span class="l">    snprintf(wait, sizeof(wait), mode == MODE_PAD ? "PS key | WIFI in %us" : "192.168.4.1|PAD %us", left);</span>
 <span class="l">  }</span>
-<span class="l">  const char *status = src == SRC_NONE ? wait</span>
+<span class="l">  const char *status = calibrating     ? "USB SETUP"</span>
+<span class="l">                     : src == SRC_NONE ? wait</span>
 <span class="l">                     : failSafe        ? "NO SIGNAL: stop"</span>
 <span class="l">                     : locked          ? (src == SRC_PAD ? "LOCK: L-stick center" : "LOCK: throttle mid")</span>
 <span class="l">                     :                   "READY";</span>
@@ -730,7 +779,8 @@ DS4: Failed to create virtual device
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  bool fwd = (dir &gt; 0) != cfg.motorRev;   // 勾了「馬達反轉」就反過來</span>
+<span class="l">  digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);</span>
 <span class="l">  ledcWrite(CH_MOTOR, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -770,6 +820,241 @@ DS4: Failed to create virtual device
 <span class="l">  locked = v;</span>
 <span class="l">  sendStatus();</span>
 <span class="l">  padDirty = true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 客製化設定：預設值、讀寫 NVS、檢查範圍 ----------</span>
+<span class="l">void cfgDefaults() {</span>
+<span class="l">  strlcpy(cfg.ssid, DEF_SSID, sizeof(cfg.ssid));</span>
+<span class="l">  strlcpy(cfg.pass, DEF_PASS, sizeof(cfg.pass));</span>
+<span class="l">  strlcpy(cfg.name, DEF_NAME, sizeof(cfg.name));</span>
+<span class="l">  strlcpy(cfg.host, DEF_HOST, sizeof(cfg.host));</span>
+<span class="l">  cfg.center = DEF_CENTER;</span>
+<span class="l">  cfg.left = DEF_LEFT;</span>
+<span class="l">  cfg.right = DEF_RIGHT;</span>
+<span class="l">  cfg.motorRev = false;</span>
+<span class="l">  cfg.gears = MAX_GEARS;</span>
+<span class="l">  for (uint8_t i = 0; i &lt; MAX_GEARS; i++) cfg.gearMax[i] = DEF_GEAR_MAX[i];</span>
+<span class="l">  cfg.minSpd = DEF_MIN_SPEED;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 由 cfg 算出轉向角度與檔數</span>
+<span class="l">void cfgApply() {</span>
+<span class="l">  STEER_CENTER = cfg.center;</span>
+<span class="l">  STEER_LEFT   = cfg.center - cfg.left;</span>
+<span class="l">  STEER_RIGHT  = cfg.center + cfg.right;</span>
+<span class="l">  GEAR_COUNT   = cfg.gears;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">bool validHost(const char *s) {</span>
+<span class="l">  size_t n = strlen(s);</span>
+<span class="l">  if (n &lt; 1 || n &gt; 31) return false;</span>
+<span class="l">  for (size_t i = 0; i &lt; n; i++)</span>
+<span class="l">    if (!(islower(s[i]) || isdigit(s[i]) || s[i] == '-')) return false;</span>
+<span class="l">  return true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 改一項設定；錯了回傳原因（nullptr＝成功）</span>
+<span class="l">const char *cfgSet(const char *key, const char *val) {</span>
+<span class="l">  long v = atol(val);</span>
+<span class="l">  if (!strcmp(key, "ssid")) {</span>
+<span class="l">    size_t n = strlen(val);</span>
+<span class="l">    if (n &lt; 1 || n &gt; 32) return "length 1-32";</span>
+<span class="l">    strlcpy(cfg.ssid, val, sizeof(cfg.ssid));</span>
+<span class="l">  } else if (!strcmp(key, "pass")) {</span>
+<span class="l">    size_t n = strlen(val);</span>
+<span class="l">    if (n &lt; 8 || n &gt; 63) return "length 8-63";</span>
+<span class="l">    strlcpy(cfg.pass, val, sizeof(cfg.pass));</span>
+<span class="l">  } else if (!strcmp(key, "name")) {</span>
+<span class="l">    size_t n = strlen(val);</span>
+<span class="l">    if (n &lt; 1 || n &gt; 32) return "length 1-32";</span>
+<span class="l">    strlcpy(cfg.name, val, sizeof(cfg.name));</span>
+<span class="l">  } else if (!strcmp(key, "host")) {</span>
+<span class="l">    if (!validHost(val)) return "a-z 0-9 - only, 1-31";</span>
+<span class="l">    strlcpy(cfg.host, val, sizeof(cfg.host));</span>
+<span class="l">  } else if (!strcmp(key, "center")) {</span>
+<span class="l">    if (v &lt; 800 || v &gt; 1000) return "range 800-1000";</span>
+<span class="l">    cfg.center = v;</span>
+<span class="l">  } else if (!strcmp(key, "left") || !strcmp(key, "right")) {</span>
+<span class="l">    if (v &lt; 0 || v &gt; STEER_LIMIT) return "range 0-175";</span>
+<span class="l">    (key[0] == 'l' ? cfg.left : cfg.right) = v;</span>
+<span class="l">  } else if (!strcmp(key, "motorRev")) {</span>
+<span class="l">    cfg.motorRev = v != 0;</span>
+<span class="l">  } else if (!strcmp(key, "gears")) {</span>
+<span class="l">    if (v &lt; 1 || v &gt; MAX_GEARS) return "range 1-3";</span>
+<span class="l">    cfg.gears = v;</span>
+<span class="l">  } else if (key[0] == 'g' &amp;&amp; key[1] &gt;= '1' &amp;&amp; key[1] &lt; '1' + MAX_GEARS &amp;&amp; key[2] == '\0') {</span>
+<span class="l">    if (v &lt; 0 || v &gt; 255) return "range 0-255";</span>
+<span class="l">    cfg.gearMax[key[1] - '1'] = v;</span>
+<span class="l">  } else if (!strcmp(key, "minSpd")) {</span>
+<span class="l">    if (v &lt; 0 || v &gt; 255) return "range 0-255";</span>
+<span class="l">    cfg.minSpd = v;</span>
+<span class="l">  } else {</span>
+<span class="l">    return "unknown key";</span>
+<span class="l">  }</span>
+<span class="l">  cfgApply();</span>
+<span class="l">  if (gear &gt;= GEAR_COUNT) gear = GEAR_COUNT - 1;</span>
+<span class="l">  return nullptr;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void cfgLoad() {</span>
+<span class="l">  cfgDefaults();</span>
+<span class="l">  prefs.begin("car", true);    // 唯讀打開；沒存過就全部用預設</span>
+<span class="l">  if (prefs.isKey("ssid")) {</span>
+<span class="l">    prefs.getString("ssid", cfg.ssid, sizeof(cfg.ssid));</span>
+<span class="l">    prefs.getString("pass", cfg.pass, sizeof(cfg.pass));</span>
+<span class="l">    prefs.getString("name", cfg.name, sizeof(cfg.name));</span>
+<span class="l">    prefs.getString("host", cfg.host, sizeof(cfg.host));</span>
+<span class="l">    cfg.center   = prefs.getInt("center", DEF_CENTER);</span>
+<span class="l">    cfg.left     = prefs.getInt("left", DEF_LEFT);</span>
+<span class="l">    cfg.right    = prefs.getInt("right", DEF_RIGHT);</span>
+<span class="l">    cfg.motorRev = prefs.getBool("motorRev", false);</span>
+<span class="l">    cfg.gears    = prefs.getUChar("gears", MAX_GEARS);</span>
+<span class="l">    prefs.getBytes("gearMax", cfg.gearMax, sizeof(cfg.gearMax));</span>
+<span class="l">    cfg.minSpd   = prefs.getUChar("minSpd", DEF_MIN_SPEED);</span>
+<span class="l">  }</span>
+<span class="l">  prefs.end();</span>
+<span class="l">  // 存的值壞掉（或超出範圍）就改回預設</span>
+<span class="l">  if (cfg.center &lt; 800 || cfg.center &gt; 1000) cfg.center = DEF_CENTER;</span>
+<span class="l">  if (cfg.left &lt; 0 || cfg.left &gt; STEER_LIMIT) cfg.left = DEF_LEFT;</span>
+<span class="l">  if (cfg.right &lt; 0 || cfg.right &gt; STEER_LIMIT) cfg.right = DEF_RIGHT;</span>
+<span class="l">  if (cfg.gears &lt; 1 || cfg.gears &gt; MAX_GEARS) cfg.gears = MAX_GEARS;</span>
+<span class="l">  if (strlen(cfg.ssid) &lt; 1) strlcpy(cfg.ssid, DEF_SSID, sizeof(cfg.ssid));</span>
+<span class="l">  if (strlen(cfg.pass) &lt; 8) strlcpy(cfg.pass, DEF_PASS, sizeof(cfg.pass));</span>
+<span class="l">  if (!validHost(cfg.host)) strlcpy(cfg.host, DEF_HOST, sizeof(cfg.host));</span>
+<span class="l">  cfgApply();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void cfgSave() {</span>
+<span class="l">  prefs.begin("car", false);</span>
+<span class="l">  prefs.putString("ssid", cfg.ssid);</span>
+<span class="l">  prefs.putString("pass", cfg.pass);</span>
+<span class="l">  prefs.putString("name", cfg.name);</span>
+<span class="l">  prefs.putString("host", cfg.host);</span>
+<span class="l">  prefs.putInt("center", cfg.center);</span>
+<span class="l">  prefs.putInt("left", cfg.left);</span>
+<span class="l">  prefs.putInt("right", cfg.right);</span>
+<span class="l">  prefs.putBool("motorRev", cfg.motorRev);</span>
+<span class="l">  prefs.putUChar("gears", cfg.gears);</span>
+<span class="l">  prefs.putBytes("gearMax", cfg.gearMax, sizeof(cfg.gearMax));</span>
+<span class="l">  prefs.putUChar("minSpd", cfg.minSpd);</span>
+<span class="l">  prefs.end();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// JSON 字串（跳脫 " 和 \，控制字元略過）</span>
+<span class="l">String jsonStr(const char *s) {</span>
+<span class="l">  String o = "\"";</span>
+<span class="l">  for (; *s; s++) {</span>
+<span class="l">    if (*s == '"' || *s == '\\') { o += '\\'; o += *s; }</span>
+<span class="l">    else if ((uint8_t)*s &gt;= 0x20) o += *s;</span>
+<span class="l">  }</span>
+<span class="l">  return o + "\"";</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// @cfg {JSON}：網頁讀這一行</span>
+<span class="l">void printCfg() {</span>
+<span class="l">  uint8_t mac[6];</span>
+<span class="l">  esp_read_mac(mac, ESP_MAC_WIFI_STA);</span>
+<span class="l">  char m[18];</span>
+<span class="l">  snprintf(m, sizeof(m), "%02x:%02x:%02x:%02x:%02x:%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);</span>
+<span class="l">  String s = "@cfg {\"fw\":" + jsonStr(FW_VERSION) + ",\"mac\":\"" + m + "\",\"mode\":\"" + (mode == MODE_PAD ? "pad" : "wifi") +</span>
+<span class="l">             "\",\"ssid\":" + jsonStr(cfg.ssid) + ",\"pass\":" + jsonStr(cfg.pass) + ",\"name\":" + jsonStr(cfg.name) +</span>
+<span class="l">             ",\"host\":" + jsonStr(cfg.host) + ",\"center\":" + cfg.center + ",\"left\":" + cfg.left + ",\"right\":" + cfg.right +</span>
+<span class="l">             ",\"limit\":" + STEER_LIMIT + ",\"motorRev\":" + (cfg.motorRev ? 1 : 0) + ",\"gears\":" + cfg.gears + ",\"g\":[";</span>
+<span class="l">  for (uint8_t i = 0; i &lt; MAX_GEARS; i++) s += String(i ? "," : "") + cfg.gearMax[i];</span>
+<span class="l">  s += "],\"minSpd\":" + String(cfg.minSpd) + "}";</span>
+<span class="l">  Serial.println(s);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 校正（序列埠指令控制伺服、試轉馬達；這段時間不接受遙控） ----------</span>
+<span class="l">void calTouch() {</span>
+<span class="l">  if (!calibrating) {</span>
+<span class="l">    calibrating = true;</span>
+<span class="l">    motorStop();</span>
+<span class="l">    Serial.println("校正中：不接受遙控");</span>
+<span class="l">  }</span>
+<span class="l">  calLastMs = millis();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void calEnd() {</span>
+<span class="l">  if (!calibrating) return;</span>
+<span class="l">  calibrating = false;</span>
+<span class="l">  motorTestUntil = 0;</span>
+<span class="l">  locked = true;</span>
+<span class="l">  stopAll();</span>
+<span class="l">  idleSinceMs = millis();</span>
+<span class="l">  sendStatus();</span>
+<span class="l">  Serial.println("結束校正");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 一行指令（@ 開頭）</span>
+<span class="l">void handleCommand(char *line) {</span>
+<span class="l">  char *cmd = strtok(line, " ");</span>
+<span class="l">  char *arg = strtok(nullptr, "");          // 其餘整段（ssid、name 可以有空白）</span>
+<span class="l">  if (!cmd) return;</span>
+<span class="l">  if (!strcmp(cmd, "@get")) {</span>
+<span class="l">    printCfg();</span>
+<span class="l">  } else if (!strcmp(cmd, "@set")) {</span>
+<span class="l">    char *key = arg ? strtok(arg, " ") : nullptr;</span>
+<span class="l">    char *val = key ? strtok(nullptr, "") : nullptr;</span>
+<span class="l">    if (!key || !val) { Serial.println("@err set usage: @set key value"); return; }</span>
+<span class="l">    const char *e = cfgSet(key, val);</span>
+<span class="l">    if (e) Serial.printf("@err %s %s\n", key, e);</span>
+<span class="l">    else   Serial.printf("@ok %s\n", key);</span>
+<span class="l">  } else if (!strcmp(cmd, "@servo")) {</span>
+<span class="l">    calTouch();</span>
+<span class="l">    int a = constrain(arg ? atoi(arg) : STEER_CENTER, 800, 1000);   // 校正範圍 ±10°，不會推到死點</span>
+<span class="l">    servoWrite(a);</span>
+<span class="l">    Serial.printf("@ok servo %d\n", a);</span>
+<span class="l">  } else if (!strcmp(cmd, "@steer")) {</span>
+<span class="l">    calTouch();</span>
+<span class="l">    int x = constrain(arg ? atoi(arg) : 0, -100, 100);</span>
+<span class="l">    servoWrite(steerToAngle(x, 0, 100));</span>
+<span class="l">    Serial.printf("@ok steer %d %d\n", x, curAngle);</span>
+<span class="l">  } else if (!strcmp(cmd, "@motor")) {</span>
+<span class="l">    calTouch();</span>
+<span class="l">    int d = arg ? atoi(arg) : 0;</span>
+<span class="l">    if (d == 0) { motorStop(); motorTestUntil = 0; }</span>
+<span class="l">    else {</span>
+<span class="l">      motorRun(d &gt; 0 ? 1 : -1, GEAR_MAX[0] &gt; MIN_SPEED ? GEAR_MAX[0] : MIN_SPEED);   // 1 檔最高速</span>
+<span class="l">      motorTestUntil = millis() + 600;</span>
+<span class="l">    }</span>
+<span class="l">    Serial.printf("@ok motor %d\n", d);</span>
+<span class="l">  } else if (!strcmp(cmd, "@cal")) {</span>
+<span class="l">    calEnd();</span>
+<span class="l">    Serial.println("@ok cal 0");</span>
+<span class="l">  } else if (!strcmp(cmd, "@save")) {</span>
+<span class="l">    cfgSave();</span>
+<span class="l">    Serial.println("@ok save");</span>
+<span class="l">  } else if (!strcmp(cmd, "@defaults")) {</span>
+<span class="l">    cfgDefaults();</span>
+<span class="l">    cfgApply();</span>
+<span class="l">    if (gear &gt;= GEAR_COUNT) gear = GEAR_COUNT - 1;</span>
+<span class="l">    printCfg();</span>
+<span class="l">  } else if (!strcmp(cmd, "@reboot")) {</span>
+<span class="l">    Serial.println("@ok reboot");</span>
+<span class="l">    stopAll();</span>
+<span class="l">    delay(200);</span>
+<span class="l">    ESP.restart();</span>
+<span class="l">  } else {</span>
+<span class="l">    Serial.printf("@err %s unknown command\n", cmd);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 收序列埠資料，湊滿一行就執行（不是 @ 開頭的行不理）</span>
+<span class="l">void serialPoll() {</span>
+<span class="l">  static char buf[128];</span>
+<span class="l">  static size_t n = 0;</span>
+<span class="l">  while (Serial.available()) {</span>
+<span class="l">    char c = Serial.read();</span>
+<span class="l">    if (c == '\r') continue;</span>
+<span class="l">    if (c == '\n') {</span>
+<span class="l">      buf[n] = '\0';</span>
+<span class="l">      if (n &amp;&amp; buf[0] == '@') handleCommand(buf);</span>
+<span class="l">      n = 0;</span>
+<span class="l">    } else if (n &lt; sizeof(buf) - 1) {</span>
+<span class="l">      buf[n++] = c;</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
 <span class="l">}</span>
 <span class="l"></span>
 <span class="l">// ---------- 換模式：停車 → 記下模式和檔位 → 重新開機 ----------</span>
@@ -1007,6 +1292,7 @@ DS4: Failed to create virtual device
 <span class="l">  ledcAttachPin(PIN_PWM1, CH_MOTOR);</span>
 <span class="l">  ledcSetup(CH_SERVO, SERVO_FREQ, SERVO_BITS);</span>
 <span class="l">  ledcAttachPin(PIN_SERVO, CH_SERVO);</span>
+<span class="l">  cfgLoad();                    // 客製化設定（伺服中心等）要先讀，方向盤才回得到正確的正前方</span>
 <span class="l">  stopAll();</span>
 <span class="l"></span>
 <span class="l">  Serial.begin(115200);</span>
@@ -1030,6 +1316,7 @@ DS4: Failed to create virtual device
 <span class="l">  }</span>
 <span class="l">  if (mode == MODE_PAD) startPadMode();</span>
 <span class="l">  else                  startWebMode();</span>
+<span class="l">  printCfg();                   // 客製化燒錄網頁開機時讀這一行</span>
 <span class="l">  idleSinceMs = millis();</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -1049,7 +1336,14 @@ DS4: Failed to create virtual device
 <span class="l">    return;</span>
 <span class="l">  }</span>
 <span class="l"></span>
+<span class="l">  serialPoll();             // 客製化燒錄網頁的序列埠指令</span>
 <span class="l">  oledTick();               // 更新 OLED 畫面</span>
+<span class="l"></span>
+<span class="l">  if (calibrating) {        // 校正中：伺服停在指令的角度，馬達只做試轉</span>
+<span class="l">    if (motorTestUntil &amp;&amp; (long)(millis() - motorTestUntil) &gt;= 0) { motorStop(); motorTestUntil = 0; }</span>
+<span class="l">    if (millis() - calLastMs &gt; CAL_MS) calEnd();</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
 <span class="l"></span>
 <span class="l">  unsigned long now = millis();</span>
 <span class="l">  if (now - lastLoopMs &lt; LOOP_MS) return;</span>

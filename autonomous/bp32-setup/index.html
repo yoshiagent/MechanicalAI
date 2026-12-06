@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>客製化燒錄：模式切換 Bluepad32 版（ESP32） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  a.lk { color: var(--blue-soft); }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .okbox { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.35); color: #86efac; border-radius: 12px; padding: 10px 16px; font-size: 0.95rem; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 16px; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .btn.red { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 4px 10px; font-size: 0.88rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 12px; }
+  .card h3 { margin: 0; font-size: 1.05rem; }
+  .card.off { opacity: .5; pointer-events: none; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  label.f { display: grid; gap: 4px; font-size: 0.92rem; color: var(--muted); }
+  label.f input[type=text], label.f input[type=password], label.f select { font: inherit; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  label.f input.bad { border-color: #ef4444; }
+  .hint { font-size: 0.85rem; color: var(--muted); }
+  .err { font-size: 0.85rem; color: #fca5a5; min-height: 1em; }
+  .slider { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 5.5em; gap: 10px; align-items: center; font-size: 0.93rem; }
+  .slider input[type=range] { width: 100%; accent-color: var(--blue); }
+  .slider output { font-family: var(--mono); text-align: right; color: var(--fg); }
+  .big { font-family: var(--mono); font-size: 1.6rem; color: var(--fg); }
+  .stat { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--deep); color: var(--muted); font-size: 0.85rem; }
+  .pill.ok { color: #86efac; border-color: rgba(34,197,94,.5); }
+  .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,.5); }
+  .bar { height: 10px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+  pre.log { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; height: 220px; overflow: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .steps { counter-reset: st; display: grid; gap: 14px; }
+  .steps > .card > h3::before { counter-increment: st; content: counter(st); display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 8px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.85rem; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  table.t th, table.t td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  table.t th { color: var(--muted); font-weight: 600; background: var(--deep); }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><a href="../bp32-mode/">模式切換 Bluepad32 版</a><span>/</span><span>客製化燒錄</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Web Serial Flasher · Calibration</span>
+    <h1>客製化燒錄：模式切換 Bluepad32 版</h1>
+    <p class="lead">車子用 USB 接電腦，<strong>用 Chrome 或 Edge 開這一頁</strong>就能燒錄 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a> 的程式（<strong>不用裝 Arduino IDE</strong>），再到同一頁設定<strong>熱點名稱、密碼、車名</strong>，一邊看輪子一邊<strong>校正伺服正前方</strong>，並調整<strong>左右轉向角、馬達方向、檔位速度</strong>。設定存在 ESP32 裡（NVS），之後重新燒錄或無線更新都還在。韌體 <strong>1.3 版</strong>起才有這個功能。<strong>2026-12-06 實車測過</strong>（Chrome）：連接、網頁燒錄、伺服即時校正、馬達試轉、儲存後重新開機設定都在。</p>
+  </header>
+
+  <div class="warnbox" id="nosupport" hidden>這個瀏覽器不支援 Web Serial。請用<strong>電腦版 Chrome 或 Edge</strong> 開這一頁（手機、Firefox、Safari 都不行）。</div>
+
+  <section class="steps">
+    <div class="card">
+      <h3>連接車子</h3>
+      <p class="hint" style="margin:0">USB 線接車上的 ESP32 → 按「連接」→ 選 <code>CP210x</code> 或 <code>USB-SERIAL CH340</code> 那個 COM 埠。燒錄或校正時，車子的電池開關可以開著，也可以關著（只靠 USB 供電時伺服可能轉不太動）。</p>
+      <div class="row">
+        <button class="btn pri" id="bConnect" type="button">連接</button>
+        <button class="btn" id="bDisconnect" type="button" disabled>中斷連接</button>
+        <span class="stat"><span class="pill" id="pConn">未連接</span><span class="pill" id="pFw">韌體：—</span><span class="pill" id="pMac">MAC：—</span></span>
+      </div>
+      <div class="err" id="eConn"></div>
+    </div>
+
+    <div class="card off" id="cFlash">
+      <h3>燒錄韌體 <span id="fwVer">1.3</span> 版</h3>
+      <p class="hint" style="margin:0">車上已經是 1.3 版以上可以跳過，直接到下一步設定。燒錄約 30 秒，<strong>不會清掉</strong>已存的設定和配對過的手把。燒錄時輪子如果亂轉，先把車架高（<a class="lk" href="../bp32-mode/">D25 下拉電阻</a>改 1 kΩ 可改善）。</p>
+      <div class="row">
+        <button class="btn pri" id="bFlash" type="button">燒錄</button>
+        <span class="hint" id="flashMsg"></span>
+      </div>
+      <div class="bar"><div id="flashBar"></div></div>
+    </div>
+
+    <div class="card off" id="cWifi">
+      <h3>Wi-Fi 與車名</h3>
+      <div class="grid2">
+        <label class="f">熱點名稱（手機要連的 Wi-Fi）<input type="text" id="ssid" maxlength="32" autocomplete="off" spellcheck="false"><span class="err" id="e_ssid"></span></label>
+        <label class="f">熱點密碼（8～63 個英數字）<input type="text" id="pass" maxlength="63" autocomplete="off" spellcheck="false"><span class="err" id="e_pass"></span></label>
+        <label class="f">車名（遙控網頁上顯示）<input type="text" id="name" maxlength="32" autocomplete="off"><span class="err" id="e_name"></span></label>
+        <label class="f">網路連接埠名稱（Arduino IDE 無線上傳用；小寫英數與 -）<input type="text" id="host" maxlength="31" autocomplete="off" spellcheck="false"><span class="err" id="e_host"></span></label>
+      </div>
+      <p class="hint" style="margin:0">兩台以上的車一起開，<strong>熱點名稱和網路連接埠名稱要每台不同</strong>，手機才不會連錯台。Wi-Fi 設定存好、<strong>重新開機後</strong>才生效。</p>
+    </div>
+
+    <div class="card off" id="cSteer">
+      <h3>轉向校正</h3>
+      <p class="hint" style="margin:0"><strong>① 正前方</strong>：拖滑桿或按微調鈕，伺服會立刻跟著轉；調到<strong>兩個前輪都朝正前方</strong>（從車頭往後看兩輪平行）為止。可調範圍 80°～100°；調到底還不正，表示舵臂裝歪了，要把舵臂拔起來轉一齒重裝（不能靠程式硬補，否則某一邊會轉過死點卡住）。</p>
+      <div class="row"><span class="big" id="centerBig">90.0°</span>
+        <button class="btn sm" type="button" data-c="-10">−1°</button><button class="btn sm" type="button" data-c="-1">−0.1°</button>
+        <button class="btn sm" type="button" data-c="1">＋0.1°</button><button class="btn sm" type="button" data-c="10">＋1°</button>
+      </div>
+      <div class="slider"><span>正前方</span><input type="range" id="center" min="800" max="1000" step="1"><output id="o_center"></output></div>
+      <p class="hint" style="margin:0"><strong>② 左右最大轉向</strong>（從正前方算，最多 17.5°）：拖滑桿時輪子會打到那一邊讓你看。機構沒有擋塊，<strong>超過約 22° 連桿會翻過死點卡住</strong>，所以上限鎖在 17.5°。</p>
+      <div class="slider"><span>往左最多</span><input type="range" id="left" min="0" max="175" step="1"><output id="o_left"></output></div>
+      <div class="slider"><span>往右最多</span><input type="range" id="right" min="0" max="175" step="1"><output id="o_right"></output></div>
+      <div class="row">
+        <button class="btn" type="button" data-s="-100">左打到底</button>
+        <button class="btn" type="button" data-s="0">回正</button>
+        <button class="btn" type="button" data-s="100">右打到底</button>
+        <span class="hint">校正中車子不接受遙控，按「儲存」或 2 分鐘沒動作就結束。</span>
+      </div>
+    </div>
+
+    <div class="card off" id="cMotor">
+      <h3>馬達與速度</h3>
+      <div class="row">
+        <label class="row" style="gap:6px"><input type="checkbox" id="motorRev"> 馬達反轉（推油門往前、車子卻往後跑就勾）</label>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" data-m="1">試轉：前進</button>
+        <button class="btn" type="button" data-m="-1">試轉：倒車</button>
+        <span class="hint">會用 1 檔最高速轉 0.6 秒，<strong>先把車架高</strong>（輪子離地）。</span>
+      </div>
+      <div class="grid2">
+        <label class="f">檔數<select id="gears"><option value="1">1 檔</option><option value="2">2 檔</option><option value="3">3 檔</option></select></label>
+        <span></span>
+      </div>
+      <div class="slider" data-g="1"><span>1 檔最高速</span><input type="range" id="g1" min="0" max="255" step="1"><output id="o_g1"></output></div>
+      <div class="slider" data-g="2"><span>2 檔最高速</span><input type="range" id="g2" min="0" max="255" step="1"><output id="o_g2"></output></div>
+      <div class="slider" data-g="3"><span>3 檔最高速</span><input type="range" id="g3" min="0" max="255" step="1"><output id="o_g3"></output></div>
+      <div class="slider"><span>起步速度</span><input type="range" id="minSpd" min="0" max="255" step="1"><output id="o_minSpd"></output></div>
+      <p class="hint" style="margin:0">速度是馬達 PWM 佔滿格的比例。給小朋友開可以把 3 檔調低、或只留 1～2 檔；起步速度太小，油門剛推時馬達會轉不動。</p>
+    </div>
+
+    <div class="card off" id="cSave">
+      <h3>儲存</h3>
+      <div class="row">
+        <button class="btn pri" id="bSave" type="button">儲存到車子</button>
+        <button class="btn" id="bReboot" type="button">重新開機</button>
+        <button class="btn red" id="bDefaults" type="button">改回出廠值</button>
+      </div>
+      <div class="hint" id="saveMsg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">序列埠訊息</h2>
+    <pre class="log" id="log"></pre>
+  </section>
+
+  <section>
+    <h2 class="sec">說明</h2>
+    <ul>
+      <li><strong>出廠值</strong>：熱點 <code>Car-01</code>、密碼 <code>12345678</code>、車名 <code>Car-01</code>、連接埠 <code>car01</code>、正前方 90.0°、左右各 17.5°、馬達不反轉、3 檔（120／180／255）、起步 70。沒存過設定的車都是這些值。</li>
+      <li><strong>設定存在 ESP32 的 NVS</strong>：本頁燒錄、Arduino IDE 燒錄、<code>/update</code> 無線更新都只換程式，設定還在；要清掉按「改回出廠值」再「儲存到車子」。</li>
+      <li><strong>每個欄位改了就立刻生效</strong>（可以馬上用手把試開）；不按「儲存到車子」的話，關電後回到原本存的值。</li>
+      <li>這一頁和車子之間用序列埠指令溝通（<code>@get</code>、<code>@set 名稱 值</code>、<code>@servo 角度</code>…），指令表寫在<a class="lk" href="../bp32-mode/">程式</a>開頭的註解。Arduino IDE 的序列埠監控視窗（115200、換行字元選 NL）也能直接打這些指令。</li>
+      <li>燒錄用 Espressif 的 <a class="lk" href="https://github.com/espressif/esptool-js">esptool-js</a>（從 jsDelivr 載入），燒錄檔：<code>firmware/</code> 裡的 bootloader（0x1000）、分割表（0x8000，Minimal SPIFFS）、boot_app0（0xE000）、程式（0x10000）。</li>
+    </ul>
+  </section>
+</main>
+
+<script type="module">
+const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
+const FW_VERSION = "1.3";
+const FILES = [
+  ["firmware/bootloader.bin", 0x1000],
+  ["firmware/partitions.bin", 0x8000],
+  ["firmware/boot_app0.bin", 0xe000],
+  ["firmware/firmware.bin", 0x10000],
+];
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+let port = null, reader = null, readDone = null, connected = false;
+let cfg = null;                 // 車子回報的設定
+let queue = Promise.resolve();  // 指令一個一個送、一個一個等回覆
+let waiter = null;              // { prefixes, resolve }
+const live = new Map();         // 滑桿拖動中：同一項只送最新的值
+let livePumping = false;
+
+if (!("serial" in navigator)) {
+  $("nosupport").hidden = false;
+  $("bConnect").disabled = true;
+}
+
+// ---------- 訊息 ----------
+function log(s) {
+  const el = $("log");
+  el.textContent += s + "\n";
+  const lines = el.textContent.split("\n");
+  if (lines.length > 500) el.textContent = lines.slice(-400).join("\n");
+  el.scrollTop = el.scrollHeight;
+}
+function pill(id, text, cls) { const e = $(id); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- 序列埠：開、讀、寫 ----------
+async function openConsole() {
+  await port.open({ baudRate: 115200, bufferSize: 8192 });
+  readDone = readLoop();
+}
+async function readLoop() {
+  const dec = new TextDecoder();
+  let buf = "";
+  reader = port.readable.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/\r$/, "");
+        buf = buf.slice(i + 1);
+        onLine(line);
+      }
+    }
+  } catch (e) {
+    log("（讀取中斷：" + e.message + "）");
+  } finally {
+    try { reader.releaseLock(); } catch (e) {}
+    reader = null;
+  }
+}
+async function closeConsole() {
+  if (reader) { try { await reader.cancel(); } catch (e) {} await readDone; }
+  try { await port.close(); } catch (e) {}
+}
+async function writeLine(s) {
+  const w = port.writable.getWriter();
+  try { await w.write(enc.encode(s + "\n")); } finally { w.releaseLock(); }
+}
+
+function onLine(line) {
+  if (line.startsWith("@cfg ")) {
+    try { showCfg(JSON.parse(line.slice(5))); } catch (e) { log("（設定格式看不懂）" + line); }
+  } else if (line.startsWith("@")) {
+    log("← " + line);
+  } else if (line.trim()) {
+    log(line);
+  }
+  if (waiter && waiter.prefixes.some((p) => line.startsWith(p))) {
+    const w = waiter; waiter = null; w.resolve(line);
+  }
+}
+
+// 送一行指令並等回覆（@ok／@err／@cfg）
+function command(line, prefixes = ["@ok", "@err"], timeout = 2000) {
+  const run = async () => {
+    if (!connected) throw new Error("沒有連接");
+    if (!line.startsWith("@get") && !/^@(servo|steer) /.test(line)) log("→ " + line);
+    const p = new Promise((resolve) => { waiter = { prefixes, resolve }; });
+    await writeLine(line);
+    const r = await Promise.race([p, sleep(timeout).then(() => null)]);
+    if (r === null) waiter = null;
+    return r;
+  };
+  const r = queue.then(run, run);
+  queue = r.catch(() => {});
+  return r;
+}
+
+// 拖滑桿：同一項只送最新的值（車子跟得上就好，不排一長串）
+function liveSend(key, lines) {
+  live.set(key, lines);
+  if (livePumping) return;
+  livePumping = true;
+  (async () => {
+    while (live.size) {
+      const [k, ls] = live.entries().next().value;
+      live.delete(k);
+      for (const l of ls) await command(l).catch(() => {});
+    }
+    livePumping = false;
+  })();
+}
+
+// ---------- 連接 ----------
+$("bConnect").addEventListener("click", async () => {
+  $("eConn").textContent = "";
+  try {
+    port = await navigator.serial.requestPort();
+  } catch (e) { return; }   // 沒選
+  try {
+    await openConsole();
+  } catch (e) {
+    $("eConn").textContent = "打不開這個 COM 埠：" + e.message + "（Arduino IDE 的序列埠監控視窗開著的話先關掉）";
+    return;
+  }
+  connected = true;
+  pill("pConn", "已連接", "ok");
+  $("bConnect").disabled = true; $("bDisconnect").disabled = false;
+  $("cFlash").classList.remove("off");
+  await probe();
+});
+$("bDisconnect").addEventListener("click", disconnect);
+async function disconnect() {
+  connected = false;
+  await closeConsole();
+  port = null;
+  pill("pConn", "未連接"); pill("pFw", "韌體：—"); pill("pMac", "MAC：—");
+  $("bConnect").disabled = false; $("bDisconnect").disabled = true;
+  for (const id of ["cFlash", "cWifi", "cSteer", "cMotor", "cSave"]) $(id).classList.add("off");
+}
+
+// 問車子目前的設定；沒回應＝舊版程式（或別的程式）
+async function probe() {
+  for (let i = 0; i < 4; i++) {
+    const r = await command("@get", ["@cfg"], 1500).catch(() => null);
+    if (r) return true;
+  }
+  pill("pFw", "韌體：沒有回應（1.2 版以前或其他程式）", "bad");
+  $("flashMsg").textContent = "車上的程式沒有設定功能：請先燒錄 1.3 版。";
+  return false;
+}
+
+function showCfg(c) {
+  cfg = c;
+  pill("pFw", "韌體：" + c.fw + "（" + (c.mode === "wifi" ? "Wi-Fi 模式" : "手把模式") + "）", "ok");
+  pill("pMac", "MAC：" + c.mac);
+  for (const k of ["ssid", "pass", "name", "host"]) { $(k).value = c[k]; $(k).classList.remove("bad"); $("e_" + k).textContent = ""; }
+  hostTouched = c.host !== suggestHost(c.ssid);
+  $("center").value = c.center; $("left").value = c.left; $("right").value = c.right;
+  $("motorRev").checked = !!c.motorRev;
+  $("gears").value = c.gears;
+  c.g.forEach((v, i) => { $("g" + (i + 1)).value = v; });
+  $("minSpd").value = c.minSpd;
+  refresh();
+  for (const id of ["cWifi", "cSteer", "cMotor", "cSave"]) $(id).classList.remove("off");
+  $("flashMsg").textContent = c.fw === FW_VERSION ? "車上已經是 " + c.fw + " 版。" : "車上是 " + c.fw + " 版，可以燒錄 " + FW_VERSION + " 版。";
+}
+
+// ---------- 燒錄 ----------
+$("bFlash").addEventListener("click", async () => {
+  const btn = $("bFlash"), msg = $("flashMsg"), bar = $("flashBar");
+  btn.disabled = true; $("bDisconnect").disabled = true;
+  bar.style.width = "0";
+  let ok = false;
+  try {
+    msg.textContent = "下載燒錄檔…";
+    const files = [];
+    for (const [url, address] of FILES) {
+      const r = await fetch(url + "?v=" + FW_VERSION, { cache: "no-store" });
+      if (!r.ok) throw new Error("下載 " + url + " 失敗（" + r.status + "）");
+      files.push({ data: new Uint8Array(await r.arrayBuffer()), address });
+    }
+    msg.textContent = "載入燒錄程式…";
+    const { ESPLoader, Transport } = await import(ESPTOOL);
+    connected = false;
+    await closeConsole();
+    const transport = new Transport(port, false);
+    const term = { clean() {}, writeLine: (s) => log(s), write: (s) => log(s) };
+    const loader = new ESPLoader({ transport, baudrate: 460800, terminal: term });
+    try {
+      msg.textContent = "連線中（進入燒錄模式）…";
+      const chip = await loader.main();
+      log("晶片：" + chip);
+      const total = files.reduce((a, f) => a + f.data.length, 0);
+      const before = files.map((f, i) => files.slice(0, i).reduce((a, g) => a + g.data.length, 0));
+      msg.textContent = "燒錄中…";
+      await loader.writeFlash({
+        fileArray: files, flashMode: "keep", flashFreq: "keep", flashSize: "keep",
+        eraseAll: false, compress: true,
+        reportProgress: (i, written, size) => {
+          const pct = Math.round(((before[i] + files[i].data.length * written / size) / total) * 100);
+          bar.style.width = pct + "%"; msg.textContent = "燒錄中… " + pct + "%";
+        },
+      });
+      msg.textContent = "完成，重新開機…";
+      await loader.after("hard_reset");
+      ok = true;
+    } finally {
+      try { await transport.disconnect(); } catch (e) {}
+    }
+  } catch (e) {
+    msg.textContent = "燒錄失敗：" + (e && e.message ? e.message : e);
+    log("燒錄失敗：" + (e && e.stack ? e.stack : e));
+  }
+  // 重新打開序列埠讀設定
+  try {
+    if (!port.readable) await openConsole();
+    connected = true;
+  } catch (e) {
+    $("eConn").textContent = "重新打開 COM 埠失敗：" + e.message + "；按「中斷連接」後再「連接」一次。";
+  }
+  btn.disabled = false; $("bDisconnect").disabled = false;
+  if (connected) {
+    await sleep(2500);   // 等開機
+    if (await probe()) { if (ok) { bar.style.width = "100%"; msg.textContent = "燒錄完成，車上是 " + cfg.fw + " 版。"; } }
+  }
+});
+
+// ---------- 表單 ----------
+const deg = (v) => (v / 10).toFixed(1) + "°";
+const pct = (v) => Math.round(v / 2.55) + "%";
+let hostTouched = false;
+function suggestHost(s) {
+  return s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31) || "car";
+}
+function refresh() {
+  $("o_center").textContent = deg($("center").value); $("centerBig").textContent = deg($("center").value);
+  $("o_left").textContent = deg($("left").value); $("o_right").textContent = deg($("right").value);
+  for (const k of ["g1", "g2", "g3", "minSpd"]) $("o_" + k).textContent = pct($(k).value);
+  const n = +$("gears").value;
+  document.querySelectorAll(".slider[data-g]").forEach((el) => { el.style.display = +el.dataset.g <= n ? "" : "none"; });
+}
+const utf8len = (s) => enc.encode(s).length;
+const CHECK = {
+  ssid: (v) => (utf8len(v) < 1 || utf8len(v) > 32 ? "1～32 個字元（中文一字算 3）" : ""),
+  pass: (v) => (!/^[\x20-\x7e]{8,63}$/.test(v) ? "8～63 個英文、數字或符號" : ""),
+  name: (v) => (utf8len(v) < 1 || utf8len(v) > 32 ? "1～32 個字元（中文一字算 3）" : ""),
+  host: (v) => (!/^[a-z0-9-]{1,31}$/.test(v) ? "只能用小寫英文、數字和 -" : ""),
+};
+async function setText(k) {
+  const v = $(k).value, e = CHECK[k](v);
+  $("e_" + k).textContent = e; $(k).classList.toggle("bad", !!e);
+  if (e) return false;
+  const r = await command("@set " + k + " " + v);
+  if (!r || r.startsWith("@err")) { $("e_" + k).textContent = "車子不接受：" + (r || "沒有回應"); return false; }
+  return true;
+}
+$("ssid").addEventListener("input", () => { if (!hostTouched) $("host").value = suggestHost($("ssid").value); });
+$("host").addEventListener("input", () => { hostTouched = true; });
+for (const k of ["ssid", "pass", "name", "host"]) $(k).addEventListener("change", async () => {
+  await setText(k);
+  if (k === "ssid" && !hostTouched) await setText("host");
+});
+
+$("center").addEventListener("input", () => { refresh(); const v = $("center").value; liveSend("center", ["@set center " + v, "@servo " + v]); });
+document.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
+  const el = $("center"); el.value = Math.max(800, Math.min(1000, +el.value + +b.dataset.c));
+  el.dispatchEvent(new Event("input"));
+}));
+for (const [k, s] of [["left", -100], ["right", 100]]) {
+  $(k).addEventListener("input", () => { refresh(); liveSend(k, ["@set " + k + " " + $(k).value, "@steer " + s]); });
+}
+document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => liveSend("steer", ["@steer " + b.dataset.s])));
+$("motorRev").addEventListener("change", () => command("@set motorRev " + ($("motorRev").checked ? 1 : 0)));
+document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => command("@motor " + b.dataset.m)));
+$("gears").addEventListener("change", () => { refresh(); command("@set gears " + $("gears").value); });
+for (const k of ["g1", "g2", "g3", "minSpd"]) {
+  $(k).addEventListener("input", refresh);
+  $(k).addEventListener("change", () => command("@set " + k + " " + $(k).value));
+}
+
+// ---------- 儲存／出廠值／重新開機 ----------
+$("bSave").addEventListener("click", async () => {
+  const msg = $("saveMsg");
+  msg.textContent = "儲存中…";
+  for (const k of ["ssid", "pass", "name", "host"]) if (!(await setText(k))) { msg.textContent = "有欄位不正確，沒有儲存。"; return; }
+  const sets = ["center", "left", "right", "gears", "g1", "g2", "g3", "minSpd"].map((k) => "@set " + k + " " + $(k).value);
+  sets.push("@set motorRev " + ($("motorRev").checked ? 1 : 0));
+  for (const s of sets) {
+    const r = await command(s);
+    if (!r || r.startsWith("@err")) { msg.textContent = "車子不接受「" + s + "」：" + (r || "沒有回應"); return; }
+  }
+  const r = await command("@save");
+  if (!r || !r.startsWith("@ok")) { msg.textContent = "儲存失敗：" + (r || "沒有回應"); return; }
+  await command("@cal 0");
+  const wifiChanged = cfg && ["ssid", "pass", "host"].some((k) => cfg[k] !== $(k).value);
+  await command("@get", ["@cfg"]);
+  msg.innerHTML = "已存到車子。" + (wifiChanged ? "<strong>Wi-Fi 設定要重新開機才生效</strong>：按「重新開機」，手機改連「" + $("ssid").value.replace(/[<&]/g, "") + "」。" : "");
+});
+$("bReboot").addEventListener("click", async () => {
+  await command("@reboot");
+  $("saveMsg").textContent = "重新開機中…";
+  await sleep(3000);
+  await probe();
+  $("saveMsg").textContent = "已重新開機。";
+});
+$("bDefaults").addEventListener("click", async () => {
+  if (!confirm("全部改回出廠值（熱點 Car-01、正前方 90°…）？改完要按「儲存到車子」才會存。")) return;
+  await command("@defaults", ["@cfg"]);
+  $("saveMsg").textContent = "已改回出廠值（還沒存）。";
+});
+
+navigator.serial && navigator.serial.addEventListener("disconnect", (e) => {
+  if (port && e.target === port) { log("（USB 拔掉了）"); disconnect(); }
+});
+refresh();
+</script>
+</body>
+</html>
