@@ -99,7 +99,7 @@
         <tr><td>後輪驅動</td><td>1 顆 TT 馬達 → 傘齒輪差速器 → 左右軸</td><td>2 顆單出軸 TT 馬達，各帶一輪（電子差速：左右轉速可分別控制）</td></tr>
         <tr><td>TT 馬達固定</td><td>裝在 9L Technic 外框，再用 pin 接底盤</td><td><strong>從車尾滑進底盤上的外框式嵌座</strong>，彈片窗卡住，不用 Technic 座、不用螺絲</td></tr>
         <tr><td>MG90S 固定</td><td>Technic 側裝座＋側蓋＋兩片側支架</td><td><strong>從車右側滑到伺服座孔位再往下壓入</strong>，2 顆 M2 自攻螺絲鎖耳片</td></tr>
-        <tr><td>轉向連桿</td><td>直驅曲柄＋拉桿＋轉向節＋轉向架</td><td>曲柄與拉桿沿用原件；轉向節改裝列印短軸，轉向架改成一片「前樑」</td></tr>
+        <tr><td>轉向連桿</td><td>直驅曲柄＋拉桿＋轉向節＋轉向架</td><td>曲柄改<strong>舵臂版</strong>（MG90S＋雙臂舵臂＋曲柄，2 顆 M2×5 自攻螺絲鎖住）；曲柄、舵臂與拉桿沿用原件；轉向節改裝列印短軸，轉向架改成一片「前樑」</td></tr>
         <tr><td>電池＋麵包板</td><td>背對背接好，架在 4 根立柱上</td><td>背對背接好，<strong>直接用 2L pin 插在底板上</strong>（底板開窗讓電池盒穿過）</td></tr>
         <tr><td>新列印件</td><td>4 盤 28 件</td><td>5 種 6 件（底盤、前樑、左右轉向節、短軸 ×2）</td></tr>
       </tbody>
@@ -147,7 +147,7 @@
           <li><span class="num">2</span><span>伺服機抬高約 4 mm（本體底面高過底板頂），從<strong>車右側</strong>沿座頂上方橫向推到孔位正上方：本體從座右側的開口進去（開口只在板頂以上，底板不動），電線跟著在前側面的電線溝（寬 5、深 3 mm，從板頂往上高 6.5 mm）裡滑。</span></li>
           <li><span class="num">3</span><span>到孔位後<strong>往下壓入</strong>原本的方孔（本體下段 3.6 mm 嵌在底板孔裡，四周各留 0.3 mm），兩片耳片落在座頂（離地 36.4 mm，這個高度決定整組轉向連桿的高度）。用伺服機附的 2 顆 <strong>M2 自攻螺絲</strong>穿過耳片孔，鎖進座頂的 Ø1.8 預鑽孔（深 8 mm）。</span></li>
           <li><span class="num">4</span><span>電線從前端底部的缺口往下拉出（方孔上下貫穿）。</span></li>
-          <li><span class="num">5</span><span>直驅曲柄直接套在輸出軸的齒上，用舵盤螺絲鎖住，再接兩根拉桿。</span></li>
+          <li><span class="num">5</span><span>雙臂舵臂<strong>凸台朝下</strong>套進輸出軸（長臂朝左右、方向盤回正），用舵盤螺絲鎖住；曲柄底部的凹槽壓在舵臂板上，2 顆 <strong>M2×5 自攻螺絲</strong>從上面穿過曲柄，鎖進舵臂左右的第 4 孔（離中心 11.05 mm）；再接兩根拉桿。<br><small>2026-12-06 實車：原本的直驅曲柄（齒孔直接套伺服軸）會鬆動、打滑，改成舵臂版；曲柄銷與拉桿高度不變，其他零件不用改。</small></span></li>
         </ol>
       </div>
     </div>
@@ -160,6 +160,7 @@
       <ul>
         <li>連桿幾何沿用原車：主銷 (±40, 40)、轉向臂 18 mm 內傾 19°、曲柄銷 (±8, 27)，對軸距 160 mm 的阿克曼；推導見 <a class="lk" href="../../Mechanism/ackermann/">阿克曼轉向</a>。</li>
         <li>輪子變大（輪軸高 32.5 mm），轉向這一層整體比原車高 4.6 mm；曲柄和拉桿的相對高度不變，所以<strong>原件不用改</strong>。</li>
+        <li><strong>程式要把伺服限制在 ±17.5° 以內</strong>（72.5°～107.5°）：機構沒有擋塊，伺服超過約 ±22° 內側輪的連桿會翻過死點卡住、轉不回來（2026-12-06 實車 ±30° 以上就發生）。</li>
         <li>前樑平躺列印，用 4 根 2L pin 插在底盤前端的墊高塊上；轉向節用 3L 無摩擦 pin 當主銷。</li>
         <li>前輪不帶馬達：列印短軸一端是 D 形（插 TT 輪），中段在轉向節孔裡轉，45° 錐面靠在孔口的沉頭座上，內端十字段套 LEGO 半軸套擋住。</li>
         <li>後軸中點的最小轉彎半徑約 <strong>29 cm</strong>（160 ÷ tan 32.3° ＋ 40）。</li>
@@ -186,10 +187,11 @@
         <tr><td><strong>前樑</strong> front_beam</td><td>1</td><td>平躺列印，兩端主銷座</td></tr>
         <tr><td><strong>轉向節</strong> knuckle（左、右）</td><td>各 1</td><td>上耳＋轉向臂那面朝下印，下耳一小段需支撐；<strong>填充 100%、牆 4 圈</strong>（立柱直立印，層線橫過短軸孔，舊版曾從這裡斷開）</td></tr>
         <tr><td><strong>前輪短軸</strong> stub_axle</td><td>2</td><td>十字端朝下直立列印</td></tr>
-        <tr><td>直驅曲柄、拉桿 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 前輪轉向機構</a>的 steer_crank_direct、steer_tierod</td></tr>
+        <tr><td>曲柄、雙臂舵臂、拉桿 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 前輪轉向機構</a>的 steer_crank（舵臂版）、mg90s_arm_double、steer_tierod（2026-12-06 起不用直驅曲柄 steer_crank_direct）</td></tr>
         <tr><td>雙 18650 電池座、麵包板座</td><td>沿用</td><td>見上一節連結</td></tr>
         <tr><td>TT 馬達（單出軸）＋TT 輪</td><td>2 ＋ 4</td><td>購買件</td></tr>
         <tr><td>MG90S 伺服機</td><td>1</td><td>購買件，附 M2 自攻螺絲</td></tr>
+        <tr><td>M2×5 自攻螺絲</td><td>2</td><td>曲柄鎖舵臂</td></tr>
         <tr><td>LEGO 2L pin</td><td>20</td><td>電池座↔底板 8、電池座↔麵包板座 8、前樑↔底盤 4</td></tr>
         <tr><td>LEGO 2L 無摩擦 pin</td><td>4</td><td>拉桿兩端</td></tr>
         <tr><td>LEGO 3L 無摩擦 pin</td><td>2</td><td>主銷</td></tr>

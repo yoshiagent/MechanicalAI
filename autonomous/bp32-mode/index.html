@@ -52,7 +52,7 @@
     <span class="eyebrow">Bluepad32 · Pad / Wi-Fi Mode Switch</span>
     <h1>手把／Wi-Fi 模式切換 Bluepad32 版（ESP32）</h1>
     <p class="lead">和 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a> 功能相同（手把模式、Wi-Fi 模式、OPTIONS／網頁按鈕換模式、OTA 無線更新、OLED），但手把改用 <strong>Bluepad32</strong> 連線：<strong>副廠（相容）PS4 手把也能用</strong>，而且<strong>不用 SixaxisPairTool、不用設定 MAC 位址</strong>，手把第一次按 <span class="key">SHARE</span>＋<span class="key">PS</span> 配對，之後只按 <span class="key">PS</span> 就會回連。起因：2026-12-06 新買的 PS4 手把（藍牙位址 <code>a0:5a:5f…</code>，查不到登記廠商，應是副廠）用原本的 PS4Controller 程式庫怎麼都連不上（主機位址已正確寫入，ESP32 完全收不到連線），換 Bluepad32 就連上了。用 <strong>Bluepad32 開發板套件 4.1.0</strong> 編譯通過（Minimal SPIFFS，程式 1.28 MB、佔 65%，零警告），<strong>2026-12-06 實車測過</strong>：手把開車、換檔、✕ 急停、OPTIONS 換 Wi-Fi 模式、手機開車與急停、網頁換回手把模式、PS 鍵回連、沒人連線時自動換模式、<code>/update</code> 無線更新（14 秒），全部正常。</p>
-    <p class="lead"><strong>1.1 版（2026-12-06）</strong>：① 轉向角從 ±30°（60°～120°）加大到 <strong>±45°（45°～135°）</strong>，手把和手機都適用；② Wi-Fi 模式把天線優先權交給 Wi-Fi（<code>esp_coex_preference_set(ESP_COEX_PREFER_WIFI)</code>），遙控頁也改成<strong>手指一動就送指令</strong>（最快每 40 ms 一次，原本固定每 0.1 秒），手機開車的延遲變小。實車測過：手把、手機開車與模式切換都正常，沒有誤觸停車。</p>
+    <p class="lead"><strong>1.2 版（2026-12-06）</strong>：① <strong>轉向限制在伺服 ±17.5°（72.5°～107.5°）</strong>，這是 <a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 阿克曼轉向機構</a>的設計值（內輪 32°／外輪 26°）；1.0 版的 ±30° 已經超過死點：連桿幾何算出伺服超過約 ±22° 內側輪就會卡死、轉不回來，實車也試過 ±45°、±60° 都會卡。角度改用 0.1° 為單位，才設得出 17.5°。② Wi-Fi 模式把天線優先權交給 Wi-Fi（<code>esp_coex_preference_set(ESP_COEX_PREFER_WIFI)</code>），遙控頁也改成<strong>手指一動就送指令</strong>（最快每 40 ms 一次，原本固定每 0.1 秒），手機開車的延遲變小。實車測過：手把、手機開車與模式切換都正常，沒有誤觸停車；1.2 版用 <code>/update</code> 無線更新（13 秒）。轉向「角度太小、轉不回來」的根本原因是直驅曲柄在伺服軸上鬆動，機構改成 <strong>MG90S＋雙臂舵臂＋曲柄</strong>（2 顆 M2×5 自攻螺絲鎖住），見 <a class="lk" href="../simple-car/">簡易版模型車</a>。</p>
   </header>
 
   <section>
@@ -74,7 +74,7 @@
       <li><strong>Wi-Fi 模式</strong>：手機連 <code>Car-01</code>（密碼 <code>12345678</code>），開 <code>http://192.168.4.1</code>，遙控頁和 <a class="lk" href="../ps4-wifi-mode/#preview">PS4／Wi-Fi 模式切換的遙控頁</a> 相同；右上「換手把模式」按兩下換回手把模式。</li>
       <li><strong>自動換模式</strong>：手把模式 30 秒沒有手把 → Wi-Fi 模式；Wi-Fi 模式 60 秒沒有手機 → 手把模式；關電再開一定是手把模式，換模式時檔位保留。</li>
       <li><strong>同一時間只接一支手把</strong>：第二支連上會被斷開；Wi-Fi 模式時手把按 PS 也會被斷開（序列埠印「Wi-Fi 模式不接手把：斷開」）。</li>
-      <li><strong>轉向角</strong>：程式開頭 <code>STEER_LEFT = 45</code>、<code>STEER_RIGHT = 135</code>（中間 90）。打到底時伺服「嗡嗡叫、抖動」＝轉向機構卡住，兩個數值往 90 拉回一點（例如 50／130）。</li>
+      <li><strong>轉向角</strong>：程式開頭 <code>STEER_LEFT = 725</code>、<code>STEER_RIGHT = 1075</code>（單位 0.1°，中間 <code>900</code>）。機構沒有擋塊，<strong>不要超過 ±22°</strong>：內側輪的連桿會翻過死點卡住，伺服一直硬推會燒掉或扭壞舵臂。</li>
       <li>Xbox／Switch 手把的對應鍵：換檔＝RB／LB（R／L）、急停＝A（B）、換 Wi-Fi 模式＝Menu（＋）。</li>
     </ul>
   </section>
@@ -89,13 +89,13 @@
     </ol>
     <p>車上已經是 OTA 版（Minimal SPIFFS）也可以用 <code>/update</code> 上傳下面的 .bin（Wi-Fi <code>Car-01</code>、密碼 <code>car12345</code> 的設定）。<strong>已實測</strong>：Bluepad32 版 → Bluepad32 版無線更新約 14 秒。<strong>尚未實測</strong>：從 esp32 3.2.1 編的 OTA 版（PS4Controller 版等）直接無線更新成本程式——分割區相同、理論上可以，第一次建議接 USB。</p>
     <div class="warnbox"><strong>USB 燒錄時輪子一直轉？</strong>燒錄時 ESP32 還沒執行程式，D25 沒人控制；先把車子架高，或把 D25 的下拉電阻改成 1 kΩ（見 <a class="lk" href="../breadboard/">麵包板配置圖</a>）。</div>
-    <div class="dl"><a class="btn pri" href="firmware/car-bp32-mode.bin" download>下載 car-bp32-mode.bin（1.23 MB · 版本 1.1）</a><a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（47.1 KB）</a></div>
+    <div class="dl"><a class="btn pri" href="firmware/car-bp32-mode.bin" download>下載 car-bp32-mode.bin（1.23 MB · 版本 1.2）</a><a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（47.2 KB）</a></div>
     <p style="margin-top:12px">序列埠（115200）會印出（實車紀錄，2026-12-06）：</p>
     <div class="shot">Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
 Version: v4.1.0
 BTstack up and running at A4:CF:12:55:86:AE
 OLED 位址 0x3C
-程式：手把／Wi-Fi 模式切換（Bluepad32） 1.1
+程式：手把／Wi-Fi 模式切換（Bluepad32） 1.2
 ESP32 藍牙位址：a4:cf:12:55:86:ae
 手把模式：按 PS 鍵連線（第一次配對：按住 SHARE 再按住 PS，燈條快速雙閃）；OPTIONS 換 Wi-Fi 模式
 30 秒沒有手把連線，會自動換成 Wi-Fi 模式
@@ -135,7 +135,7 @@ DS4: Failed to create virtual device
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（47.1 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（47.2 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：手把／Wi-Fi 網頁 模式切換（Bluepad32 版）＋無線更新（OTA）</span>
 <span class="l">  ---------------------------------------------------------------</span>
@@ -228,7 +228,7 @@ DS4: Failed to create virtual device
 <span class="l"></span>
 <span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠</span>
-<span class="l">const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -258,10 +258,12 @@ DS4: Failed to create virtual device
 <span class="l">// ---------- 可調參數 ----------</span>
 <span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）</span>
 <span class="l"></span>
-<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
-<span class="l">const uint8_t STEER_LEFT   = 45;   // 伺服角度：轉向推到最左（1.0 版是 60）</span>
-<span class="l">const uint8_t STEER_RIGHT  = 135;  // 伺服角度：轉向推到最右（1.0 版是 120）</span>
-<span class="l">// 打到底時伺服「嗡嗡叫、抖動」＝轉向機構已經卡住：把兩個數值往 90 拉回一點（例如 50／130）</span>
+<span class="l">// 伺服角度單位是 0.1°（900＝90.0°）</span>
+<span class="l">const int STEER_CENTER = 900;   // 直走</span>
+<span class="l">const int STEER_LEFT   = 725;   // 轉向推到最左（伺服 −17.5°）</span>
+<span class="l">const int STEER_RIGHT  = 1075;  // 轉向推到最右（伺服 ＋17.5°）</span>
+<span class="l">// ±17.5° 是 MG90S 阿克曼轉向機構的設計值（內輪 32°／外輪 26°），機構沒有擋塊：</span>
+<span class="l">// 超過約 ±22° 內側輪的連桿會翻過死點卡住、轉不回來，伺服一直硬推會燒掉或扭壞舵臂，不要再加大</span>
 <span class="l"></span>
 <span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
 <span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
@@ -650,7 +652,7 @@ DS4: Failed to create virtual device
 <span class="l">  if (angle &gt;= 0) {</span>
 <span class="l">    int x = oledSteerX(angle);</span>
 <span class="l">    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);</span>
-<span class="l">    snprintf(s, sizeof(s), "%d", angle);</span>
+<span class="l">    snprintf(s, sizeof(s), "%d.%d", angle / 10, angle % 10);   // 0.1° → 「107.5」</span>
 <span class="l">    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);</span>
 <span class="l">  }</span>
 <span class="l">  oled.drawStr(0, 63, status);</span>
@@ -711,7 +713,7 @@ DS4: Failed to create virtual device
 <span class="l">void servoWrite(int angle) {</span>
 <span class="l">  if (angle == curAngle) return;</span>
 <span class="l">  curAngle = angle;</span>
-<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t us = map(angle, 0, 1800, SERVO_MIN_US, SERVO_MAX_US);   // angle 單位 0.1°</span>
 <span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
 <span class="l">  ledcWrite(CH_SERVO, duty);   // 2.0 版核心：ledcWrite 用通道編號（3.x 版才用腳位）</span>
 <span class="l">}</span>

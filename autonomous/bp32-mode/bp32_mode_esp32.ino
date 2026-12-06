@@ -90,7 +90,7 @@ const bool FORGET_PADS    = false; // true＝開機時忘記所有配對過的�
 
 // ---------- Wi-Fi 與無線更新（OTA） ----------
 const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠
-const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示
+const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
@@ -120,10 +120,12 @@ const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535
 // ---------- 可調參數 ----------
 const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）
 
-const uint8_t STEER_CENTER = 90;   // 伺服角度：直走
-const uint8_t STEER_LEFT   = 45;   // 伺服角度：轉向推到最左（1.0 版是 60）
-const uint8_t STEER_RIGHT  = 135;  // 伺服角度：轉向推到最右（1.0 版是 120）
-// 打到底時伺服「嗡嗡叫、抖動」＝轉向機構已經卡住：把兩個數值往 90 拉回一點（例如 50／130）
+// 伺服角度單位是 0.1°（900＝90.0°）
+const int STEER_CENTER = 900;   // 直走
+const int STEER_LEFT   = 725;   // 轉向推到最左（伺服 −17.5°）
+const int STEER_RIGHT  = 1075;  // 轉向推到最右（伺服 ＋17.5°）
+// ±17.5° 是 MG90S 阿克曼轉向機構的設計值（內輪 32°／外輪 26°），機構沒有擋塊：
+// 超過約 ±22° 內側輪的連桿會翻過死點卡住、轉不回來，伺服一直硬推會燒掉或扭壞舵臂，不要再加大
 
 const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）
 const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
@@ -512,7 +514,7 @@ void oledDrive(const char *title, const char *tag, const char *label, int num, i
   if (angle >= 0) {
     int x = oledSteerX(angle);
     oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);
-    snprintf(s, sizeof(s), "%d", angle);
+    snprintf(s, sizeof(s), "%d.%d", angle / 10, angle % 10);   // 0.1° → 「107.5」
     oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);
   }
   oled.drawStr(0, 63, status);
@@ -573,7 +575,7 @@ void oledTick() {
 void servoWrite(int angle) {
   if (angle == curAngle) return;
   curAngle = angle;
-  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  uint32_t us = map(angle, 0, 1800, SERVO_MIN_US, SERVO_MAX_US);   // angle 單位 0.1°
   uint32_t duty = us * ((1UL << SERVO_BITS) - 1) / 20000UL;
   ledcWrite(CH_SERVO, duty);   // 2.0 版核心：ledcWrite 用通道編號（3.x 版才用腳位）
 }
