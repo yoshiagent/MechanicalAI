@@ -177,6 +177,18 @@
     </ul>
   </section>
 
+  <section id="plate">
+    <h2 class="sec">車牌 GB-0720</h2>
+    <figure class="photo" style="margin-bottom:12px"><img src="img/license_plate.jpg" width="1400" height="875" alt="模型車車尾：底盤後緣中間裝著白底黑字的車牌 GB-0720，兩側是 TT 馬達與後輪"><figcaption>車尾車牌（兩馬達版、差速版共用）</figcaption></figure>
+    <ul>
+      <li>40 × 19 mm，約實車小客車牌（32 × 15 cm）的 1:8；字型 Arial Narrow Bold，字高 10.5 mm、字距固定 1 mm。</li>
+      <li>L 形一體：車牌面直立擋在底盤後緣外，背後的腳板平放在底板最後一排孔上，用 <strong>2 根 2L pin</strong> 插 x = ±8 兩個孔（兩個版本這兩孔都空著）。</li>
+      <li>白底黑字雙色：字和外框嵌進牌面 0.6 mm、和表面齊平。<strong>牌面朝下貼床列印</strong>，字面最平整，只有前 4 層要換色；不用支撐。</li>
+      <li><strong>license_plate_GB-0720.3mf</strong> 已設好兩色（耗材 1 白 PLA、耗材 2 黑 PLA），打開後確認耗材顏色就能切片；X2D 約 17 分鐘、白 3.2 g＋黑 0.4 g。</li>
+      <li>用其他切片軟體：下載 STL zip，把 <code>license_plate_body.stl</code>（白）和 <code>license_plate_text.stl</code>（黑）當成同一個物件的兩個零件匯入，兩檔座標已對齊。</li>
+    </ul>
+  </section>
+
   <section>
     <h2 class="sec">零件清單</h2>
     <figure class="photo" style="margin-bottom:12px"><img src="img/print_parts.jpg" width="1400" height="875" alt="新列印零件攤開：大片白色底盤、淺藍色前樑、兩個橘色轉向節、兩支藍色短軸"><figcaption>新列印件（列印方向）</figcaption></figure>
@@ -187,12 +199,13 @@
         <tr><td><strong>前樑</strong> front_beam</td><td>1</td><td>平躺列印，兩端主銷座</td></tr>
         <tr><td><strong>轉向節</strong> knuckle（左、右）</td><td>各 1</td><td>上耳＋轉向臂那面朝下印，下耳一小段需支撐；<strong>填充 100%、牆 4 圈</strong>（立柱直立印，層線橫過短軸孔，舊版曾從這裡斷開）</td></tr>
         <tr><td><strong>前輪短軸</strong> stub_axle</td><td>2</td><td>十字端朝下直立列印</td></tr>
+        <tr><td><strong>車牌</strong> license_plate</td><td>1</td><td>白底黑字雙色，牌面朝下印，見<a class="lk" href="#plate">車牌</a></td></tr>
         <tr><td>曲柄、雙臂舵臂、拉桿 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 前輪轉向機構</a>的 steer_crank（舵臂版）、mg90s_arm_double、steer_tierod（2026-12-06 起不用直驅曲柄 steer_crank_direct）</td></tr>
         <tr><td>雙 18650 電池座、麵包板座</td><td>沿用</td><td>見上一節連結</td></tr>
         <tr><td>TT 馬達（單出軸）＋TT 輪</td><td>2 ＋ 4</td><td>購買件</td></tr>
         <tr><td>MG90S 伺服機</td><td>1</td><td>購買件，附 M2 自攻螺絲</td></tr>
         <tr><td>M2×5 自攻螺絲</td><td>2</td><td>曲柄鎖舵臂</td></tr>
-        <tr><td>LEGO 2L pin</td><td>20</td><td>電池座↔底板 8、電池座↔麵包板座 8、前樑↔底盤 4</td></tr>
+        <tr><td>LEGO 2L pin</td><td>22</td><td>電池座↔底板 8、電池座↔麵包板座 8、前樑↔底盤 4、車牌↔底盤 2</td></tr>
         <tr><td>LEGO 2L 無摩擦 pin</td><td>4</td><td>拉桿兩端</td></tr>
         <tr><td>LEGO 3L 無摩擦 pin</td><td>2</td><td>主銷</td></tr>
         <tr><td>LEGO 半軸套</td><td>2</td><td>套在短軸內端</td></tr>
@@ -227,13 +240,15 @@
     <div class="tablewrap"><table class="files">
       <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
       <tbody>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple.FCStd.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple.FCStd.jpg" alt="car_simple.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（61 個零件：新列印件、沿用件、TT 馬達與 MG90S 替身、LEGO pin，保留名稱與顏色）<br><a class="fn" href="files/car_simple.FCStd" download>car_simple.FCStd</a></td><td class="sz">930 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple.FCStd.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple.FCStd.jpg" alt="car_simple.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（73 個零件：新列印件、沿用件、TT 馬達與 MG90S 替身、LEGO pin、車牌〔黑字每個字一個零件〕，保留名稱與顏色）<br><a class="fn" href="files/car_simple.FCStd" download>car_simple.FCStd</a></td><td class="sz">930 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.3mf.jpg" alt="chassis.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>底盤 Bambu Studio 專案（已設定支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis.3mf" download>chassis.3mf</a></td><td class="sz">518 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.jpg" alt="chassis.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>底盤（底面朝下，要開支撐）<br><a class="fn" href="files/chassis.stl" download>chassis.stl</a></td><td class="sz">2.5 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/front_beam.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/front_beam.jpg" alt="front_beam.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前樑（平躺列印）<br><a class="fn" href="files/front_beam.stl" download>front_beam.stl</a></td><td class="sz">577 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_right.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_right.jpg" alt="knuckle_right.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>右轉向節（上耳＋轉向臂朝下，下耳少量支撐；建議填充 100%）<br><a class="fn" href="files/knuckle_right.stl" download>knuckle_right.stl</a></td><td class="sz">95 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_left.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_left.jpg" alt="knuckle_left.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>左轉向節（同右）<br><a class="fn" href="files/knuckle_left.stl" download>knuckle_left.stl</a></td><td class="sz">96 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/stub_axle.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/stub_axle.jpg" alt="stub_axle.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前輪短軸（印 2 支，十字端朝下直立）<br><a class="fn" href="files/stub_axle.stl" download>stub_axle.stl</a></td><td class="sz">47 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/license_plate.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/license_plate.jpg" alt="車牌 GB-0720 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>車牌 GB-0720 Bambu Studio 專案（白底黑字兩色已設好、牌面朝下，見<a class="lk" href="#plate">車牌</a>）<br><a class="fn" href="files/license_plate_GB-0720.3mf" download>license_plate_GB-0720.3mf</a></td><td class="sz">136 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/license_plate_stl.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/license_plate_stl.jpg" alt="車牌列印方向預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>車牌給其他切片軟體：白本體＋黑嵌字兩個 STL（座標對齊、列印方向）＋STEP（zip）<br><a class="fn" href="files/license_plate_GB-0720_stl.zip" download>license_plate_GB-0720_stl.zip</a></td><td class="sz">272 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP 全套：5 個新列印件＋整車組合件（zip）<br><a class="fn" href="files/simple_car_step.zip" download>simple_car_step.zip</a></td><td class="sz">3.6 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/top.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/top.jpg" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_simple.glb" download>car_simple.glb</a></td><td class="sz">6.2 MB</td></tr>
         <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_src.zip" download>simple_car_src.zip</a></td><td class="sz">27 KB</td></tr>
