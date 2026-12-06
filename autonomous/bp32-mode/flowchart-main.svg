@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 2011" width="1110" height="2011" font-family="'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="24.0" y="34.0" font-size="20" font-weight="700" fill="#0f172a">手把／Wi-Fi 模式切換 Bluepad32 版 1.3・程式流程圖（一）主流程</text>
+<text x="24" y="58" font-size="13" fill="#475569">方塊上排是動作，下排<tspan fill="#0f766e" font-weight="700">綠色等寬字</tspan>是對應的函式；<tspan fill="#6d28d9" font-weight="700">紫色標籤</tspan>是 bp32_mode_esp32.ino 的程式行號；<tspan fill="#b45309" font-weight="700">黃色菱形</tspan>是判斷。</text>
+<text x="24.0" y="84.0" font-size="14" font-weight="700" fill="#2563eb">開機 setup()：只跑一次</text>
+<rect x="49.0" y="96" width="330" height="38" rx="19" fill="#0f172a"/>
+<text x="214.0" y="120.0" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">開機（通電、EN 鍵、<tspan fill="#99f6e4" font-family="Consolas,'Cascadia Mono','Courier New',monospace">ESP.restart()</tspan>）</text>
+<rect x="351.0" y="97.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="373.5" y="110.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1146</text>
+<path d="M214.0 134.0 L214.0 158.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="24.0" y="160.0" width="380.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="214.0" y="186.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">馬達腳先拉低（馬達確定停住）</text>
+<text x="214.0" y="202.0" font-size="12" text-anchor="middle" fill="#64748b">PWM：馬達 1 kHz・8 位元／伺服 50 Hz・16 位元</text>
+<text x="214.0" y="219.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">pinMode()、ledcSetup()、ledcAttachPin()</text>
+<rect x="318.0" y="151.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="357.0" y="164.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1147–1155</text>
+<path d="M214.0 232.0 L214.0 256.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="24.0" y="258.0" width="380.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="214.0" y="284.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">讀客製化設定、方向盤回正</text>
+<text x="214.0" y="300.0" font-size="12" text-anchor="middle" fill="#64748b">NVS「car」沒存過用出廠值；超出範圍改回預設</text>
+<text x="214.0" y="317.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">cfgLoad() → cfgApply()、stopAll()</text>
+<rect x="318.0" y="249.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="357.0" y="262.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1156–1157</text>
+<path d="M214.0 330.0 L214.0 354.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="24.0" y="356.0" width="380.0" height="56.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="214.0" y="382.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">序列埠 115200、找 OLED（沒接也照跑）</text>
+<text x="214.0" y="399.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">Serial.begin()、oledBegin()</text>
+<rect x="318.0" y="347.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="357.0" y="360.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1159–1160</text>
+<path d="M214.0 412.0 L214.0 436.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="214.0,438 364.0,479.0 214.0,520 64.0,479.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="214.0" y="474.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">是 ESP.restart() 重開，</text>
+<text x="214.0" y="493.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">而且 RTC 記憶有效？</text>
+<rect x="278.0" y="429.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="317.0" y="442.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1163–1165</text>
+<path d="M64.0 479.0 L115.0 479.0 L115.0 532.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M364.0 479.0 L313.0 479.0 L313.0 532.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="58.0" y="473.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">是</text>
+<text x="370.0" y="473.0" font-size="12" font-weight="700" fill="#b45309">否</text>
+<rect x="24.0" y="534.0" width="182.0" height="75.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="115.0" y="560.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">沿用記下的</text>
+<text x="115.0" y="579.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">模式與檔位</text>
+<text x="115.0" y="596.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">mode = saved.mode</text>
+<rect x="120.0" y="525.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="159.0" y="538.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1166–1167</text>
+<rect x="222.0" y="534.0" width="182.0" height="75.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="313.0" y="560.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">通電、欠壓重置：</text>
+<text x="313.0" y="579.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">手把模式、1 檔</text>
+<text x="313.0" y="596.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">MODE_PAD、START_GEAR</text>
+<path d="M115.0 608.0 L115.0 622.0 L214.0 622.0" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M313.0 608.0 L313.0 622.0 L214.0 622.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="214.0" cy="622.0" r="3.5" fill="#475569"/>
+<path d="M214.0 622.0 L214.0 646.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="24.0" y="648.0" width="380.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="214.0" y="674.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">啟動 Bluepad32、註冊手把回呼</text>
+<text x="214.0" y="690.0" font-size="12" text-anchor="middle" fill="#64748b">觸控板不當滑鼠；FORGET_PADS 才忘記配對</text>
+<text x="214.0" y="707.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">BP32.setup(onPadConnect, onPadDisconnect)</text>
+<rect x="318.0" y="639.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="357.0" y="652.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1172–1177</text>
+<path d="M214.0 720.0 L214.0 744.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="214.0,746 324.0,777.0 214.0,808 104.0,777.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="214.0" y="782.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">手把模式？</text>
+<rect x="271.0" y="737.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="293.5" y="750.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1178</text>
+<path d="M104.0 777.0 L115.0 777.0 L115.0 820.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M324.0 777.0 L313.0 777.0 L313.0 820.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="98.0" y="771.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">是</text>
+<text x="330.0" y="771.0" font-size="12" font-weight="700" fill="#b45309">否</text>
+<rect x="24.0" y="822.0" width="182.0" height="150.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="115.0" y="861.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">startPadMode()</text>
+<text x="115.0" y="880.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">接受新手把配對</text>
+<text x="115.0" y="896.0" font-size="12" text-anchor="middle" fill="#64748b">SHARE＋PS 配對</text>
+<text x="115.0" y="912.0" font-size="12" text-anchor="middle" fill="#64748b">之後只按 PS 回連</text>
+<text x="115.0" y="928.0" font-size="12" text-anchor="middle" fill="#64748b">印藍牙位址</text>
+<text x="115.0" y="944.0" font-size="12" text-anchor="middle" fill="#64748b">30 秒沒手把→Wi-Fi</text>
+<rect x="120.0" y="813.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="159.0" y="826.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1102–1108</text>
+<rect x="222.0" y="822.0" width="182.0" height="150.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="313.0" y="861.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">startWebMode()</text>
+<text x="313.0" y="880.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">開熱點、伺服器</text>
+<text x="313.0" y="896.0" font-size="12" text-anchor="middle" fill="#64748b">熱點 Car-01（NVS）</text>
+<text x="313.0" y="912.0" font-size="12" text-anchor="middle" fill="#64748b">網頁 :80、WS :81</text>
+<text x="313.0" y="928.0" font-size="12" text-anchor="middle" fill="#64748b">/update、IDE 上傳</text>
+<text x="313.0" y="944.0" font-size="12" text-anchor="middle" fill="#64748b">天線優先給 Wi-Fi</text>
+<rect x="318.0" y="813.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="357.0" y="826.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1111–1144</text>
+<path d="M115.0 972.0 L115.0 986.0 L214.0 986.0" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M313.0 972.0 L313.0 986.0 L214.0 986.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="214.0" cy="986.0" r="3.5" fill="#475569"/>
+<path d="M214.0 986.0 L214.0 1010.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="24.0" y="1012.0" width="380.0" height="75.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="214.0" y="1038.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">印出 @cfg 設定（燒錄網頁讀這行）</text>
+<text x="214.0" y="1057.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">開始計算閒置時間</text>
+<text x="214.0" y="1074.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">printCfg()、idleSinceMs = millis()</text>
+<rect x="318.0" y="1003.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="357.0" y="1016.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1180–1181</text>
+<text x="466.0" y="84.0" font-size="14" font-weight="700" fill="#16a34a">loop()：每圈都從頭跑</text>
+<rect x="525.0" y="96" width="230" height="38" rx="19" fill="#16a34a"/>
+<text x="640.0" y="120.0" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">loop()（不停重複）</text>
+<path d="M214.0 1087.0 L214.0 1103.0 L436.0 1103.0 L436.0 115.0 L523.0 115.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="441.0" y="109.0" font-size="12" font-weight="700" fill="#475569">進入 loop()</text>
+<path d="M640.0 134.0 L640.0 158.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="160.0" width="348.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="186.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">讀手把：連線／斷線回呼、新資料</text>
+<text x="640.0" y="202.0" font-size="12" text-anchor="middle" fill="#64748b">兩種模式都要呼叫（Wi-Fi 模式時拒絕手把）</text>
+<text x="640.0" y="219.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">BP32.update() → readPad()</text>
+<rect x="761.0" y="151.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="783.5" y="164.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1185</text>
+<path d="M640.0 232.0 L640.0 256.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="258.0" width="348.0" height="92.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="284.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">Wi-Fi 模式才做：遙控頁、手機指令、</text>
+<text x="640.0" y="303.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">Arduino IDE 網路上傳</text>
+<text x="640.0" y="320.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">server.handleClient()、ws.loop()、</text>
+<text x="640.0" y="337.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">ArduinoOTA.handle()</text>
+<rect x="728.0" y="249.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="262.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1186–1190</text>
+<path d="M640.0 350.0 L640.0 374.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="640.0,376 790.0,415.0 640.0,454 490.0,415.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="640.0" y="410.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">無線更新中？</text>
+<text x="640.0" y="429.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a"><tspan fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">updating</tspan></text>
+<rect x="737.0" y="367.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="759.5" y="380.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1191</text>
+<rect x="850.0" y="379.5" width="206.0" height="71.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="862.0" y="405.5" font-size="13.5" font-weight="700" fill="#0f172a">不動馬達，這圈結束</text>
+<text x="862.0" y="421.5" font-size="12" fill="#64748b">15 秒沒進度（上傳失敗）</text>
+<text x="862.0" y="437.5" font-size="12" fill="#64748b">→ ESP.restart() 回原程式</text>
+<rect x="970.0" y="370.5" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="1009.0" y="383.5" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1192–1197</text>
+<path d="M790.0 415.0 L848.0 415.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="798.0" y="409.0" font-size="12" font-weight="700" fill="#b45309">是</text>
+<text x="630.0" y="470.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">否</text>
+<path d="M1056.0 415.0 L1092.0 415.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="1092.0" cy="415.0" r="3.5" fill="#475569"/>
+<path d="M640.0 454.0 L640.0 478.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="480.0" width="348.0" height="56.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="506.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">讀序列埠 @ 指令（客製化燒錄網頁）</text>
+<text x="640.0" y="523.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">serialPoll() → handleCommand()</text>
+<rect x="761.0" y="471.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="783.5" y="484.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1200</text>
+<path d="M640.0 536.0 L640.0 560.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="562.0" width="348.0" height="56.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="588.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">每 0.2 秒更新 OLED 畫面</text>
+<text x="640.0" y="605.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">oledTick()</text>
+<rect x="761.0" y="553.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="783.5" y="566.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1201</text>
+<path d="M640.0 618.0 L640.0 642.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="640.0,644 790.0,683.0 640.0,722 490.0,683.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="640.0" y="678.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">校正中？</text>
+<text x="640.0" y="697.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a"><tspan fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">calibrating</tspan></text>
+<rect x="737.0" y="635.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="759.5" y="648.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1203</text>
+<rect x="850.0" y="639.5" width="206.0" height="87.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="862.0" y="665.5" font-size="13.5" font-weight="700" fill="#0f172a">不接受遙控，這圈結束</text>
+<text x="862.0" y="681.5" font-size="12" fill="#64748b">馬達試轉 0.6 秒到就停</text>
+<text x="862.0" y="697.5" font-size="12" fill="#64748b">2 分鐘沒校正指令</text>
+<text x="862.0" y="713.5" font-size="12" fill="#64748b">→ calEnd() 回正、鎖住</text>
+<rect x="970.0" y="630.5" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="1009.0" y="643.5" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1204–1206</text>
+<path d="M790.0 683.0 L848.0 683.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="798.0" y="677.0" font-size="12" font-weight="700" fill="#b45309">是</text>
+<text x="630.0" y="738.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">否</text>
+<path d="M1056.0 683.0 L1092.0 683.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="1092.0" cy="683.0" r="3.5" fill="#475569"/>
+<path d="M640.0 722.0 L640.0 746.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="640.0,748 790.0,787.0 640.0,826 490.0,787.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="640.0" y="782.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">距上一次</text>
+<text x="640.0" y="801.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">滿 10 ms 了？</text>
+<rect x="704.0" y="739.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="743.0" y="752.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1209–1211</text>
+<rect x="850.0" y="759.5" width="206.0" height="55.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="862.0" y="785.5" font-size="13.5" font-weight="700" fill="#0f172a">還沒：這圈結束</text>
+<text x="862.0" y="801.5" font-size="12" fill="#64748b">控制每 10 ms 算一次</text>
+<path d="M790.0 787.0 L848.0 787.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="798.0" y="781.0" font-size="12" font-weight="700" fill="#b45309">否</text>
+<text x="630.0" y="842.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">是</text>
+<path d="M1056.0 787.0 L1092.0 787.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="1092.0" cy="787.0" r="3.5" fill="#475569"/>
+<path d="M640.0 826.0 L640.0 850.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="640.0,852 760.0,884.0 640.0,916 520.0,884.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="640.0" y="889.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">① 要換模式？</text>
+<rect x="674.0" y="843.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="713.0" y="856.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1216–1222</text>
+<rect x="850.0" y="824.5" width="206.0" height="119.0" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="862.0" y="850.5" font-size="13.5" font-weight="700" fill="#0f172a">switchMode()：重新開機</text>
+<text x="862.0" y="866.5" font-size="12" fill="#64748b">手把按 OPTIONS</text>
+<text x="862.0" y="882.5" font-size="12" fill="#64748b">網頁按「換手把模式」</text>
+<text x="862.0" y="898.5" font-size="12" fill="#64748b">手把模式 30 秒沒手把</text>
+<text x="862.0" y="914.5" font-size="12" fill="#64748b">Wi-Fi 模式 60 秒沒手機</text>
+<text x="862.0" y="930.5" font-size="12" fill="#64748b">（流程見左下）</text>
+<path d="M760.0 884.0 L848.0 884.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="768.0" y="878.0" font-size="12" font-weight="700" fill="#b45309">是</text>
+<text x="630.0" y="932.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">否</text>
+<path d="M640.0 916.0 L640.0 940.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="942.0" width="348.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="968.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">② 手機 3 秒沒送資料 → 讓出連線</text>
+<text x="640.0" y="984.0" font-size="12" text-anchor="middle" fill="#64748b">關螢幕、切 App 時，別支手機才能接手</text>
+<text x="640.0" y="1001.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">ws.disconnect(owner)</text>
+<rect x="728.0" y="933.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="946.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1225–1231</text>
+<path d="M640.0 1014.0 L640.0 1038.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="1040.0" width="348.0" height="75.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="1066.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">③ 決定誰在控制（手把模式看手把、</text>
+<text x="640.0" y="1085.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">Wi-Fi 模式看手機）；換人 → 停車、鎖住</text>
+<text x="640.0" y="1102.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">src = SRC_PAD／SRC_WEB／SRC_NONE</text>
+<rect x="728.0" y="1031.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="1044.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1234–1242</text>
+<path d="M640.0 1115.0 L640.0 1139.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="1141.0" width="348.0" height="75.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="1167.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">④ 手把按鍵：剛連線震一下、</text>
+<text x="640.0" y="1186.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">R1／L1 換檔、✕ 急停</text>
+<text x="640.0" y="1203.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">showGear()、buzz()、emergencyStop()</text>
+<rect x="728.0" y="1132.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="1145.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1245–1248</text>
+<path d="M640.0 1216.0 L640.0 1240.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="640.0,1242 795.0,1284.0 640.0,1326 485.0,1284.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="640.0" y="1279.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">⑤ 沒人控制，或</text>
+<text x="640.0" y="1298.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">0.5 秒沒收到資料？</text>
+<rect x="742.0" y="1233.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="764.5" y="1246.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1253</text>
+<rect x="850.0" y="1248.0" width="206.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="862.0" y="1274.0" font-size="13.5" font-weight="700" fill="#0f172a">停車、回正、鎖住</text>
+<text x="862.0" y="1290.0" font-size="12" fill="#64748b">斷線保護（failSafe）</text>
+<text x="862.0" y="1307.0" font-size="12" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">setLocked(true)、stopAll()</text>
+<rect x="970.0" y="1239.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="1009.0" y="1252.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1254–1257</text>
+<path d="M795.0 1284.0 L848.0 1284.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="803.0" y="1278.0" font-size="12" font-weight="700" fill="#b45309">是</text>
+<text x="630.0" y="1342.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">否</text>
+<path d="M1056.0 1284.0 L1070.0 1284.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="1070.0" cy="1284.0" r="3.5" fill="#475569"/>
+<path d="M640.0 1326.0 L640.0 1350.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="1352.0" width="348.0" height="105.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="1378.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">⑥ 讀輸入（都換成正＝前進／往右）</text>
+<text x="640.0" y="1395.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">手把：-axisY()、axisRX()</text>
+<text x="640.0" y="1411.0" font-size="12" text-anchor="middle" fill="#64748b">±508，死區 48</text>
+<text x="640.0" y="1428.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">手機：cmdThrottle、cmdSteer</text>
+<text x="640.0" y="1444.0" font-size="12" text-anchor="middle" fill="#64748b">±100，死區 8（D 指令）</text>
+<rect x="728.0" y="1343.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="1356.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1262–1271</text>
+<path d="M640.0 1457.0 L640.0 1481.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="1483.0" width="348.0" height="72.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="1509.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">⑦ 轉向（鎖住時也能轉）</text>
+<text x="640.0" y="1525.0" font-size="12" text-anchor="middle" fill="#64748b">中心 ± 左右角度，單位 0.1°</text>
+<text x="640.0" y="1542.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">servoWrite(steerToAngle(…))</text>
+<rect x="761.0" y="1474.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="783.5" y="1487.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1274</text>
+<path d="M640.0 1555.0 L640.0 1579.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<polygon points="640.0,1581 760.0,1613.0 640.0,1645 520.0,1613.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="640.0" y="1618.0" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">⑧ 鎖住中？</text>
+<rect x="707.0" y="1572.0" width="45.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="729.5" y="1585.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1277</text>
+<rect x="850.0" y="1568.5" width="206.0" height="89.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="862.0" y="1594.5" font-size="13.5" font-weight="700" fill="#0f172a">油門回到死區內 → 解鎖</text>
+<text x="862.0" y="1610.5" font-size="12" fill="#64748b">沒回中間前馬達都不轉</text>
+<text x="862.0" y="1627.5" font-size="12" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">setLocked(false)</text>
+<text x="862.0" y="1644.5" font-size="12" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">motorStop()</text>
+<rect x="970.0" y="1559.5" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="1009.0" y="1572.5" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1278–1282</text>
+<path d="M760.0 1613.0 L848.0 1613.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="768.0" y="1607.0" font-size="12" font-weight="700" fill="#b45309">是</text>
+<text x="630.0" y="1661.0" font-size="12" font-weight="700" text-anchor="end" fill="#b45309">否</text>
+<path d="M1056.0 1613.0 L1070.0 1613.0" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="1070.0" cy="1613.0" r="3.5" fill="#475569"/>
+<path d="M640.0 1645.0 L640.0 1669.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466" y="1671" width="348" height="197" rx="10" fill="#16a34a" fill-opacity=".07" stroke="#16a34a" stroke-width="2"/>
+<text x="480.0" y="1695.0" font-size="14.5" font-weight="700" fill="#16a34a">依油門開馬達（三選一）</text>
+<rect x="728.0" y="1662.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="1675.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1283–1289</text>
+<rect x="480.0" y="1707.0" width="320.0" height="39.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="640.0" y="1733.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">油門 &gt; 死區：前進　<tspan fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">motorRun(1, 速度)</tspan></text>
+<rect x="480.0" y="1752.0" width="320.0" height="39.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="640.0" y="1778.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">油門 &lt; −死區：倒車　<tspan fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">motorRun(-1, 速度)</tspan></text>
+<rect x="480.0" y="1797.0" width="320.0" height="39.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="640.0" y="1823.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">死區內：停　<tspan fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">motorStop()</tspan></text>
+<text x="640.0" y="1854.0" font-size="12" text-anchor="middle" fill="#64748b">速度＝起步 70～目前檔位最高速；換方向先停 0.1 秒</text>
+<path d="M640.0 1868.0 L640.0 1892.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="466.0" y="1894.0" width="348.0" height="75.0" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="640.0" y="1920.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">⑨ 燈條：檔位顏色，鎖住時每 250 ms</text>
+<text x="640.0" y="1939.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">亮暗交替；有變化才送給手把</text>
+<text x="640.0" y="1956.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">sendOutput() → setColorLED()</text>
+<rect x="728.0" y="1885.0" width="78.0" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="767.0" y="1898.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L1292–1304</text>
+<path d="M1070.0 1284.0 L1070.0 1924.0 L816.0 1924.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="1064.0" y="1918.0" font-size="12" font-weight="700" text-anchor="end" fill="#475569">跳到 ⑨</text>
+<path d="M640.0 1969.0 L640.0 1987.0 L1092.0 1987.0 L1092.0 115.0 L757.0 115.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<text x="1086.0" y="1981.0" font-size="12" font-weight="700" text-anchor="end" fill="#475569">下一圈</text>
+<rect x="24" y="1157" width="380" height="404" rx="10" fill="#dc2626" fill-opacity=".07" stroke="#dc2626" stroke-width="2"/>
+<text x="38.0" y="1181.0" font-size="14.5" font-weight="700" fill="#dc2626">換模式</text>
+<text x="390.0" y="1181.0" font-size="12.5" font-weight="700" text-anchor="end" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">switchMode(to)</text>
+<rect x="331.2" y="1148.0" width="64.8" height="18" rx="9" fill="#ede9fe" stroke="#c4b5fd"/>
+<text x="363.6" y="1161.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6d28d9" font-family="Consolas,'Cascadia Mono','Courier New',monospace">L922–937</text>
+<rect x="38.0" y="1197.0" width="352.0" height="56.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="214.0" y="1223.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">停車、方向盤回正</text>
+<text x="214.0" y="1240.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">stopAll()</text>
+<path d="M214.0 1253.0 L214.0 1261.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="38.0" y="1263.0" width="352.0" height="56.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="214.0" y="1289.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">新模式與檔位寫進 RTC 記憶</text>
+<text x="214.0" y="1306.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">saved.magic／mode／gear</text>
+<path d="M214.0 1319.0 L214.0 1327.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="38.0" y="1329.0" width="352.0" height="56.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="214.0" y="1355.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">OLED 顯示 SWITCH MODE</text>
+<text x="214.0" y="1372.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">oledSwitching()</text>
+<path d="M214.0 1385.0 L214.0 1393.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="38.0" y="1395.0" width="352.0" height="56.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="214.0" y="1421.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">Wi-Fi 模式有手機：先送 R、等 0.3 秒</text>
+<text x="214.0" y="1438.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">ws.sendTXT(owner, &quot;R&quot;)</text>
+<path d="M214.0 1451.0 L214.0 1459.0" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="38.0" y="1461.0" width="352.0" height="56.0" rx="6" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="214.0" y="1487.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#0f172a">重新開機（約 3 秒）</text>
+<text x="214.0" y="1504.0" font-size="12" text-anchor="middle" fill="#0f766e" font-family="Consolas,'Cascadia Mono','Courier New',monospace">ESP.restart()</text>
+<text x="214.0" y="1535.0" font-size="12" text-anchor="middle" fill="#64748b">RTC_NOINIT 記憶：重開機還在、關電就消失</text>
+<path d="M38.0 1489.0 L12.0 1489.0 L12.0 115.0 L47.0 115.0" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+<text x="18.0" y="1149.0" font-size="12" font-weight="700" fill="#dc2626">回到開機，依 RTC 記憶選模式</text>
+</svg>
