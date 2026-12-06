@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>手把／Wi-Fi 模式切換 Bluepad32 版（ESP32） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .key { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .codehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .codehead h2 { margin: 0; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; }
+  pre.code { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 680px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #cbd5e1; }
+  pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre.code code{counter-reset:ln}
+  pre.code .l{counter-increment:ln}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:2.4em;margin-right:1.1em;text-align:right;color:#64748b;border-right:1px solid #334155;padding-right:.6em;user-select:none}
+  a.lk { color: var(--blue-soft); }
+  .preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1220; aspect-ratio: 812 / 375; max-height: 420px; width: 100%; }
+  .preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 720px) { .preview { aspect-ratio: 3 / 4; max-height: 560px; } }
+  .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+  @media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; }
+  .flow b { display: block; margin-bottom: 4px; }
+  .flow .p b { color: #c4b5fd; } .flow .w b { color: #86efac; } .flow .n b { color: #94a3b8; }
+  .shot { margin: 10px 0 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-family: var(--mono); font-size: 0.85rem; color: #cbd5e1; white-space: pre-wrap; }
+  .dl { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>模式切換 Bluepad32 版</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Bluepad32 · Pad / Wi-Fi Mode Switch</span>
+    <h1>手把／Wi-Fi 模式切換 Bluepad32 版（ESP32）</h1>
+    <p class="lead">和 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a> 功能相同（手把模式、Wi-Fi 模式、OPTIONS／網頁按鈕換模式、OTA 無線更新、OLED），但手把改用 <strong>Bluepad32</strong> 連線：<strong>副廠（相容）PS4 手把也能用</strong>，而且<strong>不用 SixaxisPairTool、不用設定 MAC 位址</strong>，手把第一次按 <span class="key">SHARE</span>＋<span class="key">PS</span> 配對，之後只按 <span class="key">PS</span> 就會回連。起因：2026-12-06 新買的 PS4 手把（藍牙位址 <code>a0:5a:5f…</code>，查不到登記廠商，應是副廠）用原本的 PS4Controller 程式庫怎麼都連不上（主機位址已正確寫入，ESP32 完全收不到連線），換 Bluepad32 就連上了。用 <strong>Bluepad32 開發板套件 4.1.0</strong> 編譯通過（Minimal SPIFFS，程式 1.28 MB、佔 65%，零警告），<strong>2026-12-06 實車測過</strong>：手把開車、換檔、✕ 急停、OPTIONS 換 Wi-Fi 模式、手機開車與急停、網頁換回手把模式、PS 鍵回連、沒人連線時自動換模式、<code>/update</code> 無線更新（14 秒），全部正常。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">和原本 PS4 版差在哪</h2>
+    <div class="tablewrap"><table>
+      <tr><th></th><th>Bluepad32 版（本頁）</th><th><a class="lk" href="../ps4-wifi-mode/">PS4Controller 版</a></th></tr>
+      <tr><td>能用的手把</td><td>原廠與<strong>副廠 PS4</strong>；PS3、PS5、Xbox、Switch Pro 等理論上也行（只實測過副廠 PS4）</td><td>只有原廠 PS4（副廠常連不上）</td></tr>
+      <tr><td>配對</td><td>手把按住 <span class="key">SHARE</span> 再按住 <span class="key">PS</span> 約 3～5 秒，燈條<strong>持續快速雙閃</strong>＝配對模式；ESP32 記住後只按 PS 就回連</td><td>用 SixaxisPairTool 把車子的位址寫進手把，程式裡的 <code>PS4_MAC</code> 要一樣</td></tr>
+      <tr><td>車子的藍牙位址</td><td>ESP32 自己的位址（每塊板不同，不必設定）</td><td>假冒成 <code>PS4_MAC</code>，同程式的兩塊板不能同時開</td></tr>
+      <tr><td>開發板套件</td><td>esp32_bluepad32 4.1.0（以 ESP32 2.0 版核心為基礎，約 810 MB）</td><td>esp32 3.2.1</td></tr>
+      <tr><td>Wi-Fi 模式時的藍牙</td><td>Bluepad32 開機就啟動藍牙，Wi-Fi 模式時仍在背景（不接手把）</td><td>完全關掉、記憶體釋放</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">操作</h2>
+    <ul>
+      <li><strong>手把模式（開機預設）</strong>：左搖桿上下＝油門、右搖桿左右＝轉向、<span class="key">R1</span>／<span class="key">L1</span> 換檔（燈條綠／黃／紅）、<span class="key">✕</span> 急停（震一下）、<span class="key">OPTIONS</span> 換 Wi-Fi 模式。燈條閃爍＝鎖住中，左搖桿放回中間就解鎖。</li>
+      <li><strong>Wi-Fi 模式</strong>：手機連 <code>Car-01</code>（密碼 <code>12345678</code>），開 <code>http://192.168.4.1</code>，遙控頁和 <a class="lk" href="../ps4-wifi-mode/#preview">PS4／Wi-Fi 模式切換的遙控頁</a> 相同；右上「換手把模式」按兩下換回手把模式。</li>
+      <li><strong>自動換模式</strong>：手把模式 30 秒沒有手把 → Wi-Fi 模式；Wi-Fi 模式 60 秒沒有手機 → 手把模式；關電再開一定是手把模式，換模式時檔位保留。</li>
+      <li><strong>同一時間只接一支手把</strong>：第二支連上會被斷開；Wi-Fi 模式時手把按 PS 也會被斷開（序列埠印「Wi-Fi 模式不接手把：斷開」）。</li>
+      <li>Xbox／Switch 手把的對應鍵：換檔＝RB／LB（R／L）、急停＝A（B）、換 Wi-Fi 模式＝Menu（＋）。</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2 class="sec">燒進車子</h2>
+    <ol>
+      <li><strong>裝 Bluepad32 開發板套件</strong>：Arduino IDE → 檔案 → 偏好設定 → 額外的開發板管理員網址加上<br><code>https://raw.githubusercontent.com/ricardoquesada/esp32-arduino-lib-builder/master/bluepad32_files/package_esp32_bluepad32_index.json</code><br>再到開發板管理員搜尋 <strong>esp32_bluepad32</strong> 安裝 4.1.0（下載約 810 MB：套件 198 MB＋一套舊版編譯工具 613 MB；和一般的 esp32 套件並存，不影響其他程式）。Bluepad32 已經內建，不必另裝程式庫。</li>
+      <li><strong>開發板選 esp32_bluepad32 → ESP32 Dev Module</strong>（不是一般 esp32 那個），<strong>Partition Scheme 選 Minimal SPIFFS (1.9MB APP with OTA)</strong>。程式庫要裝 <strong>WebSockets</strong>（Markus Sattler）、<strong>U8g2</strong>（oliver）。</li>
+      <li>下載 <code>bp32_mode_esp32.ino</code>，放進同名資料夾，改好 <code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>（每台車不同），用 USB 上傳。</li>
+      <li><strong>配對手把</strong>：開機後 30 秒內（OLED 顯示 <code>PAD MODE</code>），手把按住 <span class="key">SHARE</span> 再按住 <span class="key">PS</span>，燈條持續快速雙閃後放開；連上時手把震一下、燈條開始閃（鎖住）。原本用 SixaxisPairTool 配過的原廠手把也要這樣重新配對一次。</li>
+    </ol>
+    <p>車上已經是 OTA 版（Minimal SPIFFS）也可以用 <code>/update</code> 上傳下面的 .bin（Wi-Fi <code>Car-01</code>、密碼 <code>car12345</code> 的設定）。<strong>已實測</strong>：Bluepad32 版 → Bluepad32 版無線更新約 14 秒。<strong>尚未實測</strong>：從 esp32 3.2.1 編的 OTA 版（PS4Controller 版等）直接無線更新成本程式——分割區相同、理論上可以，第一次建議接 USB。</p>
+    <div class="warnbox"><strong>USB 燒錄時輪子一直轉？</strong>燒錄時 ESP32 還沒執行程式，D25 沒人控制；先把車子架高，或把 D25 的下拉電阻改成 1 kΩ（見 <a class="lk" href="../breadboard/">麵包板配置圖</a>）。</div>
+    <div class="dl"><a class="btn pri" href="firmware/car-bp32-mode.bin" download>下載 car-bp32-mode.bin（1.23 MB · 版本 1.0）</a><a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（46.2 KB）</a></div>
+    <p style="margin-top:12px">序列埠（115200）會印出（實車紀錄，2026-12-06）：</p>
+    <div class="shot">Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack up and running at A4:CF:12:55:86:AE
+OLED 位址 0x3C
+程式：手把／Wi-Fi 模式切換（Bluepad32） 1.0
+ESP32 藍牙位址：a4:cf:12:55:86:ae
+手把模式：按 PS 鍵連線（第一次配對：按住 SHARE 再按住 PS，燈條快速雙閃）；OPTIONS 換 Wi-Fi 模式
+30 秒沒有手把連線，會自動換成 Wi-Fi 模式
+手把已連線：DualShock 4（a0:5a:5f:f2:ee:4c）
+DS4: Failed to create virtual device
+控制：手把
+速度 1 檔（最高 120）
+已解鎖，可以開車</div>
+    <p style="margin-top:10px"><code>DS4: Failed to create virtual device</code> 和偶爾出現的 <code>on_l2cap_data_packet: invalid packet size</code> 是 Bluepad32 自己的訊息（程式關掉了「觸控板當滑鼠」的虛擬裝置），不影響開車。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">排錯</h2>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>可能原因與處理</th></tr>
+      <tr><td>編譯錯誤 <code>Bluepad32.h: No such file or directory</code></td><td>開發板選成一般的 esp32 → 改選 <strong>esp32_bluepad32 → ESP32 Dev Module</strong></td></tr>
+      <tr><td>手把燈條閃一下就熄、連不上</td><td>手把沒進入配對模式（閃一下就熄＝在找它記得的舊主機）。按住 SHARE 再按住 PS，<strong>等到燈條持續快速雙閃</strong>才放開；還是不行就用迴紋針按手把背面 L2 旁的小孔重置</td></tr>
+      <tr><td>配對過的手把突然連不上</td><td>手把後來和別的裝置（PS4 主機、電腦、別台車）配對過 → 重新按 SHARE＋PS 配對；要讓車子忘掉所有手把：<code>FORGET_PADS</code> 改成 <code>true</code> 燒一次，再改回 <code>false</code></td></tr>
+      <tr><td>別人的手把連到我的車</td><td>配對完把 <code>ALLOW_NEW_PADS</code> 改成 <code>false</code>：只讓配對過的手把回連</td></tr>
+      <tr><td>手把按 PS 連不上，序列埠印「Wi-Fi 模式不接手把：斷開」</td><td>車子在 Wi-Fi 模式。網頁按「換手把模式」兩下，或等 60 秒，或關電再開</td></tr>
+      <tr><td>手機找不到 <code>Car-01</code></td><td>車子在手把模式。手把按 OPTIONS，或關掉手把等 30 秒</td></tr>
+      <tr><td>上傳 .bin 顯示 Update error</td><td>車子還是預設分割區 → 接 USB、Partition Scheme 選 Minimal SPIFFS 重燒一次</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">程式說明（和 PS4Controller 版不同的地方）</h2>
+    <ul>
+      <li><strong>手把</strong>：<code>BP32.setup(onPadConnect, onPadDisconnect)</code> 註冊連線回呼；<code>loop()</code> 一開始呼叫 <code>BP32.update()</code>（兩種模式都要），有新資料就 <code>readPad()</code>：記下收到資料的時間（超過 0.5 秒沒資料就停車），並用「這次按鍵 &amp; ~上次按鍵」找出<strong>剛按下</strong>的 R1／L1／✕／OPTIONS。實測搖桿推住不動時手把也持續送資料，不會誤判斷線。</li>
+      <li><strong>按鍵對應</strong>：Bluepad32 用 Xbox 的名稱——✕＝<code>BUTTON_A</code>、R1／L1＝<code>BUTTON_SHOULDER_R／L</code>、OPTIONS＝<code>MISC_BUTTON_START</code>。</li>
+      <li><strong>搖桿</strong>：範圍約 −508～512（PS4Controller 是 ±127），<strong>Y 軸往上推是負值</strong>，所以油門用 <code>-axisY()</code>；死區 <code>PAD_DEADZONE</code> 48（約滿格 1/10）。</li>
+      <li><strong>燈條與震動</strong>：<code>setColorLED(r, g, b)</code>；Bluepad32 沒有閃爍指令，鎖住時程式每 250 ms 自己亮暗切換。震動用 <code>playDualRumble(延遲, 時間, 弱, 強)</code>，時間到自己停。</li>
+      <li><strong>Wi-Fi 模式</strong>：<code>BP32.enableNewBluetoothConnections(false)</code> 不接新手把，回連的舊手把在回呼裡直接 <code>disconnect()</code>。藍牙和 Wi-Fi 同時開時 <strong>不能用 <code>WiFi.setSleep(false)</code></strong>（系統會當掉），所以拿掉了。</li>
+      <li><strong>ESP32 2.0 版核心的 PWM</strong>：<code>ledcSetup(通道, 頻率, 位元)</code>＋<code>ledcAttachPin(腳位, 通道)</code>，<code>ledcWrite</code>／<code>ledcRead</code> 用<strong>通道編號</strong>（3.x 版改成用腳位）。</li>
+      <li>模式記憶（<code>RTC_NOINIT_ATTR</code>）、網頁、WebSocket 協定、OTA、OLED 都和 <a class="lk" href="../ps4-wifi-mode/">PS4Controller 版</a> 相同。</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="bp32_mode_esp32.ino" download>下載 .ino（46.2 KB）</a></span></div>
+    <pre class="code"><code id="ino-src"><span class="l">/*</span>
+<span class="l">  模型車（ESP32 版）：手把／Wi-Fi 網頁 模式切換（Bluepad32 版）＋無線更新（OTA）</span>
+<span class="l">  ---------------------------------------------------------------</span>
+<span class="l">  和「PS4／Wi-Fi 模式切換」功能相同，手把改用 Bluepad32 連線：</span>
+<span class="l">    ・副廠（相容）PS4 手把也能用（原本的 PS4Controller 程式庫只認原廠）</span>
+<span class="l">    ・不用 SixaxisPairTool、不用設定 MAC：手把第一次按住 SHARE 再按住 PS（約 3～5 秒，</span>
+<span class="l">      燈條持續快速雙閃＝配對模式）就會配對；之後只按 PS 就會回連</span>
+<span class="l">    ・PS3、PS5、Xbox、Switch Pro 等手把理論上也能用（按鍵對應見下方；只實測過 PS4 相容手把）</span>
+<span class="l">  同一支程式有兩種模式，換模式時重新開機（約 3 秒）：</span>
+<span class="l">    手把模式（開機預設）：用手把開車（Wi-Fi 不開）</span>
+<span class="l">    Wi-Fi 模式          ：開 Wi-Fi 基地台，用手機網頁開車，也能無線更新程式</span>
+<span class="l">    （Bluepad32 開機就會啟動藍牙，Wi-Fi 模式時藍牙仍在背景，但不接受手把連線）</span>
+<span class="l"></span>
+<span class="l">  怎麼換模式</span>
+<span class="l">    手把模式 → Wi-Fi 模式：手把按 OPTIONS；或 PAD_IDLE_MS 都沒有手把連線（只帶手機也能開）</span>
+<span class="l">    Wi-Fi 模式 → 手把模式：網頁右上按「換手把模式」；或 WEB_IDLE_MS 都沒有手機連線</span>
+<span class="l">    關電再開一定是手把模式；換模式時檔位會保留</span>
+<span class="l"></span>
+<span class="l">  手把操作（手把模式；括號內是 Xbox／Switch 手把的對應鍵）</span>
+<span class="l">    左搖桿上下：油門（往上推前進、往下拉倒車，推越多越快）</span>
+<span class="l">    右搖桿左右：轉向（推越多彎越大）</span>
+<span class="l">    R1／L1    ：換速度檔（燈條顏色：綠＝1、黃＝2、紅＝3）（RB／LB、R／L）</span>
+<span class="l">    ✕         ：緊急停車，手把震一下；左搖桿放回中間後才會再動（A、B）</span>
+<span class="l">    OPTIONS   ：換成 Wi-Fi 模式（車子重新開機，手把會斷線）（Menu、＋）</span>
+<span class="l">    燈條恆亮＝可以開車；閃爍＝鎖住中（剛連線或急停之後）</span>
+<span class="l">    同一時間只接一支手把，第二支連上會被斷開</span>
+<span class="l"></span>
+<span class="l">  手機網頁操作（Wi-Fi 模式）</span>
+<span class="l">    手機連 Wi-Fi「AP_SSID」（密碼 AP_PASS），瀏覽器開 http://192.168.4.1</span>
+<span class="l">    左邊直條＝油門、右邊橫條＝轉向、1～3＝換檔、急停、右上「換手把模式」</span>
+<span class="l">    同一時間只讓一支手機連上</span>
+<span class="l"></span>
+<span class="l">  無線更新（OTA，只在 Wi-Fi 模式）：不必接 USB 就能換程式</span>
+<span class="l">    方法一：手機或電腦連上 AP_SSID，瀏覽器開 http://192.168.4.1/update</span>
+<span class="l">            （帳號 OTA_USER、密碼 OTA_PASS）→ 選 .bin → Update，寫完自動重新開機。</span>
+<span class="l">    方法二：電腦連上 AP_SSID，Arduino IDE 連接埠選網路連接埠 HOSTNAME → 上傳（密碼 OTA_PASS）。</span>
+<span class="l">    更新時馬達停、方向盤回正；上傳失敗或 OTA_STALL_MS 沒進度 → 重新開機回到原本的程式。</span>
+<span class="l"></span>
+<span class="l">  安全設計</span>
+<span class="l">    1. 控制中的那一方斷線，或超過 SIGNAL_TIMEOUT_MS 沒收到資料 → 馬達停、方向盤回正、鎖住。</span>
+<span class="l">    2. 開機、剛連線、急停之後先「鎖住」，油門回到中間才解鎖。</span>
+<span class="l">    3. 前進、倒車切換時先停 REVERSE_PAUSE_MS，保護馬達與齒輪。</span>
+<span class="l">    4. 手機超過 RELEASE_MS 沒送資料（關螢幕、切 App）就讓出連線，換別支手機也能接手。</span>
+<span class="l">    5. 換模式前先停車、方向盤回正，再重新開機。</span>
+<span class="l"></span>
+<span class="l">  硬體（和 PS4 遙控版、Wi-Fi 遙控版完全相同，不必改線）</span>
+<span class="l">    ESP32 DevKit（ESP32-WROOM-32，30 pin；燒錄時板子選 ESP32 Dev Module）</span>
+<span class="l">    雙向電位轉換板（4 路，LV＝3.3 V 側、HV＝5 V 側）</span>
+<span class="l">      ESP32 3V3 → 轉換板 3V3；5V → 轉換板 5V；GND 相連</span>
+<span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
+<span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
+<span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時 ESP32 還沒執行程式，</span>
+<span class="l">        轉換板內建的上拉電阻可能把 PWM1 拉高；USB 燒錄時輪子還會轉，就改用 1 kΩ</span>
+<span class="l">    MG90S 伺服馬達（轉向）</span>
+<span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
+<span class="l">    ESP32 由 VIN 腳接 5V 供電，全部共地。</span>
+<span class="l">    OLED 顯示器（選用；0.96 吋 128×64，SSD1306，I2C）：沒接也能照常運作</span>
+<span class="l">      VCC → 3V3、GND → GND、SCL → D4（GPIO4）、SDA → RX2（GPIO16）</span>
+<span class="l"></span>
+<span class="l">  需要（Partition Scheme 一定要選 Minimal SPIFFS，見第 5 點）</span>
+<span class="l">    1. Bluepad32 開發板套件 4.1.0：檔案 → 偏好設定 → 額外的開發板管理員網址加上</span>
+<span class="l">       https://raw.githubusercontent.com/ricardoquesada/esp32-arduino-lib-builder/master/bluepad32_files/package_esp32_bluepad32_index.json</span>
+<span class="l">       再到開發板管理員搜尋「esp32_bluepad32」安裝（約 810 MB，含一套舊版編譯工具）。</span>
+<span class="l">       Bluepad32 已經內建在這個開發板套件裡，不必另裝程式庫。</span>
+<span class="l">    2. 開發板選「esp32_bluepad32 → ESP32 Dev Module」（不是一般的 esp32 → ESP32 Dev Module）。</span>
+<span class="l">    3. 程式庫「WebSockets」（Markus Sattler，程式庫管理員搜尋 WebSockets）。</span>
+<span class="l">    4. 程式庫「U8g2」（oliver，程式庫管理員搜尋 U8g2）：OLED 顯示用，沒接 OLED 也要裝。</span>
+<span class="l">    5. 工具 → Partition Scheme 選「Minimal SPIFFS (1.9MB APP with OTA)」：</span>
+<span class="l">       藍牙＋Wi-Fi 程式超過 1.2 MB，預設分割區放不下。</span>
+<span class="l">       車上已經是 PS3／PS4／Wi-Fi 的 OTA 版（Minimal SPIFFS）就能直接無線更新成本程式。</span>
+<span class="l">*/</span>
+<span class="l"></span>
+<span class="l">#include &lt;Bluepad32.h&gt;   // 只有 esp32_bluepad32 開發板套件有；「找不到 Bluepad32.h」＝開發板選錯</span>
+<span class="l">#include &lt;WiFi.h&gt;</span>
+<span class="l">#include &lt;ESPmDNS.h&gt;</span>
+<span class="l">#include &lt;WebServer.h&gt;</span>
+<span class="l">#include &lt;WebSocketsServer.h&gt;</span>
+<span class="l">#include &lt;HTTPUpdateServer.h&gt;</span>
+<span class="l">#include &lt;Update.h&gt;</span>
+<span class="l">#include &lt;ArduinoOTA.h&gt;</span>
+<span class="l">#include &lt;Wire.h&gt;</span>
+<span class="l">#include &lt;U8g2lib.h&gt;   // 程式庫「U8g2」：OLED 顯示</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把（Bluepad32） ----------</span>
+<span class="l">const bool ALLOW_NEW_PADS = true;  // true＝手把模式時接受新手把配對（SHARE＋PS）；</span>
+<span class="l">                                   // 配對完想鎖定只讓認識的手把連，改成 false</span>
+<span class="l">const bool FORGET_PADS    = false; // true＝開機時忘記所有配對過的手把（換手把時用一次，再改回 false）</span>
+<span class="l"></span>
+<span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
+<span class="l">const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠</span>
+<span class="l">const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
+<span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
+<span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
+<span class="l">const char *HOSTNAME   = "car01";          // Arduino IDE 網路連接埠名稱（每台車不同）</span>
+<span class="l">const char *CAR_NAME   = "Car-01";         // 網頁上顯示的車名</span>
+<span class="l">const char *OTA_USER   = "admin";          // 瀏覽器更新的帳號</span>
+<span class="l">const char *OTA_PASS   = "car12345";       // 更新密碼（瀏覽器與 Arduino IDE 共用，請改成自己的）</span>
+<span class="l">const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當作中斷（重新開機回原程式）</span>
+<span class="l"></span>
+<span class="l">// ---------- 換模式 ----------</span>
+<span class="l">const unsigned long PAD_IDLE_MS = 30000;   // 手把模式：這麼久都沒有手把連線 → 自動換 Wi-Fi 模式</span>
+<span class="l">const unsigned long WEB_IDLE_MS = 60000;   // Wi-Fi 模式：這麼久都沒有手機連線 → 自動換手把模式</span>
+<span class="l"></span>
+<span class="l">// ---------- 腳位 ----------</span>
+<span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
+<span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
+<span class="l"></span>
+<span class="l">// ---------- LEDC 硬體 PWM ----------</span>
+<span class="l">const uint8_t  CH_MOTOR    = 0;     // 馬達用 LEDC 通道</span>
+<span class="l">const uint32_t MOTOR_FREQ  = 1000;  // 馬達 PWM 頻率 1 kHz</span>
+<span class="l">const uint8_t  MOTOR_BITS  = 8;     // 8 位元：0～255</span>
+<span class="l">const uint8_t  CH_SERVO    = 2;     // 伺服用 LEDC 通道（頻率不同，另用一個計時器）</span>
+<span class="l">const uint32_t SERVO_FREQ  = 50;    // 伺服 50 Hz（週期 20 ms）</span>
+<span class="l">const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535</span>
+<span class="l"></span>
+<span class="l">// ---------- 可調參數 ----------</span>
+<span class="l">const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）</span>
+<span class="l"></span>
+<span class="l">const uint8_t STEER_CENTER = 90;   // 伺服角度：直走</span>
+<span class="l">const uint8_t STEER_LEFT   = 60;   // 伺服角度：轉向推到最左</span>
+<span class="l">const uint8_t STEER_RIGHT  = 120;  // 伺服角度：轉向推到最右</span>
+<span class="l"></span>
+<span class="l">const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）</span>
+<span class="l">const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）</span>
+<span class="l"></span>
+<span class="l">const int     PAD_FULL     = 508;          // 手把搖桿推到底的值（Bluepad32：約 -508～512）</span>
+<span class="l">const int     PAD_DEADZONE = 48;           // 手把搖桿死區（±48 當作沒推，約滿格的 1/10）</span>
+<span class="l">const int     WEB_DEADZONE = 8;            // 網頁油門、轉向死區（-100～100 中的 ±8 當作沒推）</span>
+<span class="l">const uint8_t MIN_SPEED = 70;              // 油門剛推出死區時的速度（太小馬達轉不動）</span>
+<span class="l">const uint8_t GEAR_MAX[] = { 120, 180, 255 };  // 1～3 檔的最高速度（0～255）</span>
+<span class="l">const uint8_t GEAR_COUNT = sizeof(GEAR_MAX) / sizeof(GEAR_MAX[0]);</span>
+<span class="l">const uint8_t START_GEAR = 0;              // 開機時的檔位（0＝1 檔）</span>
+<span class="l"></span>
+<span class="l">// 各檔燈條顏色（紅, 綠, 藍；0～255）</span>
+<span class="l">const uint8_t GEAR_COLOR[][3] = {</span>
+<span class="l">  {   0, 160,   0 },  // 1 檔：綠</span>
+<span class="l">  { 160, 110,   0 },  // 2 檔：黃</span>
+<span class="l">  { 200,   0,   0 },  // 3 檔：紅</span>
+<span class="l">};</span>
+<span class="l"></span>
+<span class="l">const uint8_t RUMBLE_LEVEL = 150;     // 震動強度 0～255</span>
+<span class="l">const unsigned long RUMBLE_MS = 200;  // 震動時間（ms）</span>
+<span class="l">const unsigned long FLASH_MS = 250;   // 鎖住時燈條閃爍：亮 250 ms、暗 250 ms</span>
+<span class="l"></span>
+<span class="l">const unsigned long SIGNAL_TIMEOUT_MS = 500;  // 控制中的一方超過這麼久沒資料就停車</span>
+<span class="l">const unsigned long RELEASE_MS        = 3000; // 手機超過這麼久沒送資料，就讓出連線</span>
+<span class="l">const unsigned long REVERSE_PAUSE_MS  = 100;  // 前進、倒車切換時先停的時間</span>
+<span class="l">const unsigned long LOOP_MS           = 10;   // 每 10 ms 更新一次馬達與伺服</span>
+<span class="l"></span>
+<span class="l">// ---------- 遙控頁（存在 ESP32 裡，手機開 http://192.168.4.1 就會載入） ----------</span>
+<span class="l">const char PAGE[] PROGMEM = R"rawliteral(&lt;!DOCTYPE html&gt;</span>
+<span class="l">&lt;html lang="zh-Hant"&gt;</span>
+<span class="l">&lt;head&gt;</span>
+<span class="l">&lt;meta charset="UTF-8"&gt;</span>
+<span class="l">&lt;meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"&gt;</span>
+<span class="l">&lt;title&gt;Car-01 遙控&lt;/title&gt;</span>
+<span class="l">&lt;style&gt;</span>
+<span class="l">  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --red:#ef4444; --amber:#f59e0b; }</span>
+<span class="l">  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }</span>
+<span class="l">  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; overscroll-behavior:none; }</span>
+<span class="l">  body { display:flex; flex-direction:column; padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); gap:10px; user-select:none; -webkit-user-select:none; touch-action:none; }</span>
+<span class="l">  header { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; }</span>
+<span class="l">  header b.name { font-size:17px; }</span>
+<span class="l">  .pill { padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; }</span>
+<span class="l">  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }</span>
+<span class="l">  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }</span>
+<span class="l">  .spacer { flex:1; }</span>
+<span class="l">  a.pill { color:var(--fg); text-decoration:none; }</span>
+<span class="l">  #banner { min-height:22px; font-size:14px; color:var(--amber); text-align:center; }</span>
+<span class="l">  main { flex:1; display:grid; gap:12px; min-height:0; grid-template-columns:1fr minmax(120px, 170px) 1fr; }</span>
+<span class="l">  .pad { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px; touch-action:none; overflow:hidden; }</span>
+<span class="l">  .pad .track { position:absolute; background:#0b1624; border:1px solid var(--line); border-radius:999px; }</span>
+<span class="l">  .pad .mark { position:absolute; background:var(--line); }</span>
+<span class="l">  .pad .knob { position:absolute; left:50%; top:50%; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); box-shadow:0 4px 14px rgba(0,0,0,.5); }</span>
+<span class="l">  .pad.active { border-color:var(--accent); }</span>
+<span class="l">  .pad .lbl { position:absolute; left:12px; top:10px; color:var(--muted); font-size:14px; }</span>
+<span class="l">  .pad .val { position:absolute; right:12px; top:10px; font-variant-numeric:tabular-nums; font-size:14px; }</span>
+<span class="l">  .pad .hint { position:absolute; left:0; right:0; bottom:8px; text-align:center; color:#64748b; font-size:12px; }</span>
+<span class="l">  .pad.v .track { left:50%; top:8%; bottom:8%; width:56px; transform:translateX(-50%); }</span>
+<span class="l">  .pad.h .track { top:50%; left:8%; right:8%; height:56px; transform:translateY(-50%); }</span>
+<span class="l">  .pad.v .mark { left:50%; top:50%; width:80px; height:2px; transform:translate(-50%,-50%); }</span>
+<span class="l">  .pad.h .mark { left:50%; top:50%; width:2px; height:80px; transform:translate(-50%,-50%); }</span>
+<span class="l">  .mid { display:flex; flex-direction:column; gap:10px; justify-content:center; }</span>
+<span class="l">  .gears { display:grid; grid-template-columns:repeat(auto-fit, minmax(44px, 1fr)); gap:8px; }</span>
+<span class="l">  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 0; font-size:18px; font-weight:700; touch-action:manipulation; }</span>
+<span class="l">  button.on { background:var(--accent); border-color:var(--accent); }</span>
+<span class="l">  button.pill { padding:3px 10px; font-size:13px; font-weight:400; border-radius:999px; color:#ddd6fe; border-color:rgba(167,139,250,.6); }</span>
+<span class="l">  #stop { background:var(--red); border-color:var(--red); font-size:22px; padding:22px 0; border-radius:16px; }</span>
+<span class="l">  #stop:active { filter:brightness(.85); }</span>
+<span class="l">  .gearlbl { text-align:center; color:var(--muted); font-size:13px; }</span>
+<span class="l">  footer { color:#64748b; font-size:12px; text-align:center; }</span>
+<span class="l">  .rotate { display:none; text-align:center; color:var(--muted); font-size:13px; }</span>
+<span class="l">  @media (orientation:portrait) {</span>
+<span class="l">    .rotate { display:block; }</span>
+<span class="l">    footer { display:none; }</span>
+<span class="l">    main { grid-template-columns:1fr 1fr; grid-template-rows:1fr auto; }</span>
+<span class="l">    .mid { grid-column:1 / -1; grid-row:2; flex-direction:row; align-items:stretch; }</span>
+<span class="l">    .mid .gearwrap { flex:1; }</span>
+<span class="l">    #stop { flex:1; padding:14px 0; }</span>
+<span class="l">  }</span>
+<span class="l">&lt;/style&gt;</span>
+<span class="l">&lt;/head&gt;</span>
+<span class="l">&lt;body&gt;</span>
+<span class="l">&lt;header&gt;</span>
+<span class="l">  &lt;b class="name" id="name"&gt;Car-01&lt;/b&gt;</span>
+<span class="l">  &lt;span class="pill" id="conn"&gt;連線中…&lt;/span&gt;</span>
+<span class="l">  &lt;button class="pill" id="tomode" type="button"&gt;換手把模式&lt;/button&gt;</span>
+<span class="l">  &lt;span class="spacer"&gt;&lt;/span&gt;</span>
+<span class="l">  &lt;span class="pill" id="gearinfo"&gt;&lt;/span&gt;</span>
+<span class="l">  &lt;span class="pill" id="ver"&gt;v1.0&lt;/span&gt;</span>
+<span class="l">  &lt;a class="pill" id="upd" href="/update"&gt;更新程式&lt;/a&gt;</span>
+<span class="l">&lt;/header&gt;</span>
+<span class="l">&lt;div id="banner"&gt;&lt;/div&gt;</span>
+<span class="l">&lt;div class="rotate"&gt;把手機橫放比較好操作&lt;/div&gt;</span>
+<span class="l">&lt;main&gt;</span>
+<span class="l">  &lt;div class="pad v" id="thr"&gt;&lt;div class="track"&gt;&lt;/div&gt;&lt;div class="mark"&gt;&lt;/div&gt;&lt;div class="knob"&gt;&lt;/div&gt;&lt;span class="lbl"&gt;油門&lt;/span&gt;&lt;span class="val" id="tv"&gt;0&lt;/span&gt;&lt;span class="hint"&gt;上推前進．下拉倒車&lt;/span&gt;&lt;/div&gt;</span>
+<span class="l">  &lt;div class="mid"&gt;</span>
+<span class="l">    &lt;div class="gearwrap"&gt;&lt;div class="gearlbl"&gt;速度檔&lt;/div&gt;&lt;div class="gears" id="gears"&gt;&lt;/div&gt;&lt;/div&gt;</span>
+<span class="l">    &lt;button id="stop" type="button"&gt;急停&lt;/button&gt;</span>
+<span class="l">  &lt;/div&gt;</span>
+<span class="l">  &lt;div class="pad h" id="str"&gt;&lt;div class="track"&gt;&lt;/div&gt;&lt;div class="mark"&gt;&lt;/div&gt;&lt;div class="knob"&gt;&lt;/div&gt;&lt;span class="lbl"&gt;轉向&lt;/span&gt;&lt;span class="val" id="sv"&gt;0&lt;/span&gt;&lt;span class="hint"&gt;左右推．放開回正&lt;/span&gt;&lt;/div&gt;</span>
+<span class="l">&lt;/main&gt;</span>
+<span class="l">&lt;footer&gt;電腦鍵盤：W／S 或 ↑／↓ 油門、A／D 或 ←／→ 轉向、空白鍵 急停、數字鍵 換檔．右上「換手把模式」讓車子重新開機、改用手把&lt;/footer&gt;</span>
+<span class="l">&lt;script&gt;</span>
+<span class="l">(function () {</span>
+<span class="l">  "use strict";</span>
+<span class="l">  var DEMO = location.protocol !== "http:";        // 不是從車子開的（例如網站上的預覽）→ 示範模式</span>
+<span class="l">  var $ = function (id) { return document.getElementById(id); };</span>
+<span class="l">  var touch = { t: null, s: null }, key = { t: 0, s: 0 }, thr = 0, str = 0;</span>
+<span class="l">  var ws = null, live = false, gear = 1, gearCount = 3, gearMax = [120, 180, 255], locked = true;</span>
+<span class="l"></span>
+<span class="l">  function setConn(text, cls) { var e = $("conn"); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }</span>
+<span class="l">  function banner(t) { $("banner").textContent = t || ""; }</span>
+<span class="l">  function showGear() {</span>
+<span class="l">    var g = $("gears");</span>
+<span class="l">    if (g &amp;&amp; g.children.length !== gearCount) {</span>
+<span class="l">      g.innerHTML = "";</span>
+<span class="l">      for (var i = 1; i &lt;= gearCount; i++) {</span>
+<span class="l">        var b = document.createElement("button");</span>
+<span class="l">        b.type = "button"; b.textContent = i; b.dataset.g = i;</span>
+<span class="l">        b.addEventListener("click", function () { setGear(+this.dataset.g); });</span>
+<span class="l">        g.appendChild(b);</span>
+<span class="l">      }</span>
+<span class="l">    }</span>
+<span class="l">    if (g) for (var k = 0; k &lt; g.children.length; k++) g.children[k].classList.toggle("on", k + 1 === gear);</span>
+<span class="l">    $("gearinfo").textContent = (gearCount &gt; 1 ? gear + " 檔（最高 " : "最高速 ") + (gearMax[gear - 1] || "") + (gearCount &gt; 1 ? "）" : "");</span>
+<span class="l">  }</span>
+<span class="l">  function showLock() {</span>
+<span class="l">    if (live || DEMO) banner(locked ? "鎖住中：油門放回中間就解鎖" : "");</span>
+<span class="l">  }</span>
+<span class="l">  function setGear(g) { send("G," + g); if (DEMO) { gear = g; showGear(); } }</span>
+<span class="l">  function send(msg) { if (ws &amp;&amp; ws.readyState === 1) ws.send(msg); }</span>
+<span class="l"></span>
+<span class="l">  function connect() {</span>
+<span class="l">    if (DEMO) { setConn("示範模式（沒有連到車子）", "bad"); banner("這是預覽：手機連上車子的 Wi-Fi 後開 http://192.168.4.1 才能開車"); return; }</span>
+<span class="l">    setConn("連線中…");</span>
+<span class="l">    ws = new WebSocket("ws://" + location.hostname + ":81/");</span>
+<span class="l">    ws.onopen = function () { live = true; setConn("已連線", "ok"); };</span>
+<span class="l">    ws.onclose = function () { live = false; setConn("沒有連線，重新連線中…", "bad"); banner("沒有連線"); setTimeout(connect, 1000); };</span>
+<span class="l">    ws.onerror = function () { try { ws.close(); } catch (e) {} };</span>
+<span class="l">    ws.onmessage = function (ev) {</span>
+<span class="l">      var p = String(ev.data).split(",");</span>
+<span class="l">      if (p[0] === "S") {                          // S,檔位,鎖住,檔數,各檔最高速…</span>
+<span class="l">        gear = +p[1]; locked = p[2] === "1"; gearCount = +p[3]; gearMax = p.slice(4).map(Number);</span>
+<span class="l">        showGear(); showLock();</span>
+<span class="l">      } else if (p[0] === "R") {                   // R：車子要重新開機切成手把模式</span>
+<span class="l">        live = false; ws.onclose = null; setConn("切換成手把模式", "bad");</span>
+<span class="l">        banner("車子重新開機、改用手把（Wi-Fi 會中斷）。要再用手機：手把按 OPTIONS，或等 30 秒沒有手把連線");</span>
+<span class="l">      } else if (p[0] === "V") {                   // V,程式版本</span>
+<span class="l">        $("ver").textContent = "v" + p[1];</span>
+<span class="l">      } else if (p[0] === "N") {</span>
+<span class="l">        $("name").textContent = p.slice(1).join(","); document.title = $("name").textContent + " 遙控";</span>
+<span class="l">      } else if (p[0] === "B") {</span>
+<span class="l">        live = false; ws.onclose = null; setConn("無法控制", "bad");</span>
+<span class="l">        banner("另一支手機正在連線這台車；等它離開後重新整理本頁");</span>
+<span class="l">      }</span>
+<span class="l">    };</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // ---------- 觸控（每根手指各自追蹤，同時支援觸控與滑鼠） ----------</span>
+<span class="l">  function track(el, fn) {</span>
+<span class="l">    var id = null;</span>
+<span class="l">    el.addEventListener("pointerdown", function (e) { if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (err) {} el.classList.add("active"); fn(e); e.preventDefault(); });</span>
+<span class="l">    el.addEventListener("pointermove", function (e) { if (e.pointerId === id) fn(e); });</span>
+<span class="l">    function end(e) { if (e.pointerId !== id) return; id = null; el.classList.remove("active"); fn(null); }</span>
+<span class="l">    el.addEventListener("pointerup", end);</span>
+<span class="l">    el.addEventListener("pointercancel", end);</span>
+<span class="l">    el.addEventListener("lostpointercapture", end);</span>
+<span class="l">  }</span>
+<span class="l">  // 手指位置 → -100～100（vertical：往上為正；否則往右為正）</span>
+<span class="l">  function travel(el, vertical) { var r = el.getBoundingClientRect(); return (vertical ? r.height : r.width) * 0.42 - 37; }</span>
+<span class="l">  function axis(el, e, vertical) {</span>
+<span class="l">    var r = el.getBoundingClientRect();</span>
+<span class="l">    var v = vertical ? (r.top + r.height / 2 - e.clientY) / travel(el, true) : (e.clientX - (r.left + r.width / 2)) / travel(el, false);</span>
+<span class="l">    return Math.round(Math.max(-1, Math.min(1, v)) * 100);</span>
+<span class="l">  }</span>
+<span class="l">  var thrEl = $("thr"), strEl = $("str");</span>
+<span class="l">  track(thrEl, function (e) { touch.t = e ? axis(thrEl, e, true) : null; recompute(); });</span>
+<span class="l">  track(strEl, function (e) { touch.s = e ? axis(strEl, e, false) : null; recompute(); });</span>
+<span class="l">  function draw() {</span>
+<span class="l">    thrEl.querySelector(".knob").style.transform = "translateY(" + (-thr / 100 * travel(thrEl, true)) + "px)";</span>
+<span class="l">    strEl.querySelector(".knob").style.transform = "translateX(" + (str / 100 * travel(strEl, false)) + "px)";</span>
+<span class="l">    $("tv").textContent = thr; $("sv").textContent = str;</span>
+<span class="l">  }</span>
+<span class="l">  function recompute() {</span>
+<span class="l">    thr = touch.t !== null ? touch.t : key.t;</span>
+<span class="l">    str = touch.s !== null ? touch.s : key.s;</span>
+<span class="l">    draw();</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  $("stop").addEventListener("click", function () { send("X"); if (DEMO) { locked = true; showLock(); } });</span>
+<span class="l">  // 按兩下才切換（不用 confirm()：跳出確認框時網頁會暫停送指令，車子以為手機斷線）</span>
+<span class="l">  var armTimer = null;</span>
+<span class="l">  $("tomode").addEventListener("click", function () {</span>
+<span class="l">    var b = this;</span>
+<span class="l">    if (DEMO) { banner("示範模式：在車上按這裡，車子會重新開機改用手把"); return; }</span>
+<span class="l">    if (!armTimer) {</span>
+<span class="l">      b.textContent = "再按一次確認";</span>
+<span class="l">      banner("再按一次「換手把模式」：車子重新開機（約 3 秒），手機的 Wi-Fi 會中斷");</span>
+<span class="l">      armTimer = setTimeout(function () { armTimer = null; b.textContent = "換手把模式"; showLock(); }, 3000);</span>
+<span class="l">      return;</span>
+<span class="l">    }</span>
+<span class="l">    clearTimeout(armTimer); armTimer = null;</span>
+<span class="l">    b.textContent = "換手把模式";</span>
+<span class="l">    send("P");</span>
+<span class="l">  });</span>
+<span class="l">  $("upd").addEventListener("click", function (e) {    // 離開遙控頁＝WebSocket 斷線</span>
+<span class="l">    if (DEMO) { e.preventDefault(); banner("示範模式：在車上會開啟無線更新頁 /update"); }</span>
+<span class="l">  });</span>
+<span class="l"></span>
+<span class="l">  // ---------- 電腦鍵盤 ----------</span>
+<span class="l">  var keys = {};</span>
+<span class="l">  var MAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };</span>
+<span class="l">  function keyUpdate() {</span>
+<span class="l">    key.t = (keys.up ? 100 : 0) - (keys.down ? 100 : 0);</span>
+<span class="l">    key.s = (keys.right ? 100 : 0) - (keys.left ? 100 : 0);</span>
+<span class="l">    recompute();</span>
+<span class="l">  }</span>
+<span class="l">  addEventListener("keydown", function (e) {</span>
+<span class="l">    if (MAP[e.code]) { keys[MAP[e.code]] = true; keyUpdate(); e.preventDefault(); }</span>
+<span class="l">    else if (e.code === "Space") { $("stop").click(); e.preventDefault(); }</span>
+<span class="l">    else if (/^Digit[1-9]$/.test(e.code) &amp;&amp; +e.code.slice(5) &lt;= gearCount) setGear(+e.code.slice(5));</span>
+<span class="l">  });</span>
+<span class="l">  addEventListener("keyup", function (e) { if (MAP[e.code]) { keys[MAP[e.code]] = false; keyUpdate(); } });</span>
+<span class="l">  addEventListener("blur", function () { keys = {}; keyUpdate(); });</span>
+<span class="l"></span>
+<span class="l">  // ---------- 每 0.1 秒送一次指令（也是心跳：停送一段時間車子就停） ----------</span>
+<span class="l">  setInterval(function () {</span>
+<span class="l">    if (document.hidden) return;</span>
+<span class="l">    send("D," + thr + "," + str);</span>
+<span class="l">    if (DEMO &amp;&amp; locked &amp;&amp; Math.abs(thr) &lt;= 8) { locked = false; showLock(); }</span>
+<span class="l">  }, 100);</span>
+<span class="l"></span>
+<span class="l">  addEventListener("resize", draw);</span>
+<span class="l">  showGear();</span>
+<span class="l">  showLock();</span>
+<span class="l">  connect();</span>
+<span class="l">})();</span>
+<span class="l">&lt;/script&gt;</span>
+<span class="l">&lt;/body&gt;</span>
+<span class="l">&lt;/html&gt;</span>
+<span class="l">)rawliteral";</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服器（只在 Wi-Fi 模式啟動） ----------</span>
+<span class="l">WebServer        server(80);   // 遙控頁＋/update</span>
+<span class="l">WebSocketsServer ws(81);       // 手機指令</span>
+<span class="l">HTTPUpdateServer httpUpdater;</span>
+<span class="l"></span>
+<span class="l">// ---------- 模式（重新開機後還記得；關電再開會回到手把模式） ----------</span>
+<span class="l">enum Mode : uint8_t { MODE_PAD, MODE_WEB };</span>
+<span class="l">// RTC_NOINIT_ATTR：放在 ESP32 的 RTC 記憶體，ESP.restart() 重新開機時內容還在，關電就消失</span>
+<span class="l">struct ModeMemory { uint32_t magic; uint8_t mode; uint8_t gear; };</span>
+<span class="l">RTC_NOINIT_ATTR ModeMemory saved;</span>
+<span class="l">const uint32_t SAVED_MAGIC = 0x4D4F4445;   // 用來確認 saved 是我們寫的（剛通電時是亂數）</span>
+<span class="l">Mode mode = MODE_PAD;</span>
+<span class="l"></span>
+<span class="l">// ---------- 狀態 ----------</span>
+<span class="l">enum Source : uint8_t { SRC_NONE, SRC_PAD, SRC_WEB };   // 目前由誰控制</span>
+<span class="l">Source src = SRC_NONE;</span>
+<span class="l"></span>
+<span class="l">ControllerPtr padCtl = nullptr;           // 連線中的手把（Bluepad32），nullptr＝沒有</span>
+<span class="l">uint16_t padPrevBtn  = 0;                 // 上一次的按鍵（用來判斷「剛按下」）</span>
+<span class="l">uint16_t padPrevMisc = 0;</span>
+<span class="l">unsigned long lastReportMs = 0;           // 最後一次收到手把資料的時間</span>
+<span class="l">bool reqGearUp   = false;                 // 手把按了 R1</span>
+<span class="l">bool reqGearDown = false;                 // 手把按了 L1</span>
+<span class="l">bool reqStop     = false;                 // 手把按了 ✕</span>
+<span class="l">bool reqConnect  = false;                 // 手把剛連線</span>
+<span class="l">bool reqToWeb    = false;                 // 手把按了 OPTIONS：換 Wi-Fi 模式</span>
+<span class="l">bool reqToPad = false;                    // 手機按了「換手把模式」</span>
+<span class="l"></span>
+<span class="l">int     owner       = -1;   // 連線中的手機（WebSocket 編號），-1＝沒有</span>
+<span class="l">int     cmdThrottle = 0;    // 網頁油門 -100～100，正＝前進</span>
+<span class="l">int     cmdSteer    = 0;    // 網頁轉向 -100～100，正＝往右</span>
+<span class="l">unsigned long lastCmdMs = 0;   // 最後一次收到手機指令的時間</span>
+<span class="l">unsigned long idleSinceMs = 0; // 從什麼時候開始沒有手把（手把模式）／沒有手機（Wi-Fi 模式）</span>
+<span class="l"></span>
+<span class="l">uint8_t gear     = START_GEAR;</span>
+<span class="l">bool    locked   = true;   // true＝鎖住：油門回中間才解鎖</span>
+<span class="l">bool    failSafe = true;   // true＝目前因斷線／逾時而停車</span>
+<span class="l">int8_t  curDir   = 0;      // 目前方向：1 前進、-1 倒車、0 停止</span>
+<span class="l">int     curAngle = -1;     // 目前伺服角度（-1＝還沒送過）</span>
+<span class="l">bool    flashOn  = true;   // 鎖住閃爍：目前是亮的那半拍</span>
+<span class="l">unsigned long flashMs = 0;</span>
+<span class="l">bool    padDirty = false;  // 燈條顏色要重送給手把</span>
+<span class="l">bool    updating = false;  // true＝正在無線更新，不動馬達</span>
+<span class="l">unsigned long otaLastMs = 0;   // 最後一次收到更新資料的時間</span>
+<span class="l">size_t  otaShownKB = 0;        // 序列埠已印到的進度（KB）</span>
+<span class="l">unsigned long lastLoopMs = 0;</span>
+<span class="l"></span>
+<span class="l">// ---------- OLED 顯示（選用：沒接 OLED 也照常運作） ----------</span>
+<span class="l">// 0.96 吋 128×64 OLED（SSD1306，I2C）：VCC→3V3、GND→GND、SCL→D4、SDA→RX2</span>
+<span class="l">// OLED 用 3.3 V 就能工作，直接接 ESP32，不經電位轉換板。</span>
+<span class="l">const uint8_t PIN_SDA = 16;              // RX2 → OLED SDA</span>
+<span class="l">const uint8_t PIN_SCL = 4;               // D4 → OLED SCL</span>
+<span class="l">const unsigned long OLED_MS = 200;       // 畫面最快每 200 ms 更新一次</span>
+<span class="l">// 1.3 吋 OLED（SH1106）畫面左右偏 2 點時，改用 U8G2_SH1106_128X64_NONAME_F_HW_I2C</span>
+<span class="l">U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);</span>
+<span class="l">bool oledOk = false;                     // 開機時有找到 OLED 才畫</span>
+<span class="l">unsigned long oledLastMs = 0;</span>
+<span class="l"></span>
+<span class="l">// 找 OLED（I2C 位址 0x3C 或 0x3D），找到才啟用</span>
+<span class="l">void oledBegin() {</span>
+<span class="l">  Wire.begin(PIN_SDA, PIN_SCL);</span>
+<span class="l">  const uint8_t addrs[] = { 0x3C, 0x3D };</span>
+<span class="l">  for (uint8_t a : addrs) {</span>
+<span class="l">    Wire.beginTransmission(a);</span>
+<span class="l">    if (Wire.endTransmission() == 0) {</span>
+<span class="l">      oled.setI2CAddress(a * 2);         // U8g2 要的是左移一位的 8 位元位址</span>
+<span class="l">      oled.setBusClock(400000);          // I2C 400 kHz：送一張畫面約 25 ms</span>
+<span class="l">      oled.begin();</span>
+<span class="l">      oledOk = true;</span>
+<span class="l">      Serial.printf("OLED 位址 0x%02X\n", a);</span>
+<span class="l">      return;</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l">  Serial.println("沒有找到 OLED（沒接也能照常使用）");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 畫面跟上一張一樣就不送，減少 I2C 佔用的時間</span>
+<span class="l">void oledSend() {</span>
+<span class="l">  static uint8_t last[1024];             // 128×64 點 ÷ 8 ＝ 1024 位元組</span>
+<span class="l">  uint8_t *buf = oled.getBufferPtr();</span>
+<span class="l">  if (memcmp(last, buf, sizeof(last)) == 0) return;</span>
+<span class="l">  memcpy(last, buf, sizeof(last));</span>
+<span class="l">  oled.sendBuffer();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 標題列（反白）：左邊名稱、右邊小標</span>
+<span class="l">void oledTitle(const char *title, const char *tag) {</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  oled.drawBox(0, 0, 128, 11);</span>
+<span class="l">  oled.setDrawColor(0);</span>
+<span class="l">  oled.drawStr(2, 9, title);</span>
+<span class="l">  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);</span>
+<span class="l">  oled.setDrawColor(1);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 伺服角度 → 方向盤指示線上的 x 座標（左 42 ～ 右 125）</span>
+<span class="l">int oledSteerX(int angle) {</span>
+<span class="l">  if (STEER_LEFT == STEER_RIGHT) return 84;</span>
+<span class="l">  return constrain(map(angle, STEER_LEFT, STEER_RIGHT, 42, 125), 42, 125);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 行車畫面</span>
+<span class="l">//   label、num、of：左邊的大數字，例如 GEAR 2/3</span>
+<span class="l">//   dir、speed：方向（1 前進、-1 倒車、0 停止）與馬達 PWM 0～255</span>
+<span class="l">//   angle：伺服角度（-1＝不畫）；status：最下面一行（最多 21 個字）</span>
+<span class="l">void oledDrive(const char *title, const char *tag, const char *label, int num, int of,</span>
+<span class="l">               int8_t dir, uint8_t speed, int angle, const char *status) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  char s[24];</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle(title, tag);</span>
+<span class="l">  oled.drawStr(0, 23, label);</span>
+<span class="l">  oled.setFont(u8g2_font_logisoso20_tn);  // 大數字</span>
+<span class="l">  snprintf(s, sizeof(s), "%d", num);</span>
+<span class="l">  oled.drawStr(0, 48, s);</span>
+<span class="l">  int w = oled.getStrWidth(s);</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  snprintf(s, sizeof(s), "/%d", of);</span>
+<span class="l">  oled.drawStr(w + 2, 48, s);</span>
+<span class="l"></span>
+<span class="l">  if (dir == 0 || speed == 0) { speed = 0; strcpy(s, "STOP"); }</span>
+<span class="l">  else snprintf(s, sizeof(s), "%s %u", dir &gt; 0 ? "FWD" : "REV", speed);</span>
+<span class="l">  oled.drawStr(40, 23, s);</span>
+<span class="l">  oled.drawFrame(40, 27, 88, 8);                     // 速度條</span>
+<span class="l">  oled.drawBox(42, 29, 84UL * speed / 255, 4);</span>
+<span class="l"></span>
+<span class="l">  oled.drawHLine(40, 44, 88);                        // 方向盤：左 L ─ 中 ─ 右 R</span>
+<span class="l">  oled.drawVLine(oledSteerX(STEER_CENTER), 42, 5);</span>
+<span class="l">  oled.drawStr(40, 55, "L");</span>
+<span class="l">  oled.drawStr(122, 55, "R");</span>
+<span class="l">  if (angle &gt;= 0) {</span>
+<span class="l">    int x = oledSteerX(angle);</span>
+<span class="l">    oled.drawTriangle(x - 3, 37, x + 3, 37, x, 43);</span>
+<span class="l">    snprintf(s, sizeof(s), "%d", angle);</span>
+<span class="l">    oled.drawStr(84 - oled.getStrWidth(s) / 2, 55, s);</span>
+<span class="l">  }</span>
+<span class="l">  oled.drawStr(0, 63, status);</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 換模式時的畫面</span>
+<span class="l">void oledSwitching(const char *to) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle("SWITCH MODE", FW_VERSION);</span>
+<span class="l">  oled.drawStr(0, 30, "Restarting into");</span>
+<span class="l">  oled.drawStr(0, 44, to);</span>
+<span class="l">  oled.drawStr(0, 63, "Please wait 3 s");</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 無線更新進度畫面（更新時馬達已經停住）</span>
+<span class="l">void oledProgress(int pct) {</span>
+<span class="l">  if (!oledOk) return;</span>
+<span class="l">  char s[8];</span>
+<span class="l">  oled.clearBuffer();</span>
+<span class="l">  oledTitle("OTA UPDATE", FW_VERSION);</span>
+<span class="l">  oled.setFont(u8g2_font_logisoso20_tn);</span>
+<span class="l">  snprintf(s, sizeof(s), "%d", pct);</span>
+<span class="l">  int w = oled.getStrWidth(s);</span>
+<span class="l">  oled.drawStr(64 - w / 2 - 4, 40, s);</span>
+<span class="l">  oled.setFont(u8g2_font_6x10_tf);</span>
+<span class="l">  oled.drawStr(64 + w / 2 - 2, 40, "%");</span>
+<span class="l">  oled.drawFrame(0, 45, 128, 8);</span>
+<span class="l">  oled.drawBox(2, 47, 124L * constrain(pct, 0, 100) / 100, 4);</span>
+<span class="l">  oled.drawStr(0, 63, "Do not power off");</span>
+<span class="l">  oledSend();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 每 OLED_MS 更新一次畫面（loop() 一開始就呼叫，停車時也會更新）</span>
+<span class="l">// 標題列：PAD MODE＝手把模式、WIFI MODE＝Wi-Fi 模式；沒人連線時最下面倒數自動換模式</span>
+<span class="l">void oledTick() {</span>
+<span class="l">  if (!oledOk || millis() - oledLastMs &lt; OLED_MS) return;</span>
+<span class="l">  oledLastMs = millis();</span>
+<span class="l">  char wait[22];</span>
+<span class="l">  if (src == SRC_NONE) {</span>
+<span class="l">    unsigned long limit = mode == MODE_PAD ? PAD_IDLE_MS : WEB_IDLE_MS;</span>
+<span class="l">    unsigned long idle = millis() - idleSinceMs;</span>
+<span class="l">    unsigned left = idle &gt;= limit ? 0 : (limit - idle + 999) / 1000;</span>
+<span class="l">    snprintf(wait, sizeof(wait), mode == MODE_PAD ? "PS key | WIFI in %us" : "192.168.4.1|PAD %us", left);</span>
+<span class="l">  }</span>
+<span class="l">  const char *status = src == SRC_NONE ? wait</span>
+<span class="l">                     : failSafe        ? "NO SIGNAL: stop"</span>
+<span class="l">                     : locked          ? (src == SRC_PAD ? "LOCK: L-stick center" : "LOCK: throttle mid")</span>
+<span class="l">                     :                   "READY";</span>
+<span class="l">  oledDrive(mode == MODE_PAD ? "PAD MODE" : "WIFI MODE", mode == MODE_PAD ? "BP32" : AP_SSID,</span>
+<span class="l">            "GEAR", gear + 1, GEAR_COUNT, curDir, ledcRead(CH_MOTOR), curAngle, status);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 伺服 ----------</span>
+<span class="l">// 角度 → 脈寬（µs）→ 50 Hz、16 位元的責任週期；角度沒變就不重送</span>
+<span class="l">void servoWrite(int angle) {</span>
+<span class="l">  if (angle == curAngle) return;</span>
+<span class="l">  curAngle = angle;</span>
+<span class="l">  uint32_t us = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);</span>
+<span class="l">  uint32_t duty = us * ((1UL &lt;&lt; SERVO_BITS) - 1) / 20000UL;</span>
+<span class="l">  ledcWrite(CH_SERVO, duty);   // 2.0 版核心：ledcWrite 用通道編號（3.x 版才用腳位）</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 馬達 ----------</span>
+<span class="l">void motorStop() {</span>
+<span class="l">  ledcWrite(CH_MOTOR, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  curDir = 0;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// dir：1 前進、-1 倒車；speed：0～255</span>
+<span class="l">void motorRun(int8_t dir, uint8_t speed) {</span>
+<span class="l">  if (curDir != 0 &amp;&amp; dir != curDir) {  // 換方向：先停一下</span>
+<span class="l">    motorStop();</span>
+<span class="l">    delay(REVERSE_PAUSE_MS);</span>
+<span class="l">  }</span>
+<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  ledcWrite(CH_MOTOR, speed);</span>
+<span class="l">  curDir = dir;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 停車＋方向盤回正</span>
+<span class="l">void stopAll() {</span>
+<span class="l">  motorStop();</span>
+<span class="l">  servoWrite(STEER_CENTER);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 換算（手把滿格 PAD_FULL、網頁滿格 100，死區各自不同） ----------</span>
+<span class="l">// 轉向量 → 伺服角度</span>
+<span class="l">int steerToAngle(int x, int dz, int full) {</span>
+<span class="l">  if (x &gt; dz)  return map(x, dz, full, STEER_CENTER, STEER_RIGHT);</span>
+<span class="l">  if (x &lt; -dz) return map(x, -dz, -full, STEER_CENTER, STEER_LEFT);</span>
+<span class="l">  return STEER_CENTER;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 油門量（dz～full）→ 速度（MIN_SPEED～目前檔位最高速）</span>
+<span class="l">uint8_t throttleToSpeed(int t, int dz, int full) {</span>
+<span class="l">  long s = map(t, dz, full, MIN_SPEED, GEAR_MAX[gear]);</span>
+<span class="l">  return (uint8_t)constrain(s, 0, 255);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 告訴手機目前狀態（只在 Wi-Fi 模式有手機連著時） ----------</span>
+<span class="l">// S,檔位,鎖住,檔數,各檔最高速…</span>
+<span class="l">void sendStatus() {</span>
+<span class="l">  if (owner &lt; 0) return;</span>
+<span class="l">  String s = "S," + String(gear + 1) + "," + (locked ? "1" : "0") + "," + String(GEAR_COUNT);</span>
+<span class="l">  for (uint8_t i = 0; i &lt; GEAR_COUNT; i++) s += "," + String(GEAR_MAX[i]);</span>
+<span class="l">  ws.sendTXT(owner, s);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 鎖住（有變化才通知手機與手把）</span>
+<span class="l">void setLocked(bool v) {</span>
+<span class="l">  if (locked == v) return;</span>
+<span class="l">  locked = v;</span>
+<span class="l">  sendStatus();</span>
+<span class="l">  padDirty = true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 換模式：停車 → 記下模式和檔位 → 重新開機 ----------</span>
+<span class="l">void switchMode(Mode to) {</span>
+<span class="l">  stopAll();</span>
+<span class="l">  saved.magic = SAVED_MAGIC;</span>
+<span class="l">  saved.mode  = to;</span>
+<span class="l">  saved.gear  = gear;</span>
+<span class="l">  Serial.println(to == MODE_WEB ? "換成 Wi-Fi 模式：重新開機" : "換成手把模式：重新開機");</span>
+<span class="l">  oledSwitching(to == MODE_WEB ? "WIFI MODE" : "PAD MODE");</span>
+<span class="l">  if (mode == MODE_WEB &amp;&amp; owner &gt;= 0) {      // 先告訴手機，網頁才知道不是斷線</span>
+<span class="l">    ws.sendTXT(owner, "R");</span>
+<span class="l">    unsigned long t = millis();</span>
+<span class="l">    while (millis() - t &lt; 300) { ws.loop(); delay(5); }</span>
+<span class="l">  } else {</span>
+<span class="l">    delay(300);</span>
+<span class="l">  }</span>
+<span class="l">  ESP.restart();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把回呼（Bluepad32 在 BP32.update() 裡呼叫，也就是在 loop() 裡） ----------</span>
+<span class="l">void onPadConnect(ControllerPtr c) {</span>
+<span class="l">  if (mode != MODE_PAD || padCtl != nullptr) {   // Wi-Fi 模式不接手把；已經有一支就拒絕第二支</span>
+<span class="l">    Serial.println(mode != MODE_PAD ? "Wi-Fi 模式不接手把：斷開" : "已經有一支手把：斷開新的這支");</span>
+<span class="l">    c-&gt;disconnect();</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l">  padCtl = c;</span>
+<span class="l">  padPrevBtn = padPrevMisc = 0;</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  reqConnect = true;</span>
+<span class="l">  ControllerProperties p = c-&gt;getProperties();</span>
+<span class="l">  Serial.printf("手把已連線：%s（%02x:%02x:%02x:%02x:%02x:%02x）\n", c-&gt;getModelName().c_str(),</span>
+<span class="l">                p.btaddr[0], p.btaddr[1], p.btaddr[2], p.btaddr[3], p.btaddr[4], p.btaddr[5]);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void onPadDisconnect(ControllerPtr c) {</span>
+<span class="l">  if (c != padCtl) return;</span>
+<span class="l">  padCtl = nullptr;</span>
+<span class="l">  Serial.println("手把已斷線");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 讀手把：記下收到資料的時間，按鍵「剛按下」時設定要求（換檔、急停、換模式）</span>
+<span class="l">void readPad() {</span>
+<span class="l">  if (padCtl == nullptr || !padCtl-&gt;isConnected() || !padCtl-&gt;hasData()) return;</span>
+<span class="l">  lastReportMs = millis();</span>
+<span class="l">  uint16_t btn  = padCtl-&gt;buttons();</span>
+<span class="l">  uint16_t misc = padCtl-&gt;miscButtons();</span>
+<span class="l">  uint16_t down = btn &amp; ~padPrevBtn;</span>
+<span class="l">  uint16_t mdown = misc &amp; ~padPrevMisc;</span>
+<span class="l">  padPrevBtn = btn;</span>
+<span class="l">  padPrevMisc = misc;</span>
+<span class="l">  if (down &amp; BUTTON_SHOULDER_R)  reqGearUp   = true;   // R1</span>
+<span class="l">  if (down &amp; BUTTON_SHOULDER_L)  reqGearDown = true;   // L1</span>
+<span class="l">  if (down &amp; BUTTON_A)           reqStop     = true;   // ✕（Bluepad32 把 ✕ 對應到 A）</span>
+<span class="l">  if (mdown &amp; MISC_BUTTON_START) reqToWeb    = true;   // OPTIONS</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 手把燈條：檔位顏色；鎖住時亮暗交替（Bluepad32 沒有閃爍指令，自己切） ----------</span>
+<span class="l">void sendOutput() {</span>
+<span class="l">  const uint8_t *c = GEAR_COLOR[gear];</span>
+<span class="l">  if (locked &amp;&amp; !flashOn) padCtl-&gt;setColorLED(0, 0, 0);</span>
+<span class="l">  else                    padCtl-&gt;setColorLED(c[0], c[1], c[2]);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 手把震一下（Bluepad32 自己計時停止）</span>
+<span class="l">void buzz() {</span>
+<span class="l">  if (padCtl) padCtl-&gt;playDualRumble(0, RUMBLE_MS, RUMBLE_LEVEL / 2, RUMBLE_LEVEL);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void showGear() {</span>
+<span class="l">  Serial.printf("速度 %u 檔（最高 %u）\n", gear + 1, GEAR_MAX[gear]);</span>
+<span class="l">  sendStatus();</span>
+<span class="l">  padDirty = true;</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// 急停：鎖住，油門放回中間後才會再動</span>
+<span class="l">void emergencyStop(const char *who) {</span>
+<span class="l">  locked = true;</span>
+<span class="l">  cmdThrottle = 0;</span>
+<span class="l">  stopAll();</span>
+<span class="l">  sendStatus();</span>
+<span class="l">  buzz();</span>
+<span class="l">  Serial.printf("緊急停車（%s）：油門放回中間後才會再動\n", who);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 無線更新（Wi-Fi 模式） ----------</span>
+<span class="l">// 更新開始：停車、鎖住、斷開手機（第一次收到更新進度時執行）</span>
+<span class="l">void otaBegin() {</span>
+<span class="l">  updating = true;</span>
+<span class="l">  otaShownKB = 0;</span>
+<span class="l">  locked = true;</span>
+<span class="l">  stopAll();</span>
+<span class="l">  if (owner &gt;= 0) {</span>
+<span class="l">    int n = owner;</span>
+<span class="l">    owner = -1;</span>
+<span class="l">    ws.disconnect(n);</span>
+<span class="l">  }</span>
+<span class="l">  oledProgress(0);</span>
+<span class="l">  Serial.println("開始無線更新：停車");</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// Update 每寫入一段就呼叫一次（瀏覽器 /update 和 Arduino IDE 網路上傳都會）</span>
+<span class="l">void otaProgress(size_t done, size_t total) {</span>
+<span class="l">  if (!updating) otaBegin();</span>
+<span class="l">  otaLastMs = millis();</span>
+<span class="l">  static int shownPct = -1;                  // OLED 每 2% 更新一次（畫一次約 25 ms）</span>
+<span class="l">  int pct = total ? done * 100 / total : 0;</span>
+<span class="l">  if (pct &gt;= shownPct + 2 || (pct == 100 &amp;&amp; shownPct != 100)) {</span>
+<span class="l">    shownPct = pct;</span>
+<span class="l">    oledProgress(pct);</span>
+<span class="l">  }</span>
+<span class="l">  if (done / 1024 &gt;= otaShownKB + 100) {     // 每 100 KB 印一次</span>
+<span class="l">    otaShownKB = done / 1024;</span>
+<span class="l">    Serial.printf("更新中：已寫入 %u KB\n", (unsigned)otaShownKB);</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- WebSocket 事件（在 ws.loop() 裡執行，也就是在 loop() 裡） ----------</span>
+<span class="l">void onWsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {</span>
+<span class="l">  switch (type) {</span>
+<span class="l">    case WStype_CONNECTED:</span>
+<span class="l">      if (updating) {                  // 更新中不接受遙控</span>
+<span class="l">        ws.disconnect(num);</span>
+<span class="l">        break;</span>
+<span class="l">      }</span>
+<span class="l">      if (owner &lt; 0) {                 // 沒有手機連著 → 這支手機接上</span>
+<span class="l">        owner = num;</span>
+<span class="l">        cmdThrottle = cmdSteer = 0;</span>
+<span class="l">        lastCmdMs = millis();</span>
+<span class="l">        ws.sendTXT(num, String("N,") + CAR_NAME);</span>
+<span class="l">        ws.sendTXT(num, String("V,") + FW_VERSION);</span>
+<span class="l">        sendStatus();</span>
+<span class="l">        Serial.printf("手機 #%u 連上\n", num);</span>
+<span class="l">      } else {                         // 已經有手機連著 → 拒絕</span>
+<span class="l">        ws.sendTXT(num, "B");</span>
+<span class="l">        ws.disconnect(num);</span>
+<span class="l">        Serial.printf("手機 #%u 被拒絕（#%d 已經連著）\n", num, owner);</span>
+<span class="l">      }</span>
+<span class="l">      break;</span>
+<span class="l"></span>
+<span class="l">    case WStype_DISCONNECTED:</span>
+<span class="l">      if (num == owner) {</span>
+<span class="l">        owner = -1;</span>
+<span class="l">        cmdThrottle = cmdSteer = 0;</span>
+<span class="l">        Serial.printf("手機 #%u 離開\n", num);</span>
+<span class="l">      }</span>
+<span class="l">      break;</span>
+<span class="l"></span>
+<span class="l">    case WStype_TEXT: {</span>
+<span class="l">      if (num != owner || length == 0) return;</span>
+<span class="l">      char msg[32];</span>
+<span class="l">      size_t n = length &lt; sizeof(msg) - 1 ? length : sizeof(msg) - 1;</span>
+<span class="l">      memcpy(msg, payload, n);</span>
+<span class="l">      msg[n] = '\0';</span>
+<span class="l">      lastCmdMs = millis();</span>
+<span class="l"></span>
+<span class="l">      if (msg[0] == 'D') {             // D,油門,轉向</span>
+<span class="l">        int t = 0, s = 0;</span>
+<span class="l">        if (sscanf(msg, "D,%d,%d", &amp;t, &amp;s) == 2) {</span>
+<span class="l">          cmdThrottle = constrain(t, -100, 100);</span>
+<span class="l">          cmdSteer    = constrain(s, -100, 100);</span>
+<span class="l">        }</span>
+<span class="l">      } else if (msg[0] == 'G') {      // G,檔位（1 起算）</span>
+<span class="l">        int g = atoi(msg + 2);</span>
+<span class="l">        if (g &gt;= 1 &amp;&amp; g &lt;= GEAR_COUNT) {</span>
+<span class="l">          gear = g - 1;</span>
+<span class="l">          showGear();</span>
+<span class="l">        }</span>
+<span class="l">      } else if (msg[0] == 'X') {      // 急停</span>
+<span class="l">        emergencyStop("手機");</span>
+<span class="l">      } else if (msg[0] == 'P') {      // 換手把模式（在 loop() 裡執行）</span>
+<span class="l">        reqToPad = true;</span>
+<span class="l">      }</span>
+<span class="l">      break;</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    default:</span>
+<span class="l">      break;</span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 開機：手把模式 ----------</span>
+<span class="l">void startPadMode() {</span>
+<span class="l">  BP32.enableNewBluetoothConnections(ALLOW_NEW_PADS);</span>
+<span class="l">  const uint8_t *a = BP32.localBdAddress();</span>
+<span class="l">  Serial.printf("ESP32 藍牙位址：%02x:%02x:%02x:%02x:%02x:%02x\n", a[0], a[1], a[2], a[3], a[4], a[5]);</span>
+<span class="l">  Serial.println("手把模式：按 PS 鍵連線（第一次配對：按住 SHARE 再按住 PS，燈條快速雙閃）；OPTIONS 換 Wi-Fi 模式");</span>
+<span class="l">  Serial.printf("%lu 秒沒有手把連線，會自動換成 Wi-Fi 模式\n", PAD_IDLE_MS / 1000);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">// ---------- 開機：Wi-Fi 模式（藍牙仍在背景，但不接受新手把） ----------</span>
+<span class="l">void startWebMode() {</span>
+<span class="l">  BP32.enableNewBluetoothConnections(false);</span>
+<span class="l"></span>
+<span class="l">  WiFi.mode(WIFI_AP);</span>
+<span class="l">  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);</span>
+<span class="l">  // 藍牙和 Wi-Fi 共用天線時，Wi-Fi 一定要保留省電模式（setSleep(false) 會讓系統當掉）</span>
+<span class="l">  ArduinoOTA.setHostname(HOSTNAME);</span>
+<span class="l">  ArduinoOTA.setPassword(OTA_PASS);</span>
+<span class="l">  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });</span>
+<span class="l">  ArduinoOTA.onError([](ota_error_t e) {</span>
+<span class="l">    Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e);</span>
+<span class="l">    updating = false;</span>
+<span class="l">  });</span>
+<span class="l">  ArduinoOTA.begin();</span>
+<span class="l">  MDNS.addService("http", "tcp", 80);</span>
+<span class="l"></span>
+<span class="l">  // send_P 直接從快閃記憶體分段送出遙控頁，不先複製成字串</span>
+<span class="l">  server.on("/", []() { server.send_P(200, "text/html; charset=utf-8", PAGE, sizeof(PAGE) - 1); });</span>
+<span class="l">  server.onNotFound([]() {      // 其他網址一律導回遙控頁</span>
+<span class="l">    server.sendHeader("Location", "/");</span>
+<span class="l">    server.send(302, "text/plain", "");</span>
+<span class="l">  });</span>
+<span class="l">  httpUpdater.setup(&amp;server, "/update", OTA_USER, OTA_PASS);</span>
+<span class="l">  Update.onProgress(otaProgress);</span>
+<span class="l">  server.begin();</span>
+<span class="l">  ws.begin();</span>
+<span class="l">  ws.onEvent(onWsEvent);</span>
+<span class="l"></span>
+<span class="l">  Serial.printf("Wi-Fi 模式：手機連 Wi-Fi %s（密碼 %s），瀏覽器開 http://192.168.4.1\n", AP_SSID, AP_PASS);</span>
+<span class="l">  Serial.printf("無線更新：/update（帳號 %s）；Arduino IDE 網路連接埠：%s\n", OTA_USER, HOSTNAME);</span>
+<span class="l">  Serial.printf("%lu 秒沒有手機連線，會自動換回手把模式\n", WEB_IDLE_MS / 1000);</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void setup() {</span>
+<span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
+<span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
+<span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l"></span>
+<span class="l">  // 2.0 版核心的 LEDC 寫法：先設定通道（頻率、解析度），再把腳位接到通道</span>
+<span class="l">  ledcSetup(CH_MOTOR, MOTOR_FREQ, MOTOR_BITS);</span>
+<span class="l">  ledcAttachPin(PIN_PWM1, CH_MOTOR);</span>
+<span class="l">  ledcSetup(CH_SERVO, SERVO_FREQ, SERVO_BITS);</span>
+<span class="l">  ledcAttachPin(PIN_SERVO, CH_SERVO);</span>
+<span class="l">  stopAll();</span>
+<span class="l"></span>
+<span class="l">  Serial.begin(115200);</span>
+<span class="l">  oledBegin();                  // 有接 OLED 就啟用</span>
+<span class="l"></span>
+<span class="l">  // 這次開機用哪個模式：通電（或按 EN 重置）一律手把模式；ESP.restart() 換模式時沿用記下的模式與檔位</span>
+<span class="l">  esp_reset_reason_t why = esp_reset_reason();</span>
+<span class="l">  if (why != ESP_RST_POWERON &amp;&amp; why != ESP_RST_BROWNOUT &amp;&amp; saved.magic == SAVED_MAGIC</span>
+<span class="l">      &amp;&amp; saved.mode &lt;= MODE_WEB &amp;&amp; saved.gear &lt; GEAR_COUNT) {</span>
+<span class="l">    mode = (Mode)saved.mode;</span>
+<span class="l">    gear = saved.gear;</span>
+<span class="l">  }</span>
+<span class="l">  saved.magic = 0;              // 用過就作廢，避免之後誤用</span>
+<span class="l"></span>
+<span class="l">  Serial.printf("程式：%s %s\n", FW_NAME, FW_VERSION);</span>
+<span class="l">  BP32.setup(&amp;onPadConnect, &amp;onPadDisconnect);</span>
+<span class="l">  BP32.enableVirtualDevice(false);   // 不要把觸控板當成滑鼠</span>
+<span class="l">  if (FORGET_PADS) {</span>
+<span class="l">    BP32.forgetBluetoothKeys();</span>
+<span class="l">    Serial.println("已忘記所有配對過的手把（FORGET_PADS）");</span>
+<span class="l">  }</span>
+<span class="l">  if (mode == MODE_PAD) startPadMode();</span>
+<span class="l">  else                  startWebMode();</span>
+<span class="l">  idleSinceMs = millis();</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l">void loop() {</span>
+<span class="l">  if (BP32.update()) readPad();   // 手把資料、連線／斷線回呼（兩種模式都要呼叫）</span>
+<span class="l">  if (mode == MODE_WEB) {</span>
+<span class="l">    server.handleClient();  // 遙控頁與 /update（上傳時會在這裡把整個檔案收完）</span>
+<span class="l">    ws.loop();              // 手機指令</span>
+<span class="l">    ArduinoOTA.handle();    // Arduino IDE 網路上傳</span>
+<span class="l">  }</span>
+<span class="l">  if (updating) {           // 更新中：不動馬達；太久沒進度（或上傳失敗）就重新開機</span>
+<span class="l">    if (millis() - otaLastMs &gt; OTA_STALL_MS) {</span>
+<span class="l">      Serial.println("更新中斷，重新開機回到原本的程式");</span>
+<span class="l">      delay(200);</span>
+<span class="l">      ESP.restart();</span>
+<span class="l">    }</span>
+<span class="l">    return;</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  oledTick();               // 更新 OLED 畫面</span>
+<span class="l"></span>
+<span class="l">  unsigned long now = millis();</span>
+<span class="l">  if (now - lastLoopMs &lt; LOOP_MS) return;</span>
+<span class="l">  lastLoopMs = now;</span>
+<span class="l"></span>
+<span class="l">  bool pad = padCtl != nullptr &amp;&amp; padCtl-&gt;isConnected();   // Wi-Fi 模式不接手把，一定是 false</span>
+<span class="l"></span>
+<span class="l">  // 1. 換模式：手把按 OPTIONS、手機按「換手把模式」，或太久沒人連線</span>
+<span class="l">  if (reqToWeb) { reqToWeb = false; if (mode == MODE_PAD) switchMode(MODE_WEB); }</span>
+<span class="l">  if (reqToPad) { reqToPad = false; if (mode == MODE_WEB) switchMode(MODE_PAD); }</span>
+<span class="l">  bool someone = mode == MODE_PAD ? pad : owner &gt;= 0;</span>
+<span class="l">  if (someone) idleSinceMs = now;</span>
+<span class="l">  else if (now - idleSinceMs &gt; (mode == MODE_PAD ? PAD_IDLE_MS : WEB_IDLE_MS)) {</span>
+<span class="l">    switchMode(mode == MODE_PAD ? MODE_WEB : MODE_PAD);</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // 2. 手機太久沒聲音（例如關螢幕、走開）→ 讓出連線</span>
+<span class="l">  if (owner &gt;= 0 &amp;&amp; now - lastCmdMs &gt; RELEASE_MS) {</span>
+<span class="l">    Serial.printf("手機 #%d 太久沒回應：讓出連線\n", owner);</span>
+<span class="l">    int n = owner;</span>
+<span class="l">    owner = -1;</span>
+<span class="l">    cmdThrottle = cmdSteer = 0;</span>
+<span class="l">    ws.disconnect(n);</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // 3. 誰在控制：手把模式看手把、Wi-Fi 模式看手機；有變化就停車、鎖住</span>
+<span class="l">  Source want = mode == MODE_PAD ? (pad ? SRC_PAD : SRC_NONE) : (owner &gt;= 0 ? SRC_WEB : SRC_NONE);</span>
+<span class="l">  if (want != src) {</span>
+<span class="l">    src = want;</span>
+<span class="l">    locked = true;</span>
+<span class="l">    stopAll();</span>
+<span class="l">    sendStatus();</span>
+<span class="l">    padDirty = true;</span>
+<span class="l">    Serial.println(src == SRC_PAD ? "控制：手把" : src == SRC_WEB ? "控制：手機網頁" : "沒有遙控：停車");</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // 4. 手把按鍵（換檔、急停）</span>
+<span class="l">  if (reqConnect)  { reqConnect = false; showGear(); buzz(); }</span>
+<span class="l">  if (reqGearUp)   { reqGearUp = false;   if (gear &lt; GEAR_COUNT - 1) gear++; showGear(); }</span>
+<span class="l">  if (reqGearDown) { reqGearDown = false; if (gear &gt; 0) gear--;              showGear(); }</span>
+<span class="l">  if (reqStop)     { reqStop = false; emergencyStop("手把"); }</span>
+<span class="l"></span>
+<span class="l">  // 5. 控制中的一方斷線或太久沒資料 → 停車、回正、鎖住</span>
+<span class="l">  unsigned long last = src == SRC_PAD ? lastReportMs : lastCmdMs;</span>
+<span class="l">  now = millis();                     // 先讀最後收到的時間，再讀現在時間</span>
+<span class="l">  if (src == SRC_NONE || now - last &gt; SIGNAL_TIMEOUT_MS) {</span>
+<span class="l">    if (!failSafe &amp;&amp; src != SRC_NONE) Serial.println("沒有遙控訊號：停車");</span>
+<span class="l">    failSafe = true;</span>
+<span class="l">    setLocked(true);</span>
+<span class="l">    stopAll();</span>
+<span class="l">  } else {</span>
+<span class="l">    failSafe = false;</span>
+<span class="l"></span>
+<span class="l">    // 6. 讀輸入：手把搖桿約 -508～512、網頁 -100～100（都換成正＝前進／往右）</span>
+<span class="l">    int throttle, angle, dz, full;</span>
+<span class="l">    if (src == SRC_PAD) {</span>
+<span class="l">      throttle = -padCtl-&gt;axisY();      // Bluepad32 的 Y 軸往上推是負值，反號</span>
+<span class="l">      dz = PAD_DEADZONE; full = PAD_FULL;</span>
+<span class="l">      angle = steerToAngle(padCtl-&gt;axisRX(), dz, full);</span>
+<span class="l">    } else {</span>
+<span class="l">      throttle = cmdThrottle;</span>
+<span class="l">      dz = WEB_DEADZONE; full = 100;</span>
+<span class="l">      angle = steerToAngle(cmdSteer, dz, full);</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    // 7. 轉向：隨時都可以轉</span>
+<span class="l">    servoWrite(angle);</span>
+<span class="l"></span>
+<span class="l">    // 8. 油門：鎖住時要先回中間</span>
+<span class="l">    if (locked) {</span>
+<span class="l">      if (abs(throttle) &lt;= dz) {</span>
+<span class="l">        setLocked(false);</span>
+<span class="l">        Serial.println("已解鎖，可以開車");</span>
+<span class="l">      }</span>
+<span class="l">      motorStop();</span>
+<span class="l">    } else if (throttle &gt; dz) {</span>
+<span class="l">      motorRun(1, throttleToSpeed(throttle, dz, full));    // 前進</span>
+<span class="l">    } else if (throttle &lt; -dz) {</span>
+<span class="l">      motorRun(-1, throttleToSpeed(-throttle, dz, full));  // 倒車</span>
+<span class="l">    } else {</span>
+<span class="l">      motorStop();</span>
+<span class="l">    }</span>
+<span class="l">  }</span>
+<span class="l"></span>
+<span class="l">  // 9. 燈條：鎖住時每 FLASH_MS 亮暗切換；有變化才送給手把</span>
+<span class="l">  if (locked &amp;&amp; pad &amp;&amp; now - flashMs &gt;= FLASH_MS) {</span>
+<span class="l">    flashMs = now;</span>
+<span class="l">    flashOn = !flashOn;</span>
+<span class="l">    padDirty = true;</span>
+<span class="l">  } else if (!locked &amp;&amp; !flashOn) {</span>
+<span class="l">    flashOn = true;</span>
+<span class="l">    padDirty = true;</span>
+<span class="l">  }</span>
+<span class="l">  if (padDirty &amp;&amp; pad) {</span>
+<span class="l">    padDirty = false;</span>
+<span class="l">    sendOutput();</span>
+<span class="l">  }</span>
+<span class="l">}</span></code></pre>
+  </section>
+
+  <section id="related">
+    <h2 class="sec">相關網頁</h2>
+    <div class="tablewrap"><table>
+      <tr><th>網頁</th><th>內容</th></tr>
+      <tr><td><a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換（PS4Controller 版）</a></td><td>原廠手把＋SixaxisPairTool 的版本、遙控頁預覽</td></tr>
+      <tr><td><a class="lk" href="../ps4-control/">PS4 手把遙控程式</a></td><td>原本的 PS4 手把配對方式（SixaxisPairTool）</td></tr>
+      <tr><td><a class="lk" href="../breadboard/">麵包板配置圖</a></td><td>車上的麵包板孔位與跳線</td></tr>
+      <tr><td><a class="lk" href="../oled/">OLED 顯示（I2C 128×64）</a></td><td>車上小螢幕的接線與畫面說明</td></tr>
+      <tr><td><a class="lk" href="../ota-switch/">OTA 程式切換</a></td><td>用手機上傳 .bin 換程式</td></tr>
+    </table></div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 手把／Wi-Fi 模式切換 Bluepad32 版（ESP32）</footer>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText(document.getElementById('ino-src').innerText).then(function () { b.textContent = '已複製'; });
+  });
+</script>
+</body>
+</html>
