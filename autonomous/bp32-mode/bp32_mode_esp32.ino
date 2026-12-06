@@ -73,6 +73,7 @@
 
 #include <Bluepad32.h>   // 只有 esp32_bluepad32 開發板套件有；「找不到 Bluepad32.h」＝開發板選錯
 #include <WiFi.h>
+#include <esp_coexist.h>  // Wi-Fi／藍牙共用天線的優先順序
 #include <ESPmDNS.h>
 #include <WebServer.h>
 #include <WebSocketsServer.h>
@@ -89,7 +90,7 @@ const bool FORGET_PADS    = false; // true＝開機時忘記所有配對過的�
 
 // ---------- Wi-Fi 與無線更新（OTA） ----------
 const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠
-const char *FW_VERSION = "1.0";            // 程式版本：每次改程式順便改，網頁右上角會顯示
+const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
@@ -120,8 +121,9 @@ const uint8_t  SERVO_BITS  = 16;    // 16 位元：0～65535
 const uint8_t FORWARD_DIR = HIGH;  // 前進時 DIR1 的電位（車子往後跑就改成 LOW）
 
 const uint8_t STEER_CENTER = 90;   // 伺服角度：直走
-const uint8_t STEER_LEFT   = 60;   // 伺服角度：轉向推到最左
-const uint8_t STEER_RIGHT  = 120;  // 伺服角度：轉向推到最右
+const uint8_t STEER_LEFT   = 45;   // 伺服角度：轉向推到最左（1.0 版是 60）
+const uint8_t STEER_RIGHT  = 135;  // 伺服角度：轉向推到最右（1.0 版是 120）
+// 打到底時伺服「嗡嗡叫、抖動」＝轉向機構已經卡住：把兩個數值往 90 拉回一點（例如 50／130）
 
 const uint16_t SERVO_MIN_US = 500;   // MG90S 0° 的脈寬（µs）
 const uint16_t SERVO_MAX_US = 2400;  // MG90S 180° 的脈寬（µs）
@@ -309,6 +311,19 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     thr = touch.t !== null ? touch.t : key.t;
     str = touch.s !== null ? touch.s : key.s;
     draw();
+    push();
+  }
+  // 手指一動就送（最快每 40 ms 一次），不用等下一次 0.1 秒心跳 → 手感比較跟手
+  var sentT = 0, sentS = 0, sentMs = 0, pushTimer = null;
+  function push() {
+    if (thr === sentT && str === sentS) return;
+    var wait = 40 - (Date.now() - sentMs);
+    if (wait > 0) { if (!pushTimer) pushTimer = setTimeout(function () { pushTimer = null; push(); }, wait); return; }
+    sendDrive();
+  }
+  function sendDrive() {
+    send("D," + thr + "," + str);
+    sentT = thr; sentS = str; sentMs = Date.now();
   }
 
   $("stop").addEventListener("click", function () { send("X"); if (DEMO) { locked = true; showLock(); } });
@@ -350,7 +365,7 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   // ---------- 每 0.1 秒送一次指令（也是心跳：停送一段時間車子就停） ----------
   setInterval(function () {
     if (document.hidden) return;
-    send("D," + thr + "," + str);
+    sendDrive();
     if (DEMO && locked && Math.abs(thr) <= 8) { locked = false; showLock(); }
   }, 100);
 
@@ -813,6 +828,8 @@ void startWebMode() {
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL);
   // 藍牙和 Wi-Fi 共用天線時，Wi-Fi 一定要保留省電模式（setSleep(false) 會讓系統當掉）
+  // Wi-Fi 模式不用手把：天線時間優先給 Wi-Fi，手機指令延遲比較小
+  esp_coex_preference_set(ESP_COEX_PREFER_WIFI);
   ArduinoOTA.setHostname(HOSTNAME);
   ArduinoOTA.setPassword(OTA_PASS);
   ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });
