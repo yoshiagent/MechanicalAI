@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ESP32 無人機專題規劃 · MechanicalAI</title>
+<link rel="stylesheet" href="../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  a.lk { color: var(--blue-soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.6; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-family: var(--mono); text-align: right; }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } }
+  .pick div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; line-height: 1.6; }
+  .pick b { display: block; margin-bottom: 4px; color: var(--fg); }
+  .pick .no b { color: #94a3b8; }
+  .pick .yes { border-color: rgba(59,130,246,.6); }
+  .pick .yes b { color: #93c5fd; }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><span>無人機</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">ESP32 Micro Quadcopter · Project Plan</span>
+    <h1>ESP32 無人機專題規劃</h1>
+    <p class="lead">用 <strong>ESP32</strong> 自己做一台<strong>有刷微型四軸</strong>（全重約 <strong>60 g</strong>）：3D 列印機架、自己寫飛控（姿態估測＋PID）、<strong>PS4 手把</strong>遙控。盡量沿用 <a class="lk" href="../autonomous/">自駕車</a> 已經驗證過的東西（Bluepad32 手把、<a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>、OLED、text-to-cad＋Bambu 列印流程），分 <strong>6 個階段</strong>，每階段都有可量測的驗收標準。<strong>狀態：規劃（2026-12-07），尚未開工。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">機型怎麼選</h2>
+    <div class="pick">
+      <div class="yes"><b>✔ 有刷空心杯微型四軸（本專題）</b>軸距 90～100 mm、1S 鋰電池、MOSFET 直接驅動馬達。便宜、輕、摔了多半沒事，室內就能飛；電路簡單，適合從零寫飛控。</div>
+      <div class="no"><b>無刷 3 吋～5 吋穿越機</b>要 4 合 1 電調（ESC）、2S～6S 電池，推力大、速度快，摔機和螺旋槳的危險性高很多，也必須到戶外飛。適合第二代再做。</div>
+      <div class="no"><b>買現成 ESP-Drone 套件</b>Espressif 官方開源（ESP32-S2／S3），程式完整、飛得起來，但飛控是現成的，學不到核心；而且 S2／S3 不能接 PS4 手把（見下方）。拿來當程式參考即可。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">關鍵決定</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>建議</th><th>理由</th></tr>
+      <tr><td>主控</td><td><strong>ESP32 經典款（ESP32-WROOM-32／ESP32-PICO）</strong>，不用 S2、S3、C3</td><td>PS4 手把走<strong>傳統藍牙（BR/EDR）</strong>，只有經典 ESP32 有；S3／C3 只有低功耗藍牙（BLE），Bluepad32 連不了 PS4 手把，S2 完全沒有藍牙</td></tr>
+      <tr><td>遙控</td><td><strong>PS4 手把＋Bluepad32</strong>；手機網頁當備援</td><td>模型車已經實測（副廠手把也能用），手把類比搖桿比手機觸控準</td></tr>
+      <tr><td>飛控</td><td><strong>自己寫</strong>，對照 ESP-Drone／Crazyflie 的做法</td><td>姿態估測、串級 PID、混控都是控制課的核心，自己寫才學得到；卡關時有開源程式可以對照</td></tr>
+      <tr><td>機架</td><td><strong>3D 列印</strong>（text-to-cad 設計、Bambu X2D 列印）</td><td>和 <a class="lk" href="../autonomous/simple-car/">簡易版模型車</a> 同一套流程，改尺寸只要改參數</td></tr>
+      <tr><td>設定與調參</td><td>沿用 <strong>客製化燒錄網頁</strong>的做法（Web Serial）</td><td>網頁燒錄、感測器校正、PID 調整都不用改程式；設定存 NVS</td></tr>
+      <tr><td>重量</td><td><strong>250 g 以下</strong>（目標 60～70 g）</td><td>依民用航空法，250 g 以上的遙控無人機要註冊；250 g 以下免註冊，<strong>但禁航區、高度與飛行時段等規定一樣要遵守</strong></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">系統方塊圖</h2>
+    <div class="figure">
+      <svg viewBox="0 0 860 400" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker></defs>
+        <!-- battery -->
+        <rect x="20" y="40" width="150" height="62" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+        <text x="95" y="66" fill="#e2e8f0" text-anchor="middle" font-weight="700">1S 鋰電池</text>
+        <text x="95" y="87" fill="#94a3b8" text-anchor="middle" font-size="12">3.7 V · 500～600 mAh</text>
+        <rect x="20" y="160" width="150" height="56" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+        <text x="95" y="184" fill="#e2e8f0" text-anchor="middle" font-weight="700">3.3 V LDO</text>
+        <text x="95" y="204" fill="#94a3b8" text-anchor="middle" font-size="12">低壓差、≥500 mA</text>
+        <path d="M95 102 V156" stroke="#fb923c" stroke-width="2" marker-end="url(#ar)"/>
+        <rect x="20" y="270" width="150" height="56" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+        <text x="95" y="294" fill="#e2e8f0" text-anchor="middle" font-weight="700">電池電壓分壓</text>
+        <text x="95" y="314" fill="#94a3b8" text-anchor="middle" font-size="12">→ GPIO34（ADC1）</text>
+        <path d="M60 102 C 40 180, 40 230, 60 266" stroke="#fb923c" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <!-- ESP32 -->
+        <rect x="290" y="120" width="230" height="170" rx="14" fill="#0f2040" stroke="#3b82f6" stroke-width="2.5"/>
+        <text x="405" y="150" fill="#93c5fd" text-anchor="middle" font-weight="700" font-size="16">ESP32（經典款）</text>
+        <text x="405" y="178" fill="#e2e8f0" text-anchor="middle" font-size="13">core 1：飛控迴圈 500 Hz</text>
+        <text x="405" y="200" fill="#94a3b8" text-anchor="middle" font-size="12">感測→姿態→PID→混控→PWM</text>
+        <text x="405" y="232" fill="#e2e8f0" text-anchor="middle" font-size="13">core 0：藍牙／Wi-Fi</text>
+        <text x="405" y="254" fill="#94a3b8" text-anchor="middle" font-size="12">Bluepad32 手把、網頁、序列埠設定</text>
+        <path d="M170 188 H286" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M170 298 C 230 298, 240 270, 286 262" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <!-- sensors -->
+        <rect x="300" y="20" width="210" height="56" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2"/>
+        <text x="405" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">MPU6050 六軸 IMU</text>
+        <text x="405" y="64" fill="#94a3b8" text-anchor="middle" font-size="12">I2C 400 kHz · GPIO21／22</text>
+        <path d="M405 76 V116" stroke="#22c55e" stroke-width="2" marker-end="url(#ar)"/>
+        <rect x="300" y="330" width="210" height="52" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="405" y="352" fill="#e2e8f0" text-anchor="middle" font-weight="700">選用：OLED／BMP280</text>
+        <text x="405" y="371" fill="#94a3b8" text-anchor="middle" font-size="12">同一條 I2C；地面除錯／定高</text>
+        <path d="M405 326 V294" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+        <!-- motors -->
+        <rect x="640" y="120" width="200" height="170" rx="12" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+        <text x="740" y="146" fill="#e2e8f0" text-anchor="middle" font-weight="700">馬達驅動 ×4</text>
+        <text x="740" y="168" fill="#94a3b8" text-anchor="middle" font-size="12">N-MOSFET（AO3400）＋續流二極體</text>
+        <circle cx="690" cy="215" r="20" fill="none" stroke="#fb923c" stroke-width="2"/><text x="690" y="220" fill="#fdba74" text-anchor="middle" font-size="12">M1</text>
+        <circle cx="790" cy="215" r="20" fill="none" stroke="#fb923c" stroke-width="2"/><text x="790" y="220" fill="#fdba74" text-anchor="middle" font-size="12">M2</text>
+        <circle cx="690" cy="262" r="20" fill="none" stroke="#fb923c" stroke-width="2"/><text x="690" y="267" fill="#fdba74" text-anchor="middle" font-size="12">M3</text>
+        <circle cx="790" cy="262" r="20" fill="none" stroke="#fb923c" stroke-width="2"/><text x="790" y="267" fill="#fdba74" text-anchor="middle" font-size="12">M4</text>
+        <path d="M520 205 H636" stroke="#fb923c" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="578" y="196" fill="#94a3b8" text-anchor="middle" font-size="12">PWM ×4</text>
+        <text x="578" y="226" fill="#94a3b8" text-anchor="middle" font-size="11">GPIO32/33/25/26</text>
+        <path d="M170 56 C 190 12, 230 8, 280 8 H 690 Q 740 8 740 58 V 116" stroke="#fb923c" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <text x="620" y="30" fill="#fdba74" text-anchor="middle" font-size="12">電池直接供馬達</text>
+        <!-- remote -->
+        <rect x="620" y="320" width="220" height="62" rx="10" fill="#131f2e" stroke="#a78bfa" stroke-width="2"/>
+        <text x="730" y="345" fill="#e2e8f0" text-anchor="middle" font-weight="700">PS4 手把（藍牙）</text>
+        <text x="730" y="366" fill="#94a3b8" text-anchor="middle" font-size="12">備援：手機網頁（Wi-Fi）</text>
+        <path d="M616 345 C 570 345, 560 290, 524 280" stroke="#a78bfa" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+      </svg>
+      <div class="cap">馬達電流大（每顆約 1 A），直接吃電池；ESP32 和感測器走 3.3 V LDO。ADC 用 ADC1（GPIO34），因為 ADC2 在 Wi-Fi 開著時不能用。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">零件清單（初版）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>零件</th><th>規格／型號</th><th>數量</th><th>說明</th></tr>
+      <tr><td>主控</td><td>ESP32-WROOM-32 開發板（試驗台用 30 pin 板；飛行版換小板，如 ESP32-PICO 或 Mini 板）</td><td class="n">1</td><td>必須是經典 ESP32（PS4 手把要傳統藍牙）</td></tr>
+      <tr><td>姿態感測</td><td>MPU6050（GY-521 模組）</td><td class="n">1</td><td>三軸陀螺儀＋三軸加速度計；之後可換 ICM-42688 等低雜訊型號</td></tr>
+      <tr><td>馬達</td><td>8520 空心杯有刷馬達（3.7 V）</td><td class="n">4</td><td>正轉 2、反轉 2（紅藍線／黑白線區分），對角同向</td></tr>
+      <tr><td>螺旋槳</td><td>55 mm（配 0.8 mm 或 1 mm 軸孔）</td><td class="n">4＋備品</td><td>正槳 2、反槳 2，多買幾組備用</td></tr>
+      <tr><td>馬達驅動</td><td>N-MOSFET AO3400 或 SI2302（低閘極電壓）、肖特基二極體（SS14）、10 kΩ 下拉、100 Ω 閘極電阻</td><td class="n">各 4</td><td>3.3 V 就能完全導通；二極體吸收馬達反電動勢</td></tr>
+      <tr><td>電池</td><td>1S 鋰聚合物 3.7 V 500～600 mAh（高放電倍率）</td><td class="n">2</td><td>一顆飛、一顆充；預估飛行 4～6 分鐘</td></tr>
+      <tr><td>充電</td><td>1S 鋰電池專用充電板（TP4056 類，有過放保護）</td><td class="n">1</td><td>或沿用 <a class="lk" href="/myProducts/">自創產品</a>的鋰電池充電模組</td></tr>
+      <tr><td>穩壓</td><td>3.3 V LDO（低壓差、≥500 mA，如 ME6211；HT7333 只有 250 mA 不夠）</td><td class="n">1</td><td>電池 3.5 V 時仍要穩在 3.3 V；輸入輸出加 10 µF＋100 nF</td></tr>
+      <tr><td>濾波</td><td>470 µF 低 ESR 電解電容（電池端）、陶瓷電容數顆</td><td class="n">1 組</td><td>壓住馬達啟動時的電壓下陷，避免 ESP32 重開機</td></tr>
+      <tr><td>機架</td><td>3D 列印（PLA 或 PETG），軸距 90～100 mm</td><td class="n">1</td><td>含馬達座、電池座、IMU 減震座；要多印幾副</td></tr>
+      <tr><td>選用</td><td>0.96 吋 OLED、BMP280 氣壓計、VL53L1X 測距</td><td class="n">—</td><td>OLED 地面除錯；氣壓計／測距做定高（進階）</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">重量與推力預估</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>估計重量</th></tr>
+      <tr><td>機架（3D 列印）</td><td class="n">12 g</td></tr>
+      <tr><td>馬達 ×4（8520）</td><td class="n">18 g</td></tr>
+      <tr><td>螺旋槳 ×4</td><td class="n">2 g</td></tr>
+      <tr><td>電池（1S 600 mAh）</td><td class="n">15 g</td></tr>
+      <tr><td>ESP32 小板＋IMU＋MOSFET＋配線</td><td class="n">12 g</td></tr>
+      <tr><td><strong>合計</strong></td><td class="n"><strong>約 60 g</strong></td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li>8520＋55 mm 槳在 1S 約每顆 <strong>30～40 g</strong> 推力 → 四顆 120～160 g，<strong>推重比約 2～2.5</strong>（至少要 2 才好控制）。</li>
+      <li>以上都是估計值，<strong>第 2 階段用廚房秤實測推力</strong>後再定機架與電池。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">分階段實作</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>產出</th><th>狀態</th></tr>
+      <tr><td><strong>1. 感測器</strong></td><td>讀 MPU6050（I2C 400 kHz）、陀螺儀零點校正、加速度計水平校正；互補濾波或 Madgwick 姿態估測</td><td>網頁即時畫出 Roll／Pitch；手轉板子角度跟得上，<strong>靜置 1 分鐘漂移 &lt; 1°</strong></td><td>「感測器即時姿態」網頁＋韌體（Web Serial）</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>2. 馬達</strong></td><td>MOSFET 驅動電路、PWM（約 20 kHz、10 位元）、單顆試轉、推力量測</td><td>用廚房秤量出油門對推力的曲線，<strong>四顆差異 &lt; 10%</strong></td><td>推力曲線圖、電路圖</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>3. 機架</strong></td><td>text-to-cad 設計 3D 列印機架、馬達座、電池座、IMU 減震</td><td><strong>全重 &lt; 70 g、推重比 ≥ 2</strong>；摔落 1 m 不斷臂</td><td>機架 STEP／3MF、組裝說明</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>4. 單軸試驗台</strong></td><td>機架架在一根橫軸上只能翻滾，先調<strong>角速度 PID</strong>，再調角度 PID</td><td>撥動後 <strong>1 秒內穩定、不振盪</strong>；兩軸都過（<strong>最重要的安全步驟</strong>）</td><td>試驗台列印件、PID 調參網頁</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>5. 遙控與安全</strong></td><td>PS4 手把（Bluepad32）、解鎖／上鎖、斷線保護、低電壓保護、翻覆保護</td><td>關掉手把後 <strong>馬達 0.5 秒內停</strong>；電池 &lt; 3.3 V 自動降落或停機</td><td>遙控韌體、操作說明</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>6. 試飛</strong></td><td>自穩模式（Angle mode）低空試飛 → 微調 PID → 修重心與震動</td><td>室內<strong>離地 50 cm 穩定懸停 10 秒</strong>，手把操控前後左右</td><td>試飛影片、最終參數、專題頁</td><td><span class="st">未開始</span></td></tr>
+    </table></div>
+    <p style="margin-top:10px">之後可以加：<strong>定高</strong>（BMP280 或 VL53L1X）→ <strong>光流定點</strong>（PMW3901）→ 手機網頁遙控 → 寫成 <a class="lk" href="/myProjects/">我的專題</a>頁。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">韌體架構</h2>
+    <div class="figure">
+      <svg viewBox="0 0 860 170" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker></defs>
+        <g text-anchor="middle">
+          <rect x="10" y="40" width="110" height="60" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2"/><text x="65" y="66" fill="#e2e8f0" font-weight="700">讀感測器</text><text x="65" y="86" fill="#94a3b8" font-size="11">陀螺儀＋加速度</text>
+          <rect x="150" y="40" width="110" height="60" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2"/><text x="205" y="66" fill="#e2e8f0" font-weight="700">姿態估測</text><text x="205" y="86" fill="#94a3b8" font-size="11">互補／Madgwick</text>
+          <rect x="290" y="40" width="110" height="60" rx="10" fill="#0f2040" stroke="#3b82f6" stroke-width="2"/><text x="345" y="66" fill="#e2e8f0" font-weight="700">角度 PID</text><text x="345" y="86" fill="#94a3b8" font-size="11">外環 → 目標角速度</text>
+          <rect x="430" y="40" width="110" height="60" rx="10" fill="#0f2040" stroke="#3b82f6" stroke-width="2"/><text x="485" y="66" fill="#e2e8f0" font-weight="700">角速度 PID</text><text x="485" y="86" fill="#94a3b8" font-size="11">內環 → 力矩</text>
+          <rect x="570" y="40" width="110" height="60" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/><text x="625" y="66" fill="#e2e8f0" font-weight="700">混控</text><text x="625" y="86" fill="#94a3b8" font-size="11">油門±翻滾±俯仰±偏航</text>
+          <rect x="710" y="40" width="140" height="60" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/><text x="780" y="66" fill="#e2e8f0" font-weight="700">PWM 輸出 ×4</text><text x="780" y="86" fill="#94a3b8" font-size="11">限幅、安全檢查</text>
+          <text x="345" y="140" fill="#c4b5fd">手把搖桿 → 目標角度／偏航速度／油門</text>
+        </g>
+        <path d="M120 70 H146 M260 70 H286 M400 70 H426 M540 70 H566 M680 70 H706" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar2)"/>
+        <path d="M345 124 V104" stroke="#a78bfa" stroke-width="2" marker-end="url(#ar2)"/>
+        <text x="430" y="24" fill="#94a3b8" text-anchor="middle" font-size="12">每 2 ms 跑一次（500 Hz），固定在 core 1；藍牙、Wi-Fi、序列埠設定在 core 0</text>
+      </svg>
+      <div class="cap">串級 PID（Cascade PID）：外環角度、內環角速度；第 4 階段先單獨調內環。</div>
+    </div>
+    <ul style="margin-top:10px">
+      <li><strong>開機一律上鎖</strong>。解鎖要同時滿足：油門最低＋特定按鍵組合（例如 L1＋R1 按 2 秒）＋機身大致水平＋陀螺儀校正完成。</li>
+      <li><strong>失效保護（Failsafe）</strong>：手把斷線或超過 0.3 秒沒資料 → 馬達停（低空室內飛，直接停比慢慢降安全）；翻覆超過 60° → 馬達停。</li>
+      <li><strong>設定存 NVS</strong>：PID 參數、IMU 校正值、馬達方向，用網頁（Web Serial）調整，沿用 <code>@get</code>／<code>@set</code> 指令格式。</li>
+      <li><strong>腳位規劃</strong>：I2C <code>GPIO21／22</code>；馬達 <code>GPIO32／33／25／26</code>（開機時不會亂輸出的腳）；電池電壓 <code>GPIO34</code>；不用 GPIO0、2、12、15（開機設定腳）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">安全須知</h2>
+    <div class="warnbox">
+      <ul>
+        <li>試驗台與地面測試時<strong>先拆螺旋槳</strong>，程式確認無誤才裝槳；裝槳後手不要放在槳的旋轉面上。</li>
+        <li>試飛在<strong>室內空曠處</strong>，人站在機身後方，旁邊不要有人和寵物；戴護目鏡。</li>
+        <li>鋰電池用專用充電器、充電時有人看著；<strong>每顆不低於 3.3 V</strong>（過放會膨脹報廢），鼓起來的電池不要再用。</li>
+        <li>戶外飛行要遵守民航法規（禁航區、限航區、高度、日間目視範圍內），學校、機場附近都不行。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">主要風險與對策</h2>
+    <div class="tablewrap"><table>
+      <tr><th>風險</th><th>對策</th></tr>
+      <tr><td>Bluepad32 吃記憶體與天線時間，飛控迴圈時間不穩</td><td>飛控固定在 core 1、最高優先權；第 1 階段就量迴圈週期抖動（目標 2 ms ± 0.2 ms）</td></tr>
+      <tr><td>有刷馬達 PWM 雜訊干擾陀螺儀、讓 ESP32 重開機</td><td>電池端大電容、IMU 走獨立 3.3 V 並加濾波；軟體低通濾波；IMU 用軟墊減震</td></tr>
+      <tr><td>3D 列印機架太軟，共振讓姿態亂跳</td><td>臂做成 I 字或管狀斷面；列印方向讓層線順著臂長；第 4 階段看陀螺儀頻譜</td></tr>
+      <tr><td>推力不夠（推重比 &lt; 2）</td><td>第 2 階段先量推力再定機架；必要時換 716／720 大顆空心杯或減重</td></tr>
+      <tr><td>PID 調不好就試飛，摔機</td><td>堅持先過單軸試驗台；試飛先低油門離地 5 cm</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">第 1 階段要準備</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>MPU6050（GY-521）模組 1 片</strong>、手邊的 ESP32 30 pin 開發板、杜邦線 4 條（3V3、GND、SDA→GPIO21、SCL→GPIO22）。</li>
+        <li>我會做：一支讀 IMU＋姿態估測的韌體，和一頁用 Chrome 接 USB 就能<strong>即時畫出 Roll／Pitch／Yaw 曲線</strong>、做陀螺儀與水平校正的網頁。</li>
+        <li>其他零件（馬達、MOSFET、電池）可以等第 1 階段做完再買。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="src">
+    參考資料：Espressif <a class="lk" href="https://github.com/espressif/esp-drone">ESP-Drone</a>（開源微型四軸，以 Crazyflie 為基礎）、Bitcraze <a class="lk" href="https://www.bitcraze.io/">Crazyflie</a>、<a class="lk" href="https://github.com/ricardoquesada/bluepad32">Bluepad32</a>、Madgwick 姿態濾波器（Madgwick filter）。法規以交通部民用航空局最新公告為準。重量與推力為估計值，以第 2 階段實測為準。
+  </footer>
+</main>
+</body>
+</html>
