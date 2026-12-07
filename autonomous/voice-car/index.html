@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>聲控 AI 模型車專題規劃 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  a.lk { color: var(--blue-soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.6; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-family: var(--mono); text-align: right; }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .ok { color: #86efac; font-weight: 700; } .no { color: #fca5a5; font-weight: 700; }
+  pre.code { margin: 0; background: #07111e; border: 1px solid rgba(59,130,246,.35); border-radius: 12px; padding: 12px 16px; overflow: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; color: #7dd3fc; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>聲控 AI 模型車</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Voice-Controlled AI Car · Project Plan</span>
+    <h1>聲控 AI 模型車專題規劃</h1>
+    <p class="lead">讓模型車<strong>聽得懂中文</strong>：簡單指令（前進、左轉、停車）在車上<strong>離線辨識</strong>，又快又不用網路；像「往前走一點，然後右轉繞回來」這種自然語句交給<strong>雲端 AI（Claude）</strong>規劃動作，還會用語音回話。車子本體沿用 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a>（PS4 手把隨時能接手），語音大腦沿用 <a class="lk" href="/myProjects/ESP32_Chatbot.html">ESP32 聊天機器人規劃</a>的硬體。<strong>狀態：規劃（2026-12-07），尚未開工。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">怎麼「聽」：三種做法比較</h2>
+    <div class="tablewrap"><table>
+      <tr><th>做法</th><th>優點</th><th>缺點</th><th>建議</th></tr>
+      <tr><td><strong>A. 手機網頁語音辨識</strong>（Web Speech API）</td><td>不用加硬體，做最快</td><td>要 https 和網路；手機連車子 Wi-Fi（192.168.4.1）時沒有網路、也不是 https，等於不能用</td><td><span class="no">✘ 不當主力</span></td></tr>
+      <tr><td><strong>B. 離線命令詞</strong>（ESP32-S3＋ESP-SR）</td><td>不用網路、<strong>反應快（&lt; 0.5 秒）</strong>、免費、隱私好</td><td>只認得預先設定的中文指令（最多約 200 個），說法要固定</td><td><span class="ok">✔ 第一層</span></td></tr>
+      <tr><td><strong>C. 雲端 AI</strong>（語音轉文字 STT＋Claude＋語音合成 TTS）</td><td>聽得懂<strong>自然語句</strong>、能多步驟規劃、會用語音回話</td><td>要網路、延遲 2～3 秒、<strong>API 按次計費</strong></td><td><span class="ok">✔ 第二層</span></td></tr>
+    </table></div>
+    <p style="margin-top:10px"><strong>建議 B＋C 雙層</strong>：開車與急停走離線（快、可靠），聊天與複雜指令走雲端 AI。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">系統架構：兩塊板子分工</h2>
+    <div class="figure">
+      <svg viewBox="0 0 900 420" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker>
+          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#a78bfa"/></marker>
+        </defs>
+        <g text-anchor="middle">
+          <!-- voice brain -->
+          <rect x="20" y="150" width="250" height="150" rx="14" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2.5"/>
+          <text x="145" y="178" fill="#c4b5fd" font-weight="700" font-size="16">語音大腦 ESP32-S3</text>
+          <text x="145" y="200" fill="#94a3b8" font-size="12">N16R8（16 MB Flash＋8 MB PSRAM）</text>
+          <text x="145" y="230" fill="#e2e8f0" font-size="13">ESP-SR：喚醒詞＋中文命令詞</text>
+          <text x="145" y="252" fill="#e2e8f0" font-size="13">錄音上傳／播放回話</text>
+          <text x="145" y="278" fill="#94a3b8" font-size="12">Wi-Fi 連家裡網路（STA）</text>
+          <rect x="20" y="30" width="115" height="56" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2"/>
+          <text x="77" y="54" fill="#e2e8f0" font-weight="700">INMP441</text><text x="77" y="73" fill="#94a3b8" font-size="12">I2S 麥克風</text>
+          <rect x="155" y="30" width="115" height="56" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2"/>
+          <text x="212" y="54" fill="#e2e8f0" font-weight="700">MAX98357A</text><text x="212" y="73" fill="#94a3b8" font-size="12">I2S 擴大機＋喇叭</text>
+          <rect x="20" y="340" width="250" height="56" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="145" y="364" fill="#e2e8f0" font-weight="700">選用：OLED 表情眼睛／按鍵</text><text x="145" y="383" fill="#94a3b8" font-size="12">顯示聆聽中、思考中、說話中</text>
+          <!-- car -->
+          <rect x="420" y="150" width="230" height="150" rx="14" fill="#0f2040" stroke="#3b82f6" stroke-width="2.5"/>
+          <text x="535" y="178" fill="#93c5fd" font-weight="700" font-size="16">車子 ESP32（經典款）</text>
+          <text x="535" y="200" fill="#94a3b8" font-size="12">bp32-mode 韌體 1.4</text>
+          <text x="535" y="230" fill="#e2e8f0" font-size="13">馬達、轉向、PS4 手把</text>
+          <text x="535" y="252" fill="#e2e8f0" font-size="13">動作序列執行＋安全檢查</text>
+          <text x="535" y="278" fill="#94a3b8" font-size="12">手把一動就取消語音動作</text>
+          <rect x="420" y="30" width="230" height="56" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+          <text x="535" y="54" fill="#e2e8f0" font-weight="700">TT 馬達＋MG90S 轉向</text><text x="535" y="73" fill="#94a3b8" font-size="12">L9110 驅動、±17.5° 轉向</text>
+          <rect x="420" y="340" width="230" height="56" rx="10" fill="#131f2e" stroke="#a78bfa" stroke-width="2"/>
+          <text x="535" y="364" fill="#e2e8f0" font-weight="700">PS4 手把（Bluepad32）</text><text x="535" y="383" fill="#94a3b8" font-size="12">隨時接手（最高優先）</text>
+          <!-- server -->
+          <rect x="720" y="120" width="165" height="210" rx="14" fill="#131f2e" stroke="#fb923c" stroke-width="2.5"/>
+          <text x="802" y="148" fill="#fdba74" font-weight="700" font-size="15">中繼伺服器</text>
+          <text x="802" y="168" fill="#94a3b8" font-size="12">JamesHome（Python）</text>
+          <text x="802" y="200" fill="#e2e8f0" font-size="13">① 語音轉文字</text>
+          <text x="802" y="226" fill="#e2e8f0" font-size="13">② Claude 規劃動作</text>
+          <text x="802" y="252" fill="#e2e8f0" font-size="13">③ 安全檢查</text>
+          <text x="802" y="278" fill="#e2e8f0" font-size="13">④ 語音合成</text>
+          <text x="802" y="308" fill="#94a3b8" font-size="12">API 金鑰只放這裡</text>
+        </g>
+        <path d="M77 86 V146" stroke="#22c55e" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M212 146 V90" stroke="#22c55e" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M145 300 V336" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M270 210 H416" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#ab)"/>
+        <text x="343" y="200" fill="#c4b5fd" text-anchor="middle" font-size="12">UART 指令</text>
+        <text x="343" y="228" fill="#94a3b8" text-anchor="middle" font-size="11">@drive／@stop／@seq</text>
+        <path d="M416 250 H274" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        <text x="343" y="266" fill="#94a3b8" text-anchor="middle" font-size="11">狀態回報</text>
+        <path d="M535 146 V90" stroke="#fb923c" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M535 336 V304" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <path d="M200 150 C 260 100, 600 100, 716 170" stroke="#fb923c" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+        <text x="640" y="112" fill="#fdba74" text-anchor="middle" font-size="12">Wi-Fi：錄音 ↔ 動作＋回話</text>
+      </svg>
+      <div class="cap">兩塊板子的理由：ESP32-S3 沒有傳統藍牙（接不了 PS4 手把），經典 ESP32 的記憶體又跑不動語音辨識。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">指令怎麼流動</h2>
+    <div class="two">
+      <div class="callout"><strong>第一層：離線命令詞</strong>
+        <ol style="margin-top:6px">
+          <li>喚醒詞（例如「Hi 樂鑫」，之後可自訂）或按鍵</li>
+          <li>ESP-SR 命令詞：前進／後退／左轉／右轉／回正／停車／加速／減速／一檔～三檔</li>
+          <li>ESP32-S3 直接送 UART 指令給車子，<strong>不經網路</strong></li>
+        </ol>
+      </div>
+      <div class="callout"><strong>第二層：雲端 AI</strong>
+        <ol style="margin-top:6px">
+          <li>喚醒後說「AI 模式」或長按按鍵，錄一句話</li>
+          <li>上傳中繼伺服器 → 語音轉文字 → Claude 用<strong>工具呼叫（Tool Use）</strong>產生動作序列</li>
+          <li>伺服器檢查上限 → 回傳動作＋回話語音 → 車子執行、喇叭說「好的，往前兩秒再右轉」</li>
+        </ol>
+      </div>
+    </div>
+    <p style="margin-top:12px">Claude 只能呼叫固定的幾個動作（範例）：</p>
+<pre class="code">drive(direction: "forward" | "backward", seconds: 0.2–3.0, gear: 1–2, steer: -100–100)
+turn(direction: "left" | "right", degrees: 30–360)      // 沒有編碼器：先用時間估算
+stop()
+say(text: string)                                     // 只說話、不動車
+
+例：「往前走一點，然後右轉繞回來」
+→ [drive(forward, 1.5, gear 1, steer 0), turn(right, 180), drive(forward, 1.5, gear 1, steer 0), say("我回來了")]</pre>
+    <p style="margin-top:10px">動作序列格式和 <a class="lk" href="../path-builder/">模型車動作程式產生器</a> 的步驟對齊：同一套「步驟」可以人排、也可以 AI 排。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">安全規則</h2>
+    <div class="warnbox">
+      <ul>
+        <li>「<strong>停</strong>」「<strong>停車</strong>」永遠走<strong>離線辨識</strong>，最高優先：<strong>1 秒內停車</strong>，並清掉還沒做完的 AI 動作。</li>
+        <li>AI 動作有上限：<strong>最高 2 檔、每步最多 3 秒、整串最多 10 秒</strong>；超過就拒絕並用語音說明。伺服器檢查一次、車子韌體再檢查一次。</li>
+        <li><strong>PS4 手把一動就取消</strong>語音／AI 動作，改由手把控制。</li>
+        <li>UART 超過 0.5 秒沒心跳、或斷網 → 停車；斷網時自動退回只用離線指令。</li>
+        <li>轉向仍限 ±17.5°（連桿死點），韌體 1.3 的限制不變。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">零件清單（新增部分）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>零件</th><th>規格</th><th>數量</th><th>說明</th></tr>
+      <tr><td>語音主控</td><td>ESP32-S3-DevKitC <strong>N16R8</strong></td><td class="n">1</td><td>一定要有 PSRAM：喚醒詞、命令詞、錄音緩衝都吃記憶體</td></tr>
+      <tr><td>麥克風</td><td>INMP441 I2S 數位 MEMS 麥克風</td><td class="n">1</td><td>裝在車頭上方，離馬達與喇叭越遠越好</td></tr>
+      <tr><td>擴大機＋喇叭</td><td>MAX98357A（3 W）＋ 4～8 Ω 40 mm 喇叭</td><td class="n">1</td><td>喇叭背面要封住，聲音才不會薄</td></tr>
+      <tr><td>降壓</td><td>5 V 降壓模組（≥ 2 A）</td><td class="n">1</td><td>從車上雙 18650 取電給 ESP32-S3 與喇叭；不要和伺服共用一條細線</td></tr>
+      <tr><td>按鍵</td><td>按鍵或 TTP223 觸控</td><td class="n">1</td><td>按著講話（push-to-talk）最穩，噪音大時備用</td></tr>
+      <tr><td>連線</td><td>杜邦線 3 條（TX、RX、GND）</td><td class="n">1 組</td><td>兩塊板都是 3.3 V，可以直接接，不用轉換板</td></tr>
+      <tr><td>外殼</td><td>3D 列印「頭部」：麥克風孔、喇叭音腔、OLED 眼睛</td><td class="n">1</td><td>插在麵包板座上方；麥克風與喇叭中間加隔板</td></tr>
+      <tr><td>選用</td><td>OLED（0.96 吋）或 GC9A01 圓形螢幕、超音波 HC-SR04／ToF VL53L1X</td><td class="n">—</td><td>表情眼睛；第 6 階段讓 AI 知道前方有障礙</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">分階段實作</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>產出</th><th>狀態</th></tr>
+      <tr><td><strong>1. 語音硬體</strong></td><td>ESP32-S3＋INMP441＋MAX98357A 上麵包板；錄音、播放、音量測試</td><td>錄 5 秒放出來清楚、沒有爆音或嗡嗡聲</td><td>接線圖、測試韌體</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>2. 離線指令</strong></td><td>ESP-SR 喚醒詞（WakeNet）＋中文命令詞（MultiNet），約 12 個指令</td><td>安靜時辨識率 <strong>≥ 90%</strong>；馬達轉動時 <strong>≥ 80%</strong>；誤觸發 &lt; 1 次／10 分鐘</td><td>命令詞表、辨識率紀錄</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>3. 接上車子</strong></td><td>車子韌體 1.4 加 UART 指令入口（沿用 <code>@</code> 指令格式）；裝上車、電源、3D 列印頭部</td><td>喊「停車」到車停 <strong>&lt; 1 秒</strong>；全程用聲音開完一圈</td><td>韌體 1.4、頭部 3MF、裝配說明</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>4. 雲端 AI</strong></td><td>中繼伺服器（Python）＋語音轉文字＋Claude 工具呼叫＋語音合成</td><td>10 句自然語句至少 <strong>8 句做對</strong>；講完到開始動 <strong>&lt; 3 秒</strong></td><td>伺服器程式、提示詞與工具定義</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>5. 安全與體驗</strong></td><td>動作上限、手把接手、斷網退回、OLED 表情</td><td>上面的安全規則<strong>逐條測過</strong></td><td>測試紀錄、操作說明</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>6. 進階</strong></td><td>測距（超音波／ToF）讓 AI 知道前方障礙；鏡頭（XIAO ESP32S3 Sense）做「看到紅色杯子就停」</td><td>依功能另訂</td><td>—</td><td><span class="st">未開始</span></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">先說清楚的事</h2>
+    <ul>
+      <li><strong>雲端 AI 會產生 API 費用</strong>（語音轉文字、Claude、語音合成都按次計費）。第 4 階段開工前會先估費用給你確認。</li>
+      <li>TT 馬達<strong>沒有編碼器</strong>：「前進一公尺」「轉 90°」只能用時間估算，地面、電量都會影響；要準要加編碼器或測距。</li>
+      <li>馬達噪音會降低辨識率：麥克風裝高、遠離馬達；必要時改按鍵觸發，或停車後再聽。</li>
+      <li><strong>想更快有聲控效果</strong>：第 2 階段可先用現成的中文離線語音模組（例如 SU-03T，網頁設定指令、UART 輸出），之後再換 ESP32-S3。</li>
+      <li>也可以先用開源專案「小智 AI（xiaozhi-esp32）」驗證 ESP32-S3 語音硬體，它已支援喚醒詞、語音對話和裝置控制。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">第 1 階段要準備</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>ESP32-S3-DevKitC N16R8</strong>、<strong>INMP441</strong>、<strong>MAX98357A＋小喇叭</strong>、杜邦線約 10 條（和 <a class="lk" href="/myProjects/ESP32_Chatbot.html">聊天機器人</a>同一組，買一套兩個專題都能用）。</li>
+        <li>我會做：接線圖、錄音／播放測試韌體，和一頁用 Chrome 接 USB 就能看麥克風音量、按鍵錄音再播放的測試網頁。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="src">
+    參考資料：Espressif <a class="lk" href="https://github.com/espressif/esp-sr">ESP-SR</a>（WakeNet 喚醒詞、MultiNet 中文命令詞）、<a class="lk" href="https://github.com/78/xiaozhi-esp32">xiaozhi-esp32</a>（小智 AI）、Anthropic Claude 工具呼叫（Tool Use）、<a class="lk" href="https://github.com/ricardoquesada/bluepad32">Bluepad32</a>。辨識率、延遲為目標值，以實測為準。
+  </footer>
+</main>
+</body>
+</html>
