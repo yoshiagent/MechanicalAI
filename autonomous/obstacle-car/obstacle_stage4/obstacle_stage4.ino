@@ -1,0 +1,1144 @@
+/*
+  超音波避障車 第 4 階段：停車掃描＋倒車換向（ESP32）
+  ---------------------------------------------------------------
+  按 BOOT（或手機網頁「開始」）→ 倒數 3 秒 → 直走（同第 3 階段：接近牆減速、離牆約 STOP_CM 停下）
+  → 停車掃描：轉台轉到 30／60／90／120／150°，每個角度量 3 次取中位數
+  → 選比較空的一邊 → 倒車換向：方向盤打「反邊」倒車 → 打「正邊」前進
+  → 量正前方：大於淨空距離（出廠 60 cm）→ 回正繼續直走；不夠空 → 同一邊再迴轉一次（最多 4 回）
+  → 4 回還不夠空 → 重新掃描；5 個方向都小於困住距離（出廠 35 cm）→ 直線倒車後重掃
+  → 重掃 3 次仍不行 → 困住：停車、OLED 顯示 TRAPPED，按 BOOT 回待機
+  ・驗收：正對牆、牆角都能自己轉開（手機網頁與 OLED 標題列會算「轉開」幾次）
+  ・一趟最多跑 RUN_SEC（出廠 60 秒）就自動停車
+
+  ⚠ 第一次先把車子架高（輪子離地）試一次：確認倒車時方向盤打的是「反邊」、前進時打「正邊」，
+    按 BOOT 會停，再放到地上。
+  ⚠ 倒車時超音波看不到後面，倒車時間有上限；車子後面要留空間。
+  ・沒有編碼器，倒車／轉向前進的時間決定車頭轉多少，要依地板和電池實測調（手機網頁可改）。
+    規劃時估 0.8／1.2 秒，但這台車最高速只有約 12 cm/s，0.8 秒只退 10 cm、車頭轉不到 15°，
+    所以出廠改成 1.5／2.0 秒。
+
+  序列埠（115200）
+    @go  開始（同按 BOOT）   @stop  急停
+    @set stop 公分     停車距離（15～60，出廠 25）
+    @set clear 公分    淨空距離（30～150，出廠 60）
+    @set trap 公分     困住距離（15～60，出廠 35）
+    @set back 毫秒     倒車時間（300～3000，出廠 1500）
+    @set turn 毫秒     轉向前進時間（300～4000，出廠 2000）
+    @set runs 秒       一趟最多跑幾秒（10～300，出廠 60）
+    @set spd PWM      速度（起步速度～255）     @set coast 公分  重設滑行補償（0～20）
+    @set sonarC 度／@set sonarDir 1／-1   和第 1～3 階段相同
+    @save             存進 NVS "car" 區         @get  讀目前設定
+  手機網頁（車子熱點）：http://192.168.4.1/  開始、急停、掃描圖、改參數、每次換向結果
+                       http://192.168.4.1/update  無線更新
+
+  硬體與第 1～3 階段相同；需要：開發板套件「esp32」3.x、程式庫「U8g2」、Partition Scheme「Minimal SPIFFS」
+*/
+
+#include <Wire.h>
+#include <U8g2lib.h>
+#include <Preferences.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <HTTPUpdateServer.h>
+#include <Update.h>
+#include <ArduinoOTA.h>
+#include <ESPmDNS.h>
+
+#if ESP_ARDUINO_VERSION_MAJOR < 3
+#error "需要 esp32 開發板套件 3.x 以上（工具 → 開發板 → esp32 → ESP32 Dev Module）"
+#endif
+
+const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
+const char *FW_VERSION = "0.6";
+
+// ---------- Wi-Fi 與無線更新 ----------
+const bool WIFI_OTA = true;
+const uint8_t AP_CHANNEL = 6;
+const char *OTA_USER = "admin";
+const char *OTA_PASS = "car12345";
+const unsigned long OTA_STALL_MS = 15000;
+char apSsid[33] = "Car-01";
+char apPass[64] = "12345678";
+char apHost[32] = "car01";
+
+// ---------- 腳位 ----------
+const uint8_t PIN_PWM1   = 25;
+const uint8_t PIN_DIR1   = 26;
+const uint8_t PIN_STEER  = 27;
+const uint8_t PIN_TURRET = 21;
+const uint8_t PIN_TRIG   = 22;
+const uint8_t PIN_ECHO   = 23;
+const uint8_t PIN_BOOT   = 0;
+const uint8_t PIN_SDA    = 16;
+const uint8_t PIN_SCL    = 4;
+
+// ---------- 馬達與伺服 ----------
+const uint32_t MOTOR_FREQ = 1000;    // 馬達 PWM 1 kHz、8 位元（和遙控版相同）
+const uint8_t  MOTOR_BITS = 8;
+const uint8_t  FORWARD_DIR = HIGH;   // 前進時 DIR1 的電位（客製化頁勾「馬達反轉」會反過來）
+const uint32_t SERVO_FREQ = 50;
+const uint8_t  SERVO_BITS = 16;
+const uint16_t SERVO_MIN_US = 500;
+const uint16_t SERVO_MAX_US = 2400;
+const int TURRET_MIN = 15;
+const int TURRET_MAX = 165;
+const int STEER_LIMIT = 175;         // 轉向左右各最多 17.5°（超過約 22° 連桿會翻過死點卡住）
+
+// ---------- 避障參數（手機網頁、序列埠可改，「存進車子」寫進 NVS） ----------
+const int DEF_STOP_CM  = 25;         // 前方小於這個值 → 停車掃描
+const int DEF_CLEAR_CM = 60;         // 大於這個值才算「空」，可以回正直走
+const int DEF_TRAP_CM  = 35;         // 5 個方向都小於這個值 → 直線倒車重掃
+const int DEF_BACK_MS  = 1500;       // 倒車時間
+const int DEF_TURN_MS  = 2000;       // 轉向前進時間
+const int DEF_RUN_SEC  = 60;         // 一趟最多跑幾秒
+const int DEF_COAST_MM = 30;         // 滑行補償起始值（第 3 階段的自動補滑行）
+const int SLOW_EXTRA_MM = 250;       // 觸發點前 25 cm 開始減速
+const uint8_t SLOW_PCT = 85;         // 接近時降到原速度的 85%
+const unsigned long COUNTDOWN_MS    = 3000;
+const unsigned long SETTLE_MS       = 500;   // 停車後等這麼久才量、才掃
+const unsigned long STEER_SETTLE_MS = 250;   // 方向盤打好再出力
+const uint8_t MAX_CYCLES = 4;        // 一次掃描後最多倒車迴轉幾回
+const uint8_t MAX_SCANS  = 3;        // 掃描 3 次還轉不開 → 困住
+const int NOECHO_MM = 1200;          // 掃描沒回音當作 1.2 m（斜牆會把聲波反射走，不能當無限遠）
+const uint8_t SCAN_N = 5;
+const int SCAN_ANG[SCAN_N] = { 30, 60, 90, 120, 150 };   // 轉台邏輯角度，90＝正前方
+const uint8_t HIST_N = 10;
+
+// ---------- 測距 ----------
+const unsigned long PING_GAP_MS = 60;
+const unsigned long ECHO_TIMEOUT_US = 30000;
+const uint16_t SOUND_MPS = 346;
+const int MIN_MM = 20;
+const int MAX_MM = 4000;
+
+// ---------- 設定（NVS "car" 區） ----------
+Preferences prefs;
+int     steerCenter = 900;
+int     steerLeftLim  = 175;   // 0.1°（客製化燒錄頁的左右上限）
+int     steerRightLim = 175;
+int     sonarCenter = 90;
+int8_t  sonarDir    = 1;
+bool    motorRev    = false;
+uint8_t minSpd      = 70;
+uint8_t gear1       = 120;
+int     stopCm      = DEF_STOP_CM;
+int     clearCm     = DEF_CLEAR_CM;
+int     trapCm      = DEF_TRAP_CM;
+int     backMs      = DEF_BACK_MS;
+int     turnMs      = DEF_TURN_MS;
+int     runSec      = DEF_RUN_SEC;
+int     runSpd      = 120;
+int     coastMm     = DEF_COAST_MM;
+
+void cfgLoad() {
+  if (prefs.begin("car", true)) {
+    steerCenter   = prefs.getInt("center", 900);
+    steerLeftLim  = prefs.getInt("left", 175);
+    steerRightLim = prefs.getInt("right", 175);
+    sonarCenter   = prefs.getInt("sonarC", 90);
+    sonarDir      = prefs.getChar("sonarDir", 1);
+    motorRev      = prefs.getBool("motorRev", false);
+    minSpd        = prefs.getUChar("minSpd", 70);
+    uint8_t g[3] = { 120, 180, 255 };
+    if (prefs.isKey("gearMax")) prefs.getBytes("gearMax", g, sizeof(g));
+    gear1   = g[0];
+    stopCm  = prefs.getInt("stopCm", DEF_STOP_CM);
+    runSpd  = prefs.getInt("runSpd", gear1);
+    clearCm = prefs.getInt("clearCm", DEF_CLEAR_CM);
+    trapCm  = prefs.getInt("trapCm", DEF_TRAP_CM);
+    backMs  = prefs.getInt("backMs", DEF_BACK_MS);
+    turnMs  = prefs.getInt("turnMs", DEF_TURN_MS);
+    runSec  = prefs.getInt("runSec", DEF_RUN_SEC);
+    if (prefs.isKey("ssid")) {
+      char b[64];
+      if (prefs.getString("ssid", b, 33) && strlen(b) >= 1) strlcpy(apSsid, b, sizeof(apSsid));
+      if (prefs.getString("pass", b, 64) && strlen(b) >= 8) strlcpy(apPass, b, sizeof(apPass));
+      if (prefs.getString("host", b, 32) && strlen(b) >= 1) strlcpy(apHost, b, sizeof(apHost));
+    }
+    prefs.end();
+  }
+  if (steerCenter < 800 || steerCenter > 1000) steerCenter = 900;
+  steerLeftLim  = constrain(steerLeftLim, 0, STEER_LIMIT);
+  steerRightLim = constrain(steerRightLim, 0, STEER_LIMIT);
+  if (sonarCenter < 60 || sonarCenter > 120) sonarCenter = 90;
+  if (sonarDir != 1 && sonarDir != -1) sonarDir = 1;
+  if (stopCm < 15 || stopCm > 60) stopCm = DEF_STOP_CM;
+  if (clearCm < 30 || clearCm > 150) clearCm = DEF_CLEAR_CM;
+  if (trapCm < 15 || trapCm > 60) trapCm = DEF_TRAP_CM;
+  if (backMs < 300 || backMs > 3000) backMs = DEF_BACK_MS;
+  if (turnMs < 300 || turnMs > 4000) turnMs = DEF_TURN_MS;
+  if (runSec < 10 || runSec > 300) runSec = DEF_RUN_SEC;
+  if (runSpd < minSpd || runSpd > 255) runSpd = max<int>(gear1, minSpd);
+}
+
+void cfgSave() {
+  prefs.begin("car", false);
+  prefs.putInt("sonarC", sonarCenter);
+  prefs.putChar("sonarDir", sonarDir);
+  prefs.putInt("stopCm", stopCm);
+  prefs.putInt("runSpd", runSpd);
+  prefs.putInt("clearCm", clearCm);
+  prefs.putInt("trapCm", trapCm);
+  prefs.putInt("backMs", backMs);
+  prefs.putInt("turnMs", turnMs);
+  prefs.putInt("runSec", runSec);
+  prefs.end();
+}
+
+// ---------- 狀態 ----------
+enum State : uint8_t { ST_IDLE, ST_COUNT, ST_RUN, ST_SETTLE, ST_SCAN, ST_BACK, ST_TURN, ST_CHECK, ST_TRAPPED };
+const char *ST_NAME[] = { "idle", "count", "run", "settle", "scan", "back", "turn", "check", "trapped" };
+State st = ST_IDLE;
+unsigned long stMs = 0;        // 進入這個狀態的時間
+unsigned long runStartMs = 0;  // 這一趟出發的時間
+unsigned long phaseMs = 0;     // 倒車／前進開始出力的時間
+bool motorPhase = false;       // 倒車／前進：方向盤打好、已經出力
+int  dMm = -1;                 // 最近一次測距（正前方）
+int  prevMm = -1;
+unsigned long prevMs = 0;
+int  trigMm = -1;              // 觸發停車時的距離
+bool slowed = false;
+bool learnCoast = true;        // 這次停車要不要學滑行補償（出發時就太近的不學）
+int  scanMm[SCAN_N];           // 掃描結果（邏輯角度順序）；-1＝沒回音、-2＝還沒量
+int8_t scanIdx = -1;           // 正在量第幾個角度
+int8_t side = 0;               // 1＝往左轉開、-1＝往右、0＝直線倒車
+uint8_t cycles = 0;            // 這次掃描後倒車迴轉幾回了
+uint8_t scans = 0;             // 這次停車掃描了幾次
+uint16_t runAvoid = 0;         // 這一趟轉開幾次
+char msg[48] = "BOOT or phone: start";   // OLED 最下面一行（只放英數）
+char msgZh[96] = "按 BOOT 或手機「開始」";
+
+// 一次「停車 → 轉開」的紀錄
+struct Ep { int16_t trig, fin; int16_t d[SCAN_N]; int8_t side; uint8_t cyc, scans, res; };   // res 1＝轉開 2＝困住 3＝中斷
+Ep hist[HIST_N];
+uint8_t histLen = 0;
+uint32_t epCount = 0;
+Ep cur;
+bool epOpen = false;
+
+int triggerMm() { return stopCm * 10 + coastMm; }
+uint8_t okCount() { uint8_t n = 0; for (uint8_t i = 0; i < histLen; i++) if (hist[i].res == 1) n++; return n; }
+// 畫面第 k 欄（由左到右）對應的掃描編號：左邊＝車子左邊
+uint8_t colIdx(uint8_t k) { return sonarDir > 0 ? SCAN_N - 1 - k : k; }
+bool isLeft(int a) { return (a > 90) == (sonarDir > 0); }
+int steerLeft()  { return steerCenter - steerLeftLim; }
+int steerRight() { return steerCenter + steerRightLim; }
+
+void setMsg(const char *en, const char *zh) {
+  strlcpy(msg, en, sizeof(msg));
+  strlcpy(msgZh, zh, sizeof(msgZh));
+  Serial.println(zh);
+}
+
+void epBegin(int fin) {
+  memset(&cur, 0, sizeof(cur));
+  cur.trig = learnCoast ? trigMm : -1;
+  cur.fin = fin;
+  for (uint8_t i = 0; i < SCAN_N; i++) cur.d[i] = -2;
+  epOpen = true;
+}
+
+void epEnd(uint8_t res) {
+  if (!epOpen) return;
+  epOpen = false;
+  cur.res = res;
+  cur.cyc = cycles;
+  cur.scans = scans;
+  if (histLen == HIST_N) { memmove(hist, hist + 1, sizeof(Ep) * (HIST_N - 1)); histLen--; }
+  hist[histLen++] = cur;
+  epCount++;
+  Serial.printf("@ep {\"n\":%lu,\"fin\":%d,\"d\":[%d,%d,%d,%d,%d],\"side\":%d,\"cyc\":%u,\"scans\":%u,\"res\":%u}\n",
+                (unsigned long)epCount, cur.fin, cur.d[0], cur.d[1], cur.d[2], cur.d[3], cur.d[4],
+                cur.side, cur.cyc, cur.scans, cur.res);
+}
+
+// ---------- OLED（選用） ----------
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+bool oledOk = false;
+unsigned long oledLastMs = 0;
+
+void oledBegin() {
+  Wire.begin(PIN_SDA, PIN_SCL);
+  const uint8_t addrs[] = { 0x3C, 0x3D };
+  for (uint8_t a : addrs) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      oled.setI2CAddress(a * 2);
+      oled.setBusClock(400000);
+      oled.begin();
+      oledOk = true;
+      Serial.printf("OLED 位址 0x%02X\n", a);
+      return;
+    }
+  }
+  Serial.println("沒有找到 OLED（看手機網頁或序列埠）");
+}
+
+void oledTitle(const char *title, const char *tag) {
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawBox(0, 0, 128, 11);
+  oled.setDrawColor(0);
+  oled.drawStr(2, 9, title);
+  oled.drawStr(126 - oled.getStrWidth(tag), 9, tag);
+  oled.setDrawColor(1);
+}
+
+const char *cmStr(int mm, char *buf, size_t n) {
+  if (mm <= 0) snprintf(buf, n, "----");
+  else snprintf(buf, n, "%d.%d", mm / 10, mm % 10);
+  return buf;
+}
+
+// 掃描扇形：上排 5 個距離（cm，左→右），下面是 5 條射線（1 m 滿格；虛線＝沒回音）
+void drawFan() {
+  const int ox = 64, oy = 63, R = 40;
+  oled.setFont(u8g2_font_5x7_tf);
+  for (uint8_t k = 0; k < SCAN_N; k++) {
+    uint8_t i = colIdx(k);
+    int mm = scanMm[i];
+    char s[8];
+    if (mm == -2) snprintf(s, sizeof(s), "..");
+    else if (mm < 0) snprintf(s, sizeof(s), "--");
+    else snprintf(s, sizeof(s), "%d", (mm + 5) / 10);
+    int cx = 13 + k * 26;
+    oled.drawStr(cx - oled.getStrWidth(s) / 2, 20, s);
+    if (i == scanIdx) oled.drawHLine(cx - 6, 22, 12);
+    if (mm == -2) continue;
+    float rad = (150 - 30 * k) * PI / 180.0f;
+    if (mm < 0) {
+      for (int q = 4; q <= R; q += 4) oled.drawPixel(ox + q * cosf(rad), oy - q * sinf(rad));
+    } else {
+      int r = min(mm, 1000) * R / 1000;
+      int x = ox + r * cosf(rad), y = oy - r * sinf(rad);
+      oled.drawLine(ox, oy, x, y);
+      oled.drawBox(x - 1, y - 1, 3, 3);
+    }
+  }
+}
+
+void drawScreen() {
+  if (!oledOk) return;
+  char t[24], s[32], c[12];
+  oled.clearBuffer();
+  if (st == ST_COUNT) {
+    unsigned long left = COUNTDOWN_MS - min(COUNTDOWN_MS, millis() - stMs);
+    oledTitle("GET READY", "BOOT=cancel");
+    oled.setFont(u8g2_font_logisoso32_tn);
+    snprintf(s, sizeof(s), "%lu", (left + 999) / 1000);
+    oled.drawStr(64 - oled.getStrWidth(s) / 2, 48, s);
+    oled.setFont(u8g2_font_6x10_tf);
+    oled.drawStr(0, 63, "hands off the car");
+    oled.sendBuffer();
+    return;
+  }
+  if (st >= ST_SCAN) {     // 掃描、倒車、轉向、量前方、困住：畫掃描扇形
+    const char *sd = side > 0 ? "<LEFT" : side < 0 ? "RIGHT>" : "STRAIGHT";
+    if (st == ST_SCAN)         { snprintf(t, sizeof(t), "SCAN %u/%u", scans + 1, MAX_SCANS); oledTitle(t, "BOOT=STOP"); }
+    else if (st == ST_BACK)    { snprintf(t, sizeof(t), "BACK %u/%u", cycles + 1, MAX_CYCLES); oledTitle(t, sd); }
+    else if (st == ST_TURN)    { snprintf(t, sizeof(t), "TURN %u/%u", cycles + 1, MAX_CYCLES); oledTitle(t, sd); }
+    else if (st == ST_CHECK)   { oledTitle("CHECK FRONT", sd); }
+    else                       { oledTitle("TRAPPED!", "BOOT=reset"); }
+    drawFan();
+    oled.sendBuffer();
+    return;
+  }
+  snprintf(t, sizeof(t), "ok %u/%u", okCount(), histLen);
+  oledTitle(st == ST_RUN ? "RUNNING" : st == ST_SETTLE ? "STOPPING" : "4 SCAN+TURN", t);
+  oled.setFont(u8g2_font_logisoso20_tn);
+  cmStr(dMm, c, sizeof(c));
+  oled.drawStr(0, 37, c);
+  int w = oled.getStrWidth(c);
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(w + 3, 37, "cm");
+  if (st == ST_RUN) {
+    snprintf(s, sizeof(s), "%lus avoid %u BOOT=STOP", (millis() - runStartMs) / 1000, runAvoid);
+  } else {
+    snprintf(s, sizeof(s), "stop%d clr%d trap%d", stopCm, clearCm, trapCm);
+  }
+  oled.drawStr(0, 50, s);
+  oled.drawStr(0, 63, msg);
+  oled.sendBuffer();
+}
+
+void oledTick() {
+  unsigned long gap = (st == ST_RUN || st == ST_TURN) ? 200 : 100;   // 跑的時候少畫一點，測距反應比較快
+  if (!oledOk || millis() - oledLastMs < gap) return;
+  oledLastMs = millis();
+  drawScreen();
+}
+
+// ---------- 馬達與伺服 ----------
+int8_t curDir = 0;
+int turretAt = -1;             // 轉台目前的邏輯角度（-1＝剛開機不知道）
+
+void motorStop() {
+  ledcWrite(PIN_PWM1, 0);      // PWM＝0：馬達斷電滑行
+  curDir = 0;
+}
+
+void motorRun(int8_t dir, uint8_t spd) {
+  if (curDir != 0 && dir != curDir) { motorStop(); delay(100); }
+  bool fwd = (dir > 0) != motorRev;
+  digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);
+  ledcWrite(PIN_PWM1, spd);
+  curDir = dir;
+}
+
+void servoWrite10(uint8_t pin, int deg10) {
+  uint32_t us = map(constrain(deg10, 0, 1800), 0, 1800, SERVO_MIN_US, SERVO_MAX_US);
+  ledcWrite(pin, us * ((1UL << SERVO_BITS) - 1) / 20000UL);
+}
+
+// 轉台轉到邏輯角度 a（90＝正前方），回傳要等多久才到位、停穩
+unsigned long turretTo(int a) {
+  int servo = constrain(sonarCenter + (a - 90), TURRET_MIN, TURRET_MAX);
+  unsigned long wait = turretAt < 0 ? 400 : 150 + 2UL * abs(a - turretAt);
+  if (a == turretAt) wait = 0;
+  servoWrite10(PIN_TURRET, servo * 10);
+  turretAt = a;
+  return wait;
+}
+
+// ---------- 狀態切換 ----------
+void startCountdown() {
+  if (st != ST_IDLE) return;
+  st = ST_COUNT;
+  stMs = millis();
+  oledLastMs = 0;
+  setMsg("countdown 3 s", "倒數 3 秒後出發（再按一次取消）");
+}
+
+// 中止（急停、跑滿時間、困住後按 BOOT）：馬上停車、方向盤和轉台回正
+void abortRun(const char *en, const char *zh) {
+  motorStop();
+  servoWrite10(PIN_STEER, steerCenter);
+  turretTo(90);
+  scanIdx = -1;
+  if (st == ST_IDLE) return;
+  epEnd(3);
+  st = ST_IDLE;
+  oledLastMs = 0;
+  setMsg(en, zh);
+}
+
+void beginRun(int mm) {
+  servoWrite10(PIN_STEER, steerCenter);
+  turretTo(90);
+  st = ST_RUN;
+  stMs = millis();
+  prevMm = mm;
+  prevMs = stMs;
+  slowed = false;
+  trigMm = -1;
+  motorRun(1, runSpd);
+  oledLastMs = 0;
+}
+
+void stopNow(int mm) {
+  motorStop();
+  trigMm = mm;
+  st = ST_SETTLE;
+  stMs = millis();
+  oledLastMs = 0;
+}
+
+void enterScan() {
+  motorStop();
+  servoWrite10(PIN_STEER, steerCenter);
+  for (uint8_t i = 0; i < SCAN_N; i++) scanMm[i] = -2;
+  st = ST_SCAN;
+  stMs = millis();
+  oledLastMs = 0;
+}
+
+// 倒車：方向盤打「反邊」（要往左轉開 → 打右），side＝0 直線倒車
+void startBack() {
+  motorStop();
+  servoWrite10(PIN_STEER, side > 0 ? steerRight() : side < 0 ? steerLeft() : steerCenter);
+  turretTo(90);
+  st = ST_BACK;
+  stMs = millis();
+  motorPhase = false;
+  oledLastMs = 0;
+}
+
+// 前進：方向盤打「正邊」
+void startTurn() {
+  motorStop();
+  servoWrite10(PIN_STEER, side > 0 ? steerLeft() : steerRight());
+  st = ST_TURN;
+  stMs = millis();
+  motorPhase = false;
+  prevMm = -1;
+  oledLastMs = 0;
+}
+
+void goTrapped() {
+  motorStop();
+  servoWrite10(PIN_STEER, steerCenter);
+  turretTo(90);
+  epEnd(2);
+  st = ST_TRAPPED;
+  oledLastMs = 0;
+  setMsg("TRAPPED  BOOT=reset", "困住了：5 個方向都太近，重掃 3 次仍轉不開。把車子移開後按 BOOT 回待機");
+}
+
+// ---------- 無線更新與網頁 ----------
+WebServer        server(80);
+HTTPUpdateServer httpUpdater;
+bool netOn = false;
+bool updating = false;
+unsigned long otaLastMs = 0;
+
+void oledProgress(int pct) {
+  if (!oledOk) return;
+  char s[8];
+  oled.clearBuffer();
+  oledTitle("OTA UPDATE", FW_VERSION);
+  oled.setFont(u8g2_font_logisoso20_tn);
+  snprintf(s, sizeof(s), "%d", pct);
+  int w = oled.getStrWidth(s);
+  oled.drawStr(64 - w / 2 - 4, 40, s);
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(64 + w / 2 - 2, 40, "%");
+  oled.drawFrame(0, 45, 128, 8);
+  oled.drawBox(2, 47, 124L * constrain(pct, 0, 100) / 100, 4);
+  oled.drawStr(0, 63, "Do not power off");
+  oled.sendBuffer();
+}
+
+void otaProgress(size_t done, size_t total) {
+  static int shownPct = -1;
+  if (!updating) {
+    updating = true;
+    shownPct = -1;
+    motorStop();
+    servoWrite10(PIN_STEER, steerCenter);
+    st = ST_IDLE;
+    Serial.println("開始無線更新：停車");
+  }
+  otaLastMs = millis();
+  int pct = total ? done * 100 / total : 0;
+  if (pct >= shownPct + 2 || (pct == 100 && shownPct != 100)) {
+    shownPct = pct;
+    oledProgress(pct);
+  }
+}
+
+const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>停車掃描＋倒車換向</title>
+<style>
+  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --red:#ef4444; --green:#22c55e; --amber:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; padding:12px 16px; max-width:640px; }
+  header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  header b { font-size:18px; }
+  .pill { padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; }
+  .pill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }
+  .pill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }
+  .sp { flex:1; }
+  a { color:#93c5fd; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px; }
+  .top { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  #dist { font-size:40px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #state { font-size:16px; }
+  #msg { color:var(--amber); min-height:22px; }
+  canvas { width:100%; max-width:420px; display:block; margin:4px auto 0; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 0; font-size:18px; font-weight:700; }
+  #go { background:var(--accent); border-color:var(--accent); }
+  #stop { background:var(--red); border-color:var(--red); }
+  label { display:flex; align-items:center; gap:8px; margin:6px 0; flex-wrap:wrap; }
+  input[type=range] { flex:1; min-width:140px; }
+  input[type=number] { width:76px; font:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:4px 6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:0 12px; }
+  .small { padding:6px 12px; font-size:14px; font-weight:600; white-space:nowrap; }
+  .row { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  .tw { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { padding:5px 6px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:600; }
+  td.ok { color:#86efac; } td.ng { color:#fca5a5; } td.mu { color:var(--muted); }
+  .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header><b id="name">停車掃描＋倒車換向</b><span class="pill" id="conn">連線中…</span><span class="sp"></span><span class="pill" id="ver"></span><a class="pill" href="/update">更新程式</a></header>
+<div class="card">
+  <div class="top"><div><div class="muted">前方距離</div><div id="dist">--</div></div><div class="sp"></div><div id="timer" class="muted"></div></div>
+  <div id="state">--</div>
+  <div id="msg"></div>
+  <canvas id="fan" width="420" height="230"></canvas>
+  <div class="muted" style="text-align:center">最近一次停車掃描（cm；紅＝小於停車距離、橘＝小於淨空距離、綠＝空；虛線＝沒回音）</div>
+</div>
+<div class="btns"><button id="go" type="button">開始</button><button id="stop" type="button">急停</button></div>
+<div class="card" style="margin-top:12px">
+  <label>速度 <input type="range" id="spd" min="0" max="255"><b id="spdv"></b></label>
+  <div class="grid">
+    <label>停車距離 <input type="number" id="stopcm" min="15" max="60"> cm</label>
+    <label>淨空距離 <input type="number" id="clr" min="30" max="150"> cm</label>
+    <label>困住距離 <input type="number" id="trap" min="15" max="60"> cm</label>
+    <label>倒車時間 <input type="number" id="bk" min="0.3" max="3" step="0.1"> 秒</label>
+    <label>轉向前進 <input type="number" id="tn" min="0.3" max="4" step="0.1"> 秒</label>
+    <label>一趟最多 <input type="number" id="rs" min="10" max="300" step="5"> 秒</label>
+  </div>
+  <div class="row"><button class="small" id="apply" type="button">套用</button><button class="small" id="save" type="button">存進車子</button><button class="small" id="rcoast" type="button">重設滑行補償</button></div>
+  <p class="muted">倒車時間、轉向前進時間決定車頭一次轉多少：轉不夠就加長，倒車會撞到後面就縮短。跑的時候不能改。</p>
+</div>
+<div class="card">
+  <div style="display:flex;align-items:baseline"><b>最近 10 次停車換向</b><span class="sp"></span><span id="okc" class="muted"></span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>停在</th><th>左外</th><th>左</th><th>前</th><th>右</th><th>右外</th><th>選</th><th>迴轉</th><th>掃描</th><th>結果</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="muted">距離單位 cm（左外／右外＝斜 60°，左／右＝斜 30°）；迴轉＝倒車＋轉向前進幾回；轉開＝前方超過淨空距離、回正繼續直走。</p>
+</div>
+<p class="muted">第一次先把車子架高（輪子離地）試：倒車時方向盤要打「反邊」、前進時打「正邊」，急停有效。空白鍵＝急停。</p>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var fails = 0, edited = false;
+  var ST = { idle: "待機", count: "倒數中…", run: "直走中", settle: "停車中，等停穩", scan: "停車掃描中", back: "倒車中", turn: "轉向前進中", check: "量前方夠不夠空", trapped: "困住了（按 BOOT 或急停回待機）" };
+  var SIDE = { "1": "左", "-1": "右", "0": "直退" };
+  var RES = ["", "轉開", "困住", "中斷"];
+  var cv = $("fan"), ctx = cv.getContext("2d");
+  function conn(t, c) { var e = $("conn"); e.textContent = t; e.className = "pill" + (c ? " " + c : ""); }
+  function cm(mm) { return mm > 0 ? (mm / 10).toFixed(1) : "--"; }
+  function cm0(mm) { return mm > 0 ? (mm / 10).toFixed(0) : (mm === -1 ? "無" : ""); }
+  function col(mm, j) { return mm < j.stop * 10 ? "#ef4444" : mm < j.clr * 10 ? "#f59e0b" : "#22c55e"; }
+  function req(u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); }).then(show); }
+  function drawFan(j) {
+    var W = cv.width, H = cv.height, ox = W / 2, oy = H - 14, R = H - 44, FULL = 1500;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = "13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 1;
+    [[j.stop * 10, "#ef4444"], [j.clr * 10, "#22c55e"], [1000, "#334155"]].forEach(function (a) {
+      ctx.strokeStyle = a[1]; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(ox, oy, a[0] / FULL * R, Math.PI, 2 * Math.PI); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#94a3b8"; ctx.fillText("左", 12, oy + 4); ctx.fillText("右", W - 12, oy + 4);
+    ctx.fillText("1 m", ox + 1000 / FULL * R - 14, oy + 12);
+    for (var k = 0; k < 5; k++) {
+      var mm = j.scan[k];
+      if (mm === -2) continue;
+      var a = (150 - 30 * k) * Math.PI / 180, r = mm > 0 ? Math.min(mm, FULL) / FULL * R : R;
+      var c = mm > 0 ? col(mm, j) : "#64748b";
+      ctx.strokeStyle = c; ctx.lineWidth = k === j.si ? 4 : 2;
+      ctx.setLineDash(mm > 0 ? [] : [5, 5]);
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + r * Math.cos(a), oy - r * Math.sin(a)); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineWidth = 1;
+      ctx.fillStyle = c;
+      var lx = ox + (r + 16) * Math.cos(a), ly = oy - (r + 16) * Math.sin(a);
+      ctx.fillText(mm > 0 ? (mm / 10).toFixed(0) : "無回音", Math.max(26, Math.min(W - 26, lx)), Math.max(14, ly + 4));
+    }
+    ctx.fillStyle = "#3b82f6"; ctx.fillRect(ox - 9, oy - 2, 18, 14);
+    if (j.side !== 0 && ["back", "turn", "check"].indexOf(j.st) >= 0) {
+      ctx.fillStyle = "#c4b5fd"; ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.fillText(j.side > 0 ? "← 往左轉開" : "往右轉開 →", ox, 18);
+    }
+  }
+  function show(j) {
+    fails = 0; conn("已連線", "ok");
+    $("ver").textContent = "v" + j.v; $("name").textContent = j.n + " 停車掃描＋倒車換向";
+    $("dist").textContent = cm(j.d) + " cm";
+    var s = ST[j.st] || j.st;
+    if (j.st === "count") s += " " + j.cd + " 秒";
+    if (j.st === "back" || j.st === "turn") s += "（第 " + (j.cyc + 1) + " 回，往" + SIDE[j.side] + "）";
+    if (j.st === "scan") s += "（第 " + (j.sc + 1) + " 次）";
+    $("state").textContent = s;
+    $("msg").textContent = j.msg;
+    $("timer").textContent = j.st === "idle" || j.st === "count" || j.st === "trapped" ? "這趟轉開 " + j.ok + " 次" : j.t + "／" + j.rs + " 秒・轉開 " + j.ok + " 次";
+    if (!edited) {
+      $("spd").min = j.min; $("spd").value = j.spd; $("spdv").textContent = j.spd;
+      $("stopcm").value = j.stop; $("clr").value = j.clr; $("trap").value = j.trap;
+      $("bk").value = (j.bk / 1000).toFixed(1); $("tn").value = (j.tn / 1000).toFixed(1); $("rs").value = j.rs;
+    }
+    drawFan(j);
+    var h = "", ok = 0;
+    j.eps.forEach(function (r) {
+      if (r[11] === 1) ok++;
+      h += "<tr><td>" + r[0] + "</td><td>" + cm(r[2]) + "</td>";
+      for (var k = 3; k < 8; k++) h += "<td>" + cm0(r[k]) + "</td>";
+      h += "<td>" + SIDE[r[8]] + "</td><td>" + r[9] + "</td><td>" + r[10] + "</td><td class=" + (r[11] === 1 ? "ok" : r[11] === 2 ? "ng" : "mu") + ">" + RES[r[11]] + "</td></tr>";
+    });
+    $("rows").innerHTML = h || "<tr><td colspan=11 style='text-align:center' class=muted>還沒有紀錄</td></tr>";
+    $("okc").textContent = j.eps.length ? "轉開 " + ok + "／" + j.eps.length : "";
+  }
+  function poll() {
+    req("/status").catch(function () { if (++fails > 2) conn("沒有連線", "bad"); }).then(function () { setTimeout(poll, 300); });
+  }
+  function q() {
+    return "spd=" + $("spd").value + "&stop=" + $("stopcm").value + "&clear=" + $("clr").value + "&trap=" + $("trap").value +
+      "&back=" + Math.round($("bk").value * 1000) + "&turn=" + Math.round($("tn").value * 1000) + "&runs=" + $("rs").value;
+  }
+  $("go").addEventListener("click", function () { req("/go"); });
+  $("stop").addEventListener("click", function () { req("/stop"); });
+  $("spd").addEventListener("input", function () { edited = true; $("spdv").textContent = this.value; });
+  ["stopcm", "clr", "trap", "bk", "tn", "rs"].forEach(function (id) { $(id).addEventListener("input", function () { edited = true; }); });
+  $("apply").addEventListener("click", function () { edited = false; req("/set?" + q()); });
+  $("save").addEventListener("click", function () { edited = false; req("/set?" + q() + "&save=1"); });
+  $("rcoast").addEventListener("click", function () { req("/set?coast=3"); });
+  addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); req("/stop"); } });
+  poll();
+})();
+</script>
+</body>
+</html>
+)rawliteral";
+
+void sendStatus() {
+  String s;
+  s.reserve(1500);
+  s = "{\"n\":\"";
+  for (const char *c = apSsid; *c; c++) if (*c != '"' && *c != '\\' && (uint8_t)*c >= 0x20) s += *c;
+  unsigned long cd = st == ST_COUNT ? (COUNTDOWN_MS - min(COUNTDOWN_MS, millis() - stMs) + 999) / 1000 : 0;
+  unsigned long t = (st >= ST_RUN && st != ST_TRAPPED) ? (millis() - runStartMs) / 1000 : 0;
+  int si = scanIdx < 0 ? -1 : colIdx(scanIdx);   // colIdx 自己是自己的反函數
+  s += "\",\"v\":\"" + String(FW_VERSION) + "\",\"st\":\"" + ST_NAME[st] + "\",\"cd\":" + String(cd) +
+       ",\"t\":" + String(t) + ",\"rs\":" + String(runSec) +
+       ",\"d\":" + String(dMm) + ",\"stop\":" + String(stopCm) + ",\"coast\":" + String(coastMm) +
+       ",\"clr\":" + String(clearCm) + ",\"trap\":" + String(trapCm) + ",\"bk\":" + String(backMs) + ",\"tn\":" + String(turnMs) +
+       ",\"spd\":" + String(runSpd) + ",\"min\":" + String(minSpd) + ",\"pwm\":" + String(ledcRead(PIN_PWM1)) +
+       ",\"side\":" + String(side) + ",\"cyc\":" + String(cycles) + ",\"sc\":" + String(scans) + ",\"ok\":" + String(runAvoid) +
+       ",\"si\":" + String(si) + ",\"scan\":[";
+  for (uint8_t k = 0; k < SCAN_N; k++) { if (k) s += ','; s += String(scanMm[colIdx(k)]); }
+  s += "],\"msg\":\"" + String(msgZh) + "\",\"eps\":[";
+  // 最新的在最前面：[編號, 觸發mm, 停住mm, 左外, 左, 前, 右, 右外, 選邊, 迴轉, 掃描次數, 結果]
+  for (uint8_t m = 0; m < histLen; m++) {
+    const Ep &e = hist[histLen - 1 - m];
+    if (m) s += ',';
+    s += "[" + String(epCount - m) + "," + String(e.trig) + "," + String(e.fin);
+    for (uint8_t k = 0; k < SCAN_N; k++) s += "," + String(e.d[colIdx(k)]);
+    s += "," + String(e.side) + "," + String(e.cyc) + "," + String(e.scans) + "," + String(e.res) + "]";
+  }
+  s += "]}";
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", s);
+}
+
+void netBegin() {
+  if (!WIFI_OTA) return;
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(apSsid, apPass, AP_CHANNEL);
+  WiFi.setSleep(false);
+  ArduinoOTA.setHostname(apHost);
+  ArduinoOTA.setPassword(OTA_PASS);
+  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });
+  ArduinoOTA.onError([](ota_error_t e) { Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e); updating = false; });
+  ArduinoOTA.begin();
+  MDNS.addService("http", "tcp", 80);
+  server.on("/", []() { server.send_P(200, "text/html; charset=utf-8", PAGE, sizeof(PAGE) - 1); });
+  server.on("/status", sendStatus);
+  server.on("/go", []() { startCountdown(); sendStatus(); });
+  server.on("/stop", []() {
+    if (st == ST_IDLE) motorStop();
+    else abortRun(st == ST_TRAPPED ? "reset" : "STOP (phone)", st == ST_TRAPPED ? "回待機" : "手機急停");
+    sendStatus();
+  });
+  server.on("/set", []() {
+    if (st == ST_IDLE) {          // 跑的時候不改
+      if (server.hasArg("spd"))   runSpd  = constrain(server.arg("spd").toInt(), (int)minSpd, 255);
+      if (server.hasArg("stop"))  stopCm  = constrain(server.arg("stop").toInt(), 15, 60);
+      if (server.hasArg("clear")) clearCm = constrain(server.arg("clear").toInt(), 30, 150);
+      if (server.hasArg("trap"))  trapCm  = constrain(server.arg("trap").toInt(), 15, 60);
+      if (server.hasArg("back"))  backMs  = constrain(server.arg("back").toInt(), 300, 3000);
+      if (server.hasArg("turn"))  turnMs  = constrain(server.arg("turn").toInt(), 300, 4000);
+      if (server.hasArg("runs"))  runSec  = constrain(server.arg("runs").toInt(), 10, 300);
+      if (server.hasArg("coast")) coastMm = constrain(server.arg("coast").toInt() * 10, 0, 200);
+      if (server.hasArg("save")) { cfgSave(); setMsg("saved", "已存進車子（NVS）"); }
+      else setMsg("set", "已套用（沒有存，關電後還原）");
+    } else {
+      setMsg("busy", "跑的時候不能改設定");
+    }
+    sendStatus();
+  });
+  httpUpdater.setup(&server, "/update", OTA_USER, OTA_PASS);
+  Update.onProgress(otaProgress);
+  server.begin();
+  netOn = true;
+  Serial.printf("Wi-Fi 熱點 %s（密碼 %s）：控制頁 http://192.168.4.1；無線更新 /update（帳號 %s）\n", apSsid, apPass, OTA_USER);
+}
+
+void netPoll() {
+  if (!netOn) return;
+  server.handleClient();
+  ArduinoOTA.handle();
+  if (updating && millis() - otaLastMs > OTA_STALL_MS) {
+    Serial.println("更新中斷，重新開機回到原本的程式");
+    delay(200);
+    ESP.restart();
+  }
+}
+
+// ---------- BOOT 鍵、序列埠 ----------
+void buttonPoll() {
+  static bool down = false;
+  static unsigned long edgeMs = 0;
+  bool now = digitalRead(PIN_BOOT) == LOW;
+  if (now != down && millis() - edgeMs > 30) {
+    edgeMs = millis();
+    down = now;
+    if (down) {                          // 按下就反應（急停要快）
+      if (st == ST_IDLE) startCountdown();
+      else if (st == ST_COUNT) abortRun("cancelled", "取消出發");
+      else if (st == ST_TRAPPED) abortRun("reset", "回待機");
+      else abortRun("STOP (BOOT)", "BOOT 急停");
+    }
+  }
+}
+
+void printCfg() {
+  Serial.printf("@cfg {\"fw\":\"%s\",\"stage\":4,\"stop\":%d,\"clear\":%d,\"trap\":%d,\"back\":%d,\"turn\":%d,\"runs\":%d,\"spd\":%d,\"coast\":%d,"
+                "\"minSpd\":%u,\"gear1\":%u,\"motorRev\":%d,\"center\":%d,\"left\":%d,\"right\":%d,\"sonarC\":%d,\"sonarDir\":%d}\n",
+                FW_VERSION, stopCm, clearCm, trapCm, backMs, turnMs, runSec, runSpd, coastMm,
+                minSpd, gear1, motorRev ? 1 : 0, steerCenter, steerLeftLim, steerRightLim, sonarCenter, sonarDir);
+}
+
+// 檢查範圍並設定；回傳 false＝超出範圍
+bool setRange(int &var, int v, int lo, int hi, const char *name) {
+  if (v < lo || v > hi) { Serial.printf("@err %s %d-%d\n", name, lo, hi); return false; }
+  var = v;
+  return true;
+}
+
+void handleCommand(char *line) {
+  char *cmd = strtok(line, " ");
+  char *a1 = strtok(nullptr, " ");
+  char *a2 = strtok(nullptr, " ");
+  if (!cmd) return;
+  if (!strcmp(cmd, "@get")) {
+    printCfg();
+  } else if (!strcmp(cmd, "@go")) {
+    startCountdown();
+    Serial.println("@ok go");
+  } else if (!strcmp(cmd, "@stop")) {
+    abortRun("STOP (serial)", "序列埠急停");
+    Serial.println("@ok stop");
+  } else if (!strcmp(cmd, "@set") && a1 && a2) {
+    if (st != ST_IDLE) { Serial.println("@err busy"); return; }
+    int v = atoi(a2);
+    bool ok;
+    if (!strcmp(a1, "stop"))       ok = setRange(stopCm, v, 15, 60, "stop");
+    else if (!strcmp(a1, "clear")) ok = setRange(clearCm, v, 30, 150, "clear");
+    else if (!strcmp(a1, "trap"))  ok = setRange(trapCm, v, 15, 60, "trap");
+    else if (!strcmp(a1, "back"))  ok = setRange(backMs, v, 300, 3000, "back");
+    else if (!strcmp(a1, "turn"))  ok = setRange(turnMs, v, 300, 4000, "turn");
+    else if (!strcmp(a1, "runs"))  ok = setRange(runSec, v, 10, 300, "runs");
+    else if (!strcmp(a1, "spd"))   ok = setRange(runSpd, v, minSpd, 255, "spd");
+    else if (!strcmp(a1, "coast")) { ok = v >= 0 && v <= 20; if (ok) coastMm = v * 10; else Serial.println("@err coast 0-20"); }
+    else if (!strcmp(a1, "sonarC")) {
+      ok = setRange(sonarCenter, v, 60, 120, "sonarC");
+      if (ok) { turretAt = -1; turretTo(90); }
+    } else if (!strcmp(a1, "sonarDir")) {
+      ok = v == 1 || v == -1;
+      if (ok) sonarDir = v; else Serial.println("@err sonarDir 1/-1");
+    } else {
+      Serial.printf("@err %s unknown key\n", a1);
+      return;
+    }
+    if (ok) Serial.printf("@ok %s %d（@save 才會存）\n", a1, v);
+  } else if (!strcmp(cmd, "@save")) {
+    cfgSave();
+    Serial.println("@ok save");
+  } else {
+    Serial.printf("@err %s unknown command\n", cmd);
+  }
+}
+
+void serialPoll() {
+  static char buf[64];
+  static size_t n = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') {
+      buf[n] = '\0';
+      if (n && buf[0] == '@') handleCommand(buf);
+      n = 0;
+    } else if (n < sizeof(buf) - 1) {
+      buf[n++] = c;
+    }
+  }
+}
+
+void waitMs(unsigned long ms) {
+  unsigned long t0 = millis();
+  do {
+    netPoll();
+    if (updating) return;
+    buttonPoll();
+    serialPoll();
+    oledTick();
+    delay(1);
+  } while (millis() - t0 < ms);
+}
+
+// ---------- HC-SR04 ----------
+unsigned long lastPingMs = 0;
+
+int pingMm() {
+  unsigned long gap = millis() - lastPingMs;
+  if (gap < PING_GAP_MS) waitMs(PING_GAP_MS - gap);
+  lastPingMs = millis();
+  if (digitalRead(PIN_ECHO) == HIGH) return -1;
+  digitalWrite(PIN_TRIG, LOW);
+  delayMicroseconds(4);
+  digitalWrite(PIN_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(PIN_TRIG, LOW);
+  unsigned long us = pulseIn(PIN_ECHO, HIGH, ECHO_TIMEOUT_US);
+  int mm = us ? (int)(us * SOUND_MPS / 2000UL) : -1;
+  return (mm < MIN_MM || mm > MAX_MM) ? -1 : mm;
+}
+
+int medianInt(int *v, uint8_t n) {
+  for (uint8_t i = 1; i < n; i++)
+    for (uint8_t j = i; j > 0 && v[j - 1] > v[j]; j--) { int t = v[j]; v[j] = v[j - 1]; v[j - 1] = t; }
+  return v[n / 2];
+}
+
+// 量 n 次（最多 5）取中位數；有效次數不到一半回傳 -1（沒回音）
+int measureN(uint8_t n) {
+  int v[5];
+  uint8_t k = 0;
+  n = min<uint8_t>(n, 5);
+  for (uint8_t i = 0; i < n; i++) {
+    int mm = pingMm();
+    if (updating) return -1;
+    if (mm > 0) v[k++] = mm;
+  }
+  return k >= (n + 1) / 2 ? medianInt(v, k) : -1;
+}
+
+// 停車掃描：5 個角度各量 3 次取中位數。中途被急停 → 回傳 false
+bool doScan() {
+  for (uint8_t i = 0; i < SCAN_N; i++) {
+    scanIdx = i;
+    oledLastMs = 0;
+    waitMs(turretTo(SCAN_ANG[i]));
+    if (updating || st != ST_SCAN) return false;
+    scanMm[i] = measureN(3);
+    if (updating || st != ST_SCAN) return false;
+  }
+  scanIdx = -1;
+  waitMs(turretTo(90));
+  return !updating && st == ST_SCAN;
+}
+
+// 掃描完：決定往哪邊轉開
+void decide() {
+  scans++;
+  for (uint8_t i = 0; i < SCAN_N; i++) cur.d[i] = scanMm[i];
+  long leftScore = 0, rightScore = 0;
+  bool trapped = true;
+  for (uint8_t i = 0; i < SCAN_N; i++) {
+    int e = scanMm[i] > 0 ? scanMm[i] : NOECHO_MM;
+    if (e >= trapCm * 10) trapped = false;
+    if (SCAN_ANG[i] == 90) continue;
+    if (isLeft(SCAN_ANG[i])) leftScore += e; else rightScore += e;
+  }
+  char zh[96], a[8], b[8];
+  if (scanMm[2] > clearCm * 10) {          // 正前方其實是空的（障礙物移走了）→ 直接走
+    side = 0;
+    cur.side = 0;
+    epEnd(1);
+    runAvoid++;
+    setMsg("front clear, go", "掃描發現正前方是空的：繼續直走");
+    beginRun(scanMm[2]);
+    return;
+  }
+  if (trapped) {
+    if (scans >= MAX_SCANS) { goTrapped(); return; }
+    side = 0;
+    cur.side = 0;
+    snprintf(zh, sizeof(zh), "5 個方向都小於 %d cm：直線倒車後重掃（第 %u 次）", trapCm, scans);
+    setMsg("all blocked: back", zh);
+    startBack();
+    return;
+  }
+  side = leftScore >= rightScore ? 1 : -1;
+  cur.side = side;
+  cycles = 0;
+  snprintf(a, sizeof(a), "%ld", (leftScore + 5) / 10);
+  snprintf(b, sizeof(b), "%ld", (rightScore + 5) / 10);
+  snprintf(zh, sizeof(zh), "往%s轉開（左邊合計 %s cm、右邊 %s cm）：倒車打%s", side > 0 ? "左" : "右", a, b, side > 0 ? "右" : "左");
+  setMsg(side > 0 ? "turn LEFT" : "turn RIGHT", zh);
+  startBack();
+}
+
+// ---------- 每次測距後推進狀態 ----------
+void stepState(int mm) {
+  unsigned long now = millis();
+  if (st >= ST_RUN && st != ST_TRAPPED && now - runStartMs > (unsigned long)runSec * 1000UL) {
+    char zh[80];
+    snprintf(zh, sizeof(zh), "跑滿 %d 秒，停車（這趟轉開 %u 次）", runSec, runAvoid);
+    abortRun("time up", zh);
+    return;
+  }
+  switch (st) {
+    case ST_IDLE:
+    case ST_TRAPPED:
+      break;
+
+    case ST_COUNT:
+      if (now - stMs < COUNTDOWN_MS) break;
+      runStartMs = now;
+      runAvoid = 0;
+      cycles = 0;
+      side = 0;
+      if (mm > 0 && mm <= triggerMm() + 50) {   // 一開始就正對牆：直接停車掃描（這次不學滑行）
+        learnCoast = false;
+        stopNow(mm);
+        stMs = now - SETTLE_MS;
+        setMsg("close: scan now", "前方已經很近：直接停車掃描");
+        break;
+      }
+      beginRun(mm);
+      setMsg("running", "出發：直走中");
+      break;
+
+    case ST_RUN:
+      if (mm <= 0) break;                       // 沒有回音：當作前面還很空
+      // 停車：這次和上一次都接近觸發點（避免單次雜訊誤停）
+      if (mm < triggerMm() && prevMm > 0 && prevMm < triggerMm() + 150) {
+        learnCoast = true;
+        stopNow(mm);
+        break;
+      }
+      if (!slowed && mm < triggerMm() + SLOW_EXTRA_MM) {   // 接近了：減速
+        slowed = true;
+        uint8_t slow = max<int>(minSpd + 15, runSpd * SLOW_PCT / 100);
+        if (slow < runSpd) motorRun(1, slow);
+      }
+      prevMm = mm;
+      prevMs = now;
+      break;
+
+    case ST_SETTLE: {
+      if (now - stMs < SETTLE_MS) break;
+      int fin = measureN(3);
+      if (updating || st != ST_SETTLE) return;
+      dMm = fin;
+      if (learnCoast && fin > 0 && trigMm > 0) {
+        coastMm = constrain((coastMm + (trigMm - fin)) / 2, 0, 200);   // 和第 3 階段一樣自動補滑行
+      }
+      epBegin(fin);
+      scans = 0;
+      cycles = 0;
+      char zh[64], c[12];
+      snprintf(zh, sizeof(zh), "停在 %s cm：掃描左右", cmStr(fin, c, sizeof(c)));
+      setMsg("stopped: scanning", zh);
+      enterScan();
+      break;
+    }
+
+    case ST_SCAN:
+      if (!doScan()) return;                    // 被急停或開始無線更新
+      decide();
+      break;
+
+    case ST_BACK:
+      if (!motorPhase) {
+        if (now - stMs >= STEER_SETTLE_MS) { motorRun(-1, runSpd); motorPhase = true; phaseMs = now; }
+        break;
+      }
+      if (now - phaseMs < (unsigned long)backMs) break;
+      motorStop();
+      if (side == 0) { st = ST_CHECK; stMs = now; oledLastMs = 0; }   // 直線倒車完：停穩後重掃
+      else startTurn();
+      break;
+
+    case ST_TURN:
+      if (!motorPhase) {
+        if (now - stMs >= STEER_SETTLE_MS) { motorRun(1, runSpd); motorPhase = true; phaseMs = now; prevMm = -1; }
+        break;
+      }
+      if (mm > 0) {
+        bool blocked = mm < stopCm * 10 && prevMm > 0 && prevMm < stopCm * 10 + 150;
+        prevMm = mm;
+        if (blocked) { motorStop(); st = ST_CHECK; stMs = now; oledLastMs = 0; break; }
+      }
+      if (now - phaseMs < (unsigned long)turnMs) break;
+      motorStop();
+      st = ST_CHECK;
+      stMs = now;
+      oledLastMs = 0;
+      break;
+
+    case ST_CHECK: {
+      if (now - stMs < SETTLE_MS) break;
+      int f = measureN(3);
+      if (updating || st != ST_CHECK) return;
+      dMm = f;
+      if (side == 0) { enterScan(); break; }
+      cycles++;
+      char zh[96], c[12];
+      if (f < 0 || f > clearCm * 10) {          // 前方夠空（沒回音也當作空）→ 回正直走
+        epEnd(1);
+        runAvoid++;
+        snprintf(zh, sizeof(zh), "轉開了：往%s，倒車迴轉 %u 回，前方 %s cm", side > 0 ? "左" : "右", cycles, f < 0 ? "很遠" : cmStr(f, c, sizeof(c)));
+        setMsg("clear: go", zh);
+        beginRun(f);
+        break;
+      }
+      if (cycles < MAX_CYCLES) {
+        snprintf(zh, sizeof(zh), "前方 %s cm 還不夠空：同一邊再迴轉一次（第 %u 回）", cmStr(f, c, sizeof(c)), cycles + 1);
+        setMsg("not clear: again", zh);
+        startBack();
+      } else if (scans >= MAX_SCANS) {
+        goTrapped();
+      } else {
+        snprintf(zh, sizeof(zh), "迴轉 %u 回前方還是只有 %s cm：重新掃描", cycles, cmStr(f, c, sizeof(c)));
+        setMsg("rescan", zh);
+        cycles = 0;
+        enterScan();
+      }
+      break;
+    }
+  }
+}
+
+// ---------- 主程式 ----------
+void setup() {
+  pinMode(PIN_PWM1, OUTPUT);
+  digitalWrite(PIN_PWM1, LOW);
+  pinMode(PIN_DIR1, OUTPUT);
+  digitalWrite(PIN_DIR1, LOW);
+  pinMode(PIN_TRIG, OUTPUT);
+  digitalWrite(PIN_TRIG, LOW);
+  pinMode(PIN_ECHO, INPUT);
+  pinMode(PIN_BOOT, INPUT_PULLUP);
+
+  Serial.begin(115200);
+  delay(200);
+  Serial.printf("\n%s  v%s\n", FW_NAME, FW_VERSION);
+
+  cfgLoad();
+  for (uint8_t i = 0; i < SCAN_N; i++) scanMm[i] = -2;
+  ledcAttach(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS);
+  motorStop();
+  ledcAttach(PIN_STEER, SERVO_FREQ, SERVO_BITS);
+  ledcAttach(PIN_TURRET, SERVO_FREQ, SERVO_BITS);
+  servoWrite10(PIN_STEER, steerCenter);
+  turretTo(90);
+  printCfg();
+  Serial.printf("停車 %d cm、淨空 %d cm、困住 %d cm；倒車 %d ms、轉向前進 %d ms；速度 %d；按 BOOT 開始\n",
+                stopCm, clearCm, trapCm, backMs, turnMs, runSpd);
+
+  oledBegin();
+  netBegin();
+}
+
+void loop() {
+  netPoll();
+  if (updating) return;
+  buttonPoll();
+  serialPoll();
+  oledTick();
+  int mm = pingMm();
+  if (updating) return;
+  if (st == ST_IDLE || st == ST_COUNT || st == ST_RUN || st == ST_TURN || st == ST_BACK) dMm = mm;
+  stepState(mm);
+}
