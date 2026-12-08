@@ -16,6 +16,8 @@
   ・沒有編碼器，倒車／轉向前進的時間決定車頭轉多少，要依地板和電池實測調（手機網頁可改）。
     規劃時估 0.8／1.2 秒，但這台車最高速只有約 12 cm/s，0.8 秒只退 10 cm、車頭轉不到 15°，
     所以出廠改成 1.5／2.0 秒。
+  ・0.7 版：馬達軟起步（約 0.3 秒加到目標速度）。0.6 版直接給 255，起步／倒轉瞬間電流把電池電壓
+    拉低，ESP32 低電壓重開機（OLED 熄掉）。手機網頁標題列會顯示「電壓不足重開機 N 次」。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -43,13 +45,19 @@
 #include <Update.h>
 #include <ArduinoOTA.h>
 #include <ESPmDNS.h>
+#include <esp_system.h>
 
 #if ESP_ARDUINO_VERSION_MAJOR < 3
 #error "需要 esp32 開發板套件 3.x 以上（工具 → 開發板 → esp32 → ESP32 Dev Module）"
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "0.6";
+const char *FW_VERSION = "0.7";
+
+// 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
+RTC_NOINIT_ATTR uint32_t rtcMagic;
+RTC_NOINIT_ATTR uint32_t rtcBrownouts;
+int resetReason = 0;
 
 // ---------- Wi-Fi 與無線更新 ----------
 const bool WIFI_OTA = true;
@@ -82,7 +90,9 @@ const uint16_t SERVO_MIN_US = 500;
 const uint16_t SERVO_MAX_US = 2400;
 const int TURRET_MIN = 15;
 const int TURRET_MAX = 165;
-const int STEER_LIMIT = 175;         // 轉向左右各最多 17.5°（超過約 22° 連桿會翻過死點卡住）
+const uint8_t RAMP_STEP = 8;              // 軟起步：每 12 ms 加 8（70→255 約 0.3 秒）
+const unsigned long RAMP_GAP_MS = 12;
+const int STEER_LIMIT = 175;        // 轉向左右各最多 17.5°（超過約 22° 連桿會翻過死點卡住）
 
 // ---------- 避障參數（手機網頁、序列埠可改，「存進車子」寫進 NVS） ----------
 const int DEF_STOP_CM  = 25;         // 前方小於這個值 → 停車掃描
@@ -370,18 +380,39 @@ void oledTick() {
 // ---------- 馬達與伺服 ----------
 int8_t curDir = 0;
 int turretAt = -1;             // 轉台目前的邏輯角度（-1＝剛開機不知道）
+uint8_t motorTarget = 0;       // 目標 PWM
+int motorApplied = 0;          // 目前實際輸出的 PWM（軟起步慢慢加上去）
+unsigned long rampMs = 0;
 
 void motorStop() {
   ledcWrite(PIN_PWM1, 0);      // PWM＝0：馬達斷電滑行
+  motorTarget = 0;
+  motorApplied = 0;
   curDir = 0;
 }
 
+// 0.6 版直接給 255：TT 馬達起步／倒轉的瞬間電流把電池電壓拉低，ESP32 低電壓重開機（OLED 熄掉）
+// → 從起步速度開始，每 RAMP_GAP_MS 加 RAMP_STEP，約 0.3 秒加到目標速度
 void motorRun(int8_t dir, uint8_t spd) {
-  if (curDir != 0 && dir != curDir) { motorStop(); delay(100); }
+  if (curDir != 0 && dir != curDir) { motorStop(); delay(150); }
   bool fwd = (dir > 0) != motorRev;
   digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);
-  ledcWrite(PIN_PWM1, spd);
   curDir = dir;
+  motorTarget = spd;
+  if (motorApplied >= spd) {                 // 減速：馬上降
+    motorApplied = spd;
+  } else if (motorApplied == 0) {            // 從停止起步：先給起步速度
+    motorApplied = min<int>(spd, minSpd);
+    rampMs = millis();
+  }
+  ledcWrite(PIN_PWM1, motorApplied);
+}
+
+void motorTick() {
+  if (motorApplied >= motorTarget || millis() - rampMs < RAMP_GAP_MS) return;
+  rampMs = millis();
+  motorApplied = min<int>(motorTarget, motorApplied + RAMP_STEP);
+  ledcWrite(PIN_PWM1, motorApplied);
 }
 
 void servoWrite10(uint8_t pin, int deg10) {
@@ -567,7 +598,7 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 </style>
 </head>
 <body>
-<header><b id="name">停車掃描＋倒車換向</b><span class="pill" id="conn">連線中…</span><span class="sp"></span><span class="pill" id="ver"></span><a class="pill" href="/update">更新程式</a></header>
+<header><b id="name">停車掃描＋倒車換向</b><span class="pill" id="conn">連線中…</span><span class="pill bad" id="bo" style="display:none"></span><span class="sp"></span><span class="pill" id="ver"></span><a class="pill" href="/update">更新程式</a></header>
 <div class="card">
   <div class="top"><div><div class="muted">前方距離</div><div id="dist">--</div></div><div class="sp"></div><div id="timer" class="muted"></div></div>
   <div id="state">--</div>
@@ -643,6 +674,8 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     fails = 0; conn("已連線", "ok");
     $("ver").textContent = "v" + j.v; $("name").textContent = j.n + " 停車掃描＋倒車換向";
     $("dist").textContent = cm(j.d) + " cm";
+    $("bo").style.display = j.bo > 0 ? "" : "none";
+    $("bo").textContent = "電壓不足重開機 " + j.bo + " 次" + (j.rr === 9 ? "（剛發生）" : "");
     var s = ST[j.st] || j.st;
     if (j.st === "count") s += " " + j.cd + " 秒";
     if (j.st === "back" || j.st === "turn") s += "（第 " + (j.cyc + 1) + " 回，往" + SIDE[j.side] + "）";
@@ -702,7 +735,8 @@ void sendStatus() {
        ",\"clr\":" + String(clearCm) + ",\"trap\":" + String(trapCm) + ",\"bk\":" + String(backMs) + ",\"tn\":" + String(turnMs) +
        ",\"spd\":" + String(runSpd) + ",\"min\":" + String(minSpd) + ",\"pwm\":" + String(ledcRead(PIN_PWM1)) +
        ",\"side\":" + String(side) + ",\"cyc\":" + String(cycles) + ",\"sc\":" + String(scans) + ",\"ok\":" + String(runAvoid) +
-       ",\"si\":" + String(si) + ",\"scan\":[";
+       ",\"si\":" + String(si) + ",\"rr\":" + String(resetReason) + ",\"bo\":" + String(rtcBrownouts) +
+       ",\"up\":" + String(millis() / 1000) + ",\"scan\":[";
   for (uint8_t k = 0; k < SCAN_N; k++) { if (k) s += ','; s += String(scanMm[colIdx(k)]); }
   s += "],\"msg\":\"" + String(msgZh) + "\",\"eps\":[";
   // 最新的在最前面：[編號, 觸發mm, 停住mm, 左外, 左, 前, 右, 右外, 選邊, 迴轉, 掃描次數, 結果]
@@ -868,6 +902,7 @@ void waitMs(unsigned long ms) {
   do {
     netPoll();
     if (updating) return;
+    motorTick();
     buttonPoll();
     serialPoll();
     oledTick();
@@ -1115,6 +1150,15 @@ void setup() {
   delay(200);
   Serial.printf("\n%s  v%s\n", FW_NAME, FW_VERSION);
 
+  resetReason = (int)esp_reset_reason();
+  if (rtcMagic != 0x0BA77E21 || resetReason == ESP_RST_POWERON) { rtcMagic = 0x0BA77E21; rtcBrownouts = 0; }
+  if (resetReason == ESP_RST_BROWNOUT) {
+    rtcBrownouts++;
+    snprintf(msg, sizeof(msg), "LOW BATT reset x%lu", (unsigned long)rtcBrownouts);
+    snprintf(msgZh, sizeof(msgZh), "剛才電壓不足重開機（開電後第 %lu 次）：電池可能快沒電", (unsigned long)rtcBrownouts);
+  }
+  Serial.printf("重開機原因 %d（1＝開電、3＝軟體、9＝電壓不足）；開電後電壓不足重開 %lu 次\n", resetReason, (unsigned long)rtcBrownouts);
+
   cfgLoad();
   for (uint8_t i = 0; i < SCAN_N; i++) scanMm[i] = -2;
   ledcAttach(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS);
@@ -1134,6 +1178,7 @@ void setup() {
 void loop() {
   netPoll();
   if (updating) return;
+  motorTick();
   buttonPoll();
   serialPoll();
   oledTick();
