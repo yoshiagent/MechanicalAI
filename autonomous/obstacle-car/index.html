@@ -46,7 +46,7 @@
   <header class="hero">
     <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
     <h1>超音波避障車專題規劃</h1>
-    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：第 1 階段感測器測試已驗收通過；第 2 階段迷你雷達程式完成、待驗收；<a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.4 已無線更新到車上，等待實測。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：第 1 階段感測器測試已驗收通過；第 2 階段迷你雷達程式完成、待驗收；<a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.5 已無線更新到車上，實測中（v0.4 速度太慢，已調整）。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
   <section>
@@ -418,7 +418,7 @@
       <tr><td><strong>0. 接電路</strong></td><td>照本頁接下軌電源、轉換板 ② 訊號線、HC-SR04、伺服 ②</td><td>a4 ≈ 3.3 V、j4 ≈ 5 V；c8 不超過 3.6 V</td><td><span class="st done">完成</span></td></tr>
       <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左（<a class="lk" href="#stage1">程式</a>）</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st done">完成</span></td></tr>
       <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖；手機也能看（<a class="lk" href="#stage2">程式</a>）</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st">程式完成·待驗收</span></td></tr>
-      <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下（<a class="lk" href="#stage3">程式</a>）</td><td>10 次都在 20～30 cm 停住</td><td><span class="st next">v0.4 已上車·待實測</span></td></tr>
+      <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下（<a class="lk" href="#stage3">程式</a>）</td><td>10 次都在 20～30 cm 停住</td><td><span class="st next">v0.5 實測中</span></td></tr>
       <tr><td><strong>4. 掃描＋倒車換向</strong></td><td>停車掃描、選最空的方向、倒車迴轉</td><td>正對牆、牆角都能自己轉開</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>5. 完整漫步避障</strong></td><td>漫步隨機轉向、閃避、卡住偵測、困住處理</td><td>在房間裡自己走 <strong>5 分鐘</strong>不撞、不困住</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>6. 調校與延伸</strong></td><td>調參數；可選：保險桿微動開關、併進 Bluepad32 版當第三種「自動」模式</td><td>依功能另訂</td><td><span class="st">未開始</span></td></tr>
@@ -465,16 +465,16 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
 
   <section id="stage3">
     <h2 class="sec">第 3 階段程式：撞牆前停車</h2>
-    <p><strong>第一次會動馬達。</strong>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 方向盤回正、轉台朝正前方、直走 → 接近牆先減速 → 離牆約 25 cm 停下 → 停穩後再量一次實際停在幾公分。原始碼 <a class="lk" href="obstacle_stage3/obstacle_stage3.ino" download>obstacle_stage3.ino</a>（v0.4）、編好的 <a class="lk" href="obstacle_stage3/firmware/obstacle-stage3.bin" download>obstacle-stage3.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
+    <p><strong>第一次會動馬達。</strong>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 方向盤回正、轉台朝正前方、直走 → 接近牆先減速 → 離牆約 25 cm 停下 → 停穩後再量一次實際停在幾公分。原始碼 <a class="lk" href="obstacle_stage3/obstacle_stage3.ino" download>obstacle_stage3.ino</a>（v0.5）、編好的 <a class="lk" href="obstacle_stage3/firmware/obstacle-stage3.bin" download>obstacle-stage3.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
     <div class="warnbox"><strong>先架高試一次：</strong>把車子墊起來、輪子離地，按 BOOT，確認倒數後輪子是「往前」轉（往後轉＝到客製化燒錄頁勾「馬達反轉」，或燒回 Bluepad32 版改好再燒回來），再按一次 BOOT 確認會停。之後放到地上，車頭離牆 1～2 m 開始測。</div>
     <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>項目</th><th>做法</th></tr>
       <tr><td><strong>急停</strong></td><td>跑的時候按 BOOT，或手機「急停」（電腦鍵盤空白鍵），馬上停；倒數中按 BOOT＝取消</td></tr>
-      <tr><td><strong>自動防呆</strong></td><td>最多跑 5 秒沒遇到牆就自己停；出發時前方已經比觸發點近 → 不出發（OLED 顯示 <code>too close</code>）；無線更新時馬達停住</td></tr>
-      <tr><td><strong>減速</strong></td><td>離觸發點還有 25 cm 時降到原速度的 2/3（不低於起步速度＋15）</td></tr>
+      <tr><td><strong>自動防呆</strong></td><td>最多跑 10 秒沒遇到牆就自己停；出發時前方已經比觸發點近 → 不出發（OLED 顯示 <code>too close</code>）；無線更新時馬達停住</td></tr>
+      <tr><td><strong>減速</strong></td><td>離觸發點還有 25 cm 時降到原速度的 85%（不低於起步速度＋15）</td></tr>
       <tr><td><strong>避免誤停</strong></td><td>要「這次」和「上一次」的讀數都接近觸發點才停，單一次雜訊不會停車；沒有回音當作前面還很空</td></tr>
       <tr><td><strong>自動補滑行</strong></td><td>馬達斷電後車子還會滑一段。每次記下「觸發時距離 − 停住距離」，和舊的補償值平均，下一次就提早這麼多觸發。出廠先假設 3 cm，試幾次會越停越準（手機可按「重設滑行補償」）</td></tr>
-      <tr><td><strong>速度</strong></td><td>預設＝客製化燒錄頁存的 1 檔最高速（目前 120），手機網頁滑桿可改；「存進車子」才會寫進 NVS</td></tr>
+      <tr><td><strong>速度</strong></td><td>預設＝客製化燒錄頁存的 1 檔最高速，手機網頁滑桿可改；「存進車子」才會寫進 NVS。<strong>實測（2026-12-08，v0.4）：速度 120 在地上每秒只走約 2 cm，8 次都 5 秒逾時沒碰到停車點</strong> → v0.5 改逾時 10 秒、減速改 85%，車上速度改存 180</td></tr>
     </table></div>
     <p style="margin-top:12px"><strong>看結果：</strong>手機連 <code>Car-01</code> 熱點，開 <code>http://192.168.4.1/</code>：前方距離、開始／急停按鈕、速度與停車距離設定、最近 10 次的觸發距離、停住距離、滑行、最快接近速度，和合格次數（停在 25 ± 5 cm 內）。OLED 標題列也會顯示 <code>ok 合格/次數</code>，最下面一行是上一次結果。序列埠指令：<code>@go</code>、<code>@stop</code>、<code>@set stop 公分</code>、<code>@set spd PWM</code>、<code>@set coast 公分</code>、<code>@save</code>、<code>@get</code>。</p>
   </section>
@@ -496,7 +496,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     <h2 class="sec">下一步</h2>
     <div class="callout">
       <ul>
-        <li>車上已是 <a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.4：先架高確認輪子方向與急停，再放地上測 10 次，目標都停在 20～30 cm。</li>
+        <li>車上已是 <a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.5（速度 180）：先架高確認輪子方向與急停，再放地上測 10 次，目標都停在 20～30 cm。</li>
         <li>通過後寫<strong>第 4 階段掃描＋倒車換向</strong>：停車後掃描，選最空的方向倒車迴轉。</li>
       </ul>
     </div>

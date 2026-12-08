@@ -10,7 +10,7 @@
   ⚠ 第一次先把車子架高（輪子離地）試一次，確認輪子往「前」轉、按 BOOT 會停，再放到地上。
   安全
     ・跑的時候按 BOOT，或手機按「急停」→ 馬上停
-    ・最多跑 RUN_MAX_MS（5 秒）沒遇到牆也會停
+    ・最多跑 RUN_MAX_MS（10 秒）沒遇到牆也會停
     ・開始時前方已經比停車距離近 → 不出發
     ・無線更新時馬達停住
   速度用客製化燒錄頁存的 1 檔最高速、馬達方向（NVS），網頁或序列埠可以改
@@ -44,7 +44,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 3 階段：撞牆前停車";
-const char *FW_VERSION = "0.4";
+const char *FW_VERSION = "0.5";
 
 // ---------- Wi-Fi 與無線更新 ----------
 const bool WIFI_OTA = true;
@@ -84,7 +84,8 @@ const int OK_RANGE_MM = 50;              // 停在目標 ±5 cm 內算合格（2
 const int DEF_COAST_MM = 30;             // 滑行補償的起始值（3 cm），之後自動學
 const int SLOW_EXTRA_MM = 250;           // 觸發點前 25 cm 開始減速
 const unsigned long COUNTDOWN_MS = 3000; // 出發前倒數
-const unsigned long RUN_MAX_MS   = 5000; // 最多跑 5 秒
+const unsigned long RUN_MAX_MS   = 10000; // 最多跑 10 秒（0.4 版 5 秒：1 檔太慢，每次都逾時）
+const uint8_t SLOW_PCT = 85;             // 接近時降到原速度的 85%（0.4 版 2/3：TT 馬達 PWM 120 在地上幾乎走不動）
 const unsigned long SETTLE_MS    = 700;  // 停車後等這麼久才量「停在哪」
 const uint8_t HIST_N = 10;               // 記最近 10 次
 
@@ -671,7 +672,7 @@ void stepState(int mm) {
 
     case ST_RUN:
       if (now - stMs > RUN_MAX_MS) {
-        abortRun("timeout 5 s", "跑了 5 秒還沒遇到牆，自動停車");
+        abortRun("timeout", "跑了 10 秒還沒遇到牆，自動停車（太慢就把速度調高）");
         break;
       }
       if (mm <= 0) break;                       // 沒有回音：當作前面還很空
@@ -686,7 +687,7 @@ void stepState(int mm) {
       }
       if (!slowed && mm < triggerMm() + SLOW_EXTRA_MM) {   // 接近了：減速
         slowed = true;
-        uint8_t slow = max<int>(minSpd + 15, runSpd * 2 / 3);
+        uint8_t slow = max<int>(minSpd + 15, runSpd * SLOW_PCT / 100);
         if (slow < runSpd) motorRun(1, slow);
       }
       prevMm = mm;
