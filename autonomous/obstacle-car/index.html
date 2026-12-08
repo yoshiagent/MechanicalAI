@@ -46,7 +46,7 @@
   <header class="hero">
     <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
     <h1>超音波避障車專題規劃</h1>
-    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：電路已接好，<a class="lk" href="#stage1">第 1 階段感測器測試程式</a> v0.2 已無線更新到車上，等待驗收。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：第 1 階段感測器測試已驗收通過；<a class="lk" href="#stage2">第 2 階段迷你雷達</a> v0.3 已無線更新到車上，等待驗收。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
   <section>
@@ -416,8 +416,8 @@
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
       <tr><td><strong>0. 接電路</strong></td><td>照本頁接下軌電源、轉換板 ② 訊號線、HC-SR04、伺服 ②</td><td>a4 ≈ 3.3 V、j4 ≈ 5 V；c8 不超過 3.6 V</td><td><span class="st done">完成</span></td></tr>
-      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左（<a class="lk" href="#stage1">程式</a>）</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st next">v0.2 已無線更新上車·待驗收</span></td></tr>
-      <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左（<a class="lk" href="#stage1">程式</a>）</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st done">完成</span></td></tr>
+      <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖；手機也能看（<a class="lk" href="#stage2">程式</a>）</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st next">v0.3 已上車·待驗收</span></td></tr>
       <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下</td><td>10 次都在 20～30 cm 停住</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 掃描＋倒車換向</strong></td><td>停車掃描、選最空的方向、倒車迴轉</td><td>正對牆、牆角都能自己轉開</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>5. 完整漫步避障</strong></td><td>漫步隨機轉向、閃避、卡住偵測、困住處理</td><td>在房間裡自己走 <strong>5 分鐘</strong>不撞、不困住</td><td><span class="st">未開始</span></td></tr>
@@ -450,6 +450,19 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     <div class="warnbox" style="margin-top:12px"><strong>讀數不對時：</strong>一直顯示 <code>----</code> / <code>NO ECHO</code> → 查 Trig（e17→b7→j7）、Echo（e16→c8←j8）、HC-SR04 的 5 V 是否接到下軌；顯示 <code>ECHO stuck HIGH</code> → Echo 那一路接錯（例如接到轉換板電源排）或模組壞；距離固定小於 3 cm → 感測器前面被支架或電線擋住。轉台抖 → 伺服 ② 的 5 V／GND 要直接從排針 i4／i5 取，電源不足時加一顆 100～470 µF 電容跨在 5 V／GND。</div>
   </section>
 
+  <section id="stage2">
+    <h2 class="sec">第 2 階段程式：迷你雷達</h2>
+    <p>轉台從 20° 到 160°（左右各 70°）<strong>每 5° 測一次</strong>，來回一趟約 2 秒；HC-SR04 波束本身約 ±15°，實際看得到將近 180°。一樣<strong>不動馬達</strong>。原始碼 <a class="lk" href="obstacle_stage2/obstacle_stage2.ino" download>obstacle_stage2.ino</a>（v0.3）、編好的 <a class="lk" href="obstacle_stage2/firmware/obstacle-stage2.bin" download>obstacle-stage2.bin</a>，用 <a class="lk" href="#stage1">第 1 階段</a>的無線更新方法上傳（車上是第 1 階段 v0.2 或第 2 階段都可以）。</p>
+    <div class="tablewrap"><table>
+      <tr><th>哪裡看</th><th>內容</th></tr>
+      <tr><td><strong>OLED</strong></td><td>扇形雷達圖：左邊＝車子左邊；外圈＝量程、點狀弧線＝量程一半；點＝測到的位置，距離差 &lt; 15 cm 的相鄰點連成線（牆面）；虛線＝轉台目前方向。標題列右邊＝最近的障礙物（例如 <code>34cm L40</code>＝左 40°、34 cm）</td></tr>
+      <tr><td><strong>手機網頁</strong></td><td>連 <code>Car-01</code> 熱點，開 <code>http://192.168.4.1/</code>：大張雷達圖（每 0.25 秒更新），點的顏色：紅 &lt; 25 cm、橘 &lt; 50 cm、綠更遠；可切 0.5／1／2／3 m 量程。<code>/scan</code> 是 JSON 資料</td></tr>
+      <tr><td><strong>序列埠</strong></td><td>每掃完一趟印一行：角度由小到大（預設是由右到左）29 個距離（cm），最後是最近的障礙物</td></tr>
+      <tr><td><strong>BOOT 鍵</strong></td><td>按一下換 OLED 量程 0.5 → 1 → 2 m；長按 2 秒暫停／繼續（暫停時畫面停住，方便看清楚）</td></tr>
+    </table></div>
+    <div class="callout" style="margin-top:12px"><strong>驗收方法：</strong>車子放在房間角落或桌腳旁，對照 OLED 或手機的雷達圖：牆面應該是一條連續的線、桌腳是單獨幾個點，方向（左右）和距離都要對得上。斜的牆面、布料可能測不到（點會消失），這是 HC-SR04 的特性，第 4、5 階段靠多角度掃描來補。</div>
+  </section>
+
   <section>
     <h2 class="sec">先說清楚的限制</h2>
     <div class="warnbox">
@@ -467,8 +480,8 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     <h2 class="sec">下一步</h2>
     <div class="callout">
       <ul>
-        <li>車上已是 <a class="lk" href="#stage1">第 1 階段程式</a> v0.2，照三個畫面驗收：距離誤差 &lt; 2 cm、轉台不抖、左右方向正確（指反就長按 BOOT）。</li>
-        <li>驗收通過後寫<strong>第 2 階段迷你雷達</strong>：轉台細步掃 180°，OLED 畫出牆和桌腳。</li>
+        <li>車上已是 <a class="lk" href="#stage2">第 2 階段迷你雷達</a> v0.3：對照 OLED 或手機雷達圖，確認看得出牆和桌腳的位置。</li>
+        <li>驗收通過後寫<strong>第 3 階段撞牆前停車</strong>：按 BOOT 直走，離牆 25 cm 內停下（第一次會動馬達，先把車架高測）。</li>
       </ul>
     </div>
   </section>
