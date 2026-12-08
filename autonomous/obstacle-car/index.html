@@ -29,6 +29,8 @@
   .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
   .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
   .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .st.done { color: #86efac; border-color: rgba(34,197,94,.5); }
+  pre.cmd { font-family: var(--mono); font-size: 0.85rem; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; margin: 0; color: #cbd5e1; }
   .photo-row { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
   .photo-row img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
   @media (max-width: 760px) { .photo-row { grid-template-columns: minmax(0, 1fr); } .photo-row img { max-width: 360px; } }
@@ -44,7 +46,7 @@
   <header class="hero">
     <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
     <h1>超音波避障車專題規劃</h1>
-    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把、不用 Wi-Fi</strong>，按 ESP32 上的 BOOT 鍵開始和停止。<strong>狀態：規劃（2026-12-08），先照本頁接電路，再寫程式。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把、不用 Wi-Fi</strong>，按 ESP32 上的 BOOT 鍵開始和停止。<strong>狀態（2026-12-08）：電路已接好，<a class="lk" href="#stage1">第 1 階段感測器測試程式</a>已完成、待上車實測。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
   <section>
@@ -413,14 +415,38 @@
     <h2 class="sec">分階段實作</h2>
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
-      <tr><td><strong>0. 接電路</strong></td><td>照本頁接下軌電源、轉換板 ② 訊號線、HC-SR04、伺服 ②</td><td>a4 ≈ 3.3 V、j4 ≈ 5 V；c8 不超過 3.6 V</td><td><span class="st next">下一步</span></td></tr>
-      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>0. 接電路</strong></td><td>照本頁接下軌電源、轉換板 ② 訊號線、HC-SR04、伺服 ②</td><td>a4 ≈ 3.3 V、j4 ≈ 5 V；c8 不超過 3.6 V</td><td><span class="st done">完成</span></td></tr>
+      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左（<a class="lk" href="#stage1">程式</a>）</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st next">程式完成·待實測</span></td></tr>
       <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下</td><td>10 次都在 20～30 cm 停住</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 掃描＋倒車換向</strong></td><td>停車掃描、選最空的方向、倒車迴轉</td><td>正對牆、牆角都能自己轉開</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>5. 完整漫步避障</strong></td><td>漫步隨機轉向、閃避、卡住偵測、困住處理</td><td>在房間裡自己走 <strong>5 分鐘</strong>不撞、不困住</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>6. 調校與延伸</strong></td><td>調參數；可選：保險桿微動開關、併進 Bluepad32 版當第三種「自動」模式</td><td>依功能另訂</td><td><span class="st">未開始</span></td></tr>
     </table></div>
+  </section>
+
+  <section id="stage1">
+    <h2 class="sec">第 1 階段程式：感測器測試</h2>
+    <p>先不避障，只確認新接的超音波與轉台都正常。<strong>這支程式不動馬達</strong>（PWM1 一直是 0、轉向伺服停在正前方），放桌上測就好。原始碼 <a class="lk" href="obstacle_stage1/obstacle_stage1.ino" download>obstacle_stage1.ino</a>（v0.1）、編好的 <a class="lk" href="obstacle_stage1/firmware/obstacle-stage1.bin" download>obstacle-stage1.bin</a>。</p>
+    <div class="tablewrap"><table>
+      <tr><th>畫面（按一下 BOOT 切換）</th><th>轉台在做什麼</th><th>要看什麼</th></tr>
+      <tr><td><strong>1/3 FIX</strong></td><td>朝正前方，每 60 ms 測一次</td><td>大字＝目前距離；<code>med</code>＝最近 20 次中位數；<code>jit</code>＝最近 20 次最大減最小。手或書本放 10／30／50／100 cm，拿尺對照，<code>jit</code> 應 &lt; 2 cm</td></tr>
+      <tr><td><strong>2/3 SWEEP</strong></td><td>30→60→90→120→150° 來回掃，每個角度測 3 次取中位數</td><td>OLED 畫成扇形（左邊＝車子左邊），實心點＝1.5 m 內有東西、空心＝太遠或沒回音、弧線＝1 m；右下角 <code>max</code>＝最空的方向。轉台到位時不應抖動</td></tr>
+      <tr><td><strong>3/3 L/R</strong></td><td>輪流停在「應該是左邊」「應該是右邊」各 2.5 秒</td><td>畫面寫 <code>LEFT?</code> 時轉台應指向車子左邊。<strong>指反了 → 長按 BOOT 2 秒</strong>，左右對調並存進 NVS，之後的階段都會用這個方向</td></tr>
+    </table></div>
+    <p style="margin-top:12px"><strong>燒錄</strong>（USB 接 ESP32；開發板選一般 <code>esp32</code> 套件的 ESP32 Dev Module，Partition Scheme 選 Minimal SPIFFS）。命令列版：</p>
+<pre class="cmd">arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs obstacle_stage1
+arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 obstacle_stage1</pre>
+    <p style="margin-top:12px"><strong>序列埠</strong>（115200）每 0.25 秒印一行數據，也能下指令：</p>
+    <div class="tablewrap"><table>
+      <tr><th>指令</th><th>作用</th></tr>
+      <tr><td><code>@sonar 角度</code></td><td>轉台停在這個角度測距（30～150，90＝正前方），切到 FIX 畫面</td></tr>
+      <tr><td><code>@set sonarC 度</code></td><td>轉台正前方對應的伺服角度（60～120，出廠 90）：舵臂裝歪一齒（約 15°）時用它補</td></tr>
+      <tr><td><code>@set sonarDir 1／-1</code></td><td>1＝伺服角度變大往左；-1＝往右（L/R 畫面長按 BOOT 也能改）</td></tr>
+      <tr><td><code>@save</code>、<code>@get</code>、<code>@mode 1～3</code></td><td>存設定、讀設定、換畫面</td></tr>
+    </table></div>
+    <div class="callout" style="margin-top:12px"><strong>設定和遙控版共用：</strong>轉台的 <code>sonarC</code>、<code>sonarDir</code> 存在 NVS 同一個 <code>car</code> 區，不會動到客製化燒錄頁存的轉向校正、熱點名稱等設定；想換回手把遙控，用 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 燒回 Bluepad32 1.3 即可。</div>
+    <div class="warnbox" style="margin-top:12px"><strong>讀數不對時：</strong>一直顯示 <code>----</code> / <code>NO ECHO</code> → 查 Trig（e17→b7→j7）、Echo（e16→c8←j8）、HC-SR04 的 5 V 是否接到下軌；顯示 <code>ECHO stuck HIGH</code> → Echo 那一路接錯（例如接到轉換板電源排）或模組壞；距離固定小於 3 cm → 感測器前面被支架或電線擋住。轉台抖 → 伺服 ② 的 5 V／GND 要直接從排針 i4／i5 取，電源不足時加一顆 100～470 µF 電容跨在 5 V／GND。</div>
   </section>
 
   <section>
@@ -440,8 +466,8 @@
     <h2 class="sec">下一步</h2>
     <div class="callout">
       <ul>
-        <li>照「麵包板孔位」接好電路，做完「組裝順序與通電檢查」的兩次量測。</li>
-        <li>接著寫<strong>第 1 階段感測器測試程式</strong>：序列埠＋OLED 顯示距離、轉台掃描、BOOT 鍵切換，先確認硬體都正常再寫避障。</li>
+        <li>USB 燒錄 <a class="lk" href="#stage1">第 1 階段程式</a>，照三個畫面驗收：距離誤差 &lt; 2 cm、轉台不抖、左右方向正確（指反就長按 BOOT）。</li>
+        <li>驗收通過後寫<strong>第 2 階段迷你雷達</strong>：轉台細步掃 180°，OLED 畫出牆和桌腳。</li>
       </ul>
     </div>
   </section>
