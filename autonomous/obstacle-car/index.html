@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>超音波避障車專題規劃 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  a.lk { color: var(--blue-soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.6; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-family: var(--mono); text-align: right; }
+  tr.new td { background: rgba(251,146,60,.06); }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .photo-row { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .photo-row img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  @media (max-width: 760px) { .photo-row { grid-template-columns: minmax(0, 1fr); } .photo-row img { max-width: 360px; } }
+  .num { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #fb923c; color: #07111e; font-weight: 700; font-size: 0.85rem; margin-right: 6px; }
+  ol.steps { list-style: none; padding-left: 0; }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>超音波避障車</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
+    <h1>超音波避障車專題規劃</h1>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把、不用 Wi-Fi</strong>，按 ESP32 上的 BOOT 鍵開始和停止。<strong>狀態：規劃（2026-12-08），先照本頁接電路，再寫程式。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">這台車</h2>
+    <div class="photo-row">
+      <img src="img/car.jpg" width="736" height="1000" alt="模型車前視照片：上層兩塊麵包板，ESP32、電位轉換模組、驅動模組與電源模組；車頭橘色貓臉支架裝 HC-SR04 超音波，下方 MG90S 轉動支架，再下方是前輪轉向連桿">
+      <ul>
+        <li><strong>驅動</strong>：一顆 TT 馬達（經差速器）帶後輪，驅動模組只用一路。</li>
+        <li><strong>MG90S ①：轉向</strong>，曲柄連桿帶前輪，限 <strong>±17.5°</strong>（超過約 ±22° 連桿會翻過死點卡住）。</li>
+        <li><strong>MG90S ②：轉動超音波</strong>，橘色貓臉支架裝在它上面，可轉 30°～150° 掃描左右。</li>
+        <li><strong>HC-SR04</strong>：測距 2～400 cm，波束約 15°。</li>
+        <li>上層麵包板沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：驅動、轉向、OLED 的接線<strong>完全不動</strong>，只加新的。</li>
+        <li><strong>不能原地打轉</strong>：前輪轉向的迴轉半徑約是軸距的 3 倍，所以避障靠「提早減速」和「倒車換向」。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">不用再加電位轉換板</h2>
+    <div class="tablewrap"><table>
+      <tr><th>訊號</th><th>方向</th><th>電壓</th><th>處理</th></tr>
+      <tr><td>HC-SR04 Trig</td><td>ESP32 → 感測器</td><td>3.3 V</td><td>高於觸發門檻，<strong>直接接</strong></td></tr>
+      <tr><td>HC-SR04 Echo</td><td>感測器 → ESP32</td><td><strong>5 V</strong></td><td>ESP32 腳位最高只能吃 3.6 V，用 <strong>1 kΩ＋2 kΩ 分壓</strong>降到 <strong>3.3 V</strong></td></tr>
+      <tr><td>MG90S ② 訊號</td><td>ESP32 → 伺服</td><td>3.3 V</td><td>MG90S 吃 3.3 V 脈波沒問題，<strong>直接接</strong></td></tr>
+    </table></div>
+    <p style="margin-top:10px">現有的 4 路轉換板其實已經用滿：3 路走 ESP32 訊號，第 3 路的 HV 端和驅動模組的 DIR2 同一排相通。Echo 只要單向降壓，兩顆電阻就夠。若 HC-SR04 背面晶片是 3.3 V 也能用的 <strong>HC-SR04P</strong>，VCC 改接 3.3 V 就能省掉分壓（一般 HC-SR04 一定要接 5 V）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">腳位總表</h2>
+    <div class="tablewrap"><table>
+      <tr><th>元件</th><th>ESP32 腳位</th><th>接法</th><th></th></tr>
+      <tr><td>驅動馬達</td><td>D25（PWM）、D26（方向）</td><td>經轉換板</td><td>不變</td></tr>
+      <tr><td>MG90S ① 轉向</td><td>D27</td><td>經轉換板</td><td>不變</td></tr>
+      <tr><td>OLED</td><td>RX2（SDA）、D4（SCL）</td><td>直接接</td><td>不變</td></tr>
+      <tr class="new"><td><strong>HC-SR04 Trig</strong></td><td><strong>D32</strong>（GPIO32，第 21 排）</td><td>直接接</td><td>新增</td></tr>
+      <tr class="new"><td><strong>HC-SR04 Echo</strong></td><td><strong>D34</strong>（GPIO34，第 19 排）</td><td>經 1 kΩ／2 kΩ 分壓</td><td>新增</td></tr>
+      <tr class="new"><td><strong>MG90S ② 超音波轉台</strong></td><td><strong>D33</strong>（GPIO33，第 22 排）</td><td>直接接</td><td>新增</td></tr>
+      <tr class="new"><td><strong>啟動／停止</strong></td><td>GPIO0（板上 <strong>BOOT</strong> 鍵）</td><td>不用接線</td><td>新增</td></tr>
+    </table></div>
+    <p style="margin-top:10px">D34 是<strong>只能輸入</strong>的腳，接 Echo 剛好；2 kΩ 也當下拉，感測器拔掉時不會浮接。D12、D2、D15 是開機設定腳，這次都不用。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">電路圖（新增部分）</h2>
+    <div class="figure">
+      <svg viewBox="0 0 900 430" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <!-- ESP32 -->
+        <rect x="30" y="40" width="230" height="360" rx="12" fill="#111827" stroke="#3b82f6" stroke-width="2.5"/>
+        <text x="145" y="70" fill="#93c5fd" font-weight="700" font-size="16" text-anchor="middle">ESP32 DevKit</text>
+        <text x="145" y="90" fill="#94a3b8" font-size="12" text-anchor="middle">（左排腳，EN 在第 16 排）</text>
+        <g font-size="13" text-anchor="end">
+          <text x="250" y="129" fill="#e2e8f0" font-weight="700">D32 · 21</text>
+          <text x="250" y="169" fill="#e2e8f0" font-weight="700">D34 · 19</text>
+          <text x="250" y="364" fill="#e2e8f0" font-weight="700">D33 · 22</text>
+        </g>
+        <g font-size="12" fill="#64748b">
+          <text x="46" y="220">D25／D26 → 驅動（不變）</text>
+          <text x="46" y="242">D27 → 轉向 MG90S ①（不變）</text>
+          <text x="46" y="264">RX2／D4 → OLED（不變）</text>
+          <text x="46" y="296" fill="#fdba74">BOOT 鍵（GPIO0）＝ 啟動／停止</text>
+        </g>
+        <circle cx="260" cy="125" r="4" fill="#facc15"/><circle cx="260" cy="165" r="4" fill="#facc15"/><circle cx="260" cy="360" r="4" fill="#facc15"/>
+        <!-- HC-SR04 -->
+        <rect x="640" y="55" width="230" height="175" rx="12" fill="#131f2e" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="770" y="100" fill="#86efac" font-weight="700" font-size="16" text-anchor="middle">HC-SR04</text>
+        <circle cx="735" cy="150" r="24" fill="#0b1624" stroke="#94a3b8" stroke-width="2"/><circle cx="805" cy="150" r="24" fill="#0b1624" stroke="#94a3b8" stroke-width="2"/>
+        <g font-size="12" fill="#e2e8f0"><text x="650" y="89">VCC</text><text x="650" y="129">Trig</text><text x="650" y="169">Echo</text><text x="650" y="209">GND</text></g>
+        <!-- MG90S #2 -->
+        <rect x="640" y="275" width="230" height="110" rx="12" fill="#131f2e" stroke="#fb923c" stroke-width="2.5"/>
+        <text x="790" y="322" fill="#fdba74" font-weight="700" font-size="15" text-anchor="middle">MG90S ②</text>
+        <text x="790" y="344" fill="#94a3b8" font-size="12" text-anchor="middle">超音波轉台</text>
+        <g font-size="12"><text x="650" y="304" fill="#a16207">棕 GND</text><text x="650" y="334" fill="#f87171">紅 5V</text><text x="650" y="364" fill="#fb923c">橘 訊號</text></g>
+        <!-- wires -->
+        <g fill="none" stroke-width="2.2">
+          <path d="M264 125 H636" stroke="#38bdf8"/>
+          <path d="M636 165 H560" stroke="#f87171"/>
+          <path d="M480 165 H264" stroke="#22c55e"/>
+          <path d="M420 165 V192" stroke="#94a3b8"/>
+          <path d="M420 232 V262" stroke="#94a3b8"/>
+          <path d="M636 85 H590 V62" stroke="#f87171"/>
+          <path d="M636 205 H590 V238" stroke="#94a3b8"/>
+          <path d="M636 300 H590 V322" stroke="#94a3b8"/>
+          <path d="M636 330 H560 V306" stroke="#f87171"/>
+          <path d="M636 360 H264" stroke="#fb923c"/>
+          <path d="M500 300 V312 M500 318 V330" stroke="#94a3b8"/>
+        </g>
+        <circle cx="420" cy="165" r="4.5" fill="#e2e8f0"/>
+        <!-- resistors -->
+        <rect x="480" y="157" width="80" height="16" rx="3" fill="#0b1624" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="520" y="150" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">1 kΩ</text>
+        <rect x="412" y="192" width="16" height="40" rx="3" fill="#0b1624" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="438" y="217" fill="#e2e8f0" font-size="13" font-weight="700">2 kΩ</text>
+        <!-- cap -->
+        <path d="M484 312 H516 M484 318 H516" stroke="#e2e8f0" stroke-width="3"/>
+        <text x="472" y="319" fill="#94a3b8" font-size="12" text-anchor="end">470 µF（選用）</text>
+        <!-- 5V flags -->
+        <g fill="#f87171" font-size="12" font-weight="700" text-anchor="middle">
+          <path d="M580 62 H600" stroke="#f87171" stroke-width="2.5"/><text x="590" y="55">5V</text>
+          <path d="M550 306 H570" stroke="#f87171" stroke-width="2.5"/><text x="560" y="299">5V</text>
+          <path d="M490 300 H510" stroke="#f87171" stroke-width="2.5"/><text x="500" y="293">5V</text>
+        </g>
+        <!-- grounds -->
+        <g stroke="#94a3b8" stroke-width="2">
+          <path d="M408 262 H432 M412 267 H428 M417 272 H423"/>
+          <path d="M578 238 H602 M582 243 H598 M587 248 H593"/>
+          <path d="M578 322 H602 M582 327 H598 M587 332 H593"/>
+          <path d="M488 330 H512 M492 335 H508 M497 340 H503"/>
+        </g>
+        <!-- voltage notes -->
+        <text x="600" y="158" fill="#f87171" font-size="12" text-anchor="middle">5 V</text>
+        <text x="340" y="158" fill="#86efac" font-size="12" text-anchor="middle">≈ 3.3 V</text>
+        <text x="340" y="118" fill="#7dd3fc" font-size="12" text-anchor="middle">3.3 V 直接觸發</text>
+        <text x="450" y="353" fill="#fdba74" font-size="12" text-anchor="middle">3.3 V 脈波直接驅動</text>
+        <text x="450" y="418" fill="#94a3b8" font-size="12" text-anchor="middle">5V＝麵包板電源模組左軌 ＋（外側）；接地符號＝左軌 －（內側），和 ESP32 GND 共地</text>
+      </svg>
+      <div class="cap">Echo 分壓：5 V × 2 kΩ ÷（1 kΩ＋2 kΩ）≈ 3.3 V。沒有 2 kΩ 可用 2.2 kΩ（≈ 3.4 V），或兩顆 1 kΩ 串聯。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">麵包板孔位（全部在左板）</h2>
+    <p>沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a> 的列號（ESP32 的 EN 在第 16 排）。左板第 17～22 排的 a～e 原本都空著，f19、f21、f22 跟 ESP32 的 D34、D32、D33 同排。</p>
+    <div class="tablewrap"><table>
+      <tr><th>步驟</th><th>從</th><th>到</th><th>作用</th></tr>
+      <tr><td class="n">1</td><td>1 kΩ 電阻（棕黑紅）</td><td>c17 → c19</td><td>Echo 分壓上段</td></tr>
+      <tr><td class="n">1</td><td>2 kΩ 電阻（紅黑紅）</td><td>a19 → 左軌 －（內側）</td><td>Echo 分壓下段＋下拉</td></tr>
+      <tr><td class="n">1</td><td>跳線</td><td>e19 → f19</td><td>分壓中點 → <strong>D34</strong></td></tr>
+      <tr><td class="n">2</td><td>跳線</td><td>a20 → 左軌 －（內側）</td><td>伺服 ② GND</td></tr>
+      <tr><td class="n">2</td><td>跳線</td><td>a21 → 左軌 ＋（外側，5V）</td><td>伺服 ② 5V</td></tr>
+      <tr><td class="n">2</td><td>跳線</td><td>e22 → f22</td><td>伺服 ② 訊號 → <strong>D33</strong></td></tr>
+      <tr><td class="n">3</td><td>3P 公排針</td><td>b20、b21、b22</td><td>插伺服 ② 插頭：<strong>棕 b20、紅 b21、橘 b22</strong></td></tr>
+      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 VCC → 左軌 ＋（5V）</td><td>感測器電源</td></tr>
+      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 GND → 左軌 －</td><td>感測器接地</td></tr>
+      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 Trig → <strong>f21</strong></td><td>直接接 <strong>D32</strong></td></tr>
+      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 Echo → <strong>a17</strong></td><td>5 V 進分壓</td></tr>
+      <tr><td class="n">5</td><td>470 µF 電解電容（選用）</td><td>左軌 ＋／－，第 20 排附近</td><td>長腳（＋）接 5V；吸收伺服電流突波</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">組裝順序與通電檢查</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><strong>斷電</strong>，照上表插兩顆電阻和 e19→f19 跳線。<strong>先不要接 HC-SR04 的 Echo 線。</strong></li>
+      <li><span class="num">2</span>插伺服 ② 的 3 條跳線和 3P 排針，伺服插頭<strong>棕色一定要對 b20</strong>：插反時伺服的接地會經過 D33 回流，可能傷到 ESP32 腳位。</li>
+      <li><span class="num">3</span>HC-SR04 接 VCC、GND、Trig 3 條線。</li>
+      <li><span class="num">4</span><strong>分壓檢查</strong>：開電源，用一條跳線把 a17 暫時接到左軌 ＋（5V），三用電表量 <strong>c19 對 GND 應為 3.2～3.4 V</strong>。超過 3.5 V 就是電阻插錯，先別往下做。量完拔掉這條暫時跳線。</li>
+      <li><span class="num">5</span>斷電，接上 Echo 線 → a17。</li>
+      <li><span class="num">6</span>（選用）插 470 µF 電容，<strong>長腳接 ＋</strong>、有白色條紋的那腳接 －。</li>
+    </ol>
+    <div class="callout" style="margin-top:12px"><strong>電源提醒</strong>：兩顆伺服＋馬達都吃麵包板電源模組，掃描時伺服 ② 一直在動。如果伺服抖、OLED 閃、ESP32 自己重開機，就是 5 V 電流不夠：先加 470 µF 電容；還是不行就改用獨立 5 V 降壓模組（≥ 2 A）從 18650 取電，專門供伺服。</div>
+  </section>
+
+  <section>
+    <h2 class="sec">避障邏輯：狀態機</h2>
+    <div class="figure">
+      <svg viewBox="0 0 900 330" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <defs>
+          <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker>
+          <marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#22c55e"/></marker>
+          <marker id="so" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#fb923c"/></marker>
+        </defs>
+        <g text-anchor="middle">
+          <rect x="20" y="100" width="140" height="56" rx="12" fill="#131f2e" stroke="#94a3b8" stroke-width="2"/>
+          <text x="90" y="124" fill="#e2e8f0" font-weight="700">待機</text><text x="90" y="144" fill="#94a3b8" font-size="12">停車、OLED 提示</text>
+          <rect x="200" y="100" width="140" height="56" rx="12" fill="#0f2a1c" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="270" y="124" fill="#86efac" font-weight="700">漫步</text><text x="270" y="144" fill="#94a3b8" font-size="12">1 檔、掃 ±30°</text>
+          <rect x="380" y="100" width="140" height="56" rx="12" fill="#2a2410" stroke="#facc15" stroke-width="2.5"/>
+          <text x="450" y="124" fill="#fde68a" font-weight="700">閃避</text><text x="450" y="144" fill="#94a3b8" font-size="12">減速、轉向空的一邊</text>
+          <rect x="560" y="100" width="140" height="56" rx="12" fill="#2a1a10" stroke="#fb923c" stroke-width="2.5"/>
+          <text x="630" y="124" fill="#fdba74" font-weight="700">停車掃描</text><text x="630" y="144" fill="#94a3b8" font-size="12">5 個角度各量 3 次</text>
+          <rect x="740" y="100" width="140" height="56" rx="12" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2.5"/>
+          <text x="810" y="124" fill="#c4b5fd" font-weight="700">倒車換向</text><text x="810" y="144" fill="#94a3b8" font-size="12">倒車迴轉＋前進</text>
+          <rect x="560" y="240" width="140" height="56" rx="12" fill="#2a1014" stroke="#f87171" stroke-width="2.5"/>
+          <text x="630" y="264" fill="#fca5a5" font-weight="700">困住</text><text x="630" y="284" fill="#94a3b8" font-size="12">停車、OLED 顯示</text>
+        </g>
+        <g fill="none" stroke-width="2">
+          <path d="M160 128 H196" stroke="#94a3b8" marker-end="url(#sa)"/>
+          <path d="M340 128 H376" stroke="#facc15" marker-end="url(#sa)"/>
+          <path d="M520 128 H556" stroke="#fb923c" marker-end="url(#so)"/>
+          <path d="M700 128 H736" stroke="#a78bfa" marker-end="url(#sa)"/>
+          <path d="M450 100 C 430 62, 292 62, 272 96" stroke="#22c55e" marker-end="url(#sg)"/>
+          <path d="M810 100 C 790 8, 250 8, 232 96" stroke="#22c55e" stroke-dasharray="6 4" marker-end="url(#sg)"/>
+          <path d="M630 156 V236" stroke="#f87171" marker-end="url(#sa)"/>
+          <path d="M560 268 H90 V160" stroke="#94a3b8" stroke-dasharray="6 4" marker-end="url(#sa)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="178" y="178" fill="#94a3b8">BOOT</text><text x="178" y="194" fill="#94a3b8">倒數 3 秒</text>
+          <text x="358" y="178" fill="#fde68a">前方</text><text x="358" y="194" fill="#fde68a">&lt; 50 cm</text>
+          <text x="538" y="178" fill="#fdba74">前方</text><text x="538" y="194" fill="#fdba74">&lt; 25 cm</text>
+          <text x="718" y="178" fill="#c4b5fd">選最空</text><text x="718" y="194" fill="#c4b5fd">的方向</text>
+          <text x="362" y="90" fill="#86efac">前方 &gt; 60 cm</text>
+          <text x="540" y="26" fill="#86efac">換好方向、前方 &gt; 60 cm → 回漫步</text>
+          <text x="740" y="212" fill="#fca5a5" text-anchor="start">5 個方向都 &lt; 35 cm</text>
+          <text x="740" y="228" fill="#fca5a5" text-anchor="start">（直線倒車重掃 3 次仍不行）</text>
+          <text x="330" y="286" fill="#94a3b8">按 BOOT 重來</text>
+          <text x="330" y="318" fill="#fdba74">任何狀態按 BOOT ＝ 立刻停車回待機（緊急停止）</text>
+        </g>
+      </svg>
+      <div class="cap">另有「卡住偵測」：前進中距離 3 秒都沒變（撞到東西或輪子卡住）→ 直接進倒車換向。</div>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <tr><th>狀態</th><th>車子在做什麼</th><th>超音波在做什麼</th></tr>
+      <tr><td><strong>待機</strong></td><td>停車；OLED 顯示「按 BOOT 開始」和目前距離</td><td>朝正前方，持續量距離（方便測試）</td></tr>
+      <tr><td><strong>漫步</strong></td><td>1 檔慢速前進；每隔幾秒隨機小幅轉向，看起來像在「逛」</td><td>在 −30°、0°、+30° 來回掃，蓋住車寬</td></tr>
+      <tr><td><strong>閃避</strong></td><td>降到最低速，往左右讀數比較大的那邊打方向</td><td>繼續左右掃，比較兩邊</td></tr>
+      <tr><td><strong>停車掃描</strong></td><td>煞車停住</td><td>轉到 30°、60°、90°、120°、150°，每個角度量 3 次取<strong>中位數</strong></td></tr>
+      <tr><td><strong>倒車換向</strong></td><td>方向盤打反邊倒車約 0.8 秒，再打正邊前進約 1.2 秒</td><td>回正前方，前進時一有障礙就停</td></tr>
+      <tr><td><strong>困住</strong></td><td>停車；OLED 顯示「困住了」</td><td>停在正前方</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">怎麼掃、怎麼轉</h2>
+    <div class="figure">
+      <svg viewBox="0 0 900 380" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
+        <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e2e8f0"/></marker></defs>
+        <text x="220" y="26" fill="#e2e8f0" font-weight="700" font-size="15" text-anchor="middle">掃描範圍（俯視）</text>
+        <!-- cruise sector ±30 -->
+        <path d="M220 320 L120 147 A200 200 0 0 1 320 147 Z" fill="rgba(34,197,94,.12)" stroke="#22c55e" stroke-width="1.5"/>
+        <!-- distance arcs: 2.8 px/cm -->
+        <g fill="none" stroke-dasharray="5 4" stroke-width="1.5">
+          <path d="M150 320 A70 70 0 0 1 290 320" stroke="#f87171"/>
+          <path d="M80 320 A140 140 0 0 1 360 320" stroke="#facc15"/>
+          <path d="M52 320 A168 168 0 0 1 388 320" stroke="#22c55e"/>
+        </g>
+        <!-- stop-scan rays -->
+        <g stroke="#fb923c" stroke-width="2">
+          <path d="M220 320 L385 225"/><path d="M220 320 L315 155"/><path d="M220 320 L220 130"/><path d="M220 320 L125 155"/><path d="M220 320 L55 225"/>
+        </g>
+        <g fill="#fb923c"><circle cx="385" cy="225" r="4"/><circle cx="315" cy="155" r="4"/><circle cx="220" cy="130" r="4"/><circle cx="125" cy="155" r="4"/><circle cx="55" cy="225" r="4"/></g>
+        <g fill="#fdba74" font-size="12" text-anchor="middle"><text x="405" y="215">30°</text><text x="328" y="143">60°</text><text x="220" y="118">90°</text><text x="112" y="143">120°</text><text x="35" y="215">150°</text></g>
+        <!-- car -->
+        <rect x="200" y="320" width="40" height="52" rx="6" fill="#0f2040" stroke="#3b82f6" stroke-width="2"/>
+        <circle cx="212" cy="324" r="5" fill="#94a3b8"/><circle cx="228" cy="324" r="5" fill="#94a3b8"/>
+        <g font-size="12">
+          <text x="296" y="338" fill="#f87171">25 cm 停車</text>
+          <text x="364" y="338" fill="#facc15">50 cm 減速</text>
+          <text x="20" y="338" fill="#22c55e">60 cm 淨空</text>
+          <text x="220" y="54" fill="#86efac" text-anchor="middle">綠色：漫步時來回掃 ±30°</text>
+          <text x="220" y="72" fill="#fdba74" text-anchor="middle">橘線：停車掃描 5 個角度</text>
+        </g>
+        <!-- right panel: three-point turn -->
+        <path d="M455 40 V365" stroke="#2d3f55" stroke-width="1.5"/>
+        <text x="690" y="26" fill="#e2e8f0" font-weight="700" font-size="15" text-anchor="middle">倒車換向（不能原地轉）</text>
+        <rect x="560" y="80" width="300" height="16" rx="3" fill="#334155"/>
+        <text x="710" y="72" fill="#94a3b8" text-anchor="middle">前方障礙（右邊也堵住）</text>
+        <rect x="845" y="96" width="15" height="180" rx="3" fill="#334155"/>
+        <g fill="none" stroke-width="2.5">
+          <path d="M640 140 A90 90 0 0 0 672 209" stroke="#a78bfa" stroke-dasharray="6 4" marker-end="url(#pa)"/>
+          <path d="M672 209 A90 90 0 0 0 569 200" stroke="#22c55e" marker-end="url(#pa)"/>
+          <path d="M560 205 L500 240" stroke="#22c55e" stroke-dasharray="3 5" marker-end="url(#pa)"/>
+        </g>
+        <g fill="#0f2040" stroke="#3b82f6" stroke-width="2">
+          <rect x="629" y="123" width="22" height="34" rx="4"/>
+          <rect x="661" y="192" width="22" height="34" rx="4" transform="rotate(-50 672 209)" stroke="#a78bfa"/>
+          <rect x="558" y="183" width="22" height="34" rx="4" transform="rotate(-120 569 200)" stroke="#22c55e"/>
+        </g>
+        <g fill="#fb923c"><circle cx="640" cy="125" r="3"/></g>
+        <g font-size="12">
+          <text x="600" y="150" fill="#e2e8f0" text-anchor="end">停在 25 cm</text>
+          <text x="700" y="250" fill="#c4b5fd">① 倒車：方向盤打<tspan font-weight="700">右</tspan></text>
+          <text x="700" y="268" fill="#94a3b8">→ 車頭甩向左</text>
+          <text x="470" y="290" fill="#86efac">② 前進：方向盤打左</text>
+          <text x="470" y="308" fill="#94a3b8">→ 往左邊空的地方開走</text>
+          <text x="470" y="346" fill="#fdba74">掃描結果：左 120 cm、正前 20 cm、右 30 cm</text>
+        </g>
+      </svg>
+      <div class="cap">倒車時打<strong>反邊</strong>、前進時打<strong>正邊</strong>，兩段合起來車頭轉的角度比單純前進轉彎大得多，就像人開車倒車迴轉。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">可調參數（集中在程式最上面）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>參數</th><th>預設</th><th>說明</th></tr>
+      <tr><td>巡航速度</td><td class="n">1 檔</td><td>速度越快，下面三個距離要越大</td></tr>
+      <tr><td>減速距離</td><td class="n">50 cm</td><td>前方小於這個值 → 閃避</td></tr>
+      <tr><td>停車距離</td><td class="n">25 cm</td><td>前方小於這個值 → 停車掃描</td></tr>
+      <tr><td>淨空距離</td><td class="n">60 cm</td><td>大於這個值才算「空」，可以回漫步</td></tr>
+      <tr><td>困住距離</td><td class="n">35 cm</td><td>5 個方向都小於這個值 → 直線倒車重掃</td></tr>
+      <tr><td>測距間隔</td><td class="n">60 ms</td><td>太短會收到上一次的回音（官方建議 ≥ 60 ms）</td></tr>
+      <tr><td>掃描角度</td><td class="n">30～150°</td><td>漫步時 60／90／120°（±30°）</td></tr>
+      <tr><td>伺服到位等待</td><td class="n">150 ms</td><td>轉台轉完、停穩再量</td></tr>
+      <tr><td>倒車時間／轉向前進時間</td><td class="n">0.8／1.2 s</td><td>依實測能轉多少角度調整</td></tr>
+      <tr><td>卡住判斷</td><td class="n">3 s</td><td>前進中距離變化 &lt; 3 cm 持續這麼久 → 倒車</td></tr>
+      <tr><td>超音波中心角</td><td class="n">90°</td><td>轉台的「正前方」，裝舵臂差一齒時用它補</td></tr>
+    </table></div>
+    <div class="callout" style="margin-top:12px"><strong>轉向校正直接沿用</strong>：程式會讀 ESP32 裡 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 存的轉向中心、左右上限、馬達方向與檔位速度（存在 NVS，燒新程式不會清掉），不用重新校正。想換回手把／手機遙控，用同一頁一鍵燒回 Bluepad32 版即可，設定一樣保留。</div>
+  </section>
+
+  <section>
+    <h2 class="sec">分階段實作</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
+      <tr><td><strong>0. 接電路</strong></td><td>照本頁接 HC-SR04、分壓、伺服 ②</td><td>分壓點量到 3.2～3.4 V</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下</td><td>10 次都在 20～30 cm 停住</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>4. 掃描＋倒車換向</strong></td><td>停車掃描、選最空的方向、倒車迴轉</td><td>正對牆、牆角都能自己轉開</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>5. 完整漫步避障</strong></td><td>漫步隨機轉向、閃避、卡住偵測、困住處理</td><td>在房間裡自己走 <strong>5 分鐘</strong>不撞、不困住</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>6. 調校與延伸</strong></td><td>調參數；可選：保險桿微動開關、併進 Bluepad32 版當第三種「自動」模式</td><td>依功能另訂</td><td><span class="st">未開始</span></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">先說清楚的限制</h2>
+    <div class="warnbox">
+      <ul>
+        <li><strong>HC-SR04 有盲點</strong>：斜的牆面會把聲波反射走而讀到「很遠」；布沙發、窗簾會吸音；細桌腳、椅腳可能看不到。開慢一點、多角度掃描能降低漏看，要更保險再加保險桿微動開關。</li>
+        <li><strong>沒有編碼器</strong>：倒車、轉向的角度都靠時間估算，地板材質和電池電量都會影響，第 4 階段要實地調參數。</li>
+        <li><strong>倒車看不到後面</strong>：超音波只朝前，所以倒車時間設上限，不會一直倒。</li>
+        <li><strong>沒有手把能搶控制</strong>：BOOT 鍵就是緊急停止。第一次測試先把車架高、輪子離地。</li>
+        <li>這支程式<strong>不開 Wi-Fi</strong>，沒有無線更新，改程式要接 USB。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">下一步</h2>
+    <div class="callout">
+      <ul>
+        <li>照「麵包板孔位」接好電路，做完「分壓檢查」。</li>
+        <li>接著寫<strong>第 1 階段感測器測試程式</strong>：序列埠＋OLED 顯示距離、轉台掃描、BOOT 鍵切換，先確認硬體都正常再寫避障。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="src">
+    參考資料：HC-SR04 規格（測距 2～400 cm、波束約 15°、觸發脈波 10 µs、建議量測間隔 ≥ 60 ms）；ESP32 GPIO34～39 為只能輸入腳；轉向限制與校正見 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a>、<a class="lk" href="../bp32-setup/">客製化燒錄</a>。距離門檻與時間為起始值，以實測為準。
+  </footer>
+</main>
+</body>
+</html>
