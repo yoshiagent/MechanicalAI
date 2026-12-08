@@ -46,7 +46,7 @@
   <header class="hero">
     <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
     <h1>超音波避障車專題規劃</h1>
-    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把、不用 Wi-Fi</strong>，按 ESP32 上的 BOOT 鍵開始和停止。<strong>狀態（2026-12-08）：電路已接好，<a class="lk" href="#stage1">第 1 階段感測器測試程式</a>已完成、待上車實測。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：電路已接好，<a class="lk" href="#stage1">第 1 階段感測器測試程式</a> v0.2 已無線更新到車上，等待驗收。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
   <section>
@@ -416,7 +416,7 @@
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
       <tr><td><strong>0. 接電路</strong></td><td>照本頁接下軌電源、轉換板 ② 訊號線、HC-SR04、伺服 ②</td><td>a4 ≈ 3.3 V、j4 ≈ 5 V；c8 不超過 3.6 V</td><td><span class="st done">完成</span></td></tr>
-      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左（<a class="lk" href="#stage1">程式</a>）</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st next">程式完成·待實測</span></td></tr>
+      <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左（<a class="lk" href="#stage1">程式</a>）</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st next">v0.2 已無線更新上車·待驗收</span></td></tr>
       <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下</td><td>10 次都在 20～30 cm 停住</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 掃描＋倒車換向</strong></td><td>停車掃描、選最空的方向、倒車迴轉</td><td>正對牆、牆角都能自己轉開</td><td><span class="st">未開始</span></td></tr>
@@ -427,14 +427,15 @@
 
   <section id="stage1">
     <h2 class="sec">第 1 階段程式：感測器測試</h2>
-    <p>先不避障，只確認新接的超音波與轉台都正常。<strong>這支程式不動馬達</strong>（PWM1 一直是 0、轉向伺服停在正前方），放桌上測就好。原始碼 <a class="lk" href="obstacle_stage1/obstacle_stage1.ino" download>obstacle_stage1.ino</a>（v0.1）、編好的 <a class="lk" href="obstacle_stage1/firmware/obstacle-stage1.bin" download>obstacle-stage1.bin</a>。</p>
+    <p>先不避障，只確認新接的超音波與轉台都正常。<strong>這支程式不動馬達</strong>（PWM1 一直是 0、轉向伺服停在正前方），放桌上測就好。原始碼 <a class="lk" href="obstacle_stage1/obstacle_stage1.ino" download>obstacle_stage1.ino</a>（v0.2）、編好的 <a class="lk" href="obstacle_stage1/firmware/obstacle-stage1.bin" download>obstacle-stage1.bin</a>。</p>
     <div class="tablewrap"><table>
       <tr><th>畫面（按一下 BOOT 切換）</th><th>轉台在做什麼</th><th>要看什麼</th></tr>
       <tr><td><strong>1/3 FIX</strong></td><td>朝正前方，每 60 ms 測一次</td><td>大字＝目前距離；<code>med</code>＝最近 20 次中位數；<code>jit</code>＝最近 20 次最大減最小。手或書本放 10／30／50／100 cm，拿尺對照，<code>jit</code> 應 &lt; 2 cm</td></tr>
       <tr><td><strong>2/3 SWEEP</strong></td><td>30→60→90→120→150° 來回掃，每個角度測 3 次取中位數</td><td>OLED 畫成扇形（左邊＝車子左邊），實心點＝1.5 m 內有東西、空心＝太遠或沒回音、弧線＝1 m；右下角 <code>max</code>＝最空的方向。轉台到位時不應抖動</td></tr>
       <tr><td><strong>3/3 L/R</strong></td><td>輪流停在「應該是左邊」「應該是右邊」各 2.5 秒</td><td>畫面寫 <code>LEFT?</code> 時轉台應指向車子左邊。<strong>指反了 → 長按 BOOT 2 秒</strong>，左右對調並存進 NVS，之後的階段都會用這個方向</td></tr>
     </table></div>
-    <p style="margin-top:12px"><strong>燒錄</strong>（USB 接 ESP32；開發板選一般 <code>esp32</code> 套件的 ESP32 Dev Module，Partition Scheme 選 Minimal SPIFFS）。命令列版：</p>
+    <p style="margin-top:12px"><strong>無線更新（建議，不用接線）</strong>：車上是 Bluepad32 1.3 時，先讓它進 Wi-Fi 模式（手把按 OPTIONS，或開機 30 秒沒連手把）；本程式 0.2 版起開機就開熱點。手機或電腦連 Wi-Fi <code>Car-01</code>（密碼沿用客製化燒錄頁的設定，預設 <code>12345678</code>），瀏覽器開 <code>http://192.168.4.1/update</code>（帳號 <code>admin</code>、密碼 <code>car12345</code>）→ 選 <code>obstacle-stage1.bin</code> → Update，約 10 秒寫完自動重開機。換回遙控也一樣，上傳 <a class="lk" href="../bp32-mode/">car-bp32-mode.bin</a>。<code>http://192.168.4.1/</code> 是狀態頁，顯示程式版本和最近一次距離。兩支程式用同一種分割區（Minimal SPIFFS），所以可以互相無線更新。</p>
+    <p style="margin-top:12px"><strong>USB 燒錄</strong>（USB 接 ESP32；開發板選一般 <code>esp32</code> 套件的 ESP32 Dev Module，Partition Scheme 選 Minimal SPIFFS）。命令列版：</p>
 <pre class="cmd">arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs obstacle_stage1
 arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 obstacle_stage1</pre>
     <p style="margin-top:12px"><strong>序列埠</strong>（115200）每 0.25 秒印一行數據，也能下指令：</p>
@@ -457,7 +458,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
         <li><strong>沒有編碼器</strong>：倒車、轉向的角度都靠時間估算，地板材質和電池電量都會影響，第 4 階段要實地調參數。</li>
         <li><strong>倒車看不到後面</strong>：超音波只朝前，所以倒車時間設上限，不會一直倒。</li>
         <li><strong>沒有手把能搶控制</strong>：BOOT 鍵就是緊急停止。第一次測試先把車架高、輪子離地。</li>
-        <li>這支程式<strong>不開 Wi-Fi</strong>，沒有無線更新，改程式要接 USB。</li>
+        <li>程式<strong>開著 Wi-Fi 熱點只為了無線更新</strong>（0.2 版起），不能用手機遙控；想用手機或手把開車，就無線更新回 Bluepad32 版。</li>
       </ul>
     </div>
   </section>
@@ -466,7 +467,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     <h2 class="sec">下一步</h2>
     <div class="callout">
       <ul>
-        <li>USB 燒錄 <a class="lk" href="#stage1">第 1 階段程式</a>，照三個畫面驗收：距離誤差 &lt; 2 cm、轉台不抖、左右方向正確（指反就長按 BOOT）。</li>
+        <li>車上已是 <a class="lk" href="#stage1">第 1 階段程式</a> v0.2，照三個畫面驗收：距離誤差 &lt; 2 cm、轉台不抖、左右方向正確（指反就長按 BOOT）。</li>
         <li>驗收通過後寫<strong>第 2 階段迷你雷達</strong>：轉台細步掃 180°，OLED 畫出牆和桌腳。</li>
       </ul>
     </div>

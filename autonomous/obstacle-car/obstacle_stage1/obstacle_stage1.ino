@@ -30,22 +30,45 @@
     原本的接線不動：D25 PWM1、D26 DIR1、D27 轉向伺服、OLED SDA＝RX2（GPIO16）／SCL＝D4
     轉向伺服的正前方讀 NVS（客製化燒錄頁存的 center），沒存過用 90.0°
 
+  無線更新（OTA，0.2 版起）：開機就開 Wi-Fi 熱點，不必接 USB 就能換程式
+    熱點名稱／密碼沿用客製化燒錄頁存的設定（沒存過＝Car-01／12345678）
+    方法一：連上熱點，瀏覽器開 http://192.168.4.1/update（帳號 admin、密碼 OTA_PASS）→ 選 .bin → Update
+    方法二：Arduino IDE 連接埠選網路連接埠（客製化設定的 host，預設 car01），密碼 OTA_PASS
+    換回遙控：一樣用 /update 上傳 car-bp32-mode.bin（Bluepad32 1.3）
+    更新時 OLED 顯示進度；上傳中斷 OTA_STALL_MS 沒進度 → 重新開機回原本的程式
+
   需要
     1. 開發板套件「esp32」3.x（Espressif）
     2. 程式庫「U8g2」：OLED 顯示（沒接 OLED 也能跑，看序列埠）
-    3. Partition Scheme 選「Minimal SPIFFS」：和遙控版一樣，之後用客製化燒錄頁燒回遙控版比較單純
+    3. Partition Scheme 選「Minimal SPIFFS」：和遙控版相同的分割區，兩邊才能互相無線更新
 */
 
 #include <Wire.h>
 #include <U8g2lib.h>
 #include <Preferences.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <HTTPUpdateServer.h>
+#include <Update.h>
+#include <ArduinoOTA.h>
+#include <ESPmDNS.h>
 
 #if ESP_ARDUINO_VERSION_MAJOR < 3
 #error "需要 esp32 開發板套件 3.x 以上（工具 → 開發板 → esp32 → ESP32 Dev Module）"
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 1 階段：感測器測試";
-const char *FW_VERSION = "0.1";
+const char *FW_VERSION = "0.2";
+
+// ---------- Wi-Fi 與無線更新 ----------
+const bool WIFI_OTA = true;              // false＝不開 Wi-Fi（之後換程式只能接 USB）
+const uint8_t AP_CHANNEL = 6;
+const char *OTA_USER = "admin";          // 和遙控版相同
+const char *OTA_PASS = "car12345";
+const unsigned long OTA_STALL_MS = 15000;
+char apSsid[33] = "Car-01";              // 開機時改讀 NVS（客製化燒錄頁存的 ssid／pass／host）
+char apPass[64] = "12345678";
+char apHost[32] = "car01";
 
 // ---------- 腳位 ----------
 const uint8_t PIN_PWM1   = 25;  // 馬達速度（這支程式一直是 0）
@@ -97,6 +120,12 @@ void cfgLoad() {
     steerCenter = prefs.getInt("center", 900);
     sonarCenter = prefs.getInt("sonarC", 90);
     sonarDir    = prefs.getChar("sonarDir", 1);
+    if (prefs.isKey("ssid")) {
+      char b[64];
+      if (prefs.getString("ssid", b, 33) && strlen(b) >= 1) strlcpy(apSsid, b, sizeof(apSsid));
+      if (prefs.getString("pass", b, 64) && strlen(b) >= 8) strlcpy(apPass, b, sizeof(apPass));
+      if (prefs.getString("host", b, 32) && strlen(b) >= 1) strlcpy(apHost, b, sizeof(apHost));
+    }
     prefs.end();
   }
   if (steerCenter < 800 || steerCenter > 1000) steerCenter = 900;
@@ -147,6 +176,92 @@ bool oledDue() {
   if (!oledOk || millis() - oledLastMs < OLED_MS) return false;
   oledLastMs = millis();
   return true;
+}
+
+// ---------- 無線更新 ----------
+WebServer        server(80);
+HTTPUpdateServer httpUpdater;
+bool netOn = false;
+bool updating = false;
+unsigned long otaLastMs = 0;
+int lastMm = -1;          // 最近一次測距（狀態頁顯示）
+extern uint8_t mode;      // 目前畫面（定義在下面 BOOT 鍵那段）
+
+void oledProgress(int pct) {
+  if (!oledOk) return;
+  char s[8];
+  oled.clearBuffer();
+  oledTitle("OTA UPDATE", FW_VERSION);
+  oled.setFont(u8g2_font_logisoso20_tn);
+  snprintf(s, sizeof(s), "%d", pct);
+  int w = oled.getStrWidth(s);
+  oled.drawStr(64 - w / 2 - 4, 40, s);
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(64 + w / 2 - 2, 40, "%");
+  oled.drawFrame(0, 45, 128, 8);
+  oled.drawBox(2, 47, 124L * constrain(pct, 0, 100) / 100, 4);
+  oled.drawStr(0, 63, "Do not power off");
+  oled.sendBuffer();
+}
+
+// Update 每寫入一段就呼叫（/update 與 Arduino IDE 網路上傳都會）
+void otaProgress(size_t done, size_t total) {
+  static int shownPct = -1;
+  if (!updating) {
+    updating = true;
+    shownPct = -1;
+    digitalWrite(PIN_PWM1, LOW);   // 保險：馬達關
+    Serial.println("開始無線更新");
+  }
+  otaLastMs = millis();
+  int pct = total ? done * 100 / total : 0;
+  if (pct >= shownPct + 2 || (pct == 100 && shownPct != 100)) {
+    shownPct = pct;
+    oledProgress(pct);
+  }
+}
+
+void netBegin() {
+  if (!WIFI_OTA) return;
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(apSsid, apPass, AP_CHANNEL);
+  WiFi.setSleep(false);           // 沒開藍牙，關省電讓上傳快一點
+  ArduinoOTA.setHostname(apHost);
+  ArduinoOTA.setPassword(OTA_PASS);
+  ArduinoOTA.onEnd([]() { Serial.println("更新完成，重新開機"); });
+  ArduinoOTA.onError([](ota_error_t e) { Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e); updating = false; });
+  ArduinoOTA.begin();
+  MDNS.addService("http", "tcp", 80);
+  server.on("/", []() {
+    char b[640], d[12];
+    if (lastMm > 0) snprintf(d, sizeof(d), "%d.%d cm", lastMm / 10, lastMm % 10);
+    else strcpy(d, "----");
+    snprintf(b, sizeof(b),
+             "<!DOCTYPE html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+             "<title>%s</title><body style='font-family:system-ui;background:#0b1220;color:#e2e8f0;padding:16px'>"
+             "<h2>%s</h2><p>%s v%s</p><p>畫面 %u/3．最近一次距離 <b>%s</b></p>"
+             "<p><a style='color:#93c5fd' href=/update>無線更新程式</a>（帳號 %s）</p></body></html>",
+             apSsid, apSsid, FW_NAME, FW_VERSION, mode + 1, d, OTA_USER);
+    server.send(200, "text/html; charset=utf-8", b);
+  });
+  httpUpdater.setup(&server, "/update", OTA_USER, OTA_PASS);
+  Update.onProgress(otaProgress);
+  server.begin();
+  netOn = true;
+  Serial.printf("Wi-Fi 熱點 %s（密碼 %s）；無線更新 http://192.168.4.1/update（帳號 %s）；IDE 網路連接埠 %s\n",
+                apSsid, apPass, OTA_USER, apHost);
+}
+
+// 處理網頁與無線更新（loop 與各種等待裡都要呼叫）
+void netPoll() {
+  if (!netOn) return;
+  server.handleClient();
+  ArduinoOTA.handle();
+  if (updating && millis() - otaLastMs > OTA_STALL_MS) {
+    Serial.println("更新中斷，重新開機回到原本的程式");
+    delay(200);
+    ESP.restart();
+  }
 }
 
 // ---------- 伺服 ----------
@@ -274,6 +389,7 @@ bool waitMs(unsigned long ms) {
   while (millis() - t0 < ms) {
     buttonPoll();
     serialPoll();
+    netPoll();
     if (modeChanged) return false;
     delay(2);
   }
@@ -298,7 +414,8 @@ int pingMm() {
   digitalWrite(PIN_TRIG, LOW);
   unsigned long us = pulseIn(PIN_ECHO, HIGH, ECHO_TIMEOUT_US);
   int mm = us ? (int)(us * SOUND_MPS / 2000UL) : -1;              // 來回 ÷ 2
-  if (mm < MIN_MM || mm > MAX_MM) { missCount++; return -1; }
+  if (mm < MIN_MM || mm > MAX_MM) { missCount++; lastMm = -1; return -1; }
+  lastMm = mm;
   return mm;
 }
 
@@ -317,6 +434,7 @@ int measureMm(uint8_t n) {
     if (mm > 0) v[k++] = mm;
     buttonPoll();
     serialPoll();
+    netPoll();
     if (modeChanged) return -1;
   }
   if (k * 2 < n) return -1;
@@ -465,6 +583,7 @@ void lrTick() {
     int mm = pingMm();
     buttonPoll();
     serialPoll();
+    netPoll();
     if (modeChanged) return;
     if (longPress) {                     // 左右對調並存起來
       longPress = false;
@@ -527,11 +646,14 @@ void setup() {
     Serial.println("注意：開機時 Echo 是 HIGH，檢查 D23 → 轉換板 ② 第 3 路 → HC-SR04 Echo 的接線");
 
   oledBegin();
+  netBegin();
   Serial.println("按 BOOT 換畫面；指令 @get @mode @sonar @set @save");
   setMode(0);
 }
 
 void loop() {
+  netPoll();
+  if (updating) return;   // 無線更新中：不測距、不轉轉台
   buttonPoll();
   serialPoll();
   if (mode == 0) fixTick();
