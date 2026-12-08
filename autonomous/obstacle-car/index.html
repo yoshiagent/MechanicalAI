@@ -44,7 +44,7 @@
   <header class="hero">
     <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
     <h1>超音波避障車專題規劃</h1>
-    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把、不用 Wi-Fi</strong>，按 ESP32 上的 BOOT 鍵開始和停止。<strong>狀態：規劃（2026-12-08），先照本頁接電路，再寫程式。</strong></p>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把、不用 Wi-Fi</strong>，按 ESP32 上的 BOOT 鍵開始和停止。<strong>狀態：規劃（2026-12-08），先照本頁接電路，再寫程式。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
   <section>
@@ -56,146 +56,219 @@
         <li><strong>MG90S ①：轉向</strong>，曲柄連桿帶前輪，限 <strong>±17.5°</strong>（超過約 ±22° 連桿會翻過死點卡住）。</li>
         <li><strong>MG90S ②：轉動超音波</strong>，橘色貓臉支架裝在它上面，可轉 30°～150° 掃描左右。</li>
         <li><strong>HC-SR04</strong>：測距 2～400 cm，波束約 15°。</li>
-        <li>上層麵包板沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：驅動、轉向、OLED 的接線<strong>完全不動</strong>，只加新的。</li>
+        <li>上層麵包板沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：驅動、轉向、OLED 的接線<strong>完全不動</strong>，只加新的；新增的<strong>第二塊 4 路電位轉換板</strong>插在右板第 4～9 排。</li>
         <li><strong>不能原地打轉</strong>：前輪轉向的迴轉半徑約是軸距的 3 倍，所以避障靠「提早減速」和「倒車換向」。</li>
       </ul>
     </div>
   </section>
 
   <section>
-    <h2 class="sec">不用再加電位轉換板</h2>
+    <h2 class="sec">第二塊電位轉換板（2026-12-08 改版）</h2>
+    <p>右板（照片下方那塊）加了第二塊 4 路轉換板，三條新訊號全部經它轉換，<strong>原本的 1 kΩ／2 kΩ 分壓和 D32／D33／D34 方案作廢</strong>，不用電阻。</p>
     <div class="tablewrap"><table>
-      <tr><th>訊號</th><th>方向</th><th>電壓</th><th>處理</th></tr>
-      <tr><td>HC-SR04 Trig</td><td>ESP32 → 感測器</td><td>3.3 V</td><td>高於觸發門檻，<strong>直接接</strong></td></tr>
-      <tr><td>HC-SR04 Echo</td><td>感測器 → ESP32</td><td><strong>5 V</strong></td><td>ESP32 腳位最高只能吃 3.6 V，用 <strong>1 kΩ＋2 kΩ 分壓</strong>降到 <strong>3.3 V</strong></td></tr>
-      <tr><td>MG90S ② 訊號</td><td>ESP32 → 伺服</td><td>3.3 V</td><td>MG90S 吃 3.3 V 脈波沒問題，<strong>直接接</strong></td></tr>
+      <tr><th>訊號</th><th>方向</th><th>轉換</th><th>通道</th></tr>
+      <tr><td>MG90S ② 訊號</td><td>ESP32 → 伺服</td><td>3.3 V → 5 V</td><td>第 1 路</td></tr>
+      <tr><td>HC-SR04 Trig</td><td>ESP32 → 感測器</td><td>3.3 V → 5 V</td><td>第 2 路</td></tr>
+      <tr><td>HC-SR04 Echo</td><td>感測器 → ESP32</td><td><strong>5 V → 3.3 V</strong></td><td>第 3 路</td></tr>
+      <tr><td>（空）</td><td></td><td></td><td>第 4 路備用</td></tr>
     </table></div>
-    <p style="margin-top:10px">現有的 4 路轉換板其實已經用滿：3 路走 ESP32 訊號，第 3 路的 HV 端和驅動模組的 DIR2 同一排相通。Echo 只要單向降壓，兩顆電阻就夠。若 HC-SR04 背面晶片是 3.3 V 也能用的 <strong>HC-SR04P</strong>，VCC 改接 3.3 V 就能省掉分壓（一般 HC-SR04 一定要接 5 V）。</p>
+    <p style="margin-top:10px">轉換板是雙向的，Echo 從 HV 端進、LV 端出就自動降成 3.3 V。<strong>第 4 路留著</strong>，之後加保險桿微動開關或第二顆感測器可以用。</p>
   </section>
 
   <section>
     <h2 class="sec">腳位總表</h2>
     <div class="tablewrap"><table>
       <tr><th>元件</th><th>ESP32 腳位</th><th>接法</th><th></th></tr>
-      <tr><td>驅動馬達</td><td>D25（PWM）、D26（方向）</td><td>經轉換板</td><td>不變</td></tr>
-      <tr><td>MG90S ① 轉向</td><td>D27</td><td>經轉換板</td><td>不變</td></tr>
+      <tr><td>驅動馬達</td><td>D25（PWM）、D26（方向）</td><td>經轉換板 ①</td><td>不變</td></tr>
+      <tr><td>MG90S ① 轉向</td><td>D27</td><td>經轉換板 ①</td><td>不變</td></tr>
       <tr><td>OLED</td><td>RX2（SDA）、D4（SCL）</td><td>直接接</td><td>不變</td></tr>
-      <tr class="new"><td><strong>HC-SR04 Trig</strong></td><td><strong>D32</strong>（GPIO32，第 21 排）</td><td>直接接</td><td>新增</td></tr>
-      <tr class="new"><td><strong>HC-SR04 Echo</strong></td><td><strong>D34</strong>（GPIO34，第 19 排）</td><td>經 1 kΩ／2 kΩ 分壓</td><td>新增</td></tr>
-      <tr class="new"><td><strong>MG90S ② 超音波轉台</strong></td><td><strong>D33</strong>（GPIO33，第 22 排）</td><td>直接接</td><td>新增</td></tr>
+      <tr class="new"><td><strong>MG90S ② 超音波轉台</strong></td><td><strong>D21</strong>（GPIO21，右板第 20 排）</td><td>經轉換板 ② 第 1 路</td><td>新增</td></tr>
+      <tr class="new"><td><strong>HC-SR04 Trig</strong></td><td><strong>D22</strong>（GPIO22，右板第 17 排）</td><td>經轉換板 ② 第 2 路</td><td>新增</td></tr>
+      <tr class="new"><td><strong>HC-SR04 Echo</strong></td><td><strong>D23</strong>（GPIO23，右板第 16 排）</td><td>經轉換板 ② 第 3 路</td><td>新增</td></tr>
       <tr class="new"><td><strong>啟動／停止</strong></td><td>GPIO0（板上 <strong>BOOT</strong> 鍵）</td><td>不用接線</td><td>新增</td></tr>
     </table></div>
-    <p style="margin-top:10px">D34 是<strong>只能輸入</strong>的腳，接 Echo 剛好；2 kΩ 也當下拉，感測器拔掉時不會浮接。D12、D2、D15 是開機設定腳，這次都不用。</p>
+    <p style="margin-top:10px"><strong>為什麼挑 D21～D23</strong>：它們是右排離新轉換板最近、又能安全使用的三支腳。中間的 <strong>TX0／RX0</strong> 是 USB 序列埠（燒錄、序列埠監看要用），不能接；再往左的 <strong>D5、D2、D15</strong> 是開機設定腳，被外部電路拉高或拉低會影響開機或燒錄；D18、D19 留著備用。D21／D22 以前接 OLED，OLED 已經改到 RX2／D4，現在是空的。</p>
   </section>
 
   <section>
     <h2 class="sec">電路圖（新增部分）</h2>
     <div class="figure">
-      <svg viewBox="0 0 900 430" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+      <svg viewBox="0 0 900 400" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
         <!-- ESP32 -->
-        <rect x="30" y="40" width="230" height="360" rx="12" fill="#111827" stroke="#3b82f6" stroke-width="2.5"/>
-        <text x="145" y="70" fill="#93c5fd" font-weight="700" font-size="16" text-anchor="middle">ESP32 DevKit</text>
-        <text x="145" y="90" fill="#94a3b8" font-size="12" text-anchor="middle">（左排腳，EN 在第 16 排）</text>
-        <g font-size="13" text-anchor="end">
-          <text x="250" y="129" fill="#e2e8f0" font-weight="700">D32 · 21</text>
-          <text x="250" y="169" fill="#e2e8f0" font-weight="700">D34 · 19</text>
-          <text x="250" y="364" fill="#e2e8f0" font-weight="700">D33 · 22</text>
+        <rect x="20" y="40" width="210" height="320" rx="12" fill="#111827" stroke="#3b82f6" stroke-width="2.5"/>
+        <text x="125" y="70" fill="#93c5fd" font-weight="700" font-size="16" text-anchor="middle">ESP32 DevKit</text>
+        <text x="125" y="90" fill="#94a3b8" font-size="12" text-anchor="middle">（右排腳，右板 d 列）</text>
+        <g font-size="13" text-anchor="end" font-weight="700" fill="#e2e8f0">
+          <text x="220" y="135">D21 · 20</text><text x="220" y="195">D22 · 17</text><text x="220" y="255">D23 · 16</text>
         </g>
         <g font-size="12" fill="#64748b">
-          <text x="46" y="220">D25／D26 → 驅動（不變）</text>
-          <text x="46" y="242">D27 → 轉向 MG90S ①（不變）</text>
-          <text x="46" y="264">RX2／D4 → OLED（不變）</text>
-          <text x="46" y="296" fill="#fdba74">BOOT 鍵（GPIO0）＝ 啟動／停止</text>
+          <text x="34" y="292">D25／D26／D27、OLED 不變</text>
+          <text x="34" y="314" fill="#fdba74">BOOT 鍵（GPIO0）＝啟動／停止</text>
+          <text x="34" y="336">GND 經麵包板軌共地</text>
         </g>
-        <circle cx="260" cy="125" r="4" fill="#facc15"/><circle cx="260" cy="165" r="4" fill="#facc15"/><circle cx="260" cy="360" r="4" fill="#facc15"/>
-        <!-- HC-SR04 -->
-        <rect x="640" y="55" width="230" height="175" rx="12" fill="#131f2e" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="770" y="100" fill="#86efac" font-weight="700" font-size="16" text-anchor="middle">HC-SR04</text>
-        <circle cx="735" cy="150" r="24" fill="#0b1624" stroke="#94a3b8" stroke-width="2"/><circle cx="805" cy="150" r="24" fill="#0b1624" stroke="#94a3b8" stroke-width="2"/>
-        <g font-size="12" fill="#e2e8f0"><text x="650" y="89">VCC</text><text x="650" y="129">Trig</text><text x="650" y="169">Echo</text><text x="650" y="209">GND</text></g>
+        <circle cx="230" cy="130" r="4" fill="#facc15"/><circle cx="230" cy="190" r="4" fill="#facc15"/><circle cx="230" cy="250" r="4" fill="#facc15"/>
+        <!-- level shifter #2 -->
+        <rect x="320" y="60" width="230" height="280" rx="12" fill="#0f1d3a" stroke="#60a5fa" stroke-width="2.5"/>
+        <text x="435" y="86" fill="#bfdbfe" font-weight="700" font-size="15" text-anchor="middle">電位轉換板 ②（4 路）</text>
+        <g font-size="12" font-weight="700"><text x="332" y="108" fill="#7dd3fc">LV 3.3V</text><text x="538" y="108" fill="#fca5a5" text-anchor="end">HV 5V</text></g>
+        <g font-size="12" fill="#e2e8f0">
+          <text x="332" y="135">LV1</text><text x="538" y="135" text-anchor="end">HV1</text>
+          <text x="332" y="195">LV2</text><text x="538" y="195" text-anchor="end">HV2</text>
+          <text x="332" y="255">LV3</text><text x="538" y="255" text-anchor="end">HV3</text>
+          <text x="332" y="292" fill="#64748b">LV4</text><text x="538" y="292" fill="#64748b" text-anchor="end">HV4（備用）</text>
+        </g>
+        <g stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4"><path d="M366 130 H500"/><path d="M366 190 H500"/><path d="M366 250 H500"/></g>
+        <g fill="#94a3b8" font-size="12" text-anchor="middle"><text x="433" y="124">→</text><text x="433" y="184">→</text><text x="433" y="244">←</text></g>
+        <text x="435" y="320" fill="#94a3b8" font-size="11" text-anchor="middle">LV 電源＝中間軌 3.3V（a4）</text>
+        <text x="435" y="334" fill="#94a3b8" font-size="11" text-anchor="middle">HV 電源＝下軌 5V（j4）；GND＝a5、j5</text>
+        <circle cx="320" cy="130" r="4" fill="#facc15"/><circle cx="320" cy="190" r="4" fill="#facc15"/><circle cx="320" cy="250" r="4" fill="#facc15"/>
+        <circle cx="550" cy="130" r="4" fill="#facc15"/><circle cx="550" cy="190" r="4" fill="#facc15"/><circle cx="550" cy="250" r="4" fill="#facc15"/>
         <!-- MG90S #2 -->
-        <rect x="640" y="275" width="230" height="110" rx="12" fill="#131f2e" stroke="#fb923c" stroke-width="2.5"/>
-        <text x="790" y="322" fill="#fdba74" font-weight="700" font-size="15" text-anchor="middle">MG90S ②</text>
-        <text x="790" y="344" fill="#94a3b8" font-size="12" text-anchor="middle">超音波轉台</text>
-        <g font-size="12"><text x="650" y="304" fill="#a16207">棕 GND</text><text x="650" y="334" fill="#f87171">紅 5V</text><text x="650" y="364" fill="#fb923c">橘 訊號</text></g>
+        <rect x="650" y="40" width="230" height="120" rx="12" fill="#131f2e" stroke="#fb923c" stroke-width="2.5"/>
+        <text x="765" y="66" fill="#fdba74" font-weight="700" font-size="15" text-anchor="middle">MG90S ② 超音波轉台</text>
+        <g font-size="12"><text x="662" y="92" fill="#d6a266">棕 GND（下軌 －）</text><text x="662" y="112" fill="#f87171">紅 5V（下軌 ＋）</text><text x="662" y="135" fill="#fb923c" font-weight="700">橘 訊號</text></g>
+        <!-- HC-SR04 -->
+        <rect x="650" y="180" width="230" height="180" rx="12" fill="#131f2e" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="765" y="206" fill="#86efac" font-weight="700" font-size="15" text-anchor="middle">HC-SR04</text>
+        <g font-size="12"><text x="662" y="230" fill="#f87171">VCC（下軌 ＋ 5V）</text><text x="662" y="255" fill="#7dd3fc" font-weight="700">Trig</text><text x="662" y="280" fill="#86efac" font-weight="700">Echo</text><text x="662" y="305" fill="#cbd5e1">GND（下軌 －）</text></g>
+        <circle cx="790" cy="270" r="20" fill="#0b1624" stroke="#94a3b8" stroke-width="2"/><circle cx="840" cy="270" r="20" fill="#0b1624" stroke="#94a3b8" stroke-width="2"/>
         <!-- wires -->
-        <g fill="none" stroke-width="2.2">
-          <path d="M264 125 H636" stroke="#38bdf8"/>
-          <path d="M636 165 H560" stroke="#f87171"/>
-          <path d="M480 165 H264" stroke="#22c55e"/>
-          <path d="M420 165 V192" stroke="#94a3b8"/>
-          <path d="M420 232 V262" stroke="#94a3b8"/>
-          <path d="M636 85 H590 V62" stroke="#f87171"/>
-          <path d="M636 205 H590 V238" stroke="#94a3b8"/>
-          <path d="M636 300 H590 V322" stroke="#94a3b8"/>
-          <path d="M636 330 H560 V306" stroke="#f87171"/>
-          <path d="M636 360 H264" stroke="#fb923c"/>
-          <path d="M500 300 V312 M500 318 V330" stroke="#94a3b8"/>
+        <g fill="none" stroke-width="2.4">
+          <path d="M234 130 H316" stroke="#fb923c"/>
+          <path d="M234 190 H316" stroke="#38bdf8"/>
+          <path d="M234 250 H316" stroke="#22c55e"/>
+          <path d="M554 130 H646" stroke="#fb923c"/>
+          <path d="M554 190 H600 V250 H646" stroke="#38bdf8"/>
+          <path d="M554 250 H580 V275 H646" stroke="#22c55e"/>
         </g>
-        <circle cx="420" cy="165" r="4.5" fill="#e2e8f0"/>
-        <!-- resistors -->
-        <rect x="480" y="157" width="80" height="16" rx="3" fill="#0b1624" stroke="#e2e8f0" stroke-width="2"/>
-        <text x="520" y="150" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">1 kΩ</text>
-        <rect x="412" y="192" width="16" height="40" rx="3" fill="#0b1624" stroke="#e2e8f0" stroke-width="2"/>
-        <text x="438" y="217" fill="#e2e8f0" font-size="13" font-weight="700">2 kΩ</text>
-        <!-- cap -->
-        <path d="M484 312 H516 M484 318 H516" stroke="#e2e8f0" stroke-width="3"/>
-        <text x="472" y="319" fill="#94a3b8" font-size="12" text-anchor="end">470 µF（選用）</text>
-        <!-- 5V flags -->
-        <g fill="#f87171" font-size="12" font-weight="700" text-anchor="middle">
-          <path d="M580 62 H600" stroke="#f87171" stroke-width="2.5"/><text x="590" y="55">5V</text>
-          <path d="M550 306 H570" stroke="#f87171" stroke-width="2.5"/><text x="560" y="299">5V</text>
-          <path d="M490 300 H510" stroke="#f87171" stroke-width="2.5"/><text x="500" y="293">5V</text>
+        <g fill="#e2e8f0" font-size="11" text-anchor="middle">
+          <text x="275" y="122" fill="#fdba74">3.3 V</text><text x="600" y="122" fill="#fdba74">5 V 脈波</text>
+          <text x="275" y="182" fill="#7dd3fc">3.3 V</text><text x="628" y="182" fill="#7dd3fc">5 V</text>
+          <text x="275" y="242" fill="#86efac">3.3 V</text><text x="612" y="296" fill="#86efac">5 V</text>
         </g>
-        <!-- grounds -->
-        <g stroke="#94a3b8" stroke-width="2">
-          <path d="M408 262 H432 M412 267 H428 M417 272 H423"/>
-          <path d="M578 238 H602 M582 243 H598 M587 248 H593"/>
-          <path d="M578 322 H602 M582 327 H598 M587 332 H593"/>
-          <path d="M488 330 H512 M492 335 H508 M497 340 H503"/>
-        </g>
-        <!-- voltage notes -->
-        <text x="600" y="158" fill="#f87171" font-size="12" text-anchor="middle">5 V</text>
-        <text x="340" y="158" fill="#86efac" font-size="12" text-anchor="middle">≈ 3.3 V</text>
-        <text x="340" y="118" fill="#7dd3fc" font-size="12" text-anchor="middle">3.3 V 直接觸發</text>
-        <text x="450" y="353" fill="#fdba74" font-size="12" text-anchor="middle">3.3 V 脈波直接驅動</text>
-        <text x="450" y="418" fill="#94a3b8" font-size="12" text-anchor="middle">5V＝麵包板電源模組左軌 ＋（外側）；接地符號＝左軌 －（內側），和 ESP32 GND 共地</text>
+        <text x="450" y="388" fill="#94a3b8" font-size="12" text-anchor="middle">三條訊號全部經轉換板：ESP32 端永遠只看到 3.3 V，感測器與伺服拿到 5 V 訊號</text>
       </svg>
-      <div class="cap">Echo 分壓：5 V × 2 kΩ ÷（1 kΩ＋2 kΩ）≈ 3.3 V。沒有 2 kΩ 可用 2.2 kΩ（≈ 3.4 V），或兩顆 1 kΩ 串聯。</div>
     </div>
   </section>
 
   <section>
-    <h2 class="sec">麵包板孔位（全部在左板）</h2>
-    <p>沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a> 的列號（ESP32 的 EN 在第 16 排）。左板第 17～22 排的 a～e 原本都空著，f19、f21、f22 跟 ESP32 的 D34、D32、D33 同排。</p>
-    <div class="tablewrap"><table>
+    <h2 class="sec">麵包板孔位（右板）</h2>
+    <p>列號沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：ESP32 右排插右板 d16～d30（D23 在第 16 排）。轉換板 ② 已插在<strong>第 4～9 排</strong>，上排針在 <strong>d 列＝LV 端</strong>、下排針在 <strong>g 列＝HV 端</strong>；每排針由第 4 排起依序是電源、GND、第 1、2、3、4 路。圖的方向和你的照片相同（第 1 排在右、a 列在上）。</p>
+    <div class="figure">
+      <svg viewBox="0 0 1000 480" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12">
+<rect x="28" y="22" width="816" height="392" rx="10" fill="#ece8df"/>
+<rect x="28" y="208" width="816" height="24" fill="#d9d4c8"/>
+<path d="M40 28 H836" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M40 74 H836" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M40 366 H836" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M40 412 H836" stroke="#2563eb" stroke-width="1.5"/>
+<g fill="#57534e"><rect x="817" y="97" width="6" height="6" rx="1"/><rect x="817" y="121" width="6" height="6" rx="1"/><rect x="817" y="145" width="6" height="6" rx="1"/><rect x="817" y="169" width="6" height="6" rx="1"/><rect x="817" y="193" width="6" height="6" rx="1"/><rect x="817" y="241" width="6" height="6" rx="1"/><rect x="817" y="265" width="6" height="6" rx="1"/><rect x="817" y="289" width="6" height="6" rx="1"/><rect x="817" y="313" width="6" height="6" rx="1"/><rect x="817" y="337" width="6" height="6" rx="1"/><rect x="817" y="37" width="6" height="6" rx="1"/><rect x="817" y="59" width="6" height="6" rx="1"/><rect x="817" y="375" width="6" height="6" rx="1"/><rect x="817" y="397" width="6" height="6" rx="1"/><rect x="777" y="97" width="6" height="6" rx="1"/><rect x="777" y="121" width="6" height="6" rx="1"/><rect x="777" y="145" width="6" height="6" rx="1"/><rect x="777" y="169" width="6" height="6" rx="1"/><rect x="777" y="193" width="6" height="6" rx="1"/><rect x="777" y="241" width="6" height="6" rx="1"/><rect x="777" y="265" width="6" height="6" rx="1"/><rect x="777" y="289" width="6" height="6" rx="1"/><rect x="777" y="313" width="6" height="6" rx="1"/><rect x="777" y="337" width="6" height="6" rx="1"/><rect x="777" y="37" width="6" height="6" rx="1"/><rect x="777" y="59" width="6" height="6" rx="1"/><rect x="777" y="375" width="6" height="6" rx="1"/><rect x="777" y="397" width="6" height="6" rx="1"/><rect x="737" y="97" width="6" height="6" rx="1"/><rect x="737" y="121" width="6" height="6" rx="1"/><rect x="737" y="145" width="6" height="6" rx="1"/><rect x="737" y="169" width="6" height="6" rx="1"/><rect x="737" y="193" width="6" height="6" rx="1"/><rect x="737" y="241" width="6" height="6" rx="1"/><rect x="737" y="265" width="6" height="6" rx="1"/><rect x="737" y="289" width="6" height="6" rx="1"/><rect x="737" y="313" width="6" height="6" rx="1"/><rect x="737" y="337" width="6" height="6" rx="1"/><rect x="737" y="37" width="6" height="6" rx="1"/><rect x="737" y="59" width="6" height="6" rx="1"/><rect x="737" y="375" width="6" height="6" rx="1"/><rect x="737" y="397" width="6" height="6" rx="1"/><rect x="697" y="97" width="6" height="6" rx="1"/><rect x="697" y="121" width="6" height="6" rx="1"/><rect x="697" y="145" width="6" height="6" rx="1"/><rect x="697" y="169" width="6" height="6" rx="1"/><rect x="697" y="193" width="6" height="6" rx="1"/><rect x="697" y="241" width="6" height="6" rx="1"/><rect x="697" y="265" width="6" height="6" rx="1"/><rect x="697" y="289" width="6" height="6" rx="1"/><rect x="697" y="313" width="6" height="6" rx="1"/><rect x="697" y="337" width="6" height="6" rx="1"/><rect x="697" y="37" width="6" height="6" rx="1"/><rect x="697" y="59" width="6" height="6" rx="1"/><rect x="697" y="375" width="6" height="6" rx="1"/><rect x="697" y="397" width="6" height="6" rx="1"/><rect x="657" y="97" width="6" height="6" rx="1"/><rect x="657" y="121" width="6" height="6" rx="1"/><rect x="657" y="145" width="6" height="6" rx="1"/><rect x="657" y="169" width="6" height="6" rx="1"/><rect x="657" y="193" width="6" height="6" rx="1"/><rect x="657" y="241" width="6" height="6" rx="1"/><rect x="657" y="265" width="6" height="6" rx="1"/><rect x="657" y="289" width="6" height="6" rx="1"/><rect x="657" y="313" width="6" height="6" rx="1"/><rect x="657" y="337" width="6" height="6" rx="1"/><rect x="657" y="37" width="6" height="6" rx="1"/><rect x="657" y="59" width="6" height="6" rx="1"/><rect x="657" y="375" width="6" height="6" rx="1"/><rect x="657" y="397" width="6" height="6" rx="1"/><rect x="617" y="97" width="6" height="6" rx="1"/><rect x="617" y="121" width="6" height="6" rx="1"/><rect x="617" y="145" width="6" height="6" rx="1"/><rect x="617" y="169" width="6" height="6" rx="1"/><rect x="617" y="193" width="6" height="6" rx="1"/><rect x="617" y="241" width="6" height="6" rx="1"/><rect x="617" y="265" width="6" height="6" rx="1"/><rect x="617" y="289" width="6" height="6" rx="1"/><rect x="617" y="313" width="6" height="6" rx="1"/><rect x="617" y="337" width="6" height="6" rx="1"/><rect x="617" y="37" width="6" height="6" rx="1"/><rect x="617" y="59" width="6" height="6" rx="1"/><rect x="617" y="375" width="6" height="6" rx="1"/><rect x="617" y="397" width="6" height="6" rx="1"/><rect x="577" y="97" width="6" height="6" rx="1"/><rect x="577" y="121" width="6" height="6" rx="1"/><rect x="577" y="145" width="6" height="6" rx="1"/><rect x="577" y="169" width="6" height="6" rx="1"/><rect x="577" y="193" width="6" height="6" rx="1"/><rect x="577" y="241" width="6" height="6" rx="1"/><rect x="577" y="265" width="6" height="6" rx="1"/><rect x="577" y="289" width="6" height="6" rx="1"/><rect x="577" y="313" width="6" height="6" rx="1"/><rect x="577" y="337" width="6" height="6" rx="1"/><rect x="577" y="37" width="6" height="6" rx="1"/><rect x="577" y="59" width="6" height="6" rx="1"/><rect x="577" y="375" width="6" height="6" rx="1"/><rect x="577" y="397" width="6" height="6" rx="1"/><rect x="537" y="97" width="6" height="6" rx="1"/><rect x="537" y="121" width="6" height="6" rx="1"/><rect x="537" y="145" width="6" height="6" rx="1"/><rect x="537" y="169" width="6" height="6" rx="1"/><rect x="537" y="193" width="6" height="6" rx="1"/><rect x="537" y="241" width="6" height="6" rx="1"/><rect x="537" y="265" width="6" height="6" rx="1"/><rect x="537" y="289" width="6" height="6" rx="1"/><rect x="537" y="313" width="6" height="6" rx="1"/><rect x="537" y="337" width="6" height="6" rx="1"/><rect x="537" y="37" width="6" height="6" rx="1"/><rect x="537" y="59" width="6" height="6" rx="1"/><rect x="537" y="375" width="6" height="6" rx="1"/><rect x="537" y="397" width="6" height="6" rx="1"/><rect x="497" y="97" width="6" height="6" rx="1"/><rect x="497" y="121" width="6" height="6" rx="1"/><rect x="497" y="145" width="6" height="6" rx="1"/><rect x="497" y="169" width="6" height="6" rx="1"/><rect x="497" y="193" width="6" height="6" rx="1"/><rect x="497" y="241" width="6" height="6" rx="1"/><rect x="497" y="265" width="6" height="6" rx="1"/><rect x="497" y="289" width="6" height="6" rx="1"/><rect x="497" y="313" width="6" height="6" rx="1"/><rect x="497" y="337" width="6" height="6" rx="1"/><rect x="497" y="37" width="6" height="6" rx="1"/><rect x="497" y="59" width="6" height="6" rx="1"/><rect x="497" y="375" width="6" height="6" rx="1"/><rect x="497" y="397" width="6" height="6" rx="1"/><rect x="457" y="97" width="6" height="6" rx="1"/><rect x="457" y="121" width="6" height="6" rx="1"/><rect x="457" y="145" width="6" height="6" rx="1"/><rect x="457" y="169" width="6" height="6" rx="1"/><rect x="457" y="193" width="6" height="6" rx="1"/><rect x="457" y="241" width="6" height="6" rx="1"/><rect x="457" y="265" width="6" height="6" rx="1"/><rect x="457" y="289" width="6" height="6" rx="1"/><rect x="457" y="313" width="6" height="6" rx="1"/><rect x="457" y="337" width="6" height="6" rx="1"/><rect x="457" y="37" width="6" height="6" rx="1"/><rect x="457" y="59" width="6" height="6" rx="1"/><rect x="457" y="375" width="6" height="6" rx="1"/><rect x="457" y="397" width="6" height="6" rx="1"/><rect x="417" y="97" width="6" height="6" rx="1"/><rect x="417" y="121" width="6" height="6" rx="1"/><rect x="417" y="145" width="6" height="6" rx="1"/><rect x="417" y="169" width="6" height="6" rx="1"/><rect x="417" y="193" width="6" height="6" rx="1"/><rect x="417" y="241" width="6" height="6" rx="1"/><rect x="417" y="265" width="6" height="6" rx="1"/><rect x="417" y="289" width="6" height="6" rx="1"/><rect x="417" y="313" width="6" height="6" rx="1"/><rect x="417" y="337" width="6" height="6" rx="1"/><rect x="417" y="37" width="6" height="6" rx="1"/><rect x="417" y="59" width="6" height="6" rx="1"/><rect x="417" y="375" width="6" height="6" rx="1"/><rect x="417" y="397" width="6" height="6" rx="1"/><rect x="377" y="97" width="6" height="6" rx="1"/><rect x="377" y="121" width="6" height="6" rx="1"/><rect x="377" y="145" width="6" height="6" rx="1"/><rect x="377" y="169" width="6" height="6" rx="1"/><rect x="377" y="193" width="6" height="6" rx="1"/><rect x="377" y="241" width="6" height="6" rx="1"/><rect x="377" y="265" width="6" height="6" rx="1"/><rect x="377" y="289" width="6" height="6" rx="1"/><rect x="377" y="313" width="6" height="6" rx="1"/><rect x="377" y="337" width="6" height="6" rx="1"/><rect x="377" y="37" width="6" height="6" rx="1"/><rect x="377" y="59" width="6" height="6" rx="1"/><rect x="377" y="375" width="6" height="6" rx="1"/><rect x="377" y="397" width="6" height="6" rx="1"/><rect x="337" y="97" width="6" height="6" rx="1"/><rect x="337" y="121" width="6" height="6" rx="1"/><rect x="337" y="145" width="6" height="6" rx="1"/><rect x="337" y="169" width="6" height="6" rx="1"/><rect x="337" y="193" width="6" height="6" rx="1"/><rect x="337" y="241" width="6" height="6" rx="1"/><rect x="337" y="265" width="6" height="6" rx="1"/><rect x="337" y="289" width="6" height="6" rx="1"/><rect x="337" y="313" width="6" height="6" rx="1"/><rect x="337" y="337" width="6" height="6" rx="1"/><rect x="337" y="37" width="6" height="6" rx="1"/><rect x="337" y="59" width="6" height="6" rx="1"/><rect x="337" y="375" width="6" height="6" rx="1"/><rect x="337" y="397" width="6" height="6" rx="1"/><rect x="297" y="97" width="6" height="6" rx="1"/><rect x="297" y="121" width="6" height="6" rx="1"/><rect x="297" y="145" width="6" height="6" rx="1"/><rect x="297" y="169" width="6" height="6" rx="1"/><rect x="297" y="193" width="6" height="6" rx="1"/><rect x="297" y="241" width="6" height="6" rx="1"/><rect x="297" y="265" width="6" height="6" rx="1"/><rect x="297" y="289" width="6" height="6" rx="1"/><rect x="297" y="313" width="6" height="6" rx="1"/><rect x="297" y="337" width="6" height="6" rx="1"/><rect x="297" y="37" width="6" height="6" rx="1"/><rect x="297" y="59" width="6" height="6" rx="1"/><rect x="297" y="375" width="6" height="6" rx="1"/><rect x="297" y="397" width="6" height="6" rx="1"/><rect x="257" y="97" width="6" height="6" rx="1"/><rect x="257" y="121" width="6" height="6" rx="1"/><rect x="257" y="145" width="6" height="6" rx="1"/><rect x="257" y="169" width="6" height="6" rx="1"/><rect x="257" y="193" width="6" height="6" rx="1"/><rect x="257" y="241" width="6" height="6" rx="1"/><rect x="257" y="265" width="6" height="6" rx="1"/><rect x="257" y="289" width="6" height="6" rx="1"/><rect x="257" y="313" width="6" height="6" rx="1"/><rect x="257" y="337" width="6" height="6" rx="1"/><rect x="257" y="37" width="6" height="6" rx="1"/><rect x="257" y="59" width="6" height="6" rx="1"/><rect x="257" y="375" width="6" height="6" rx="1"/><rect x="257" y="397" width="6" height="6" rx="1"/><rect x="217" y="97" width="6" height="6" rx="1"/><rect x="217" y="121" width="6" height="6" rx="1"/><rect x="217" y="145" width="6" height="6" rx="1"/><rect x="217" y="169" width="6" height="6" rx="1"/><rect x="217" y="193" width="6" height="6" rx="1"/><rect x="217" y="241" width="6" height="6" rx="1"/><rect x="217" y="265" width="6" height="6" rx="1"/><rect x="217" y="289" width="6" height="6" rx="1"/><rect x="217" y="313" width="6" height="6" rx="1"/><rect x="217" y="337" width="6" height="6" rx="1"/><rect x="217" y="37" width="6" height="6" rx="1"/><rect x="217" y="59" width="6" height="6" rx="1"/><rect x="217" y="375" width="6" height="6" rx="1"/><rect x="217" y="397" width="6" height="6" rx="1"/><rect x="177" y="97" width="6" height="6" rx="1"/><rect x="177" y="121" width="6" height="6" rx="1"/><rect x="177" y="145" width="6" height="6" rx="1"/><rect x="177" y="169" width="6" height="6" rx="1"/><rect x="177" y="193" width="6" height="6" rx="1"/><rect x="177" y="241" width="6" height="6" rx="1"/><rect x="177" y="265" width="6" height="6" rx="1"/><rect x="177" y="289" width="6" height="6" rx="1"/><rect x="177" y="313" width="6" height="6" rx="1"/><rect x="177" y="337" width="6" height="6" rx="1"/><rect x="177" y="37" width="6" height="6" rx="1"/><rect x="177" y="59" width="6" height="6" rx="1"/><rect x="177" y="375" width="6" height="6" rx="1"/><rect x="177" y="397" width="6" height="6" rx="1"/><rect x="137" y="97" width="6" height="6" rx="1"/><rect x="137" y="121" width="6" height="6" rx="1"/><rect x="137" y="145" width="6" height="6" rx="1"/><rect x="137" y="169" width="6" height="6" rx="1"/><rect x="137" y="193" width="6" height="6" rx="1"/><rect x="137" y="241" width="6" height="6" rx="1"/><rect x="137" y="265" width="6" height="6" rx="1"/><rect x="137" y="289" width="6" height="6" rx="1"/><rect x="137" y="313" width="6" height="6" rx="1"/><rect x="137" y="337" width="6" height="6" rx="1"/><rect x="137" y="37" width="6" height="6" rx="1"/><rect x="137" y="59" width="6" height="6" rx="1"/><rect x="137" y="375" width="6" height="6" rx="1"/><rect x="137" y="397" width="6" height="6" rx="1"/><rect x="97" y="97" width="6" height="6" rx="1"/><rect x="97" y="121" width="6" height="6" rx="1"/><rect x="97" y="145" width="6" height="6" rx="1"/><rect x="97" y="169" width="6" height="6" rx="1"/><rect x="97" y="193" width="6" height="6" rx="1"/><rect x="97" y="241" width="6" height="6" rx="1"/><rect x="97" y="265" width="6" height="6" rx="1"/><rect x="97" y="289" width="6" height="6" rx="1"/><rect x="97" y="313" width="6" height="6" rx="1"/><rect x="97" y="337" width="6" height="6" rx="1"/><rect x="97" y="37" width="6" height="6" rx="1"/><rect x="97" y="59" width="6" height="6" rx="1"/><rect x="97" y="375" width="6" height="6" rx="1"/><rect x="97" y="397" width="6" height="6" rx="1"/><rect x="57" y="97" width="6" height="6" rx="1"/><rect x="57" y="121" width="6" height="6" rx="1"/><rect x="57" y="145" width="6" height="6" rx="1"/><rect x="57" y="169" width="6" height="6" rx="1"/><rect x="57" y="193" width="6" height="6" rx="1"/><rect x="57" y="241" width="6" height="6" rx="1"/><rect x="57" y="265" width="6" height="6" rx="1"/><rect x="57" y="289" width="6" height="6" rx="1"/><rect x="57" y="313" width="6" height="6" rx="1"/><rect x="57" y="337" width="6" height="6" rx="1"/><rect x="57" y="37" width="6" height="6" rx="1"/><rect x="57" y="59" width="6" height="6" rx="1"/><rect x="57" y="375" width="6" height="6" rx="1"/><rect x="57" y="397" width="6" height="6" rx="1"/></g>
+<g fill="#78716c" font-size="11" text-anchor="middle"><text x="820" y="86">1</text><text x="820" y="361">1</text><text x="780" y="86">2</text><text x="780" y="361">2</text><text x="740" y="86">3</text><text x="740" y="361">3</text><text x="700" y="86">4</text><text x="700" y="361">4</text><text x="660" y="86">5</text><text x="660" y="361">5</text><text x="620" y="86">6</text><text x="620" y="361">6</text><text x="580" y="86">7</text><text x="580" y="361">7</text><text x="540" y="86">8</text><text x="540" y="361">8</text><text x="500" y="86">9</text><text x="500" y="361">9</text><text x="460" y="86">10</text><text x="460" y="361">10</text><text x="420" y="86">11</text><text x="420" y="361">11</text><text x="380" y="86">12</text><text x="380" y="361">12</text><text x="340" y="86">13</text><text x="340" y="361">13</text><text x="300" y="86">14</text><text x="300" y="361">14</text><text x="260" y="86">15</text><text x="260" y="361">15</text><text x="220" y="86">16</text><text x="220" y="361">16</text><text x="180" y="86">17</text><text x="180" y="361">17</text><text x="140" y="86">18</text><text x="140" y="361">18</text><text x="100" y="86">19</text><text x="100" y="361">19</text><text x="60" y="86">20</text><text x="60" y="361">20</text></g>
+<g fill="#78716c" font-size="11" text-anchor="middle"><text x="836" y="104">a</text><text x="836" y="128">b</text><text x="836" y="152">c</text><text x="836" y="176">d</text><text x="836" y="200">e</text><text x="836" y="248">f</text><text x="836" y="272">g</text><text x="836" y="296">h</text><text x="836" y="320">i</text><text x="836" y="344">j</text></g>
+<g font-size="12" font-weight="700"><text x="856" y="44" fill="#f87171">＋ 3.3V</text><text x="856" y="66" fill="#93c5fd">－ GND</text><text x="856" y="382" fill="#f87171">＋ 5V</text><text x="856" y="404" fill="#93c5fd">－ GND</text></g>
+<g font-size="11" fill="#94a3b8"><text x="856" y="20">中間軌（電源模組</text><text x="856" y="34">3.3V 那側）</text><text x="856" y="426">下軌（右板外側）</text></g>
+<rect x="32" y="84" width="288" height="98" rx="6" fill="#111827" opacity="0.92"/>
+<text x="176.0" y="108" fill="#93c5fd" font-weight="700" font-size="13" text-anchor="middle">ESP32（往左延伸到第 30 排）</text>
+<circle cx="60" cy="172" r="5" fill="#facc15"/>
+<text x="60" y="160" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">D21</text>
+<circle cx="100" cy="172" r="5" fill="#6b7280"/>
+<text x="100" y="160" fill="#9ca3af" font-size="11" font-weight="700" text-anchor="middle">RX0</text>
+<circle cx="140" cy="172" r="5" fill="#6b7280"/>
+<text x="140" y="160" fill="#9ca3af" font-size="11" font-weight="700" text-anchor="middle">TX0</text>
+<circle cx="180" cy="172" r="5" fill="#facc15"/>
+<text x="180" y="160" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">D22</text>
+<circle cx="220" cy="172" r="5" fill="#facc15"/>
+<text x="220" y="160" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">D23</text>
+<rect x="480" y="158" width="240" height="124" rx="5" fill="#1d4ed8" opacity="0.93"/>
+<circle cx="700" cy="172" r="4.5" fill="#facc15"/><circle cx="700" cy="268" r="4.5" fill="#facc15"/>
+<text x="700" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">V</text>
+<text x="700" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">V</text>
+<circle cx="660" cy="172" r="4.5" fill="#facc15"/><circle cx="660" cy="268" r="4.5" fill="#facc15"/>
+<text x="660" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">G</text>
+<text x="660" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">G</text>
+<circle cx="620" cy="172" r="4.5" fill="#facc15"/><circle cx="620" cy="268" r="4.5" fill="#facc15"/>
+<text x="620" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">1</text>
+<text x="620" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">1</text>
+<circle cx="580" cy="172" r="4.5" fill="#facc15"/><circle cx="580" cy="268" r="4.5" fill="#facc15"/>
+<text x="580" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">2</text>
+<text x="580" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">2</text>
+<circle cx="540" cy="172" r="4.5" fill="#facc15"/><circle cx="540" cy="268" r="4.5" fill="#facc15"/>
+<text x="540" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">3</text>
+<text x="540" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">3</text>
+<circle cx="500" cy="172" r="4.5" fill="#facc15"/><circle cx="500" cy="268" r="4.5" fill="#facc15"/>
+<text x="500" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">4</text>
+<text x="500" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">4</text>
+<text x="600.0" y="225.0" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">↑ LV 3.3V　｜　HV 5V ↓</text>
+<path d="M700 100 L700 40" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path d="M700 100 L700 40" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+<path d="M660 100 L660 62" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path d="M660 100 L660 62" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+<path d="M700 340 L700 378" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path d="M700 340 L700 378" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+<path d="M660 340 L660 400" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path d="M660 340 L660 400" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+<path d="M220 196 L540 148" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path d="M220 196 L540 148" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+<path d="M180 196 L580 124" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path d="M180 196 L580 124" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+<path d="M60 196 C 120 130, 400 88, 620 100" fill="none" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path d="M60 196 C 120 130, 400 88, 620 100" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+<path d="M620 292 L740 292" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path d="M620 292 L740 292" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+<rect x="646" y="307" width="108" height="18" rx="3" fill="#111827"/>
+<circle cx="660" cy="316" r="5" fill="#92400e"/>
+<circle cx="700" cy="316" r="5" fill="#ef4444"/>
+<circle cx="740" cy="316" r="5" fill="#fb923c"/>
+<path d="M580 438 L580 340" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M580 438 L580 340" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M540 438 L540 340" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M540 438 L540 340" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M460 438 L460 378" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M460 438 L460 378" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M420 438 L420 400" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M420 438 L420 400" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+<g font-size="11" text-anchor="middle" font-weight="700"><text x="420" y="452" fill="#cbd5e1">GND</text><text x="460" y="452" fill="#fca5a5">VCC</text><text x="540" y="452" fill="#86efac">Echo</text><text x="580" y="452" fill="#7dd3fc">Trig</text></g>
+<text x="500.0" y="470" fill="#94a3b8" font-size="12" text-anchor="middle">HC-SR04 四條杜邦線</text>
+<rect x="773" y="374" width="14" height="30" rx="4" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="780" y="452" fill="#94a3b8" font-size="11" text-anchor="middle">470µF（選用）</text>
+<path d="M40 378 H28 M40 400 H28" stroke="#f472b6" stroke-width="3"/>
+<text x="40" y="452" fill="#f9a8d4" font-size="12" font-weight="700">◀ 步驟 1：下軌 ＋／－ 從左軌拉 5V、GND（若還沒接）</text>
+<g font-size="12"><text x="856" y="104" fill="#fdba74">a6 ← D21 伺服②</text><text x="856" y="128" fill="#7dd3fc">b7 ← D22 Trig</text><text x="856" y="152" fill="#86efac">c8 → D23 Echo</text><text x="856" y="176" fill="#94a3b8">LV 端 d4～d9</text><text x="856" y="272" fill="#94a3b8">HV 端 g4～g9</text><text x="856" y="296" fill="#fdba74">h6 → h3 伺服訊號</text><text x="856" y="312" fill="#e2e8f0">3P 排針 i5～i3</text><text x="856" y="328" fill="#e2e8f0">棕 i5・紅 i4・橘 i3</text></g>
+</svg>
+      <div class="cap">細線＝你已經接好的 4 條電源線（a4、a5 接中間軌；j4、j5 接下軌）。粗線＝要新接的。D21 那條跳線比較長，從 ESP32 旁邊拱過去即可。</div>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>步驟</th><th>從</th><th>到</th><th>作用</th></tr>
-      <tr><td class="n">1</td><td>1 kΩ 電阻（棕黑紅）</td><td>c17 → c19</td><td>Echo 分壓上段</td></tr>
-      <tr><td class="n">1</td><td>2 kΩ 電阻（紅黑紅）</td><td>a19 → 左軌 －（內側）</td><td>Echo 分壓下段＋下拉</td></tr>
-      <tr><td class="n">1</td><td>跳線</td><td>e19 → f19</td><td>分壓中點 → <strong>D34</strong></td></tr>
-      <tr><td class="n">2</td><td>跳線</td><td>a20 → 左軌 －（內側）</td><td>伺服 ② GND</td></tr>
-      <tr><td class="n">2</td><td>跳線</td><td>a21 → 左軌 ＋（外側，5V）</td><td>伺服 ② 5V</td></tr>
-      <tr><td class="n">2</td><td>跳線</td><td>e22 → f22</td><td>伺服 ② 訊號 → <strong>D33</strong></td></tr>
-      <tr><td class="n">3</td><td>3P 公排針</td><td>b20、b21、b22</td><td>插伺服 ② 插頭：<strong>棕 b20、紅 b21、橘 b22</strong></td></tr>
-      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 VCC → 左軌 ＋（5V）</td><td>感測器電源</td></tr>
-      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 GND → 左軌 －</td><td>感測器接地</td></tr>
-      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 Trig → <strong>f21</strong></td><td>直接接 <strong>D32</strong></td></tr>
-      <tr><td class="n">4</td><td>杜邦線（母對公）</td><td>HC-SR04 Echo → <strong>a17</strong></td><td>5 V 進分壓</td></tr>
-      <tr><td class="n">5</td><td>470 µF 電解電容（選用）</td><td>左軌 ＋／－，第 20 排附近</td><td>長腳（＋）接 5V；吸收伺服電流突波</td></tr>
+      <tr><td class="n">1</td><td>左軌 ＋（5V，外側）</td><td>下軌 ＋</td><td><strong>下軌供電</strong>（照片看起來還沒接；已接就跳過）</td></tr>
+      <tr><td class="n">1</td><td>左軌 －（內側）</td><td>下軌 －</td><td>下軌接地，和 ESP32 共地</td></tr>
+      <tr><td class="n">—</td><td>a4／a5</td><td>中間軌 ＋（3.3V）／－</td><td>LV 端電源、GND（<strong>已接</strong>）</td></tr>
+      <tr><td class="n">—</td><td>j4／j5</td><td>下軌 ＋（5V）／－</td><td>HV 端電源、GND（<strong>已接</strong>）</td></tr>
+      <tr><td class="n">3</td><td>跳線 <code>e20</code>（D21）</td><td><code>a6</code>（第 1 路 LV）</td><td>伺服 ② 訊號</td></tr>
+      <tr><td class="n">3</td><td>跳線 <code>e17</code>（D22）</td><td><code>b7</code>（第 2 路 LV）</td><td>Trig</td></tr>
+      <tr><td class="n">3</td><td>跳線 <code>e16</code>（D23）</td><td><code>c8</code>（第 3 路 LV）</td><td>Echo（已降成 3.3 V）</td></tr>
+      <tr><td class="n">4</td><td>跳線 <code>h6</code>（第 1 路 HV）</td><td><code>h3</code></td><td>5 V 伺服訊號送到排針</td></tr>
+      <tr><td class="n">4</td><td>3P 公排針</td><td><code>i5</code>、<code>i4</code>、<code>i3</code></td><td>插伺服 ② 插頭：<strong>棕 i5（GND）、紅 i4（5V）、橘 i3（訊號）</strong></td></tr>
+      <tr><td class="n">5</td><td>杜邦線</td><td>HC-SR04 Trig → <code>j7</code></td><td>第 2 路 HV</td></tr>
+      <tr><td class="n">5</td><td>杜邦線</td><td>HC-SR04 Echo → <code>j8</code></td><td>第 3 路 HV</td></tr>
+      <tr><td class="n">5</td><td>杜邦線</td><td>HC-SR04 VCC → 下軌 ＋；GND → 下軌 －</td><td>感測器電源</td></tr>
+      <tr><td class="n">6</td><td>470 µF 電解電容（選用）</td><td>下軌 ＋／－</td><td>長腳接 ＋；吸收伺服電流突波</td></tr>
     </table></div>
+    <figure style="margin:12px 0 0"><img src="img/board-top.jpg" width="900" height="891" style="width:100%;max-width:560px;height:auto;border-radius:12px;border:1px solid var(--line);display:block" alt="俯視照片：上方左板有驅動模組、轉換板 ① 和電源模組；下方右板左側是 ESP32，右側新插的轉換板 ② 在第 4～9 排，a4、a5 已接中間軌，j4、j5 已接下軌"><figcaption class="cap" style="text-align:left">實車俯視（2026-12-08）：右下方藍色小板就是轉換板 ②，上下各兩條電源線已接好。</figcaption></figure>
+    <p style="margin-top:10px">排針插 i5～i3 剛好借用轉換板 HV 端的 GND（第 5 排）和 5V（第 4 排）：棕、紅兩條不用另外拉線，只剩訊號要 h6→h3 一條。</p>
   </section>
 
   <section>
     <h2 class="sec">組裝順序與通電檢查</h2>
     <ol class="steps">
-      <li><span class="num">1</span><strong>斷電</strong>，照上表插兩顆電阻和 e19→f19 跳線。<strong>先不要接 HC-SR04 的 Echo 線。</strong></li>
-      <li><span class="num">2</span>插伺服 ② 的 3 條跳線和 3P 排針，伺服插頭<strong>棕色一定要對 b20</strong>：插反時伺服的接地會經過 D33 回流，可能傷到 ESP32 腳位。</li>
-      <li><span class="num">3</span>HC-SR04 接 VCC、GND、Trig 3 條線。</li>
-      <li><span class="num">4</span><strong>分壓檢查</strong>：開電源，用一條跳線把 a17 暫時接到左軌 ＋（5V），三用電表量 <strong>c19 對 GND 應為 3.2～3.4 V</strong>。超過 3.5 V 就是電阻插錯，先別往下做。量完拔掉這條暫時跳線。</li>
-      <li><span class="num">5</span>斷電，接上 Echo 線 → a17。</li>
+      <li><span class="num">1</span><strong>斷電</strong>，確認轉換板 ② 方向：模組上印 <strong>LV</strong> 的那排要在 <strong>d 列</strong>（靠 ESP32 這半邊、接 3.3V），印 <strong>HV</strong> 的那排在 g 列。<strong>如果印反了，先別接，告訴我再改。</strong>接著接下軌的 5V、GND 兩條線。</li>
+      <li><span class="num">2</span><strong>先量電壓（還沒接任何訊號線）</strong>：開電源，三用電表量 <strong>a4 對 a5 ≈ 3.3 V</strong>、<strong>j4 對 j5 ≈ 5 V</strong>。a4 量到 5 V 就是中間軌選錯電壓，<strong>立刻斷電</strong>，不然 5 V 會灌進 ESP32。</li>
+      <li><span class="num">3</span>斷電，接 LV 端 3 條跳線：e20→a6、e17→b7、e16→c8。</li>
+      <li><span class="num">4</span>接 h6→h3，插 3P 排針到 i5～i3，伺服 ② 插頭<strong>棕色一定要對 i5</strong>。插反時伺服的接地電流會經過轉換板流進 D21，可能燒掉轉換板那一路或 ESP32 腳位。</li>
+      <li><span class="num">5</span>HC-SR04 接 4 條：Trig→j7、Echo→j8、VCC→下軌 ＋、GND→下軌 －。</li>
       <li><span class="num">6</span>（選用）插 470 µF 電容，<strong>長腳接 ＋</strong>、有白色條紋的那腳接 －。</li>
+      <li><span class="num">7</span><strong>通電再量一次</strong>（ESP32 還是舊程式即可）：<strong>c8 對 GND 不可超過 3.6 V</strong>（平時 Echo 是低電位，應接近 0 V）；a6、b7 約 3.3 V、h6、j7 約 5 V 是模組上拉，屬正常。</li>
     </ol>
-    <div class="callout" style="margin-top:12px"><strong>電源提醒</strong>：兩顆伺服＋馬達都吃麵包板電源模組，掃描時伺服 ② 一直在動。如果伺服抖、OLED 閃、ESP32 自己重開機，就是 5 V 電流不夠：先加 470 µF 電容；還是不行就改用獨立 5 V 降壓模組（≥ 2 A）從 18650 取電，專門供伺服。</div>
+    <div class="callout" style="margin-top:12px"><strong>電源提醒</strong>：兩顆伺服＋馬達都吃麵包板電源模組，下軌只靠步驟 1 那兩條線供電，<strong>請用短而粗一點的杜邦線</strong>。如果伺服抖、OLED 閃、ESP32 自己重開機，就是 5 V 電流不夠：先加 470 µF 電容；還是不行就改用獨立 5 V 降壓模組（≥ 2 A）從 18650 取電，專門供伺服。</div>
   </section>
 
   <section>
@@ -340,7 +413,7 @@
     <h2 class="sec">分階段實作</h2>
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
-      <tr><td><strong>0. 接電路</strong></td><td>照本頁接 HC-SR04、分壓、伺服 ②</td><td>分壓點量到 3.2～3.4 V</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>0. 接電路</strong></td><td>照本頁接下軌電源、轉換板 ② 訊號線、HC-SR04、伺服 ②</td><td>a4 ≈ 3.3 V、j4 ≈ 5 V；c8 不超過 3.6 V</td><td><span class="st next">下一步</span></td></tr>
       <tr><td><strong>1. 感測器測試</strong></td><td>序列埠與 OLED 顯示距離；伺服 ② 轉 30°～150°，確認哪邊是左</td><td>手在前方 10～100 cm 移動，讀數誤差 &lt; 2 cm；轉台不抖</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>2. 迷你雷達</strong></td><td>轉台來回掃 180°，OLED 畫出扇形雷達圖</td><td>OLED 上看得出牆和桌腳的位置</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. 撞牆前停車</strong></td><td>按 BOOT 直走，離牆 25 cm 內停下</td><td>10 次都在 20～30 cm 停住</td><td><span class="st">未開始</span></td></tr>
@@ -367,14 +440,14 @@
     <h2 class="sec">下一步</h2>
     <div class="callout">
       <ul>
-        <li>照「麵包板孔位」接好電路，做完「分壓檢查」。</li>
+        <li>照「麵包板孔位」接好電路，做完「組裝順序與通電檢查」的兩次量測。</li>
         <li>接著寫<strong>第 1 階段感測器測試程式</strong>：序列埠＋OLED 顯示距離、轉台掃描、BOOT 鍵切換，先確認硬體都正常再寫避障。</li>
       </ul>
     </div>
   </section>
 
   <footer class="src">
-    參考資料：HC-SR04 規格（測距 2～400 cm、波束約 15°、觸發脈波 10 µs、建議量測間隔 ≥ 60 ms）；ESP32 GPIO34～39 為只能輸入腳；轉向限制與校正見 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a>、<a class="lk" href="../bp32-setup/">客製化燒錄</a>。距離門檻與時間為起始值，以實測為準。
+    參考資料：HC-SR04 規格（測距 2～400 cm、波束約 15°、觸發脈波 10 µs、建議量測間隔 ≥ 60 ms、Echo 輸出 5 V）；ESP32 開機設定腳 GPIO0／2／5／12／15、序列埠 TX0／RX0 避開不用；轉向限制與校正見 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a>、<a class="lk" href="../bp32-setup/">客製化燒錄</a>。距離門檻與時間為起始值，以實測為準。
   </footer>
 </main>
 </body>
