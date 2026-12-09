@@ -270,7 +270,77 @@
       <li><span class="num">6</span>（選用）插 470 µF 電容，<strong>長腳接 ＋</strong>、有白色條紋的那腳接 －。</li>
       <li><span class="num">7</span><strong>通電再量一次</strong>（ESP32 還是舊程式即可）：<strong>c8 對 GND 不可超過 3.6 V</strong>（平時 Echo 是低電位，應接近 0 V）；a6、b7 約 3.3 V、h6、j7 約 5 V 是模組上拉，屬正常。</li>
     </ol>
-    <div class="callout" style="margin-top:12px"><strong>電源提醒（2026-12-09 依實際接法更正）</strong>：電源是 <a class="lk" href="/myProducts/PowerModule/">麵包板降壓穩壓模組</a> 接兩顆 18650 串聯：<strong>M1＝第一顆 3.7 V 直接供兩顆 MG90S</strong>、<strong>M2＝兩顆 7.4 V 供 TT 馬達</strong>、5 V／3.3 V 由電池組經 1N4007（約掉 0.9 V）再進 LD1117 線性穩壓（壓差約 1.1 V）。所以<strong>電池組要高於約 7 V，5 V 才穩</strong>：兩顆 18650 只有在電量前段（每顆約 3.6 V 以上）夠用，用到一半時馬達起步、倒車或伺服一出力把電池組拉低，5 V 就跟著掉，ESP32 電壓不足重開機（越測越頻繁、充飽後好轉都是這個原因）。5 V 加 470 µF 電容能撐過短暫尖峰；根本解是讓 ESP32 不和馬達、伺服共用同一組電池。另外伺服只吃第一顆，第一顆會比第二顆先沒電，請分別量兩顆電壓。</div>
+    <div class="callout" style="margin-top:12px"><strong>電源提醒（2026-12-09 依實際接法更正）</strong>：電源是 <a class="lk" href="/myProducts/PowerModule/">麵包板降壓穩壓模組</a> 接兩顆 18650 串聯：<strong>M1＝第一顆 3.7 V 直接供兩顆 MG90S</strong>、<strong>M2＝兩顆 7.4 V 供 TT 馬達</strong>、5 V／3.3 V 由電池組經 1N4007（約掉 0.9 V）再進 LD1117 線性穩壓（壓差約 1.1 V）。所以<strong>電池組要高於約 7 V，5 V 才穩</strong>：兩顆 18650 只有在電量前段（每顆約 3.6 V 以上）夠用，用到一半時馬達起步、倒車或伺服一出力把電池組拉低，5 V 就跟著掉，ESP32 電壓不足重開機（越測越頻繁、充飽後好轉都是這個原因）。5 V 加 470 µF 電容能撐過短暫尖峰；根本解是讓 ESP32 不和馬達、伺服共用同一組電池。另外伺服只吃第一顆，第一顆會比第二顆先沒電，請分別量兩顆電壓。<a class="lk" href="#power">改法見下一節</a>。</div>
+  </section>
+
+  <section id="power">
+    <h2 class="sec">ESP32 改用獨立電源（2026-12-09）</h2>
+    <p>目的：<strong>讓 ESP32 不再和馬達、伺服共用 18650</strong>。改法只有兩件事：拔掉 ESP32 VIN 那條紅色跳線，再用行動電源接 ESP32 的 USB 孔。其他接線（伺服 M1、馬達 M2、超音波、轉換板、OLED）全部不動。</p>
+    <div class="figure">
+      <svg viewBox="0 0 900 440" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
+        <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+          <marker id="pg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/></marker></defs>
+        <!-- battery -->
+        <rect x="20" y="40" width="170" height="150" rx="12" fill="#111827" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="105" y="66" fill="#fcd34d" font-weight="700" font-size="15" text-anchor="middle">18650 × 2 串聯</text>
+        <rect x="40" y="82" width="130" height="38" rx="6" fill="#1f2937" stroke="#64748b"/><text x="105" y="106" fill="#e2e8f0" text-anchor="middle">第一顆 3.7 V</text>
+        <rect x="40" y="130" width="130" height="38" rx="6" fill="#1f2937" stroke="#64748b"/><text x="105" y="154" fill="#e2e8f0" text-anchor="middle">第二顆 3.7 V</text>
+        <!-- power module -->
+        <rect x="250" y="30" width="250" height="250" rx="12" fill="#0f1d3a" stroke="#60a5fa" stroke-width="2.5"/>
+        <text x="375" y="56" fill="#bfdbfe" font-weight="700" font-size="15" text-anchor="middle">麵包板降壓穩壓模組</text>
+        <g fill="#e2e8f0"><text x="266" y="92">M1＝第一顆（3.7 V）</text><text x="266" y="134">M2＝兩顆（7.4 V）</text><text x="266" y="176">1N4007 → LD1117</text><text x="266" y="196" fill="#94a3b8" font-size="12">要電池組 ＞ 約 7 V 才穩</text><text x="266" y="232">5 V 軌（左軌、下軌）</text><text x="266" y="262">3.3 V 軌（中間軌）</text></g>
+        <line x1="190" y1="115" x2="248" y2="115" stroke="#f59e0b" stroke-width="3" marker-end="url(#pa)"/>
+        <!-- loads -->
+        <g font-size="13">
+          <rect x="560" y="64" width="320" height="40" rx="8" fill="#1f2937" stroke="#64748b"/><text x="574" y="89" fill="#e2e8f0">兩顆 MG90S（方向盤、轉台）　不動</text>
+          <rect x="560" y="112" width="320" height="40" rx="8" fill="#1f2937" stroke="#64748b"/><text x="574" y="137" fill="#e2e8f0">L9110 → TT 馬達　不動</text>
+          <rect x="560" y="210" width="320" height="40" rx="8" fill="#1f2937" stroke="#64748b"/><text x="574" y="235" fill="#e2e8f0">轉換板 HV、HC-SR04（5 V）　不動</text>
+          <rect x="560" y="258" width="320" height="34" rx="8" fill="#1f2937" stroke="#64748b"/><text x="574" y="280" fill="#e2e8f0">轉換板 LV（3.3 V）　不動</text>
+        </g>
+        <line x1="500" y1="88" x2="558" y2="84" stroke="#94a3b8" stroke-width="2" marker-end="url(#pa)"/>
+        <line x1="500" y1="130" x2="558" y2="132" stroke="#94a3b8" stroke-width="2" marker-end="url(#pa)"/>
+        <line x1="500" y1="228" x2="558" y2="230" stroke="#94a3b8" stroke-width="2" marker-end="url(#pa)"/>
+        <line x1="500" y1="258" x2="558" y2="274" stroke="#94a3b8" stroke-width="2" marker-end="url(#pa)"/>
+        <!-- ESP32 -->
+        <rect x="300" y="330" width="230" height="90" rx="12" fill="#111827" stroke="#3b82f6" stroke-width="2.5"/>
+        <text x="316" y="356" fill="#93c5fd" font-weight="700" font-size="15">ESP32 DevKit</text>
+        <text x="320" y="382" fill="#fca5a5" font-weight="700">VIN</text><text x="455" y="356" fill="#cbd5e1" font-weight="700">GND</text><text x="510" y="404" fill="#86efac" font-weight="700" text-anchor="end">USB 孔</text>
+        <!-- removed VIN jumper -->
+        <path d="M300 377 L230 377 L230 232 L250 232" fill="none" stroke="#f87171" stroke-width="3" stroke-dasharray="7 6"/>
+        <g stroke="#f87171" stroke-width="4" stroke-linecap="round"><line x1="216" y1="290" x2="244" y2="318"/><line x1="244" y1="290" x2="216" y2="318"/></g>
+        <text x="40" y="300" fill="#f87171" font-weight="700">① 拔掉：左軌 ＋ → a30</text><text x="40" y="320" fill="#f87171" font-size="12">（ESP32 VIN 那條紅色跳線）</text>
+        <!-- GND kept -->
+        <line x1="470" y1="330" x2="470" y2="282" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="480" y="302" fill="#cbd5e1" font-size="12">GND 保留（左軌 － → a29）</text><text x="480" y="318" fill="#cbd5e1" font-size="12">一定要共地，訊號才對得上</text>
+        <!-- power bank -->
+        <rect x="640" y="340" width="230" height="70" rx="12" fill="#052e16" stroke="#4ade80" stroke-width="2.5"/>
+        <text x="755" y="368" fill="#86efac" font-weight="700" font-size="15" text-anchor="middle">② 行動電源（5 V）</text>
+        <text x="755" y="392" fill="#bbf7d0" font-size="12" text-anchor="middle">USB 線（和燒錄用的同一種）</text>
+        <line x1="640" y1="375" x2="534" y2="390" stroke="#4ade80" stroke-width="4" marker-end="url(#pg)"/>
+      </svg>
+      <div class="cap">紅色虛線打叉＝拔掉；綠線＝新接。ESP32 改由行動電源經板上 3.3 V 穩壓供電；模組的 5 V／3.3 V 軌繼續供超音波、轉換板。</div>
+    </div>
+    <div class="photo-row" style="margin-top:12px">
+      <div class="figure" style="padding:0;overflow:hidden">
+        <svg viewBox="140 80 320 360">
+          <image href="img/board-top.jpg" x="0" y="0" width="900" height="891"/>
+          <circle cx="241" cy="152" r="26" fill="none" stroke="#f87171" stroke-width="4"/>
+          <rect x="268" y="96" width="118" height="30" rx="6" fill="#7f1d1d" opacity=".92"/><text x="276" y="117" fill="#fff" font-size="17" font-weight="700" font-family="system-ui, 'Microsoft JhengHei', sans-serif">① 拔這條</text>
+          <circle cx="258" cy="168" r="11" fill="none" stroke="#60a5fa" stroke-width="3"/>
+          <rect x="276" y="186" width="96" height="26" rx="6" fill="#1e3a8a" opacity=".92"/><text x="283" y="205" fill="#fff" font-size="15" font-family="system-ui, 'Microsoft JhengHei', sans-serif">藍線保留</text>
+          <rect x="150" y="352" width="86" height="26" rx="6" fill="#14532d" opacity=".92"/><text x="157" y="371" fill="#fff" font-size="15" font-family="system-ui, 'Microsoft JhengHei', sans-serif">② USB 孔</text>
+          <path d="M175 380 L172 440" stroke="#4ade80" stroke-width="4"/>
+        </svg>
+      </div>
+      <ol class="steps">
+        <li><span class="num">1</span><strong>關掉電源模組</strong>（兩個滑動開關都關）。</li>
+        <li><span class="num">2</span><strong>拔掉左上角那條紅色短跳線</strong>：從「＋」軌插到 ESP32 VIN 那一排（a30）。旁邊那條藍線是 GND，<strong>要留著</strong>。</li>
+        <li><span class="num">3</span><strong>先確認拔對了</strong>：只開電源模組、USB 先不接 → ESP32 板上的電源燈應該<strong>不亮</strong>（頂多微微亮）、OLED 不亮、Wi-Fi「Car-01」消失。燈還正常亮就是拔錯線，插回去再找。</li>
+        <li><span class="num">4</span>行動電源用 USB 線接 ESP32 的 USB 孔 → 電源燈、OLED 亮，Wi-Fi「Car-01」出現。</li>
+        <li><span class="num">5</span>再開電源模組，按 BOOT 試跑。網頁右上角「電壓不足重開機」紅色標籤應該不會再出現。</li>
+      </ol>
+    </div>
+    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>VIN 跳線一定要拔</strong>，不能兩個電源同時接：行動電源的 5 V 會經 ESP32 板子倒灌進模組的 5 V 軌，可能傷到 LD1117。② 行動電源電流太小時可能會自動關機（ESP32 開 Wi-Fi 約 0.1～0.15 A），遇到就換一顆有「小電流模式」的，或改用 1 顆 18650＋USB 升壓板。③ 這樣改完 ESP32 不會再因電壓不足重開，但馬達、伺服仍吃原來的 18650：電量低時車子會變慢、伺服變沒力，該充電還是要充。</div>
   </section>
 
   <section>
