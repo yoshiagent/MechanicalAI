@@ -42,6 +42,7 @@
       加推不動偵測：全速直走 2 秒正前方讀數變化不到 4 cm → 先直線倒退再掃描。
   ・1.6 版：電壓不足重開機後自動接著跑（重開機前正在跑才會；等 2 秒讓電壓回穩＋倒數 3 秒；60 秒計時延續；
     一趟最多自動 3 次，第 4 次就停下等充電）。急停、跑滿時間、困住、開電、更新程式後都不會自動跑。
+  ・1.7 版：使用者要取消「跑滿 60 秒停車」→ 跑幾秒可設 0＝不限時間（出廠改 0），要停就按 BOOT 或手機「停止」。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -50,7 +51,7 @@
     @set trap 公分     困住距離（15～60，出廠 35）
     @set back 毫秒     倒車時間（300～3000，出廠 1500）
     @set turn 毫秒     轉向前進時間（300～4000，出廠 2000）
-    @set runs 秒       一趟最多跑幾秒（10～300，出廠 60）
+    @set runs 秒       一趟最多跑幾秒（0＝不限時間，或 10～3600；出廠 0）
     @set spd PWM      速度（起步速度～255）     @set coast 公分  重設滑行補償（0～20）
     @set sonarC 度／@set sonarDir 1／-1   和第 1～3 階段相同
     @save             存進 NVS "car" 區         @get  讀目前設定
@@ -76,7 +77,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.6";
+const char *FW_VERSION = "1.7";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -144,7 +145,7 @@ const int DEF_CLEAR_CM = 60;         // 大於這個值才算「空」，可以�
 const int DEF_TRAP_CM  = 35;         // 5 個方向都小於這個值 → 直線倒車重掃
 const int DEF_BACK_MS  = 1500;       // 倒車時間
 const int DEF_TURN_MS  = 2000;       // 轉向前進時間
-const int DEF_RUN_SEC  = 60;         // 一趟最多跑幾秒
+const int DEF_RUN_SEC  = 0;          // 一趟最多跑幾秒；0＝不限時間（1.7 版起出廠不限，按 BOOT 才停）
 const int DEF_COAST_MM = 30;         // 滑行補償起始值（第 3 階段的自動補滑行）
 const int SLOW_EXTRA_MM = 250;       // 觸發點前 25 cm 開始減速
 const uint8_t SLOW_PCT = 85;         // 接近時降到原速度的 85%
@@ -224,7 +225,7 @@ void cfgLoad() {
   if (trapCm < 15 || trapCm > 60) trapCm = DEF_TRAP_CM;
   if (backMs < 300 || backMs > 3000) backMs = DEF_BACK_MS;
   if (turnMs < 300 || turnMs > 4000) turnMs = DEF_TURN_MS;
-  if (runSec < 10 || runSec > 300) runSec = DEF_RUN_SEC;
+  if (runSec != 0 && (runSec < 10 || runSec > 3600)) runSec = DEF_RUN_SEC;
   if (runSpd < minSpd || runSpd > 255) runSpd = max<int>(gear1, minSpd);
 }
 
@@ -755,7 +756,7 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     <label>困住距離 <input type="number" id="trap" min="15" max="60"> cm</label>
     <label>倒車時間 <input type="number" id="bk" min="0.3" max="3" step="0.1"> 秒</label>
     <label>轉向前進 <input type="number" id="tn" min="0.3" max="4" step="0.1"> 秒</label>
-    <label>一趟最多 <input type="number" id="rs" min="10" max="300" step="5"> 秒</label>
+    <label>一趟最多 <input type="number" id="rs" min="0" max="3600" step="10"> 秒（0＝不限）</label>
   </div>
   <div class="row"><button class="small" id="apply" type="button">套用</button><button class="small" id="save" type="button">存進車子</button><button class="small" id="rcoast" type="button">重設滑行補償</button></div>
   <p class="muted">倒車時間、轉向前進時間決定車頭一次轉多少：轉不夠就加長，倒車會撞到後面就縮短。跑的時候不能改。</p>
@@ -822,7 +823,7 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     if (j.st === "scan") s += "（第 " + (j.sc + 1) + " 次）";
     $("state").textContent = s;
     $("msg").textContent = j.msg;
-    $("timer").textContent = j.st === "idle" || j.st === "count" || j.st === "trapped" ? "這趟轉開 " + j.ok + " 次" : j.t + "／" + j.rs + " 秒・轉開 " + j.ok + " 次";
+    $("timer").textContent = j.st === "idle" || j.st === "count" || j.st === "trapped" ? "這趟轉開 " + j.ok + " 次" : j.t + (j.rs > 0 ? "／" + j.rs : "") + " 秒・轉開 " + j.ok + " 次";
     if (!edited) {
       $("spd").min = j.min; $("spd").value = j.spd; $("spdv").textContent = j.spd;
       $("stopcm").value = j.stop; $("clr").value = j.clr; $("trap").value = j.trap;
@@ -920,7 +921,7 @@ void netBegin() {
       if (server.hasArg("trap"))  trapCm  = constrain(server.arg("trap").toInt(), 15, 60);
       if (server.hasArg("back"))  backMs  = constrain(server.arg("back").toInt(), 300, 3000);
       if (server.hasArg("turn"))  turnMs  = constrain(server.arg("turn").toInt(), 300, 4000);
-      if (server.hasArg("runs"))  runSec  = constrain(server.arg("runs").toInt(), 10, 300);
+      if (server.hasArg("runs"))  { int r = server.arg("runs").toInt(); runSec = r <= 0 ? 0 : constrain(r, 10, 3600); }
       if (server.hasArg("coast")) coastMm = constrain(server.arg("coast").toInt() * 10, 0, 200);
       if (server.hasArg("save")) { cfgSave(); setMsg("saved", "已存進車子（NVS）"); }
       else setMsg("set", "已套用（沒有存，關電後還原）");
@@ -1000,7 +1001,7 @@ void handleCommand(char *line) {
     else if (!strcmp(a1, "trap"))  ok = setRange(trapCm, v, 15, 60, "trap");
     else if (!strcmp(a1, "back"))  ok = setRange(backMs, v, 300, 3000, "back");
     else if (!strcmp(a1, "turn"))  ok = setRange(turnMs, v, 300, 4000, "turn");
-    else if (!strcmp(a1, "runs"))  ok = setRange(runSec, v, 10, 300, "runs");
+    else if (!strcmp(a1, "runs"))  ok = v == 0 ? (runSec = 0, true) : setRange(runSec, v, 10, 3600, "runs");
     else if (!strcmp(a1, "spd"))   ok = setRange(runSpd, v, minSpd, 255, "spd");
     else if (!strcmp(a1, "coast")) { ok = v >= 0 && v <= 20; if (ok) coastMm = v * 10; else Serial.println("@err coast 0-20"); }
     else if (!strcmp(a1, "sonarC")) {
@@ -1162,7 +1163,7 @@ void decide() {
 // ---------- 每次測距後推進狀態 ----------
 void stepState(int mm) {
   unsigned long now = millis();
-  if (st >= ST_RUN && st != ST_TRAPPED && now - runStartMs > (unsigned long)runSec * 1000UL) {
+  if (runSec > 0 && st >= ST_RUN && st != ST_TRAPPED && now - runStartMs > (unsigned long)runSec * 1000UL) {
     char zh[80];
     snprintf(zh, sizeof(zh), "跑滿 %d 秒，停車（這趟轉開 %u 次）", runSec, runAvoid);
     abortRun("time up", zh);
