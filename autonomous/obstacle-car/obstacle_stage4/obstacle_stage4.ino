@@ -34,6 +34,8 @@
     ② 一次雜訊近讀數＋下一次遠讀數被當成斜牆，在 85 cm 處誤停 → 要連續 2 次在牆前才啟用推算。
   ・1.3 版：1.2 實測（轉開 5／5，但電壓不足重開 5 次）：左前方 27 cm 有東西、正前方 3 m 時又停走循環 3 次
     → 「正前方空」還要左右斜 30° 都大於困住距離；轉台只在掃描、直走時出力撐住，其他時候放鬆。
+  ・1.4 版：5V 加 470 µF 電容後實測 4 趟 0 次電壓不足重開、換向 6／6 轉開。修：迴轉後檢查前方 3 次只回 1 次近讀數
+    時，不再當「沒回音＝很遠」出發。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -68,7 +70,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.3";
+const char *FW_VERSION = "1.4";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -1038,14 +1040,20 @@ int medianInt(int *v, uint8_t n) {
 }
 
 // 量 n 次（最多 5）取中位數；有效次數不到一半回傳 -1（沒回音）
+int measureMinMm = -1;         // 上一次 measureN 裡最近的有效讀數（沒有就 -1）
+
 int measureN(uint8_t n) {
   int v[5];
   uint8_t k = 0;
   n = min<uint8_t>(n, 5);
+  measureMinMm = -1;
   for (uint8_t i = 0; i < n; i++) {
     int mm = pingMm();
     if (updating) return -1;
-    if (mm > 0) v[k++] = mm;
+    if (mm > 0) {
+      v[k++] = mm;
+      if (measureMinMm < 0 || mm < measureMinMm) measureMinMm = mm;
+    }
   }
   return k >= (n + 1) / 2 ? medianInt(v, k) : -1;
 }
@@ -1248,6 +1256,9 @@ void stepState(int mm) {
       if (now - stMs < SETTLE_MS) break;
       int f = measureN(3);
       if (updating || st != ST_CHECK) return;
+      // 1.4 版：多數沒回音、但有一次量到近距離 → 當作前方有東西，不當「很遠」。
+      // 1.3 實測車頭貼近斜面時 3 次只回 1 次 5.8 cm，被當成前方很遠出發，0.2 秒後停在 7 cm
+      if (f < 0 && measureMinMm > 0 && measureMinMm < clearCm * 10) f = measureMinMm;
       dMm = f;
       if (side == 0) { enterScan(); break; }
       cycles++;
