@@ -40,6 +40,8 @@
     → 直走時轉台在正前方 ±20° 來回擺，讀數乘 cos(偏角) 換成前方距離再判斷停車；
       斜方向讀數停的車，掃描後不走「正前方空就直走」的捷徑、也不學滑行；
       加推不動偵測：全速直走 2 秒正前方讀數變化不到 4 cm → 先直線倒退再掃描。
+  ・1.6 版：電壓不足重開機後自動接著跑（重開機前正在跑才會；等 2 秒讓電壓回穩＋倒數 3 秒；60 秒計時延續；
+    一趟最多自動 3 次，第 4 次就停下等充電）。急停、跑滿時間、困住、開電、更新程式後都不會自動跑。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -74,11 +76,20 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.5";
+const char *FW_VERSION = "1.6";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
 RTC_NOINIT_ATTR uint32_t rtcBrownouts;
+// 1.6 版：電壓不足重開機後自動接著跑。RTC 記憶體重開機（非斷電）時保留：
+RTC_NOINIT_ATTR uint32_t rtcRunFlag;      // RUN_FLAG＝重開機前正在跑（按了開始、還沒停）
+RTC_NOINIT_ATTR uint32_t rtcRunUsedMs;    // 這一趟已經跑了幾毫秒（接著跑時計時延續）
+RTC_NOINIT_ATTR uint32_t rtcRunAvoid;     // 這一趟已經轉開幾次
+RTC_NOINIT_ATTR uint32_t rtcAutoRestarts; // 這一趟已經自動接著跑幾次
+const uint32_t RUN_FLAG = 0x52554E21;
+const uint8_t  MAX_AUTO_RESTART = 3;      // 一趟最多自動接著跑 3 次（再多表示電池真的不行了，停下來比較安全）
+const unsigned long RESUME_WAIT_MS = 2000; // 重開機後先等 2 秒讓電壓回穩，再倒數 3 秒出發
+bool resumeRun = false;                   // 這次開機是「自動接著跑」
 int resetReason = 0;
 
 // ---------- Wi-Fi 與無線更新 ----------
@@ -549,6 +560,11 @@ void steerTick() {
 // ---------- 狀態切換 ----------
 void startCountdown() {
   if (st != ST_IDLE) return;
+  resumeRun = false;
+  rtcRunFlag = RUN_FLAG;                        // 從這裡開始，電壓不足重開機就自動接著跑
+  rtcRunUsedMs = 0;
+  rtcRunAvoid = 0;
+  rtcAutoRestarts = 0;
   st = ST_COUNT;
   stMs = millis();
   oledLastMs = 0;
@@ -561,6 +577,8 @@ void abortRun(const char *en, const char *zh) {
   steerWrite(steerCenter);
   turretTo(90);
   scanIdx = -1;
+  rtcRunFlag = 0;                               // 正常停下（急停、跑滿時間、取消）：重開機不再自動跑
+  resumeRun = false;
   if (st == ST_IDLE) return;
   epEnd(3);
   st = ST_IDLE;
@@ -629,6 +647,7 @@ void goTrapped() {
   motorStop();
   steerWrite(steerCenter);
   turretTo(90);
+  rtcRunFlag = 0;
   epEnd(2);
   st = ST_TRAPPED;
   oledLastMs = 0;
@@ -856,7 +875,7 @@ void sendStatus() {
        ",\"clr\":" + String(clearCm) + ",\"trap\":" + String(trapCm) + ",\"bk\":" + String(backMs) + ",\"tn\":" + String(turnMs) +
        ",\"spd\":" + String(runSpd) + ",\"min\":" + String(minSpd) + ",\"pwm\":" + String(ledcRead(PIN_PWM1)) +
        ",\"side\":" + String(side) + ",\"cyc\":" + String(cycles) + ",\"sc\":" + String(scans) + ",\"ok\":" + String(runAvoid) +
-       ",\"si\":" + String(si) + ",\"rr\":" + String(resetReason) + ",\"bo\":" + String(rtcBrownouts) +
+       ",\"si\":" + String(si) + ",\"rr\":" + String(resetReason) + ",\"bo\":" + String(rtcBrownouts) + ",\"ar\":" + String(rtcRunFlag == RUN_FLAG ? rtcAutoRestarts : 0) +
        ",\"up\":" + String(millis() / 1000) + ",\"scan\":[";
   for (uint8_t k = 0; k < SCAN_N; k++) { if (k) s += ','; s += String(scanMm[colIdx(k)]); }
   s += "],\"msg\":\"" + String(msgZh) + "\",\"eps\":[";
@@ -1155,9 +1174,9 @@ void stepState(int mm) {
       break;
 
     case ST_COUNT:
-      if (now - stMs < COUNTDOWN_MS) break;
-      runStartMs = now;
-      runAvoid = 0;
+      if (now - stMs < COUNTDOWN_MS + (resumeRun ? RESUME_WAIT_MS : 0)) break;
+      runStartMs = resumeRun ? now - rtcRunUsedMs : now;   // 接著跑：60 秒計時延續重開機前的
+      runAvoid = resumeRun ? rtcRunAvoid : 0;
       cycles = 0;
       side = 0;
       if (mm > 0 && mm <= triggerMm() + 50) {   // 一開始就正對牆：直接停車掃描（這次不學滑行）
@@ -1349,11 +1368,32 @@ void setup() {
   Serial.printf("\n%s  v%s\n", FW_NAME, FW_VERSION);
 
   resetReason = (int)esp_reset_reason();
-  if (rtcMagic != 0x0BA77E21 || resetReason == ESP_RST_POWERON) { rtcMagic = 0x0BA77E21; rtcBrownouts = 0; }
+  if (rtcMagic != 0x0BA77E21 || resetReason == ESP_RST_POWERON) {
+    rtcMagic = 0x0BA77E21;
+    rtcBrownouts = 0;
+    rtcRunFlag = 0;
+    rtcAutoRestarts = 0;
+  }
   if (resetReason == ESP_RST_BROWNOUT) {
     rtcBrownouts++;
     snprintf(msg, sizeof(msg), "LOW BATT reset x%lu", (unsigned long)rtcBrownouts);
     snprintf(msgZh, sizeof(msgZh), "剛才電壓不足重開機（開電後第 %lu 次）：電池快沒電或 5 V 電源供不上", (unsigned long)rtcBrownouts);
+    // 1.6 版：重開機前正在跑 → 自動接著跑（一趟最多 3 次、時間還沒跑滿）
+    if (rtcRunFlag == RUN_FLAG) {
+      if (rtcAutoRestarts < MAX_AUTO_RESTART) {   // 時間跑滿的話，出發後 stepState 會照常「跑滿 60 秒」停車
+        rtcAutoRestarts++;
+        resumeRun = true;
+        snprintf(msg, sizeof(msg), "LOW BATT: resume %lu/%u", (unsigned long)rtcAutoRestarts, MAX_AUTO_RESTART);
+        snprintf(msgZh, sizeof(msgZh), "電壓不足重開機：5 秒後自動接著跑（這趟第 %lu 次，最多 %u 次）",
+                 (unsigned long)rtcAutoRestarts, MAX_AUTO_RESTART);
+      } else {
+        rtcRunFlag = 0;
+        snprintf(msg, sizeof(msg), "LOW BATT x%u: stopped", MAX_AUTO_RESTART);
+        snprintf(msgZh, sizeof(msgZh), "這趟已經電壓不足重開 %u 次，不再自動出發：請充電後按 BOOT", MAX_AUTO_RESTART + 1);
+      }
+    }
+  } else {
+    rtcRunFlag = 0;                             // 其他原因重開機（開電、更新程式、按 EN）都不自動跑
   }
   Serial.printf("重開機原因 %d（1＝開電、3＝軟體、9＝電壓不足）；開電後電壓不足重開 %lu 次\n", resetReason, (unsigned long)rtcBrownouts);
 
@@ -1375,6 +1415,12 @@ void setup() {
 
   oledBegin();
   netBegin();
+  if (resumeRun) {                              // 自動接著跑：等 2 秒＋倒數 3 秒（倒數中按 BOOT 可取消）
+    st = ST_COUNT;
+    stMs = millis();
+    oledLastMs = 0;
+    Serial.println("電壓不足重開機前正在跑：5 秒後自動接著跑");
+  }
 }
 
 void loop() {
@@ -1388,6 +1434,10 @@ void loop() {
   oledTick();
   int mm = pingMm();
   if (updating) return;
+  if (st >= ST_RUN && st != ST_TRAPPED && rtcRunFlag == RUN_FLAG) {   // 隨時記下這一趟的進度，重開機後接著跑用
+    rtcRunUsedMs = millis() - runStartMs;
+    rtcRunAvoid = runAvoid;
+  }
   if (st == ST_IDLE || st == ST_COUNT || st == ST_RUN || st == ST_TURN || st == ST_BACK) dMm = mm;
   stepState(mm);
 }
