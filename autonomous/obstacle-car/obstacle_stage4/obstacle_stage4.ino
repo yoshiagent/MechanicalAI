@@ -32,6 +32,8 @@
     ① 左前方有東西時「掃描說正前方空、直走又量到 22 cm」停停走走 4 次（齒輪背隙：90° 從左右兩邊轉回來差幾度）
       → 掃描完轉台回正後再量一次，兩次都大於淨空距離才直走；車子在動時轉台不放鬆。
     ② 一次雜訊近讀數＋下一次遠讀數被當成斜牆，在 85 cm 處誤停 → 要連續 2 次在牆前才啟用推算。
+  ・1.3 版：1.2 實測（轉開 5／5，但電壓不足重開 5 次）：左前方 27 cm 有東西、正前方 3 m 時又停走循環 3 次
+    → 「正前方空」還要左右斜 30° 都大於困住距離；轉台只在掃描、直走時出力撐住，其他時候放鬆。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -66,7 +68,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.2";
+const char *FW_VERSION = "1.3";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -482,12 +484,15 @@ unsigned long turretTo(int a) {
 }
 
 void turretTick() {
-  if (turretPos10 < 0 || turretLimp) return;
+  if (turretPos10 < 0) return;
   unsigned long now = millis();
-  // 到位了：停穩後放鬆。只在待機、困住時放鬆：1.1 版以前直走時也放鬆，車子震動可能讓轉台偏掉、看錯方向；
-  // 掃描中放鬆再出力舵臂會頓一下
+  // 到位了：停穩後放鬆。只有掃描中（放鬆再出力舵臂會頓一下）和直走中（震動可能讓轉台偏掉、看錯方向）出力撐住。
+  // 1.2 版除了待機都撐住，實測電壓不足重開變多（倒車、轉向時也撐著），1.3 改成只在這兩個狀態撐住
+  bool hold = st == ST_SCAN || st == ST_RUN;
   if (turretPos10 == turretGoal10) {
-    if ((st == ST_IDLE || st == ST_TRAPPED) && now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
+    if (turretLimp) {
+      if (hold) { servoWrite10(PIN_TURRET, turretPos10); turretLimp = false; }
+    } else if (!hold && now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
       ledcWrite(PIN_TURRET, 0);
       turretLimp = true;
     }
@@ -1077,7 +1082,10 @@ void decide() {
     if (isLeft(SCAN_ANG[i])) leftScore += e; else rightScore += e;
   }
   char zh[96], a[8], b[8];
-  if (scanMm[2] > clearCm * 10 && scanFrontNow > clearCm * 10) {   // 正前方真的空了（障礙物移走了）→ 直接走
+  // 正前方真的空了（障礙物移走了）→ 直接走。1.3 版：左右斜 30°（60°、120°）也要大於困住距離，
+  // 1.2 實測左前方 27 cm 有東西、正前方 3 m：直走一下就被波束邊緣掃到又停，循環 3 次
+  int e60 = scanMm[1] > 0 ? scanMm[1] : NOECHO_MM, e120 = scanMm[3] > 0 ? scanMm[3] : NOECHO_MM;
+  if (scanMm[2] > clearCm * 10 && scanFrontNow > clearCm * 10 && e60 > trapCm * 10 && e120 > trapCm * 10) {
     side = 0;
     cur.side = 0;
     epEnd(1);
