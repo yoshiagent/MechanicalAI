@@ -43,6 +43,8 @@
   ・1.6 版：電壓不足重開機後自動接著跑（重開機前正在跑才會；等 2 秒讓電壓回穩＋倒數 3 秒；60 秒計時延續；
     一趟最多自動 3 次，第 4 次就停下等充電）。急停、跑滿時間、困住、開電、更新程式後都不會自動跑。
   ・1.7 版：使用者要取消「跑滿 60 秒停車」→ 跑幾秒可設 0＝不限時間（出廠改 0），要停就按 BOOT 或手機「停止」。
+  ・1.8 版：ESP32 改用 3 顆 AA 供電後 4 分半 0 次電壓不足重開；但轉台擺動讓車子 5 次在 94～172 cm 就停
+    → 斜方向讀數只採用前進路線（中線左右 16 cm）內的，旁邊的東西不再觸發停車。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -77,7 +79,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.7";
+const char *FW_VERSION = "1.8";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -130,7 +132,8 @@ const unsigned long TURRET_SETTLE_MS = 100;    // 轉到後再等 0.1 秒才量
 const unsigned long SERVO_HOLD_MS = 250;       // 轉台停穩後再撐 0.25 秒（量距離）就放鬆（停止送脈波）
 // 1.5 版：斜牆對策
 const int SWAY_DEG = 20;                        // 直走時轉台在正前方左右 ±20° 來回擺（斜牆總有一個角度收得到回音）
-const int CENTER_DEG = 8;                       // 偏離正前方 8° 以內的讀數才算「正前方」（學滑行、推不動偵測用）
+const int CORRIDOR_MM = 160;                    // 1.8 版：前進路線半寬 16 cm（車身半寬約 9 cm＋7 cm 餘裕）；斜方向讀數橫向超過就忽略
+const int CENTER_DEG = 8;                     // 偏離正前方 8° 以內的讀數才算「正前方」（學滑行、推不動偵測用）
 const unsigned long STUCK_MS = 2000;            // 直走中正前方讀數 2 秒變化不到 4 cm → 推不動（撞到了）
 const int STUCK_DELTA_MM = 40;
 const unsigned long STEER_HOLD_MS = 400;       // 車子停著時方向盤打好 0.4 秒後放鬆
@@ -1198,6 +1201,9 @@ void stepState(int mm) {
       // 正對的牆每個角度換算後都一樣；斜牆只在接近正對它的角度有回音，換算後略小於實際（偏保守、早一點停）
       float offDeg = fabsf(turretPos10 / 10.0f - sonarCenter);
       bool centerRead = offDeg <= CENTER_DEG;
+      // 1.8 版：斜方向讀到的東西，橫向偏離車子中線超過 CORRIDOR_MM 就不在前進路線上，忽略
+      // （1.7 實測 4 分半有 5 次在 94～172 cm 就停：轉台擺到 ±20° 量到旁邊的東西，被當成前面有牆）
+      if (mm > 0 && !centerRead && mm * sinf(offDeg * (float)PI / 180.0f) > CORRIDOR_MM) break;
       if (mm > 0) mm = (int)(mm * cosf(offDeg * (float)PI / 180.0f));
       // 推不動偵測：全速直走 2 秒，正前方讀數卻幾乎沒變 → 撞到斜牆或矮東西被卡住（1.3 實測推了 2.4 秒讀數停在 55 cm）
       if (mm > 0 && centerRead && now - stMs > 1000) {
