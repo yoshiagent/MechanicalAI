@@ -270,7 +270,7 @@
       <li><span class="num">6</span>（選用）插 470 µF 電容，<strong>長腳接 ＋</strong>、有白色條紋的那腳接 －。</li>
       <li><span class="num">7</span><strong>通電再量一次</strong>（ESP32 還是舊程式即可）：<strong>c8 對 GND 不可超過 3.6 V</strong>（平時 Echo 是低電位，應接近 0 V）；a6、b7 約 3.3 V、h6、j7 約 5 V 是模組上拉，屬正常。</li>
     </ol>
-    <div class="callout" style="margin-top:12px"><strong>電源提醒</strong>：兩顆伺服＋馬達都吃麵包板電源模組，下軌只靠步驟 1 那兩條線供電，<strong>請用短而粗一點的杜邦線</strong>。如果伺服抖、OLED 閃、ESP32 自己重開機，就是 5 V 電流不夠：先加 470 µF 電容；還是不行就改用獨立 5 V 降壓模組（≥ 2 A）從 18650 取電，專門供伺服。</div>
+    <div class="callout" style="margin-top:12px"><strong>電源提醒（2026-12-09 依實際接法更正）</strong>：電源是 <a class="lk" href="/myProducts/PowerModule/">麵包板降壓穩壓模組</a> 接兩顆 18650 串聯：<strong>M1＝第一顆 3.7 V 直接供兩顆 MG90S</strong>、<strong>M2＝兩顆 7.4 V 供 TT 馬達</strong>、5 V／3.3 V 由電池組經 1N4007（約掉 0.9 V）再進 LD1117 線性穩壓（壓差約 1.1 V）。所以<strong>電池組要高於約 7 V，5 V 才穩</strong>：兩顆 18650 只有在電量前段（每顆約 3.6 V 以上）夠用，用到一半時馬達起步、倒車或伺服一出力把電池組拉低，5 V 就跟著掉，ESP32 電壓不足重開機（越測越頻繁、充飽後好轉都是這個原因）。5 V 加 470 µF 電容能撐過短暫尖峰；根本解是讓 ESP32 不和馬達、伺服共用同一組電池。另外伺服只吃第一顆，第一顆會比第二顆先沒電，請分別量兩顆電壓。</div>
   </section>
 
   <section>
