@@ -343,6 +343,74 @@
     <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>VIN 跳線一定要拔</strong>，不能兩個電源同時接：行動電源的 5 V 會經 ESP32 板子倒灌進模組的 5 V 軌，可能傷到 LD1117。② 行動電源電流太小時可能會自動關機（ESP32 開 Wi-Fi 約 0.1～0.15 A），遇到就換一顆有「小電流模式」的，或改用 1 顆 18650＋USB 升壓板。③ 這樣改完 ESP32 不會再因電壓不足重開，但馬達、伺服仍吃原來的 18650：電量低時車子會變慢、伺服變沒力，該充電還是要充。</div>
   </section>
 
+  <section id="power2">
+    <h2 class="sec">進階：兩個行動電源（控制、動力分開）</h2>
+    <p><strong>A＝控制</strong>：ESP32 接 USB，再由 ESP32 的 3V3 腳供兩塊轉換板的 LV 端。<strong>B＝動力</strong>：5 V 接左軌（下軌經原本的兩條跳線跟著有電），供 TT 馬達、兩顆 MG90S、轉換板 HV 端、HC-SR04。<strong>麵包板電源模組和 18650 整個拿掉</strong>。好處：馬達、伺服怎麼拉都碰不到 ESP32；伺服拿到規格內的 5 V（原本只有 3.7 V），力氣變大；不再有兩顆 18650 不平衡的問題。代價：馬達從 7.4 V 降到 5 V，最高速度約剩 2/3。</p>
+    <div class="figure">
+      <svg viewBox="0 0 900 400" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
+        <defs><marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+          <marker id="pg2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/></marker>
+          <marker id="po" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fb923c"/></marker></defs>
+        <!-- A -->
+        <rect x="20" y="40" width="200" height="70" rx="12" fill="#052e16" stroke="#4ade80" stroke-width="2.5"/>
+        <text x="120" y="68" fill="#86efac" font-weight="700" font-size="15" text-anchor="middle">行動電源 A（控制）</text>
+        <text x="120" y="92" fill="#bbf7d0" font-size="12" text-anchor="middle">USB 線接 ESP32</text>
+        <rect x="290" y="30" width="230" height="110" rx="12" fill="#111827" stroke="#3b82f6" stroke-width="2.5"/>
+        <text x="405" y="56" fill="#93c5fd" font-weight="700" font-size="15" text-anchor="middle">ESP32 DevKit</text>
+        <text x="306" y="84" fill="#e2e8f0">USB 孔（電源進來）</text><text x="306" y="106" fill="#fcd34d">3V3 腳（右板第 30 排）</text><text x="306" y="128" fill="#cbd5e1">GND 腳（第 29 排）</text>
+        <line x1="220" y1="78" x2="288" y2="78" stroke="#4ade80" stroke-width="4" marker-end="url(#pg2)"/>
+        <rect x="600" y="40" width="280" height="70" rx="10" fill="#1f2937" stroke="#64748b"/>
+        <text x="614" y="66" fill="#fcd34d" font-weight="700">中間軌 3.3 V</text><text x="614" y="90" fill="#e2e8f0" font-size="12">兩塊轉換板 LV 端（a4、j14）</text>
+        <line x1="520" y1="102" x2="598" y2="80" stroke="#fcd34d" stroke-width="3" marker-end="url(#pb)"/>
+        <text x="530" y="128" fill="#fcd34d" font-size="12">新跳線 ①</text>
+        <!-- common ground -->
+        <path d="M405 140 L405 196" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="416" y="176" fill="#cbd5e1" font-size="12">GND 共地（左軌 － → a29，保留）</text>
+        <!-- B -->
+        <rect x="20" y="250" width="200" height="90" rx="12" fill="#431407" stroke="#fb923c" stroke-width="2.5"/>
+        <text x="120" y="278" fill="#fdba74" font-weight="700" font-size="15" text-anchor="middle">行動電源 B（動力）</text>
+        <text x="120" y="302" fill="#fed7aa" font-size="12" text-anchor="middle">USB 轉杜邦：紅＋、黑－</text>
+        <text x="120" y="322" fill="#fed7aa" font-size="12" text-anchor="middle">建議 3 A 輸出</text>
+        <rect x="290" y="200" width="230" height="160" rx="12" fill="#0f1d3a" stroke="#60a5fa" stroke-width="2.5"/>
+        <text x="405" y="226" fill="#bfdbfe" font-weight="700" font-size="15" text-anchor="middle">5 V 動力軌</text>
+        <text x="306" y="254" fill="#e2e8f0">左軌 ＋／－（B 直接接這裡）</text>
+        <text x="306" y="278" fill="#e2e8f0">下軌 ＋／－（原本跳線接左軌）</text>
+        <text x="306" y="306" fill="#94a3b8" font-size="12">470 µF 電容留在 5 V</text>
+        <text x="306" y="326" fill="#94a3b8" font-size="12">（長腳 ＋）</text>
+        <line x1="220" y1="295" x2="288" y2="270" stroke="#fb923c" stroke-width="4" marker-end="url(#po)"/>
+        <g font-size="13">
+          <rect x="600" y="196" width="280" height="36" rx="8" fill="#1f2937" stroke="#64748b"/><text x="614" y="219" fill="#e2e8f0">L9110 → TT 馬達（電源線改插 5 V 軌）</text>
+          <rect x="600" y="240" width="280" height="36" rx="8" fill="#1f2937" stroke="#64748b"/><text x="614" y="263" fill="#e2e8f0">兩顆 MG90S 紅／棕（改插 5 V 軌）</text>
+          <rect x="600" y="284" width="280" height="36" rx="8" fill="#1f2937" stroke="#64748b"/><text x="614" y="307" fill="#e2e8f0">轉換板 HV 端（a14、j4）　不動</text>
+          <rect x="600" y="328" width="280" height="36" rx="8" fill="#1f2937" stroke="#64748b"/><text x="614" y="351" fill="#e2e8f0">HC-SR04 VCC／GND（下軌）　不動</text>
+        </g>
+        <line x1="520" y1="236" x2="598" y2="214" stroke="#94a3b8" stroke-width="2" marker-end="url(#pb)"/>
+        <line x1="520" y1="262" x2="598" y2="258" stroke="#94a3b8" stroke-width="2" marker-end="url(#pb)"/>
+        <line x1="520" y1="290" x2="598" y2="302" stroke="#94a3b8" stroke-width="2" marker-end="url(#pb)"/>
+        <line x1="520" y1="320" x2="598" y2="346" stroke="#94a3b8" stroke-width="2" marker-end="url(#pb)"/>
+        <text x="20" y="390" fill="#f87171" font-size="12" font-weight="700">拿掉：麵包板電源模組（連 18650）、ESP32 VIN 跳線（左軌 ＋ → a30，上一節已拔）、3 顆 AA</text>
+      </svg>
+      <div class="cap">綠＝A（控制），橙＝B（動力），黃＝新接的 3.3 V 跳線。兩個行動電源只在 GND 相連；A 的 5 V 和 B 的 5 V 絕對不能接在一起。</div>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <tr><th>步驟</th><th>動作</th><th>說明</th></tr>
+      <tr><td class="n">1</td><td>關掉所有電源，<strong>拔掉麵包板電源模組</strong>（連同 18650）和 3 顆 AA</td><td>模組不能留在板上：B 的 5 V 會倒灌進模組的 LD1117 輸出端</td></tr>
+      <tr><td class="n">2</td><td>確認 ESP32 VIN 跳線（左軌 ＋ → <code>左板 a30</code>）已拔、藍色 GND 線（左軌 － → <code>左板 a29</code>）還在</td><td>同上一節；GND 是 A、B 唯一的連接</td></tr>
+      <tr><td class="n">3</td><td>新跳線 ①：<code>右板 a30</code>（ESP32 3V3）→ 中間軌 ＋</td><td>中間軌原本由模組供 3.3 V，改由 ESP32 供</td></tr>
+      <tr><td class="n">3</td><td>新跳線：<code>右板 a29</code>（ESP32 GND）→ 中間軌 －</td><td>中間軌接地（原本也是模組給的）</td></tr>
+      <tr><td class="n">4</td><td>行動電源 B 的 USB 轉杜邦：<strong>紅 → 左軌 ＋、黑 → 左軌 －</strong></td><td>下軌經原本兩條跳線跟著有 5 V</td></tr>
+      <tr><td class="n">5</td><td>驅動模組 L9110 的電源線：原本接模組 M2 → 改插 <strong>左軌 ＋／－</strong></td><td>已經插在左軌的就不動</td></tr>
+      <tr><td class="n">5</td><td>兩顆 MG90S 的紅、棕線：原本接模組 M1 → 改插 <strong>左軌（或下軌）＋／－</strong></td><td>已經插在 <code>i4／i5</code>（下軌 5 V）的就不動；橘色訊號線都不動</td></tr>
+      <tr><td class="n">6</td><td>行動電源 A 的 USB 線接 ESP32 USB 孔</td><td>和燒錄用的同一種線</td></tr>
+    </table></div>
+    <ol class="steps" style="margin-top:12px">
+      <li><span class="num">1</span><strong>先只接 A、不接 B</strong>，三用電表量：中間軌 ＋ 對 － ≈ <strong>3.3 V</strong>；左板 <code>j14</code>（轉換板 ① LV）也要 ≈ 3.3 V。<code>j14</code> 量到 0 V 表示左板那條 3.3 V 軌和中間軌不相通，再從中間軌拉一條到 <code>j14</code> 所在的軌（＋、－ 各一條）。</li>
+      <li><span class="num">2</span>接上 B，量左軌、下軌 ＋ 對 － ≈ <strong>5 V</strong>；<strong>中間軌仍是 3.3 V</strong>（量到 5 V 就是接錯，馬上拔 B）。</li>
+      <li><span class="num">3</span>開車子網頁，手按 BOOT 跑一趟：轉台、方向盤應該比以前有力；速度變慢屬正常。</li>
+    </ol>
+    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A 和 B 的 5 V 絕對不能接在一起</strong>（ESP32 VIN 跳線一定要拔），只共 GND。② B 選 <strong>3 A 輸出</strong>、有「小電流模式」的款式：馬達卡住加兩顆伺服可能超過 2 A，會觸發保護斷電；車子停著時耗電很小，一般行動電源可能自己關機。③ 中間軌只能接轉換板 LV 端這種小電流負載：ESP32 板上的 3.3 V 穩壓還要供 ESP32 自己，<strong>不要把伺服、HC-SR04 接到中間軌</strong>。④ 改完速度變慢時，可以在車子網頁把「速度」維持 255，停車距離與滑行補償會自動重新學。</div>
+  </section>
+
   <section>
     <h2 class="sec">避障邏輯：狀態機</h2>
     <div class="figure">
