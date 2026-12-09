@@ -409,6 +409,31 @@
       <li><span class="num">3</span>開車子網頁，手按 BOOT 跑一趟：轉台、方向盤應該比以前有力；速度變慢屬正常。</li>
     </ol>
     <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A 和 B 的 5 V 絕對不能接在一起</strong>（ESP32 VIN 跳線一定要拔），只共 GND。② B 選 <strong>3 A 輸出</strong>、有「小電流模式」的款式：馬達卡住加兩顆伺服可能超過 2 A，會觸發保護斷電；車子停著時耗電很小，一般行動電源可能自己關機。③ 中間軌只能接轉換板 LV 端這種小電流負載：ESP32 板上的 3.3 V 穩壓還要供 ESP32 自己，<strong>不要把伺服、HC-SR04 接到中間軌</strong>。④ 改完速度變慢時，可以在車子網頁把「速度」維持 255，停車距離與滑行補償會自動重新學。</div>
+
+    <h3 id="powerbank" style="margin:18px 0 8px;font-size:1.05rem;color:#e2e8f0">行動電源怎麼選（2026-12-09 整理）</h3>
+    <div class="tablewrap"><table>
+      <tr><th></th><th>A（控制：ESP32）</th><th>B（動力：馬達＋兩顆伺服）</th></tr>
+      <tr><td>用電</td><td>平均約 0.1～0.15 A</td><td>平均約 0.5 A，尖峰 2 A 以上</td></tr>
+      <tr><td>輸出</td><td>5 V 1 A 就夠</td><td><strong>5 V 2.4～3 A，USB-A 孔</strong></td></tr>
+      <tr><td>容量</td><td>3000～5000 mAh（可跑十幾小時）</td><td>5000 mAh（約 5～6 小時）</td></tr>
+      <tr><td>體積</td><td>口紅型、小方塊型（約 100 g 內）</td><td>5000 mAh 薄型（約 9×6×1.5 cm、130 g 上下）</td></tr>
+    </table></div>
+    <p style="margin-top:10px">10000 mAh 以上太重，車子的負擔會變大，這台車也用不到那麼多電。</p>
+    <div class="tablewrap" style="margin-top:10px"><table>
+      <tr><th>方案</th><th>規格</th><th>優點／限制</th></tr>
+      <tr><td><strong>一（推薦）</strong><br>Anker 321 PowerCore 5K × 2，A、B 同款</td><td>5200 mAh；約 97×46×22 mm、118～128 g；USB-A＋USB-C 合計 5 V 2.4 A；<strong>按兩下按鈕進入低電流模式</strong></td><td>小、品牌可靠、A、B 同款好充電。2.4 A 對 B 剛好：平常跑沒問題，馬達卡住加兩顆伺服同時用力可能觸發保護斷電幾秒；低電流模式有時間限制（約 2 小時後自動結束）</td></tr>
+      <tr><td><strong>二</strong><br>B 改用小米 行動電源 10000 22.5W Lite（P16ZM）</td><td>148×73×15 mm、約 227 g；<strong>USB-A 5 V 3 A</strong></td><td>跑馬達比較有餘裕；較大、較重（但很薄）。官方網頁<strong>沒查到小電流模式</strong>，買前先確認</td></tr>
+      <tr><td><strong>三（最省錢）</strong><br>18650 行動電源盒自組</td><td>露天、蝦皮搜尋「18650 行動電源盒 2 節 5V 2A USB」，約 100～300 元，裝手上現有的 18650</td><td>最小、最便宜；多數沒標示會不會自動關機，<strong>買前問賣家「低電流時會不會自動斷電」</strong>；要有過充、過放保護</td></tr>
+    </table></div>
+    <div class="callout" style="margin-top:12px"><strong>防止 B 自動關機</strong>：B 的 5 V 和 GND 之間並一顆 <strong>68～100 Ω、1 W 電阻</strong>，車子停著也會耗約 50～75 mA，行動電源就不會以為沒在用而關機。這顆電阻約耗 0.25～0.37 W，5000 mAh 要好幾十小時才會被它耗光，影響很小。A 接的 ESP32 平常就用約 0.1～0.15 A，一般不會自動關機，不用加。</div>
+    <ol class="steps" style="margin-top:12px">
+      <li><span class="num">1</span><strong>BSMI 檢驗標章</strong>：要有 R 開頭的字號，可到標檢局網站查；裝在會撞牆的車上，不買沒品牌、沒標章的。</li>
+      <li><span class="num">2</span><strong>B 要從 USB-A 孔取電</strong>：只有 Type-C 孔的話，剪開 C 線接杜邦線<strong>不會有電</strong>（Type-C 要偵測到用電裝置才輸出 5 V），得另買「Type-C 誘騙板（5 V）」。</li>
+      <li><span class="num">3</span><strong>小電流不關機</strong>：商品說明找「小電流模式／低電流模式／不自動關機／IoT 模式」，或打算加上面那顆電阻。</li>
+      <li><span class="num">4</span><strong>不要邊充電邊跑車</strong>：很多行動電源插上充電器的瞬間輸出會斷一下，車子會重開機。</li>
+      <li><span class="num">5</span><strong>線材</strong>：B 用「USB 轉杜邦線」或「USB 公頭 2.54 電源線」，買回來先用三用電表確認紅線＝5 V、黑線＝GND；A 用平常燒錄 ESP32 的那條 USB 線。</li>
+    </ol>
+    <p class="cap" style="text-align:left;margin-top:8px">規格來源：<a class="lk" href="https://anker.com/uk/products/a1112" target="_blank" rel="noopener">Anker 321 官網</a>、<a class="lk" href="https://service.anker.com/article-description/Introduction-to-Anker-321-Power-Bank-PowerCore-5K-Model-Number-A1112" target="_blank" rel="noopener">Anker 客服規格</a>、<a class="lk" href="https://www.notebookcheck.net/Anker-321-Power-Bank-PowerCore-5K-launches-with-5-200-mAh-battery-and-12-W-charging.630020.0.html" target="_blank" rel="noopener">Notebookcheck</a>、<a class="lk" href="https://www.mi.com/tw/product/xiaomi-power-bank-10000mah-22w-lite/specs/" target="_blank" rel="noopener">小米台灣規格頁</a>、<a class="lk" href="https://esp32tutorials.com/best-power-banks-esp32-buying-guide/" target="_blank" rel="noopener">ESP32 行動電源選購</a>、<a class="lk" href="https://macandegg.com/2020/09/power-bank-without-auto-switch-off/" target="_blank" rel="noopener">低電流自動關機說明</a>、<a class="lk" href="https://biggo.com.tw/s/18650+5v+%E9%9B%BB%E6%B1%A0%E7%9B%92/" target="_blank" rel="noopener">18650 電池盒比價</a>、<a class="lk" href="https://mbzhu.com/charging/power-bank/" target="_blank" rel="noopener">BSMI 認證說明</a>。台灣售價與庫存未逐一確認，下單前以商品頁為準。</p>
   </section>
 
   <section>
