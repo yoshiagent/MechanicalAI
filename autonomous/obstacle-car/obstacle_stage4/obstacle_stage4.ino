@@ -26,6 +26,8 @@
     停在 23 cm 以上的掃描都正常 → 推斷太近時轉台轉到側面卡到牆、伺服堵轉。
     → 停住距離 < 18 cm 先直線倒退再掃描；牆前讀數突然沒回音／變很遠時改用速度推算距離停車；
       讀數 < 0.6 倍停車距離直接停（不等第二次確認）。
+  ・1.1 版：掃描再平順：轉台平均 60°/s（原 120）、改 smootherstep 曲線（起停加速度也為 0）、
+    每 20 ms 一個新角度、掃描中轉台不放鬆（放鬆後重新出力舵臂會頓一下）。掃描一輪約 5 秒。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -60,7 +62,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.0";
+const char *FW_VERSION = "1.1";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -98,8 +100,8 @@ const uint16_t SERVO_MIN_US = 500;
 const uint16_t SERVO_MAX_US = 2400;
 const int TURRET_MIN = 15;
 const int TURRET_MAX = 165;
-const int TURRET_DPS = 120;                    // 轉台平均轉速 120°/s（越小越平滑、掃描越久）
-const unsigned long TURRET_TICK_MS = 15;       // 每 15 ms 更新一次角度（伺服 50 Hz＝20 ms 一個脈波）
+const int TURRET_DPS = 60;                     // 轉台平均轉速 60°/s（1.0 版 120°/s；越小越平滑、掃描越久）
+const unsigned long TURRET_TICK_MS = 20;       // 每 20 ms 更新一次角度（＝伺服 50 Hz 一個脈波，每個脈波都是新角度）
 const unsigned long TURRET_SETTLE_MS = 100;    // 轉到後再等 0.1 秒才量
 const unsigned long SERVO_HOLD_MS = 250;       // 轉台停穩後再撐 0.25 秒（量距離）就放鬆（停止送脈波）
 const unsigned long STEER_HOLD_MS = 400;       // 車子停著時方向盤打好 0.4 秒後放鬆
@@ -476,8 +478,8 @@ unsigned long turretTo(int a) {
 void turretTick() {
   if (turretPos10 < 0 || turretLimp) return;
   unsigned long now = millis();
-  if (turretPos10 == turretGoal10) {          // 到位了：停穩後放鬆
-    if (now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
+  if (turretPos10 == turretGoal10) {          // 到位了：停穩後放鬆（掃描中不放鬆，重新出力時舵臂會頓一下）
+    if (st != ST_SCAN && now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
       ledcWrite(PIN_TURRET, 0);
       turretLimp = true;
     }
@@ -490,7 +492,7 @@ void turretTick() {
     turretPos10 = turretGoal10;
   } else {
     float x = (float)t / turretDur;
-    float e = x * x * (3.0f - 2.0f * x);      // smoothstep：頭尾速度為 0
+    float e = x * x * x * (x * (x * 6.0f - 15.0f) + 10.0f);   // smootherstep：頭尾速度、加速度都是 0（比 1.0 版的 smoothstep 起停更柔）
     turretPos10 = turretFrom10 + (int)lroundf((turretGoal10 - turretFrom10) * e);
   }
   servoWrite10(PIN_TURRET, turretPos10);
