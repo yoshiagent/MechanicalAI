@@ -22,6 +22,10 @@
   ・0.9 版：0.8 實測掃描中（馬達沒轉）也電壓不足重開機，而且開機時轉台甩回正前方＋Wi-Fi 啟動又再重開。
     → 伺服到位後停止送脈波（放鬆）、車子停著時方向盤也放鬆、Wi-Fi 發射功率降到 8.5 dBm、開機分段啟動。
     根本解法是硬體：伺服改用獨立 5 V 降壓模組（≥ 2 A），或 5 V／GND 跨接 470 µF 電容。
+  ・1.0 版：0.8／0.9 的電壓不足重開機全部發生在「停在 9～15 cm（或量不到）之後掃描」，
+    停在 23 cm 以上的掃描都正常 → 推斷太近時轉台轉到側面卡到牆、伺服堵轉。
+    → 停住距離 < 18 cm 先直線倒退再掃描；牆前讀數突然沒回音／變很遠時改用速度推算距離停車；
+      讀數 < 0.6 倍停車距離直接停（不等第二次確認）。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -56,7 +60,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "0.9";
+const char *FW_VERSION = "1.0";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -119,7 +123,10 @@ const unsigned long SETTLE_MS       = 500;   // 停車後等這麼久才量、�
 const unsigned long STEER_SETTLE_MS = 250;   // 方向盤打好再出力
 const uint8_t MAX_CYCLES = 4;        // 一次掃描後最多倒車迴轉幾回
 const uint8_t MAX_SCANS  = 3;        // 掃描 3 次還轉不開 → 困住
-const int NOECHO_MM = 1200;          // 掃描沒回音當作 1.2 m（斜牆會把聲波反射走，不能當無限遠）
+const int MIN_SCAN_MM = 180;         // 停住距離小於 18 cm（或量不到）→ 先直線倒退再掃描
+const int GHOST_JUMP_MM = 400;       // 牆前讀數突然變遠超過 40 cm → 當作假讀數
+const int DEF_V_MM_S = 120;          // 推算距離用的起始接近速度（這台車最高速約 12 cm/s）
+const int NOECHO_MM = 1200;         // 掃描沒回音當作 1.2 m（斜牆會把聲波反射走，不能當無限遠）
 const uint8_t SCAN_N = 5;
 const int SCAN_ANG[SCAN_N] = { 30, 60, 90, 120, 150 };   // 轉台邏輯角度，90＝正前方
 const uint8_t HIST_N = 10;
@@ -218,6 +225,7 @@ int  prevMm = -1;
 unsigned long prevMs = 0;
 int  trigMm = -1;              // 觸發停車時的距離
 bool slowed = false;
+int  vEst = DEF_V_MM_S;        // 平滑後的接近速度（mm/s）
 bool learnCoast = true;        // 這次停車要不要學滑行補償（出發時就太近的不學）
 int  scanMm[SCAN_N];           // 掃描結果（邏輯角度順序）；-1＝沒回音、-2＝還沒量
 int8_t scanIdx = -1;           // 正在量第幾個角度
@@ -534,6 +542,7 @@ void beginRun(int mm) {
   stMs = millis();
   prevMm = mm;
   prevMs = stMs;
+  vEst = DEF_V_MM_S;
   slowed = false;
   trigMm = -1;
   motorRun(1, runSpd);
@@ -1112,15 +1121,37 @@ void stepState(int mm) {
       setMsg("running", "出發：直走中");
       break;
 
-    case ST_RUN:
-      if (mm <= 0) break;                       // 沒有回音：當作前面還很空
-      // 停車：這次和上一次都接近觸發點（避免單次雜訊誤停）
-      if (mm < triggerMm() && prevMm > 0 && prevMm < triggerMm() + 150) {
+    case ST_RUN: {
+      int trig = triggerMm();
+      // 1.0 版：已經在牆前（上一次有效讀數 < 觸發點＋減速區）卻讀到「沒回音」或突然變遠 40 cm 以上
+      // → 多半是斜牆把聲波反射走（0.9 實測 35 cm 和 3.2 m 交替亂跳，車子多衝了一段）。
+      // 這種讀數不採用，改用最近的接近速度推算現在距離，推算值到觸發點就停。
+      bool nearWall = prevMm > 0 && prevMm < trig + SLOW_EXTRA_MM && now - prevMs < 1500;
+      bool ghost = mm <= 0 || (nearWall && mm > prevMm + GHOST_JUMP_MM);
+      if (ghost) {
+        if (nearWall) {
+          int est = prevMm - (int)((long)vEst * (long)(now - prevMs) / 1000L);
+          if (est < trig) {
+            learnCoast = false;
+            stopNow(est);
+            char zh[80], c[12];
+            snprintf(zh, sizeof(zh), "牆前讀數亂跳（斜牆？）：用速度推算約 %s cm，先停車", cmStr(est, c, sizeof(c)));
+            setMsg("ghost echo: stop", zh);
+          }
+        }
+        break;                                  // 遠處沒回音：當作前面還很空
+      }
+      if (prevMm > 0 && now > prevMs) {         // 接近速度（平滑），推算用
+        long v = (long)(prevMm - mm) * 1000L / (long)(now - prevMs);
+        if (v > 20 && v < 400) vEst = (vEst * 3 + (int)v) / 4;
+      }
+      // 停車：這次和上一次都接近觸發點（避免單次雜訊誤停）；小於 0.6 倍停車距離就直接停
+      if (mm < trig && ((prevMm > 0 && prevMm < trig + 150) || mm < stopCm * 6)) {
         learnCoast = true;
         stopNow(mm);
         break;
       }
-      if (!slowed && mm < triggerMm() + SLOW_EXTRA_MM) {   // 接近了：減速
+      if (!slowed && mm < trig + SLOW_EXTRA_MM) {   // 接近了：減速
         slowed = true;
         uint8_t slow = max<int>(minSpd + 15, runSpd * SLOW_PCT / 100);
         if (slow < runSpd) motorRun(1, slow);
@@ -1128,6 +1159,7 @@ void stepState(int mm) {
       prevMm = mm;
       prevMs = now;
       break;
+    }
 
     case ST_SETTLE: {
       if (now - stMs < SETTLE_MS) break;
@@ -1140,7 +1172,14 @@ void stepState(int mm) {
       epBegin(fin);
       scans = 0;
       cycles = 0;
-      char zh[64], c[12];
+      char zh[96], c[12];
+      if (fin < MIN_SCAN_MM) {                  // 1.0 版：太近（或量不到）先直線倒退，轉台才轉得開
+        side = 0;                               // 0.8／0.9 實測：停在 9～15 cm 掃描時轉台卡到牆、電壓不足重開機
+        snprintf(zh, sizeof(zh), "停在 %s cm 太近：先直線倒退再掃描", cmStr(fin, c, sizeof(c)));
+        setMsg("too close: back first", zh);
+        startBack();
+        break;
+      }
       snprintf(zh, sizeof(zh), "停在 %s cm：掃描左右", cmStr(fin, c, sizeof(c)));
       setMsg("stopped: scanning", zh);
       enterScan();

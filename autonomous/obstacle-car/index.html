@@ -46,7 +46,7 @@
   <header class="hero">
     <span class="eyebrow">Ultrasonic Obstacle-Avoiding Car · Project Plan</span>
     <h1>超音波避障車專題規劃</h1>
-    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：第 1 階段感測器測試已驗收通過；第 2 階段迷你雷達程式完成、待驗收；<a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.5 實測 11 次全部停在 20～30 cm，通過；<a class="lk" href="#stage4">第 4 階段掃描＋倒車換向</a> v0.9 程式完成、已無線更新上車，待實測。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
+    <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：第 1 階段感測器測試已驗收通過；第 2 階段迷你雷達程式完成、待驗收；<a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.5 實測 11 次全部停在 20～30 cm，通過；<a class="lk" href="#stage4">第 4 階段掃描＋倒車換向</a> v1.0 已上車實測中（轉開 4／4 成功；電源不足造成重開機待改硬體）。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
   <section>
@@ -481,7 +481,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
 
   <section id="stage4">
     <h2 class="sec">第 4 階段程式：停車掃描＋倒車換向</h2>
-    <p>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 直走（同第 3 階段，含自動補滑行）→ 離牆約 25 cm 停車 → <strong>轉台掃 30／60／90／120／150°，每個角度量 3 次取中位數</strong> → 選比較空的一邊 → <strong>方向盤打反邊倒車、再打正邊前進</strong> → 正前方超過 60 cm 就回正繼續直走，找下一面牆。一趟最多跑 60 秒。原始碼 <a class="lk" href="obstacle_stage4/obstacle_stage4.ino" download>obstacle_stage4.ino</a>（v0.9）、編好的 <a class="lk" href="obstacle_stage4/firmware/obstacle-stage4.bin" download>obstacle-stage4.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
+    <p>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 直走（同第 3 階段，含自動補滑行）→ 離牆約 25 cm 停車 → <strong>轉台掃 30／60／90／120／150°，每個角度量 3 次取中位數</strong> → 選比較空的一邊 → <strong>方向盤打反邊倒車、再打正邊前進</strong> → 正前方超過 60 cm 就回正繼續直走，找下一面牆。一趟最多跑 60 秒。原始碼 <a class="lk" href="obstacle_stage4/obstacle_stage4.ino" download>obstacle_stage4.ino</a>（v1.0）、編好的 <a class="lk" href="obstacle_stage4/firmware/obstacle-stage4.bin" download>obstacle-stage4.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
     <div class="warnbox"><strong>先架高試一次：</strong>車子墊高、輪子離地，車頭前 25 cm 內放一本書，按 BOOT。看掃描後：OLED 標題列寫 <code>&lt;LEFT</code>（往左轉開）時，<strong>倒車（BACK）方向盤要打右、前進（TURN）要打左</strong>；打反了代表客製化燒錄頁的轉向左右校正反了，先改好再上地板。倒車時超音波看不到後面，車子後面要留至少 40 cm。</div>
     <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>項目</th><th>做法</th></tr>
@@ -492,7 +492,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
       <tr><td><strong>一開始就正對牆</strong></td><td>出發時前方已經小於觸發點 → 不直走，直接停車掃描（方便測「正對牆」：把車擺在牆前 20 cm 按 BOOT 就好）</td></tr>
       <tr><td><strong>為什麼時間比規劃長</strong></td><td>規劃估倒車 0.8 秒／前進 1.2 秒，但這台車最高速只有約 12 cm/s，0.8 秒只退 10 cm、車頭轉不到 15°，所以出廠改成 1.5／2.0 秒；轉不夠就加長，倒車會撞到後面就縮短</td></tr>
       <tr><td><strong>急停</strong></td><td>任何狀態按 BOOT，或手機「急停」（電腦空白鍵），馬上停、方向盤和轉台回正</td></tr>
-      <tr><td><strong>改版紀錄</strong></td><td><strong>v0.6 實測 OLED 熄掉</strong>＝ESP32 電壓不足重開機（馬達 255 直接起步／倒轉，瞬間電流把電池拉低；當晚電池也已用很久）→ <strong>v0.7</strong> 馬達軟起步（約 0.3 秒加到目標速度），手機網頁標題列顯示「電壓不足重開機 N 次」；<strong>v0.8</strong> 超音波轉台平滑轉動（慢起步、中段快、慢慢停，平均 120°/s），不再全速甩過去；<strong>v0.8 實測掃描中（馬達沒轉）也電壓不足重開機</strong>，重開時轉台甩回正前方＋Wi-Fi 啟動又連續重開 → <strong>v0.9</strong> 伺服到位後停止送脈波（放鬆）、車子停著時方向盤也放鬆、Wi-Fi 發射功率降到 8.5 dBm、開機分段啟動。<strong>根本解法是硬體</strong>：兩顆伺服＋馬達＋ESP32 都吃麵包板電源模組，伺服應改用獨立 5 V 降壓模組（≥ 2 A），至少在 5 V／GND 跨接 470 µF 電容</td></tr>
+      <tr><td><strong>改版紀錄</strong></td><td><strong>v0.6 實測 OLED 熄掉</strong>＝ESP32 電壓不足重開機（馬達 255 直接起步／倒轉，瞬間電流把電池拉低；當晚電池也已用很久）→ <strong>v0.7</strong> 馬達軟起步（約 0.3 秒加到目標速度），手機網頁標題列顯示「電壓不足重開機 N 次」；<strong>v0.8</strong> 超音波轉台平滑轉動（慢起步、中段快、慢慢停，平均 120°/s），不再全速甩過去；<strong>v0.8 實測掃描中（馬達沒轉）也電壓不足重開機</strong>，重開時轉台甩回正前方＋Wi-Fi 啟動又連續重開 → <strong>v0.9</strong> 伺服到位後停止送脈波（放鬆）、車子停著時方向盤也放鬆、Wi-Fi 發射功率降到 8.5 dBm、開機分段啟動。<strong>根本解法是硬體</strong>：兩顆伺服＋馬達＋ESP32 都吃麵包板電源模組，伺服應改用獨立 5 V 降壓模組（≥ 2 A），至少在 5 V／GND 跨接 470 µF 電容；<strong>v0.9 實測轉開 4 次全成功</strong>，但電壓不足重開機全部發生在「停在 9～15 cm（或量不到）之後掃描」（停在 23 cm 以上的掃描都正常），推斷太近時轉台轉到側面卡到牆、伺服堵轉 → <strong>v1.0</strong> 停住距離 &lt; 18 cm 先直線倒退再掃描；牆前讀數突然沒回音或跳成很遠（斜牆）時改用速度推算距離停車；讀數 &lt; 15 cm 直接停</td></tr>
     </table></div>
     <p style="margin-top:12px"><strong>看結果：</strong>手機連 <code>Car-01</code>，開 <code>http://192.168.4.1/</code>：前方距離、目前狀態（掃描第幾次、倒車第幾回、往哪邊）、最近一次掃描的扇形圖（紅＜停車距離、橘＜淨空距離、綠＝空、虛線＝沒回音），可改速度、停車／淨空／困住距離、倒車／轉向前進時間、一趟秒數；下面是最近 10 次停車換向（停在幾公分、5 個方向距離、選哪邊、迴轉幾回、結果）。OLED 掃描時上排是 5 個方向的距離（左→右），下面畫射線。序列埠每次換向結束印一行 <code>@ep {...}</code>；指令多了 <code>@set clear／trap／back／turn／runs</code>。</p>
     <div class="callout" style="margin-top:12px"><strong>驗收方法：</strong>① 正對牆：車頭離牆 20 cm 擺正按 BOOT，應該掃描後倒車迴轉、轉開後直走離開；② 左牆角：車子斜對左邊牆角，應該往右轉開；③ 右牆角：應該往左轉開。每種做 3 次，看手機「最近 10 次」的結果都是「轉開」。</div>
@@ -516,7 +516,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     <div class="callout">
       <ul>
         <li><a class="lk" href="#stage3">第 3 階段</a>已通過（11/11），車上速度存成 255（這台車最高速約 11～13 cm/s）。</li>
-        <li><a class="lk" href="#stage4">第 4 階段</a> v0.9 已上車：先架高確認倒車／前進打的方向，再實測正對牆、左牆角、右牆角各幾次，依結果調倒車／轉向前進時間。</li>
+        <li><a class="lk" href="#stage4">第 4 階段</a> v1.0 已上車：先架高確認倒車／前進打的方向，再實測正對牆、左牆角、右牆角各幾次，依結果調倒車／轉向前進時間。</li>
         <li>通過後做<strong>第 5 階段完整漫步避障</strong>：漫步隨機轉向、閃避（減速往空的一邊）、卡住偵測。</li>
       </ul>
     </div>
