@@ -18,6 +18,7 @@
     所以出廠改成 1.5／2.0 秒。
   ・0.7 版：馬達軟起步（約 0.3 秒加到目標速度）。0.6 版直接給 255，起步／倒轉瞬間電流把電池電壓
     拉低，ESP32 低電壓重開機（OLED 熄掉）。手機網頁標題列會顯示「電壓不足重開機 N 次」。
+  ・0.8 版：超音波轉台平滑轉動（慢起步、慢停，平均 120°/s，TURRET_DPS 可改），不再全速甩過去。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -52,7 +53,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "0.7";
+const char *FW_VERSION = "0.8";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -90,6 +91,9 @@ const uint16_t SERVO_MIN_US = 500;
 const uint16_t SERVO_MAX_US = 2400;
 const int TURRET_MIN = 15;
 const int TURRET_MAX = 165;
+const int TURRET_DPS = 120;                    // 轉台平均轉速 120°/s（越小越平滑、掃描越久）
+const unsigned long TURRET_TICK_MS = 15;       // 每 15 ms 更新一次角度（伺服 50 Hz＝20 ms 一個脈波）
+const unsigned long TURRET_SETTLE_MS = 100;    // 轉到後再等 0.1 秒才量
 const uint8_t RAMP_STEP = 8;              // 軟起步：每 12 ms 加 8（70→255 約 0.3 秒）
 const unsigned long RAMP_GAP_MS = 12;
 const int STEER_LIMIT = 175;        // 轉向左右各最多 17.5°（超過約 22° 連桿會翻過死點卡住）
@@ -420,14 +424,47 @@ void servoWrite10(uint8_t pin, int deg10) {
   ledcWrite(pin, us * ((1UL << SERVO_BITS) - 1) / 20000UL);
 }
 
-// 轉台轉到邏輯角度 a（90＝正前方），回傳要等多久才到位、停穩
+// ---------- 轉台平滑移動 ----------
+// 0.7 版以前直接把目標角度寫給伺服，MG90S 全速甩過去（約 0.1 秒轉 60°）會抖、停下時晃。
+// 0.8 版：從目前角度到目標角度用 smoothstep 曲線（慢起步 → 中段快 → 慢慢停）每 TURRET_TICK_MS 更新一次，
+// 平均轉速 TURRET_DPS；轉完再等 TURRET_SETTLE_MS 才量距離。
+int turretFrom10 = -1, turretGoal10 = -1, turretPos10 = -1;   // 伺服角度（0.1°）
+unsigned long turretT0 = 0, turretDur = 0, turretLastMs = 0;
+
 unsigned long turretTo(int a) {
-  int servo = constrain(sonarCenter + (a - 90), TURRET_MIN, TURRET_MAX);
-  unsigned long wait = turretAt < 0 ? 400 : 150 + 2UL * abs(a - turretAt);
-  if (a == turretAt) wait = 0;
-  servoWrite10(PIN_TURRET, servo * 10);
+  int goal = constrain(sonarCenter + (a - 90), TURRET_MIN, TURRET_MAX) * 10;
   turretAt = a;
-  return wait;
+  if (turretPos10 < 0) {                      // 剛開機：不知道舵臂在哪，直接寫
+    turretFrom10 = turretGoal10 = turretPos10 = goal;
+    servoWrite10(PIN_TURRET, goal);
+    return 400;
+  }
+  if (goal == turretGoal10) {                 // 目標沒變：還在轉就回傳剩下的時間
+    unsigned long done = millis() - turretT0;
+    return done >= turretDur ? 0 : turretDur - done + TURRET_SETTLE_MS;
+  }
+  turretFrom10 = turretPos10;
+  turretGoal10 = goal;
+  turretT0 = millis();
+  turretDur = (unsigned long)abs(goal - turretFrom10) * 100UL / TURRET_DPS;   // 0.1° ÷ (°/s) → ms
+  turretLastMs = 0;
+  return turretDur + TURRET_SETTLE_MS;
+}
+
+void turretTick() {
+  if (turretPos10 == turretGoal10 || turretPos10 < 0) return;
+  unsigned long now = millis();
+  if (now - turretLastMs < TURRET_TICK_MS) return;
+  turretLastMs = now;
+  unsigned long t = now - turretT0;
+  if (t >= turretDur) {
+    turretPos10 = turretGoal10;
+  } else {
+    float x = (float)t / turretDur;
+    float e = x * x * (3.0f - 2.0f * x);      // smoothstep：頭尾速度為 0
+    turretPos10 = turretFrom10 + (int)lroundf((turretGoal10 - turretFrom10) * e);
+  }
+  servoWrite10(PIN_TURRET, turretPos10);
 }
 
 // ---------- 狀態切換 ----------
@@ -864,7 +901,7 @@ void handleCommand(char *line) {
     else if (!strcmp(a1, "coast")) { ok = v >= 0 && v <= 20; if (ok) coastMm = v * 10; else Serial.println("@err coast 0-20"); }
     else if (!strcmp(a1, "sonarC")) {
       ok = setRange(sonarCenter, v, 60, 120, "sonarC");
-      if (ok) { turretAt = -1; turretTo(90); }
+      if (ok) turretTo(90);
     } else if (!strcmp(a1, "sonarDir")) {
       ok = v == 1 || v == -1;
       if (ok) sonarDir = v; else Serial.println("@err sonarDir 1/-1");
@@ -903,6 +940,7 @@ void waitMs(unsigned long ms) {
     netPoll();
     if (updating) return;
     motorTick();
+    turretTick();
     buttonPoll();
     serialPoll();
     oledTick();
@@ -1179,6 +1217,7 @@ void loop() {
   netPoll();
   if (updating) return;
   motorTick();
+  turretTick();
   buttonPoll();
   serialPoll();
   oledTick();
