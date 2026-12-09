@@ -19,6 +19,9 @@
   ・0.7 版：馬達軟起步（約 0.3 秒加到目標速度）。0.6 版直接給 255，起步／倒轉瞬間電流把電池電壓
     拉低，ESP32 低電壓重開機（OLED 熄掉）。手機網頁標題列會顯示「電壓不足重開機 N 次」。
   ・0.8 版：超音波轉台平滑轉動（慢起步、慢停，平均 120°/s，TURRET_DPS 可改），不再全速甩過去。
+  ・0.9 版：0.8 實測掃描中（馬達沒轉）也電壓不足重開機，而且開機時轉台甩回正前方＋Wi-Fi 啟動又再重開。
+    → 伺服到位後停止送脈波（放鬆）、車子停著時方向盤也放鬆、Wi-Fi 發射功率降到 8.5 dBm、開機分段啟動。
+    根本解法是硬體：伺服改用獨立 5 V 降壓模組（≥ 2 A），或 5 V／GND 跨接 470 µF 電容。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -53,7 +56,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "0.8";
+const char *FW_VERSION = "0.9";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -94,6 +97,9 @@ const int TURRET_MAX = 165;
 const int TURRET_DPS = 120;                    // 轉台平均轉速 120°/s（越小越平滑、掃描越久）
 const unsigned long TURRET_TICK_MS = 15;       // 每 15 ms 更新一次角度（伺服 50 Hz＝20 ms 一個脈波）
 const unsigned long TURRET_SETTLE_MS = 100;    // 轉到後再等 0.1 秒才量
+const unsigned long SERVO_HOLD_MS = 250;       // 轉台停穩後再撐 0.25 秒（量距離）就放鬆（停止送脈波）
+const unsigned long STEER_HOLD_MS = 400;       // 車子停著時方向盤打好 0.4 秒後放鬆
+const wifi_power_t WIFI_TX_POWER = WIFI_POWER_8_5dBm;   // Wi-Fi 發射功率調低（出廠 19.5 dBm）：減少電流尖峰，幾公尺內夠用
 const uint8_t RAMP_STEP = 8;              // 軟起步：每 12 ms 加 8（70→255 約 0.3 秒）
 const unsigned long RAMP_GAP_MS = 12;
 const int STEER_LIMIT = 175;        // 轉向左右各最多 17.5°（超過約 22° 連桿會翻過死點卡住）
@@ -428,14 +434,21 @@ void servoWrite10(uint8_t pin, int deg10) {
 // 0.7 版以前直接把目標角度寫給伺服，MG90S 全速甩過去（約 0.1 秒轉 60°）會抖、停下時晃。
 // 0.8 版：從目前角度到目標角度用 smoothstep 曲線（慢起步 → 中段快 → 慢慢停）每 TURRET_TICK_MS 更新一次，
 // 平均轉速 TURRET_DPS；轉完再等 TURRET_SETTLE_MS 才量距離。
+// 0.9 版：轉到位、停穩後停止送脈波（伺服放鬆、不再出力撐住），要轉時再送。
+//   0.8 版實測掃描中（馬達沒轉）也電壓不足重開機：兩顆伺服＋ESP32＋馬達都吃麵包板電源模組，
+//   伺服一直出力撐住加上 Wi-Fi 發射的尖峰，5 V 撐不住。
 int turretFrom10 = -1, turretGoal10 = -1, turretPos10 = -1;   // 伺服角度（0.1°）
 unsigned long turretT0 = 0, turretDur = 0, turretLastMs = 0;
+bool turretLimp = false;                      // true＝已停止送脈波
 
 unsigned long turretTo(int a) {
   int goal = constrain(sonarCenter + (a - 90), TURRET_MIN, TURRET_MAX) * 10;
   turretAt = a;
-  if (turretPos10 < 0) {                      // 剛開機：不知道舵臂在哪，直接寫
+  if (turretPos10 < 0) {                      // 剛開機：不知道舵臂在哪，只能直接寫
     turretFrom10 = turretGoal10 = turretPos10 = goal;
+    turretT0 = millis();
+    turretDur = 0;
+    turretLimp = false;
     servoWrite10(PIN_TURRET, goal);
     return 400;
   }
@@ -448,12 +461,20 @@ unsigned long turretTo(int a) {
   turretT0 = millis();
   turretDur = (unsigned long)abs(goal - turretFrom10) * 100UL / TURRET_DPS;   // 0.1° ÷ (°/s) → ms
   turretLastMs = 0;
+  turretLimp = false;
   return turretDur + TURRET_SETTLE_MS;
 }
 
 void turretTick() {
-  if (turretPos10 == turretGoal10 || turretPos10 < 0) return;
+  if (turretPos10 < 0 || turretLimp) return;
   unsigned long now = millis();
+  if (turretPos10 == turretGoal10) {          // 到位了：停穩後放鬆
+    if (now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
+      ledcWrite(PIN_TURRET, 0);
+      turretLimp = true;
+    }
+    return;
+  }
   if (now - turretLastMs < TURRET_TICK_MS) return;
   turretLastMs = now;
   unsigned long t = now - turretT0;
@@ -465,6 +486,23 @@ void turretTick() {
     turretPos10 = turretFrom10 + (int)lroundf((turretGoal10 - turretFrom10) * e);
   }
   servoWrite10(PIN_TURRET, turretPos10);
+}
+
+// ---------- 方向盤：車子停著時放鬆 ----------
+unsigned long steerMs = 0;
+bool steerLimp = false;
+
+void steerWrite(int deg10) {
+  servoWrite10(PIN_STEER, deg10);
+  steerMs = millis();
+  steerLimp = false;
+}
+
+void steerTick() {
+  if (steerLimp || millis() - steerMs < STEER_HOLD_MS) return;
+  if (st == ST_RUN || st == ST_BACK || st == ST_TURN) return;   // 車子在動：方向盤要出力撐住
+  ledcWrite(PIN_STEER, 0);
+  steerLimp = true;
 }
 
 // ---------- 狀態切換 ----------
@@ -479,7 +517,7 @@ void startCountdown() {
 // 中止（急停、跑滿時間、困住後按 BOOT）：馬上停車、方向盤和轉台回正
 void abortRun(const char *en, const char *zh) {
   motorStop();
-  servoWrite10(PIN_STEER, steerCenter);
+  steerWrite(steerCenter);
   turretTo(90);
   scanIdx = -1;
   if (st == ST_IDLE) return;
@@ -490,7 +528,7 @@ void abortRun(const char *en, const char *zh) {
 }
 
 void beginRun(int mm) {
-  servoWrite10(PIN_STEER, steerCenter);
+  steerWrite(steerCenter);
   turretTo(90);
   st = ST_RUN;
   stMs = millis();
@@ -512,7 +550,7 @@ void stopNow(int mm) {
 
 void enterScan() {
   motorStop();
-  servoWrite10(PIN_STEER, steerCenter);
+  steerWrite(steerCenter);
   for (uint8_t i = 0; i < SCAN_N; i++) scanMm[i] = -2;
   st = ST_SCAN;
   stMs = millis();
@@ -522,7 +560,7 @@ void enterScan() {
 // 倒車：方向盤打「反邊」（要往左轉開 → 打右），side＝0 直線倒車
 void startBack() {
   motorStop();
-  servoWrite10(PIN_STEER, side > 0 ? steerRight() : side < 0 ? steerLeft() : steerCenter);
+  steerWrite(side > 0 ? steerRight() : side < 0 ? steerLeft() : steerCenter);
   turretTo(90);
   st = ST_BACK;
   stMs = millis();
@@ -533,7 +571,7 @@ void startBack() {
 // 前進：方向盤打「正邊」
 void startTurn() {
   motorStop();
-  servoWrite10(PIN_STEER, side > 0 ? steerLeft() : steerRight());
+  steerWrite(side > 0 ? steerLeft() : steerRight());
   st = ST_TURN;
   stMs = millis();
   motorPhase = false;
@@ -543,7 +581,7 @@ void startTurn() {
 
 void goTrapped() {
   motorStop();
-  servoWrite10(PIN_STEER, steerCenter);
+  steerWrite(steerCenter);
   turretTo(90);
   epEnd(2);
   st = ST_TRAPPED;
@@ -581,7 +619,7 @@ void otaProgress(size_t done, size_t total) {
     updating = true;
     shownPct = -1;
     motorStop();
-    servoWrite10(PIN_STEER, steerCenter);
+    steerWrite(steerCenter);
     st = ST_IDLE;
     Serial.println("開始無線更新：停車");
   }
@@ -793,6 +831,7 @@ void netBegin() {
   if (!WIFI_OTA) return;
   WiFi.mode(WIFI_AP);
   WiFi.softAP(apSsid, apPass, AP_CHANNEL);
+  WiFi.setTxPower(WIFI_TX_POWER);
   WiFi.setSleep(false);
   ArduinoOTA.setHostname(apHost);
   ArduinoOTA.setPassword(OTA_PASS);
@@ -941,6 +980,7 @@ void waitMs(unsigned long ms) {
     if (updating) return;
     motorTick();
     turretTick();
+    steerTick();
     buttonPoll();
     serialPoll();
     oledTick();
@@ -1193,7 +1233,7 @@ void setup() {
   if (resetReason == ESP_RST_BROWNOUT) {
     rtcBrownouts++;
     snprintf(msg, sizeof(msg), "LOW BATT reset x%lu", (unsigned long)rtcBrownouts);
-    snprintf(msgZh, sizeof(msgZh), "剛才電壓不足重開機（開電後第 %lu 次）：電池可能快沒電", (unsigned long)rtcBrownouts);
+    snprintf(msgZh, sizeof(msgZh), "剛才電壓不足重開機（開電後第 %lu 次）：電池快沒電或 5 V 電源供不上", (unsigned long)rtcBrownouts);
   }
   Serial.printf("重開機原因 %d（1＝開電、3＝軟體、9＝電壓不足）；開電後電壓不足重開 %lu 次\n", resetReason, (unsigned long)rtcBrownouts);
 
@@ -1203,8 +1243,12 @@ void setup() {
   motorStop();
   ledcAttach(PIN_STEER, SERVO_FREQ, SERVO_BITS);
   ledcAttach(PIN_TURRET, SERVO_FREQ, SERVO_BITS);
-  servoWrite10(PIN_STEER, steerCenter);
+  // 開機分段：方向盤、轉台不知道停在哪，只能直接寫（會全速甩一下），
+  // 各等它轉完再做下一件事，最後才開 Wi-Fi，避免幾個電流尖峰疊在一起又電壓不足重開機
+  steerWrite(steerCenter);
+  delay(350);
   turretTo(90);
+  delay(450);
   printCfg();
   Serial.printf("停車 %d cm、淨空 %d cm、困住 %d cm；倒車 %d ms、轉向前進 %d ms；速度 %d；按 BOOT 開始\n",
                 stopCm, clearCm, trapCm, backMs, turnMs, runSpd);
@@ -1218,6 +1262,7 @@ void loop() {
   if (updating) return;
   motorTick();
   turretTick();
+  steerTick();
   buttonPoll();
   serialPoll();
   oledTick();
