@@ -28,6 +28,10 @@
       讀數 < 0.6 倍停車距離直接停（不等第二次確認）。
   ・1.1 版：掃描再平順：轉台平均 60°/s（原 120）、改 smootherstep 曲線（起停加速度也為 0）、
     每 20 ms 一個新角度、掃描中轉台不放鬆（放鬆後重新出力舵臂會頓一下）。掃描一輪約 5 秒。
+  ・1.2 版：1.1 實測（3 趟 180 秒，電壓不足重開只 1 次，轉開 9／9）抓到兩個問題：
+    ① 左前方有東西時「掃描說正前方空、直走又量到 22 cm」停停走走 4 次（齒輪背隙：90° 從左右兩邊轉回來差幾度）
+      → 掃描完轉台回正後再量一次，兩次都大於淨空距離才直走；車子在動時轉台不放鬆。
+    ② 一次雜訊近讀數＋下一次遠讀數被當成斜牆，在 85 cm 處誤停 → 要連續 2 次在牆前才啟用推算。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -62,7 +66,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.1";
+const char *FW_VERSION = "1.2";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -228,9 +232,11 @@ unsigned long prevMs = 0;
 int  trigMm = -1;              // 觸發停車時的距離
 bool slowed = false;
 int  vEst = DEF_V_MM_S;        // 平滑後的接近速度（mm/s）
+int  nearCnt = 0;              // 連續幾次有效讀數在牆前（觸發點＋減速區內）
 bool learnCoast = true;        // 這次停車要不要學滑行補償（出發時就太近的不學）
 int  scanMm[SCAN_N];           // 掃描結果（邏輯角度順序）；-1＝沒回音、-2＝還沒量
 int8_t scanIdx = -1;           // 正在量第幾個角度
+int  scanFrontNow = -1;        // 掃描完轉台回正後再量的正前方（直走時的實際方向）
 int8_t side = 0;               // 1＝往左轉開、-1＝往右、0＝直線倒車
 uint8_t cycles = 0;            // 這次掃描後倒車迴轉幾回了
 uint8_t scans = 0;             // 這次停車掃描了幾次
@@ -478,8 +484,10 @@ unsigned long turretTo(int a) {
 void turretTick() {
   if (turretPos10 < 0 || turretLimp) return;
   unsigned long now = millis();
-  if (turretPos10 == turretGoal10) {          // 到位了：停穩後放鬆（掃描中不放鬆，重新出力時舵臂會頓一下）
-    if (st != ST_SCAN && now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
+  // 到位了：停穩後放鬆。只在待機、困住時放鬆：1.1 版以前直走時也放鬆，車子震動可能讓轉台偏掉、看錯方向；
+  // 掃描中放鬆再出力舵臂會頓一下
+  if (turretPos10 == turretGoal10) {
+    if ((st == ST_IDLE || st == ST_TRAPPED) && now - turretT0 > turretDur + TURRET_SETTLE_MS + SERVO_HOLD_MS) {
       ledcWrite(PIN_TURRET, 0);
       turretLimp = true;
     }
@@ -545,6 +553,7 @@ void beginRun(int mm) {
   prevMm = mm;
   prevMs = stMs;
   vEst = DEF_V_MM_S;
+  nearCnt = 0;
   slowed = false;
   trigMm = -1;
   motorRun(1, runSpd);
@@ -1048,6 +1057,10 @@ bool doScan() {
   }
   scanIdx = -1;
   waitMs(turretTo(90));
+  if (updating || st != ST_SCAN) return false;
+  // 1.2 版：轉台回到正前方後再量一次。掃描時 90° 是從右邊（60°）轉過來量的，直走時是從左邊（150°）轉回來，
+  // 齒輪背隙讓兩個方向差 1～3°；1.1 實測左前方有東西時，掃描量到 118 cm、直走時量到 22 cm，停停走走循環 4 次
+  scanFrontNow = measureN(3);
   return !updating && st == ST_SCAN;
 }
 
@@ -1064,13 +1077,13 @@ void decide() {
     if (isLeft(SCAN_ANG[i])) leftScore += e; else rightScore += e;
   }
   char zh[96], a[8], b[8];
-  if (scanMm[2] > clearCm * 10) {          // 正前方其實是空的（障礙物移走了）→ 直接走
+  if (scanMm[2] > clearCm * 10 && scanFrontNow > clearCm * 10) {   // 正前方真的空了（障礙物移走了）→ 直接走
     side = 0;
     cur.side = 0;
     epEnd(1);
     runAvoid++;
     setMsg("front clear, go", "掃描發現正前方是空的：繼續直走");
-    beginRun(scanMm[2]);
+    beginRun(scanFrontNow);
     return;
   }
   if (trapped) {
@@ -1128,7 +1141,8 @@ void stepState(int mm) {
       // 1.0 版：已經在牆前（上一次有效讀數 < 觸發點＋減速區）卻讀到「沒回音」或突然變遠 40 cm 以上
       // → 多半是斜牆把聲波反射走（0.9 實測 35 cm 和 3.2 m 交替亂跳，車子多衝了一段）。
       // 這種讀數不採用，改用最近的接近速度推算現在距離，推算值到觸發點就停。
-      bool nearWall = prevMm > 0 && prevMm < trig + SLOW_EXTRA_MM && now - prevMs < 1500;
+      // 1.2 版：要連續 2 次有效讀數都在牆前才算（1.1 實測一次雜訊近讀數＋下一次遠讀數，在 85 cm 處誤停）
+      bool nearWall = nearCnt >= 2 && prevMm > 0 && prevMm < trig + SLOW_EXTRA_MM && now - prevMs < 1500;
       bool ghost = mm <= 0 || (nearWall && mm > prevMm + GHOST_JUMP_MM);
       if (ghost) {
         if (nearWall) {
@@ -1158,6 +1172,7 @@ void stepState(int mm) {
         uint8_t slow = max<int>(minSpd + 15, runSpd * SLOW_PCT / 100);
         if (slow < runSpd) motorRun(1, slow);
       }
+      nearCnt = mm < trig + SLOW_EXTRA_MM ? min(nearCnt + 1, 10) : 0;
       prevMm = mm;
       prevMs = now;
       break;
