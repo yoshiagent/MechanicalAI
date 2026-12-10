@@ -75,7 +75,7 @@
     <ul>
       <li><strong>驅動</strong>：TT 減速馬達 × 1 → 小齒輪 → 傘齒輪差速器 → 兩後輪（<a href="/3dp-portfolio/works/electric-differential.html" style="color:var(--blue-soft)">電動差速器</a>）</li>
       <li><strong>轉向</strong>：MG90S 伺服機 → 曲柄 → 兩支拉桿，阿克曼梯形（<a href="../../Mechanism/ackermann/" style="color:var(--blue-soft)">理論分析</a>）</li>
-      <li><strong>電源</strong>：雙 18650 電池座（2 顆串聯 7.4 V）翻過來和麵包板座背對背用銷接成上層；原本的 3 × AAA 電池盒已拿掉</li>
+      <li><strong>電源</strong>：兩顆單節 18650 行動電源（各 5 V），放在<a href="/3dp-portfolio/works/powerbank-18650x2-technic.html" style="color:var(--blue-soft)">雙 18650 行動電源 Technic 底座</a>裡，翻過來和麵包板座背對背用銷接成上層；一顆供控制電路、一顆供馬達和伺服機（2026-12-10 由 2 × 18650 串聯改來）</li>
       <li><strong>電路</strong>：半尺寸 400 孔麵包板，裝在車頂的 Technic 底座上</li>
     </ul>
     <p class="callout" style="margin-top:12px"><strong>結論</strong>：機構已經和真車一樣（後驅＋前輪阿克曼轉向），只要再加<strong>主控板、馬達驅動、電源、感測器</strong>四類元件。</p>
@@ -83,11 +83,11 @@
 
   <section>
     <h2 class="sec">系統架構</h2>
-    <div class="arch" role="img" aria-label="系統架構：電池經降壓供電給主控與伺服機，主控讀取感測器後控制馬達驅動與伺服機">
+    <div class="arch" role="img" aria-label="系統架構：兩顆行動電源分別供電給主控與馬達、伺服機，主控讀取感測器後控制馬達驅動與伺服機">
       <div class="col">
         <h3>電源</h3>
-        <div class="blk" style="--c:#4ade80"><b>2 × 18650 串聯</b><small>7.4 V，附保護板（BMS）＋開關</small></div>
-        <div class="blk" style="--c:#4ade80"><b>5 V／3 A 降壓模組</b><small>供 ESP32、伺服機、感測器</small></div>
+        <div class="blk" style="--c:#4ade80"><b>行動電源 1（控制）</b><small>5 V → ESP32、感測器、ESP32-CAM</small></div>
+        <div class="blk" style="--c:#4ade80"><b>行動電源 2（動力）</b><small>5 V → TB6612、伺服機；兩顆 GND 共地</small></div>
       </div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="col">
@@ -99,7 +99,7 @@
       <div class="arrow" aria-hidden="true">→</div>
       <div class="col">
         <h3>致動</h3>
-        <div class="blk"><b>TB6612FNG → TT 馬達</b><small>VM 直接接 7.4 V，控制車速與正反轉</small></div>
+        <div class="blk"><b>TB6612FNG → TT 馬達</b><small>VM 接動力那顆的 5 V，控制車速與正反轉</small></div>
         <div class="blk"><b>MG90S 伺服機</b><small>50 Hz PWM 控制轉向角</small></div>
       </div>
     </div>
@@ -113,9 +113,9 @@
         <tr><td class="nw">主控板</td><td class="nw"><strong>ESP32 DevKit V1</strong>（30 腳）</td><td>內建 WiFi／藍牙，可把感測資料傳到電腦、從手機或電腦下指令；PWM 和 I²C 腳位夠用。插上 400 孔麵包板兩側只剩約 1 排孔，接線較擠</td></tr>
         <tr><td class="nw">馬達驅動</td><td class="nw"><strong>TB6612FNG</strong></td><td>只用 A 通道驅動 TT 馬達；連續 1.2 A、峰值 3.2 A，模組小可直插麵包板，壓降遠小於 L298N</td></tr>
         <tr><td class="nw">轉向</td><td class="nw">MG90S（已有）</td><td>50 Hz PWM，脈寬控制角度</td></tr>
-        <tr><td class="nw">電池</td><td class="nw"><strong>2 × 18650</strong> 串聯＋保護板</td><td>7.4 V，容量 2500～3000 mAh；取代 3 × AAA（見下方電源規劃）</td></tr>
-        <tr><td class="nw">降壓</td><td class="nw"><strong>5 V／3 A</strong> 降壓模組<br><span class="en">例：MP1584、Mini560</span></td><td>供伺服機與 ESP32；伺服機堵轉電流大，要留餘裕</td></tr>
-        <tr><td class="nw">雜項</td><td>電源開關、470～1000 µF 電解電容、杜邦線、XH 接頭</td><td>電容並在伺服機電源旁，避免轉向瞬間電壓下降讓 ESP32 重開機</td></tr>
+        <tr><td class="nw">電源</td><td class="nw"><strong>單節 18650 行動電源</strong> × 2</td><td>各 5 V、USB-A 輸出；一顆供控制電路、一顆供馬達和伺服機，馬達和伺服機的突波不會讓 ESP32 重開機（見下方電源規劃）</td></tr>
+        <tr><td class="nw">取電</td><td class="nw"><strong>USB 公頭電源轉接板</strong> × 2<br><span class="en">或剪開的 USB 線</span></td><td>從行動電源的 USB-A 取出 5 V／GND 接到麵包板；兩顆都已經是 5 V，不需要降壓模組</td></tr>
+        <tr><td class="nw">雜項</td><td>電源開關 × 2、470～1000 µF 電解電容、杜邦線、XH 接頭</td><td>電容並在伺服機電源旁，避免轉向瞬間電壓下降讓 ESP32 重開機</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -124,19 +124,23 @@
     <h2 class="sec">二、電源規劃</h2>
     <ul>
       <li>3 × AAA 只有 4.5 V，伺服機卡住時電流 <strong>0.7 A 以上</strong>，電壓一掉 ESP32 就會重開機</li>
-      <li>改用 <strong>2 × 18650（7.4 V）</strong>：TB6612 的 VM 直接接電池，伺服機和邏輯電路走降壓後的 5 V</li>
-      <li>TT 馬達額定 3～6 V：程式把 PWM 上限設在 <strong>約 70 %</strong>（平均約 5.2 V），避免過壓</li>
-      <li>車上已改成<strong>兩側各掛一顆 18650</strong>（兩顆約 90 g），導線從電池座四角的出線口拉到麵包板；另有雙顆並排的 Technic 底座可選</li>
+      <li>後來改用 2 × 18650 串聯（7.4 V）＋降壓模組；<strong>2026-12-10 改成兩顆單節 18650 行動電源</strong>：輸出都已經是 5 V，不用降壓，充電也直接插 USB</li>
+      <li><strong>分兩路供電</strong>：行動電源 1 → <code>+5V</code>（ESP32 VIN、ESP32-CAM；ESP32 板上 3.3 V 再供感測器），行動電源 2 → <code>+5VP</code>（TB6612 的 VM、MG90S）；兩路各有一個開關</li>
+      <li><strong>兩顆的 GND 一定要接在一起</strong>（共地），PWM 和方向訊號才有共同參考；<code>+5V</code> 和 <code>+5VP</code> 不可互接</li>
+      <li>TT 馬達額定 3～6 V：VM 接 5 V，PWM 可以用到 <strong>100 %</strong></li>
+      <li>行動電源在電流很小時可能<strong>自動關機</strong>（停車時的動力那顆最容易）：選有小電流常開模式的款式，裝車前實測</li>
+      <li>兩顆並排放在<a href="/3dp-portfolio/works/powerbank-18650x2-technic.html" style="color:var(--blue-soft)">雙 18650 行動電源 Technic 底座</a>，USB 槽朝車子右側</li>
     </ul>
     <div class="tablewrap" style="margin-top:12px"><table>
       <thead><tr><th>負載</th><th>電源</th><th>平常</th><th>峰值</th></tr></thead>
       <tbody>
-        <tr><td>ESP32（WiFi 開）</td><td class="nw">5 V</td><td class="nw">約 0.25 A</td><td class="nw">約 0.5 A</td></tr>
-        <tr><td>MG90S 伺服機</td><td class="nw">5 V</td><td class="nw">0.1～0.3 A</td><td class="nw">約 0.7 A（堵轉）</td></tr>
-        <tr><td>感測器（ToF × 3、IMU、循跡）</td><td class="nw">3.3／5 V</td><td class="nw">約 0.1 A</td><td class="nw">約 0.1 A</td></tr>
-        <tr><td>ESP32-CAM（選用）</td><td class="nw">5 V</td><td class="nw">約 0.2 A</td><td class="nw">約 0.3 A</td></tr>
-        <tr><td><strong>5 V 合計</strong></td><td></td><td class="nw">約 0.7 A</td><td class="nw"><strong>約 1.6 A</strong> → 選 3 A 降壓</td></tr>
-        <tr><td>TT 馬達</td><td class="nw">7.4 V（經 TB6612）</td><td class="nw">0.15～0.3 A</td><td class="nw">1 A 以上（起步／卡住）</td></tr>
+        <tr><td>ESP32（WiFi 開）</td><td class="nw">行動電源 1（5 V）</td><td class="nw">約 0.25 A</td><td class="nw">約 0.5 A</td></tr>
+        <tr><td>感測器（ToF × 3、IMU、循跡）</td><td class="nw">行動電源 1（經 ESP32 3.3 V）</td><td class="nw">約 0.1 A</td><td class="nw">約 0.1 A</td></tr>
+        <tr><td>ESP32-CAM（選用）</td><td class="nw">行動電源 1（5 V）</td><td class="nw">約 0.2 A</td><td class="nw">約 0.3 A</td></tr>
+        <tr><td><strong>行動電源 1 合計</strong></td><td></td><td class="nw">約 0.55 A</td><td class="nw"><strong>約 0.9 A</strong> → 1 A 輸出即可</td></tr>
+        <tr><td>MG90S 伺服機</td><td class="nw">行動電源 2（5 V）</td><td class="nw">0.1～0.3 A</td><td class="nw">約 0.7 A（堵轉）</td></tr>
+        <tr><td>TT 馬達</td><td class="nw">行動電源 2（經 TB6612）</td><td class="nw">0.15～0.3 A</td><td class="nw">1 A 以上（起步／卡住）</td></tr>
+        <tr><td><strong>行動電源 2 合計</strong></td><td></td><td class="nw">約 0.5 A</td><td class="nw"><strong>約 1.7 A</strong> → 選 2 A（2.1 A）輸出</td></tr>
       </tbody>
     </table></div>
     <p style="margin-top:8px; color:var(--muted); font-size:.88rem">電流為常見規格的估計值，實際以各模組資料表與實測為準。</p>
@@ -174,7 +178,7 @@
       <li>避開開機設定腳（Strapping Pins）<code>0</code> <code>2</code> <code>5</code> <code>12</code> <code>15</code>，以免接上感測器後開不了機</li>
       <li><code>34</code> <code>35</code> <code>36</code> <code>39</code> 只能輸入、沒有內部上拉，適合接循跡模組（模組自帶上拉）</li>
       <li>ESP32 腳位是 <strong>3.3 V</strong>：感測器盡量接 3.3 V 供電；若用 HC-SR04（5 V），Echo 腳要加分壓電阻</li>
-      <li>TB6612：VCC 接 3.3 V（邏輯），VM 接 7.4 V 電池，GND 全部共地</li>
+      <li>TB6612：VCC 接 3.3 V（邏輯），VM 接動力行動電源的 <code>+5VP</code>，GND 全部共地（兩顆行動電源也共地）</li>
     </ul>
   </section>
 
@@ -185,7 +189,7 @@
       <figcaption>點圖開新分頁放大。同名標籤（例：SDA、MOT_PWM）代表相連，所有 GND 共地，✕ 為不接的腳位。</figcaption>
     </figure>
     <ul style="margin-top:12px">
-      <li><strong>電源</strong>：2 × 18650 經開關成 +BATT（7.4 V）→ TB6612 VM；降壓模組輸出 +5V → ESP32 VIN、伺服機、ESP32-CAM；ESP32 板上 3V3 → 所有感測器、編碼器、TB6612 邏輯</li>
+      <li><strong>電源</strong>（第 2 版，2026-12-10）：行動電源 1 經開關成 +5V → ESP32 VIN、ESP32-CAM；行動電源 2 經開關成 +5VP → TB6612 VM、伺服機、1000 µF 電容；兩顆 GND 共地；ESP32 板上 3V3 → 所有感測器、編碼器、TB6612 邏輯</li>
       <li><strong>檢查</strong>：KiCad 電氣規則檢查（ERC）<strong>0 違規</strong>；匯出的網表和上方腳位表逐一比對相符。尚未實際接線驗證</li>
       <li><strong>下載</strong>：<a href="autonomous_car_wiring.pdf" style="color:var(--blue-soft)">PDF（A3）</a>、<a href="autonomous_car_kicad.zip" style="color:var(--blue-soft)">KiCad 專案 ZIP</a>（電路圖、自訂模組符號庫、產生器 <code>gen_schematic.py</code>，用 KiCad 10 開啟 <code>autonomous_car.kicad_pro</code>）</li>
     </ul>
@@ -213,7 +217,7 @@ Pure Pursuit 轉向角  δ = atan( 2 L sin α / Ld )
       <li>
         <h3>遙控車 <span class="lvl b">第 1 階段</span></h3>
         <ul>
-          <li>元件：ESP32、TB6612FNG、雙 18650、5 V 降壓、開關、電容</li>
+          <li>元件：ESP32、TB6612FNG、兩顆單節 18650 行動電源、USB 電源轉接板 × 2、開關 × 2、電容</li>
           <li>ESP32 開 WiFi 網頁或藍牙，用手機控制車速與轉向；確認伺服機中位與左右極限角度</li>
         </ul>
       </li>
@@ -245,8 +249,8 @@ Pure Pursuit 轉向角  δ = atan( 2 L sin α / Ld )
     <h2 class="sec">機構面要配合的事</h2>
     <ul>
       <li><strong>感測器支架</strong>：做成 LEGO Technic 相容，用 pin 插在底盤上，循跡模組在車頭下方、ToF 在車頭前緣、攝影機在車頂</li>
-      <li><strong>18650 電池座</strong>：已完成，雙 18650 電池座（13 × 9 × 3）和麵包板座同尺寸，背對背用 LEGO 銷接在一起、架在四根立柱上；換電池要把上層整組拆下</li>
-      <li><strong>重心</strong>：電池在兩軸之間、車身正中，電池座下緣離地 66 mm、車高約 106 mm；攝影機桅桿不要太高，避免轉彎翻車</li>
+      <li><strong>行動電源底座</strong>：已完成，<a href="/3dp-portfolio/works/powerbank-18650x2-technic.html" style="color:var(--blue-soft)">雙 18650 行動電源 Technic 底座</a>（13 × 9 × 3）和麵包板座同尺寸，背對背用 LEGO 銷接在一起、架在四根立柱上；長邊側面有 48 個盲孔可外接 Technic 零件；USB 槽朝車子右側，充電直接插線，拆行動電源要把上層整組拆下</li>
+      <li><strong>重心</strong>：行動電源在兩軸之間、車身正中，底座下緣離地 70 mm、車高約 110 mm；攝影機桅桿不要太高，避免轉彎翻車</li>
       <li><strong>麵包板配置</strong>：依<a href="#wiring" style="color:var(--blue-soft)">接線圖</a>排定 ESP32、TB6612 在 400 孔麵包板上的位置，感測器線材走底盤下方</li>
     </ul>
   </section>
