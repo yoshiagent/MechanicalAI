@@ -44,7 +44,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 3 階段：撞牆前停車";
-const char *FW_VERSION = "0.5";
+const char *FW_VERSION = "0.6";
 
 // ---------- Wi-Fi 與無線更新 ----------
 const bool WIFI_OTA = true;
@@ -59,6 +59,7 @@ char apHost[32] = "car01";
 // ---------- 腳位 ----------
 const uint8_t PIN_PWM1   = 25;
 const uint8_t PIN_DIR1   = 26;
+const uint8_t PIN_AIN2   = 33;// D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）
 const uint8_t PIN_STEER  = 27;
 const uint8_t PIN_TURRET = 21;
 const uint8_t PIN_TRIG   = 22;
@@ -259,13 +260,17 @@ int8_t curDir = 0;
 
 void motorStop() {
   ledcWrite(PIN_PWM1, 0);   // PWM＝0：馬達斷電滑行
+  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）
+  digitalWrite(PIN_AIN2, LOW);
   curDir = 0;
 }
 
 void motorRun(int8_t dir, uint8_t spd) {
   if (curDir != 0 && dir != curDir) { motorStop(); delay(100); }
   bool fwd = (dir > 0) != motorRev;
-  digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);
+  uint8_t in1 = fwd ? FORWARD_DIR : !FORWARD_DIR;
+  digitalWrite(PIN_DIR1, in1);
+  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反
   ledcWrite(PIN_PWM1, spd);
   curDir = dir;
 }
@@ -728,6 +733,8 @@ void setup() {
   pinMode(PIN_PWM1, OUTPUT);
   digitalWrite(PIN_PWM1, LOW);
   pinMode(PIN_DIR1, OUTPUT);
+  pinMode(PIN_AIN2, OUTPUT);
+  digitalWrite(PIN_AIN2, LOW);
   digitalWrite(PIN_DIR1, LOW);
   pinMode(PIN_TRIG, OUTPUT);
   digitalWrite(PIN_TRIG, LOW);

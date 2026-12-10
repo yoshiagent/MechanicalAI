@@ -93,7 +93,7 @@
 
   // ---------- 表單 ↔ 設定 ----------
   var FIELDS = ["wifiMode", "ssid", "pass", "channel", "hostname", "title", "keyboard",
-    "pinPwm", "pinDir", "pinServo", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
+    "pinPwm", "pinDir", "pinServo", "pinAin2", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
     "minSpeed", "deadzone", "gears", "startGear", "timeoutMs", "reversePauseMs", "sketch",
     "ota", "otaIde", "otaPass", "fwVersion", "oled", "oledChip", "pinSda", "pinScl"];
   for (var i = 1; i <= B.AUX_N; i++) ["On", "Name", "Pin", "Type"].forEach(function (k) { FIELDS.push("aux" + i + k); });

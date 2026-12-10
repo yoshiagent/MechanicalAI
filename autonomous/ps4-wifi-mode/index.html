@@ -52,6 +52,7 @@
     <span class="eyebrow">PS4 / Wi-Fi Mode Switch</span>
     <h1>PS4 手把／Wi-Fi 模式切換（ESP32）</h1>
     <p class="lead">一支程式、兩種模式，<strong>一次只開一種無線電</strong>：手把模式只開藍牙、Wi-Fi 模式只開 Wi-Fi，換模式時 ESP32 <strong>重新開機</strong>（約 3 秒）。和同時開兩種的 <a class="lk" href="../ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a> 相比，藍牙和 Wi-Fi 不必搶天線、搶記憶體，<strong>手機開車和純 Wi-Fi 版一樣順，程式也簡單很多</strong>；代價是換手要等重開機。Wi-Fi 模式內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），照片中的車子目前就是這支：2026-12-05 實車測過手把開車、OPTIONS 換 Wi-Fi 模式、手機開車、網頁按兩下換回手把模式，以及沒人連線時自動換模式，全部正常；用 /update 無線上傳約 17 秒（以上是 1.0 版）。1.1 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變；已用 /update 燒進照片中的車子（約 15 秒），OLED 顯示正常（2026-12-05）。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：<strong>1.2 版</strong>起已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <section>
@@ -96,7 +97,7 @@
       <li><strong>第一次或別台車</strong>：下載 <code>ps4_wifi_mode_esp32.ino</code>，放進同名資料夾，改好 <code>PS4_MAC</code>、<code>AP_SSID</code>、<code>OTA_PASS</code>、<code>HOSTNAME</code>；開發板選 <strong>ESP32 Dev Module</strong>、<strong>Partition Scheme 選 Minimal SPIFFS (1.9MB APP with OTA)</strong>，用 USB 上傳。程式庫要裝 <strong>PS4Controller</strong>（Juan Pablo Marquez）、<strong>WebSockets</strong>（Markus Sattler）、<strong>U8g2</strong>（oliver），配對方法見 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a>。</li>
     </ol>
     <div class="warnbox"><strong>USB 燒錄時輪子一直轉？</strong>燒錄時 ESP32 還沒執行程式，D25 沒人控制，電位轉換板內建的上拉電阻會把 PWM1 拉高。先把車子架高或關掉馬達電源；根本解法是 D25 到 GND 的下拉電阻改小（2.2 kΩ → 1 kΩ）。用 <code>/update</code> 無線更新時程式還在執行，不會有這個問題。</div>
-    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi-mode.bin" download>下載 car-ps4wifi-mode.bin（1.69 MB · 版本 1.1）</a><a class="btn" href="ps4_wifi_mode_esp32.ino" download>下載 .ino（44.5 KB）</a></div>
+    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi-mode.bin" download>下載 car-ps4wifi-mode.bin（1.69 MB · 版本 1.2）</a><a class="btn" href="ps4_wifi_mode_esp32.ino" download>下載 .ino（45.0 KB）</a></div>
     <p style="margin-top:12px">序列埠（115200）會印出（通電開機 → 30 秒沒手把 → 自動換 Wi-Fi 模式）：</p>
     <div class="shot">程式：PS4／Wi-Fi 模式切換 1.1
 ESP32 藍牙位址：00:1a:7d:da:71:10
@@ -134,7 +135,7 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_wifi_mode_esp32.ino" download>下載 .ino（44.5 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_wifi_mode_esp32.ino" download>下載 .ino（45.0 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：PS4 手把／Wi-Fi 網頁 模式切換（重新開機切換）＋無線更新（OTA）</span>
 <span class="l">  ---------------------------------------------------------------</span>
@@ -183,6 +184,7 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
 <span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
 <span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）</span>
 <span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時 ESP32 還沒執行程式，</span>
 <span class="l">        轉換板內建的上拉電阻可能把 PWM1 拉高；USB 燒錄時輪子還會轉，就改用 1 kΩ</span>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
@@ -224,7 +226,7 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l"></span>
 <span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4／Wi-Fi 模式切換";  // 顯示在序列埠</span>
-<span class="l">const char *FW_VERSION = "1.1";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -241,6 +243,7 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
 <span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）</span>
 <span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
 <span class="l"></span>
 <span class="l">// ---------- LEDC 硬體 PWM ----------</span>
@@ -697,6 +700,8 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">// ---------- 馬達 ----------</span>
 <span class="l">void motorStop() {</span>
 <span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l">  curDir = 0;</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -706,7 +711,9 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  uint8_t in1 = dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR;</span>
+<span class="l">  digitalWrite(PIN_DIR1, in1);</span>
+<span class="l">  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反</span>
 <span class="l">  ledcWrite(PIN_PWM1, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -987,6 +994,8 @@ Wi-Fi 模式：手機連 Wi-Fi Car-01（密碼 12345678），瀏覽器開 http:/
 <span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
 <span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
 <span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_AIN2, OUTPUT);</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l"></span>
 <span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
 <span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>

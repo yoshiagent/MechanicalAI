@@ -43,6 +43,7 @@
     PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V
       D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255
       D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW
+      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）
       D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉
     MG90S 伺服馬達（轉向）
       D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND
@@ -85,7 +86,7 @@ const char *PS4_MAC = "00:1a:7d:da:71:10";  // 手把裡記錄的主機位址（
 
 // ---------- Wi-Fi 與無線更新（OTA） ----------
 const char *FW_NAME    = "PS4 手把＋Wi-Fi 雙遙控";  // 顯示在序列埠
-const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示
+const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，網頁右上角會顯示
 const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
 const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）
 const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13
@@ -98,6 +99,7 @@ const unsigned long OTA_STALL_MS = 15000;  // 更新中這麼久沒進度就當�
 // ---------- 腳位 ----------
 const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉
 const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2
+const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）
 const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3
 
 // ---------- LEDC 硬體 PWM ----------
@@ -328,6 +330,8 @@ void servoWrite(int angle) {
 // ---------- 馬達 ----------
 void motorStop() {
   ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止
+  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）
+  digitalWrite(PIN_AIN2, LOW);
   curDir = 0;
 }
 
@@ -337,7 +341,9 @@ void motorRun(int8_t dir, uint8_t speed) {
     motorStop();
     delay(REVERSE_PAUSE_MS);
   }
-  digitalWrite(PIN_DIR1, dir > 0 ? FORWARD_DIR : !FORWARD_DIR);
+  uint8_t in1 = dir > 0 ? FORWARD_DIR : !FORWARD_DIR;
+  digitalWrite(PIN_DIR1, in1);
+  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反
   ledcWrite(PIN_PWM1, speed);
   curDir = dir;
 }
@@ -599,6 +605,8 @@ void setup() {
   pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住
   digitalWrite(PIN_PWM1, LOW);
   pinMode(PIN_DIR1, OUTPUT);
+  pinMode(PIN_AIN2, OUTPUT);
+  digitalWrite(PIN_AIN2, LOW);
 
   ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);
   ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);

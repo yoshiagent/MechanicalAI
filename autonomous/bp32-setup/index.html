@@ -77,8 +77,8 @@
     </div>
 
     <div class="card off" id="cFlash">
-      <h3>燒錄韌體 <span id="fwVer">1.3</span> 版</h3>
-      <p class="hint" style="margin:0">車上已經是 1.3 版以上可以跳過，直接到下一步設定。燒錄約 30 秒，<strong>不會清掉</strong>已存的設定和配對過的手把。燒錄時輪子如果亂轉，先把車架高（<a class="lk" href="../bp32-mode/">D25 下拉電阻</a>改 1 kΩ 可改善）。</p>
+      <h3>燒錄韌體 <span id="fwVer">1.4</span> 版</h3>
+      <p class="hint" style="margin:0">車上已經是 1.4 版可以跳過，直接到下一步設定（1.4 版＝1.3 版加上 TB6612 驅動板支援：D33 接 AIN2；換了 TB6612 一定要燒 1.4 版）。燒錄約 30 秒，<strong>不會清掉</strong>已存的設定和配對過的手把。燒錄時輪子如果亂轉，先把車架高（<a class="lk" href="../bp32-mode/">D25 下拉電阻</a>改 1 kΩ 可改善）。</p>
       <div class="row">
         <button class="btn pri" id="bFlash" type="button">燒錄</button>
         <span class="hint" id="flashMsg"></span>
@@ -167,7 +167,7 @@
 
 <script type="module">
 const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
-const FW_VERSION = "1.3";
+const FW_VERSION = "1.4";
 const FILES = [
   ["firmware/bootloader.bin", 0x1000],
   ["firmware/partitions.bin", 0x8000],
@@ -315,7 +315,7 @@ async function probe() {
     if (r) return true;
   }
   pill("pFw", "韌體：沒有回應（1.2 版以前或其他程式）", "bad");
-  $("flashMsg").textContent = "車上的程式沒有設定功能：請先燒錄 1.3 版。";
+  $("flashMsg").textContent = "車上的程式沒有設定功能：請先燒錄 1.4 版。";
   return false;
 }
 

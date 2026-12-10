@@ -88,7 +88,7 @@
   function changed() { renderSteps(); update(); }
 
   // ---------- 設定 ----------
-  var CFG_FIELDS = ["sketch", "board", "espDir", "espPwm", "espServo", "e32Dir", "e32Pwm", "e32Servo", "pinDir", "pinPwm", "pinServo", "forwardDir", "speed", "center", "left", "right", "servoMinUs", "servoMaxUs",
+  var CFG_FIELDS = ["sketch", "board", "espDir", "espPwm", "espServo", "e32Dir", "e32Pwm", "e32Servo", "e32Ain2", "pinDir", "pinPwm", "pinServo", "forwardDir", "speed", "center", "left", "right", "servoMinUs", "servoMaxUs",
     "settleMs", "startDelayMs", "pauseAtEndMs", "rounds", "pauseRoundMs", "simSpeedCm", "wheelAt30", "wheelbaseCm"];
   function showBoard() {
     var b = state.cfg.board === "esp8266" || state.cfg.board === "esp32" ? state.cfg.board : "uno";
@@ -98,7 +98,7 @@
     ["c_espDir", "c_espPwm", "c_espServo"].forEach(function (id) {
       Object.keys(B.ESP_GPIO).forEach(function (d) { $(id).appendChild(opt(d, d + "（GPIO" + B.ESP_GPIO[d] + "）")); });
     });
-    ["c_e32Dir", "c_e32Pwm", "c_e32Servo"].forEach(function (id) {
+    ["c_e32Dir", "c_e32Pwm", "c_e32Servo", "c_e32Ain2"].forEach(function (id) {
       B.E32_PINS.forEach(function (n) { $(id).appendChild(opt(String(n), B.e32Label(n) + "（GPIO" + n + "）")); });
     });
     CFG_FIELDS.forEach(function (k) {

@@ -58,7 +58,7 @@
   }
 
   function renderPins() {
-    ["c_pinPwm", "c_pinDir", "c_pinServo", "c_pinSda", "c_pinScl"].forEach(function (id) {
+    ["c_pinPwm", "c_pinDir", "c_pinServo", "c_pinAin2", "c_pinSda", "c_pinScl"].forEach(function (id) {
       var s = $(id);
       s.innerHTML = "";
       B.PINS.forEach(function (n) { s.appendChild(el("option", { value: String(n) }, B.pinLabel(n) + "（GPIO" + n + "）")); });
@@ -66,7 +66,7 @@
   }
 
   // ---------- 表單 ↔ 設定 ----------
-  var FIELDS = ["mac", "pinPwm", "pinDir", "pinServo", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
+  var FIELDS = ["mac", "pinPwm", "pinDir", "pinServo", "pinAin2", "forwardDir", "center", "left", "right", "servoMinUs", "servoMaxUs",
     "minSpeed", "deadzone", "gears", "startGear", "timeoutMs", "reversePauseMs", "btnGearUp", "btnGearDown", "btnStop",
     "rumbleConnect", "rumbleGear", "rumbleStop", "rumblePower", "rumbleMs", "ota", "otaIde", "ssid", "pass", "channel", "hostname", "otaPass", "fwVersion", "oled", "oledChip", "pinSda", "pinScl", "sketch"];
 

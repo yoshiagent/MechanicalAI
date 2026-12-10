@@ -47,6 +47,7 @@
     <span class="eyebrow">PS4 Controller</span>
     <h1>PS4 手把遙控程式（ESP32 版）</h1>
     <p class="lead">用 <strong>PS4 藍牙手把</strong>（DualShock 4）遙控 ESP32 模型車：左搖桿控制油門（比例調速，可前進、倒車），右搖桿控制轉向角度，R1／L1 換三段速度，<strong>手把燈條的顏色顯示目前檔位</strong>，<span class="key">✕</span> 緊急停車並震一下。操作方式和 <a class="lk" href="../ps3-control/">PS3 手把遙控程式</a> 相同，硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> <strong>完全相同，不用改線</strong>，換上本頁程式就能改用 PS4 手把。程式用 ESP32 開發板套件 3.2.1 加 PS4Controller 1.1.0 程式庫編譯通過，已燒進照片中的車子，<strong>用 PS4 手把連線、遙控實測成功（2026-12-02）</strong>；前進方向、轉向與各檔速度請依下方「調整參數」確認，第一次使用請先把車架高試。想換成單搖桿、R2／L2 扳機或十字鍵操控，或自己指定按鍵、震動、燈條、速度與腳位，可以用 <a class="lk" href="../ps4-builder/">PS4 遙控程式產生器</a>。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：程式已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <section>
@@ -107,7 +108,7 @@
       <li><strong>開發板套件</strong>：Arduino IDE「開發板管理員」搜尋 <strong>esp32</strong>，安裝 Espressif Systems 的 <strong>3.2.1</strong> 版（第一次用 ESP32 要先在「偏好設定 → 額外的開發板管理員網址」加上 <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code> ）。和 PS3 版用同一個版本，兩種手把可以共用。</li>
       <li><strong>程式庫</strong>：「程式庫管理員」搜尋 <strong>PS4Controller</strong>，安裝 Juan Pablo Marquez 的 <strong>PS4Controller</strong>（1.1.0 版）。它是 <a class="lk" href="/appliedElectronics/ps4/ps4.html">應用電子學「PS4 手把＋ESP32」</a> 用的 aed3/PS4-esp32 的延續版，針對新版開發板套件修正過，程式寫法相同。和 PS3 的程式庫可以同時安裝。</li>
       <li><strong>OLED 程式庫</strong>：「程式庫管理員」搜尋 <strong>U8g2</strong>，安裝 oliver 的 <strong>U8g2</strong>（課程用過的 U8g2_TW 也可以）。<strong>沒接 OLED 也要裝</strong>，否則編譯會找不到 <code>U8g2lib.h</code>；程式開機時找不到 OLED 就自動跳過，照常開車。</li>
-      <li><strong>手把配對位址</strong>：用 <strong>SixaxisPairTool</strong> 讓手把記錄的主機位址和程式第 58 行的 <code>PS4_MAC</code> 一樣，每支手把做一次就好；步驟見下一節 <a class="lk" href="#pair">PS4 手把連線方法</a>。</li>
+      <li><strong>手把配對位址</strong>：用 <strong>SixaxisPairTool</strong> 讓手把記錄的主機位址和程式第 59 行的 <code>PS4_MAC</code> 一樣，每支手把做一次就好；步驟見下一節 <a class="lk" href="#pair">PS4 手把連線方法</a>。</li>
     </ol>
     <p class="warnbox">⚠ <strong>開發板套件版本</strong>：本頁程式在 <strong>3.2.1 編譯通過</strong>（程式約佔 84% 程式空間）；4.x、3.3.x 沒有測試。舊的 aed3/PS4-esp32 程式庫在新版套件會編譯失敗（應用電子學 PS4 頁提到的問題），請改裝 PS4Controller。編譯時出現幾行函式庫內部的 warning（<code>esp_spp_init</code> deprecated、<code>format '%x'</code>）是正常的。其中 <code>format '%x'</code> 是函式庫的 <code>PS4.begin(位址)</code> 解析位址時會寫出陣列範圍，所以本頁程式改成自己解析位址再交給函式庫，不呼叫有問題的那一段。</p>
   </section>
@@ -201,7 +202,7 @@
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_car_esp32.ino" download>下載 .ino（16.2 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_car_esp32.ino" download>下載 .ino（16.8 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：PS4 藍牙手把遙控</span>
 <span class="l">  ---------------------------------------------------------------</span>
@@ -226,6 +227,7 @@
 <span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
 <span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
 <span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）</span>
 <span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
@@ -264,6 +266,7 @@
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
 <span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）</span>
 <span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
 <span class="l"></span>
 <span class="l">// ---------- LEDC 硬體 PWM ----------</span>
@@ -439,6 +442,8 @@
 <span class="l">// ---------- 馬達 ----------</span>
 <span class="l">void motorStop() {</span>
 <span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l">  curDir = 0;</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -448,7 +453,9 @@
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  uint8_t in1 = dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR;</span>
+<span class="l">  digitalWrite(PIN_DIR1, in1);</span>
+<span class="l">  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反</span>
 <span class="l">  ledcWrite(PIN_PWM1, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -526,6 +533,8 @@
 <span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
 <span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
 <span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_AIN2, OUTPUT);</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l"></span>
 <span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
 <span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>

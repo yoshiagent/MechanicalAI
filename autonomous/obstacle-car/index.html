@@ -707,7 +707,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
 
   <section id="stage3">
     <h2 class="sec">第 3 階段程式：撞牆前停車</h2>
-    <p><strong>第一次會動馬達。</strong>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 方向盤回正、轉台朝正前方、直走 → 接近牆先減速 → 離牆約 25 cm 停下 → 停穩後再量一次實際停在幾公分。原始碼 <a class="lk" href="obstacle_stage3/obstacle_stage3.ino" download>obstacle_stage3.ino</a>（v0.5）、編好的 <a class="lk" href="obstacle_stage3/firmware/obstacle-stage3.bin" download>obstacle-stage3.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
+    <p><strong>第一次會動馬達。</strong>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 方向盤回正、轉台朝正前方、直走 → 接近牆先減速 → 離牆約 25 cm 停下 → 停穩後再量一次實際停在幾公分。原始碼 <a class="lk" href="obstacle_stage3/obstacle_stage3.ino" download>obstacle_stage3.ino</a>（v0.6：v0.5 加上 TB6612 的 AIN2＝D33，其他不變）、編好的 <a class="lk" href="obstacle_stage3/firmware/obstacle-stage3.bin" download>obstacle-stage3.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
     <div class="warnbox"><strong>先架高試一次：</strong>把車子墊起來、輪子離地，按 BOOT，確認倒數後輪子是「往前」轉（往後轉＝到客製化燒錄頁勾「馬達反轉」，或燒回 Bluepad32 版改好再燒回來），再按一次 BOOT 確認會停。之後放到地上，車頭離牆 1～2 m 開始測。</div>
     <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>項目</th><th>做法</th></tr>

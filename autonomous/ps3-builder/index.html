@@ -67,6 +67,7 @@
     <span class="eyebrow">PS3 Remote Builder</span>
     <h1>PS3 遙控程式產生器</h1>
     <p class="lead">選好操控方式、按鍵、震動、速度與腳位，下方自動產生 <strong>ESP32</strong> 的 PS3 手把遙控程式，複製或下載就能上傳。硬體和 <a class="lk" href="../ps3-control/">PS3 手把遙控程式（ESP32 版）</a> 相同（接線同 <a class="lk" href="../s-path-esp32/">S 形來回範例 ESP32 版</a>）；手把配對、開發板套件 <strong>3.2.1</strong> 與「Fork of PS3 Controller Host」程式庫的安裝，見 <a class="lk" href="../ps3-control/#pair">PS3 手把連線方法</a>。PS3 手把用傳統藍牙，只有 ESP32 能用，ESP8266 不行。用 PS4 手把的話請改用 <a class="lk" href="../ps4-builder/">PS4 遙控程式產生器</a>；不用手把、改用手機網頁遙控請用 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a>。勾選「無線更新」的話，之後不用插 USB 就能換程式（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。接了 OLED 小螢幕可以勾「OLED 顯示」，在車上看檔位、速度與連線狀態（見 <a class="lk" href="../oled/">OLED 顯示</a>）。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：產生的程式已支援 TB6612，腳位設定多了「AIN2 腳位」（預設 D33）。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <div class="layout">
@@ -118,6 +119,7 @@
           <label>PWM1 腳位（另接 2.2 kΩ 下拉）<select id="c_pinPwm"></select></label>
           <label>DIR1 腳位<select id="c_pinDir"></select></label>
           <label>伺服訊號腳位<select id="c_pinServo"></select></label>
+          <label>AIN2 腳位（TB6612 才用，舊驅動模組不接）<select id="c_pinAin2"></select></label>
         </div>
         <p class="hint">PS3_MAC 要和用 SixaxisPairTool 寫進手把的位址一樣；教室多台車請每組用不同位址（例如最後一組改 01、02…）。腳位清單已排除 ESP32 的開機設定腳（0、2、5、12、15）、快閃記憶體腳與只能輸入的腳。</p>
       </section>
@@ -181,7 +183,7 @@
 
   <footer>MechanicalAI · 自駕車 · PS3 遙控程式產生器</footer>
 </main>
-<script src="builder.js?v=20261205"></script>
-<script src="app.js?v=20261205"></script>
+<script src="builder.js?v=20261210"></script>
+<script src="app.js?v=20261210"></script>
 </body>
 </html>

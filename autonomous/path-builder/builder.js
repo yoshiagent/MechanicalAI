@@ -7,7 +7,7 @@
     board: "uno",                 // "uno"｜"esp8266"（WEMOS D1 mini）｜"esp32"（ESP32 DevKit）
     pinDir: 9, pinPwm: 10, pinServo: 6,               // Uno 腳位（數字）
     espDir: "D6", espPwm: "D5", espServo: "D7",       // D1 mini 腳位（絲印名稱）
-    e32Dir: 26, e32Pwm: 25, e32Servo: 27,              // ESP32 腳位（GPIO 編號）
+    e32Dir: 26, e32Pwm: 25, e32Servo: 27, e32Ain2: 33, // ESP32 腳位（GPIO 編號；e32Ain2＝TB6612 AIN2）
     espShifter: true,             // ESP8266／ESP32 經雙向電位轉換板升到 5 V
     forwardDir: "HIGH",
     speed: 160,
@@ -181,10 +181,12 @@
         p("    雙向電位轉換板（LV＝3.3 V 側、HV＝5 V 側）：3V3 接 ESP32 3V3、5V 接 5V，GND 相連");
         p("    PWM 雙馬達驅動模組（只用 M1，J3 邏輯電源接 5V）：");
         p("      " + lp + " → 轉換板 → PWM1；" + ld + " → 轉換板 → DIR1");
+        p("      " + e32Label(cfg.e32Ain2) + " → 轉換板 → TB6612 AIN2（換 TB6612 才要接；這時 PWM1→PWMA、DIR1→AIN1）");
         p("      " + lp + " 另接 2.2 kΩ 到 GND（下拉），開機／燒錄時 PWM1 保持 LOW，馬達不會自己轉");
         p("    MG90S 伺服機（轉向）：" + ls + " → 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND");
       } else {
         p("    PWM 雙馬達驅動模組（只用 M1）：" + lp + " → PWM1、" + ld + " → DIR1");
+        p("      換 TB6612 時再加 " + e32Label(cfg.e32Ain2) + " → AIN2（這時 PWM1→PWMA、DIR1→AIN1）");
         p("      J3 邏輯電源接 ESP32 的 3V3（74AC08 接 5V 時，3.3 V 不保證算 HIGH）");
         p("    MG90S 伺服機（轉向）：" + ls + " → 訊號線（橘）；紅接 5V、棕接 GND");
       }
@@ -219,6 +221,7 @@
       p("");
       p("// ---------- 腳位 ----------");
       p("const uint8_t PIN_DIR1  = " + pad(Number(cfg.e32Dir) + ";", 4) + "  // " + e32Label(cfg.e32Dir));
+      p("const uint8_t PIN_AIN2  = " + pad(Number(cfg.e32Ain2) + ";", 4) + "  // " + e32Label(cfg.e32Ain2) + "，TB6612 AIN2（舊驅動模組不用接）");
       p("const uint8_t PIN_PWM1  = " + pad(Number(cfg.e32Pwm) + ";", 4) + "  // " + e32Label(cfg.e32Pwm));
       p("const uint8_t PIN_SERVO = " + pad(Number(cfg.e32Servo) + ";", 4) + "  // " + e32Label(cfg.e32Servo));
       p("");
@@ -332,12 +335,20 @@
     p("");
     p("// ---------- 馬達 ----------");
     p("void motorRun(bool forward, uint8_t speed) {");
-    p("  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);");
+    if (e32) {
+      p("  uint8_t in1 = forward ? FORWARD_DIR : !FORWARD_DIR;");
+      p("  digitalWrite(PIN_DIR1, in1);");
+      p("  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反");
+    } else p("  digitalWrite(PIN_DIR1, forward ? FORWARD_DIR : !FORWARD_DIR);");
     p("  " + (e32 ? "ledcWrite" : "analogWrite") + "(PIN_PWM1, speed);");
     p("}");
     p("");
     p("void motorStop() {");
     p("  " + (e32 ? "ledcWrite" : "analogWrite") + "(PIN_PWM1, 0);");
+    if (e32) {
+      p("  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行");
+      p("  digitalWrite(PIN_AIN2, LOW);");
+    }
     p("}");
     p("");
     p("void stopFor(unsigned long ms) {");
@@ -387,6 +398,8 @@
       p("  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住");
       p("  digitalWrite(PIN_PWM1, LOW);");
       p("  pinMode(PIN_DIR1, OUTPUT);");
+      p("  pinMode(PIN_AIN2, OUTPUT);");
+      p("  digitalWrite(PIN_AIN2, LOW);");
       p("");
       p("  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);");
       p("  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);");
@@ -441,9 +454,9 @@
       if (ep.indexOf("D0") >= 0) w.push("D0（GPIO16）不能 PWM、也不能接伺服，請改用 D1、D2、D5、D6、D7。");
       ep.forEach(function (n) { if (ESP_BOOT[n]) w.push(n + "（" + ESP_BOOT[n] + "）是開機模式腳，接外部電路可能開不了機，請改用 D1、D2、D5、D6、D7。"); });
     } else if (cfg.board === "esp32") {
-      var e3 = [cfg.e32Dir, cfg.e32Pwm, cfg.e32Servo].map(Number);
+      var e3 = [cfg.e32Dir, cfg.e32Pwm, cfg.e32Servo, cfg.e32Ain2].map(Number);
       if (e3.some(function (n) { return E32_PINS.indexOf(n) < 0; })) w.push("ESP32 腳位請從清單選。");
-      if (new Set(e3).size < 3) w.push("DIR1、PWM1、伺服三個腳位不能重複。");
+      if (new Set(e3).size < 4) w.push("DIR1、PWM1、伺服、AIN2 四個腳位不能重複。");
       e3.forEach(function (n) {
         if (E32_BOOT[n]) w.push("GPIO" + n + " 是開機設定腳，接轉換板（有上拉）可能開不了機，請改用 D25、D26、D27 等。");
         if (E32_INPUT[n]) w.push("GPIO" + n + " 只能輸入，不能控制馬達或伺服。");

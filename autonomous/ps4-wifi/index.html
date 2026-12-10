@@ -52,6 +52,7 @@
     <span class="eyebrow">PS4 + Wi-Fi Dual Remote</span>
     <h1>PS4 手把＋Wi-Fi 雙遙控（ESP32）</h1>
     <p class="lead">把 <a class="lk" href="../ps4-control/">PS4 手把遙控</a> 和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控</a> 合成一支程式：ESP32 <strong>同時開藍牙和 Wi-Fi</strong>，手把和手機都能開同一台車，<strong>手把優先</strong>——手把連線時由手把開，手機只看狀態、可換檔與急停；手把按 <span class="key">OPTIONS</span> 就把控制權交給手機（再按一次取回），手把關機或斷線也會自動換手機開。內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），1.1 版：2026-12-05 實車測過手把開車、手機開車、按 OPTIONS 交出與取回控制權、兩邊急停，全部正常，也沒有再當機重開。1.2 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變。想要更穩、更簡單的做法，見一次只開一種無線電的 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a>。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：<strong>1.3 版</strong>起已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <section>
@@ -83,7 +84,7 @@
       <li><strong>車上已經是 OTA 版（Minimal SPIFFS）</strong>：例如 <a class="lk" href="../ota-switch/">OTA 程式切換</a> 的任一支。直接下載下面的 <code>car-ps4wifi.bin</code>，手機連 <code>Car-01</code>、開 <code>http://192.168.4.1/update</code>（帳號 <code>admin</code>、密碼 <code>car12345</code>），選檔按 Update，約 16 秒自動重新開機。這個 .bin 是照片中這台車的設定（Wi-Fi <code>Car-01</code>、手把主機位址 <code>00:1a:7d:da:71:10</code>）。</li>
       <li><strong>第一次或別台車</strong>：下載 <code>ps4_wifi_esp32.ino</code> 和 <code>page.h</code>（壓縮過的遙控網頁），<strong>兩個檔放進同一個 <code>ps4_wifi_esp32</code> 資料夾</strong>，改好 <code>PS4_MAC</code>、<code>AP_SSID</code>、<code>OTA_PASS</code>；開發板選 <strong>ESP32 Dev Module</strong>、<strong>Partition Scheme 選 Minimal SPIFFS (1.9MB APP with OTA)</strong>，用 USB 上傳。程式庫要裝 <strong>PS4Controller</strong>（Juan Pablo Marquez）、<strong>WebSockets</strong>（Markus Sattler）、<strong>U8g2</strong>（oliver），配對方法見 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a>。</li>
     </ol>
-    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi.bin" download>下載 car-ps4wifi.bin（1.69 MB · 版本 1.2）</a><a class="btn" href="ps4_wifi_esp32.ino" download>下載 .ino（33.8 KB）</a><a class="btn" href="page.h" download>下載 page.h（29.4 KB）</a><a class="btn" href="remote.html" download>下載 remote.html（原始網頁）</a></div>
+    <div class="dl"><a class="btn pri" href="firmware/car-ps4wifi.bin" download>下載 car-ps4wifi.bin（1.69 MB · 版本 1.3）</a><a class="btn" href="ps4_wifi_esp32.ino" download>下載 .ino（34.3 KB）</a><a class="btn" href="page.h" download>下載 page.h（29.4 KB）</a><a class="btn" href="remote.html" download>下載 remote.html（原始網頁）</a></div>
     <p style="margin-top:12px">開機後序列埠（115200）會印出：</p>
     <div class="shot">OLED 位址 0x3C
 ESP32 藍牙位址：00:1a:7d:da:71:10
@@ -141,7 +142,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼（ps4_wifi_esp32.ino）</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_wifi_esp32.ino" download>下載 .ino（33.8 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼（ps4_wifi_esp32.ino）</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="ps4_wifi_esp32.ino" download>下載 .ino（34.3 KB）</a></span></div>
     <p>遙控網頁在同資料夾的 <code>page.h</code>（gzip 壓縮後的位元組陣列，由 <a class="lk" href="remote.html" download>remote.html</a> 產生）。要改網頁：改 <code>remote.html</code>、用 gzip 壓縮，再轉成 <code>page.h</code> 裡那種 <code>0x..</code> 陣列取代 <code>PAGE_GZ</code> 的內容。</p>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：PS4 手把＋Wi-Fi 網頁 雙遙控（手把優先）＋無線更新（OTA）</span>
@@ -188,6 +189,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
 <span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
 <span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）</span>
 <span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
@@ -230,7 +232,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l"></span>
 <span class="l">// ---------- Wi-Fi 與無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4 手把＋Wi-Fi 雙遙控";  // 顯示在序列埠</span>
-<span class="l">const char *FW_VERSION = "1.2";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
+<span class="l">const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，網頁右上角會顯示</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -243,6 +245,7 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
 <span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）</span>
 <span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
 <span class="l"></span>
 <span class="l">// ---------- LEDC 硬體 PWM ----------</span>
@@ -473,6 +476,8 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">// ---------- 馬達 ----------</span>
 <span class="l">void motorStop() {</span>
 <span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l">  curDir = 0;</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -482,7 +487,9 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  uint8_t in1 = dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR;</span>
+<span class="l">  digitalWrite(PIN_DIR1, in1);</span>
+<span class="l">  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反</span>
 <span class="l">  ledcWrite(PIN_PWM1, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -744,6 +751,8 @@ ESP32 藍牙位址：00:1a:7d:da:71:10
 <span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
 <span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
 <span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_AIN2, OUTPUT);</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l"></span>
 <span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
 <span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>

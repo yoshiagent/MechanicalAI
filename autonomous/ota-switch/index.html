@@ -55,6 +55,7 @@
     <span class="eyebrow">OTA Program Switch</span>
     <h1>OTA 程式切換（PS3／PS4／Wi-Fi）</h1>
     <p class="lead">同一台車有三種遙控程式：<strong>Wi-Fi 網頁遙控</strong>、<strong>PS3 手把</strong>、<strong>PS4 手把</strong>。三支程式都內建 OTA 無線更新，而且都會開同一個 Wi-Fi <code>Car-01</code>，所以<strong>想換哪一種，用手機上傳對應的 .bin 就好，不必拆車接 USB</strong>。第一次用 USB 燒錄（分割區選 Minimal SPIFFS）之後，就能一直互相切換下去。三支程式用 ESP32 開發板套件 3.2.1 編譯通過，已在照片中的車子實測（2026-12-02）：用 USB 燒一次之後，<strong>Wi-Fi → PS4 → PS3 → PS4 → PS3 → Wi-Fi 全程無線切換成功</strong>，手機與 PS3／PS4 手把遙控都正常；用瀏覽器上傳，手把版約 18 秒、Wi-Fi 版約 10 秒。Wi-Fi 1.1 版的 OLED 畫面已實測正常（2026-12-02），手把 1.2 版用同一段 OLED 程式，尚未上車實測。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：三支程式（Wi-Fi <strong>1.3 版</strong>、PS3／PS4 手把 <strong>1.4 版</strong>）已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <section id="programs">
@@ -64,19 +65,19 @@
       <div class="prog">
         <h3><span class="dot" style="background:#22c55e"></span>Wi-Fi 網頁遙控</h3>
         <p>手機連 <code>Car-01</code>，瀏覽器開 <code>http://192.168.4.1</code> 用雙搖桿遙控。不需要手把。</p>
-        <span class="size">1.05 MB · 版本 1.2</span>
+        <span class="size">1.05 MB · 版本 1.3</span>
         <div class="acts"><a class="btn pri" href="firmware/car-wifi.bin" download>下載 car-wifi.bin</a><a class="btn" href="../wifi-ota/">說明與程式</a></div>
       </div>
       <div class="prog">
         <h3><span class="dot" style="background:#3b82f6"></span>PS3 手把遙控</h3>
         <p>按 PS3 手把的 PS 鍵連線，左搖桿油門、右搖桿轉向、R1／L1 換檔、✕ 急停。</p>
-        <span class="size">1.66 MB · 版本 1.3</span>
+        <span class="size">1.66 MB · 版本 1.4</span>
         <div class="acts"><a class="btn pri" href="firmware/car-ps3.bin" download>下載 car-ps3.bin</a><a class="btn" href="#src-ps3">程式</a></div>
       </div>
       <div class="prog">
         <h3><span class="dot" style="background:#a855f7"></span>PS4 手把遙控</h3>
         <p>按 PS4 手把的 PS 鍵連線，操作和 PS3 版相同，燈條顏色顯示檔位。</p>
-        <span class="size">1.66 MB · 版本 1.3</span>
+        <span class="size">1.66 MB · 版本 1.4</span>
         <div class="acts"><a class="btn pri" href="firmware/car-ps4.bin" download>下載 car-ps4.bin</a><a class="btn" href="#src-ps4">程式</a></div>
       </div>
     </div>
@@ -156,7 +157,7 @@
       <tr><td>上傳手把版顯示 Update error</td><td>車子還是預設分割區（空間不足）→ 照「第一次」接 USB、選 Minimal SPIFFS 重燒一次</td></tr>
       <tr><td>換成手把版後手把連不上</td><td>手把記錄的主機位址和 <code>PS3_MAC</code>／<code>PS4_MAC</code> 不同 → 用 SixaxisPairTool 改手把，或改程式後重新匯出 .bin。打開 <code>http://192.168.4.1</code> 狀態頁可以確認新程式有在跑</td></tr>
       <tr><td>PS3 手把亮的燈號不對（例如亮 3 號燈）、一直震動</td><td>剛換程式後第一次連線，手把狀態沒同步 → 長按 PS 鍵約 10 秒把手把關掉，再按一下 PS 鍵重新連線（實測重連後就正常）</td></tr>
-      <tr><td>在手把版用瀏覽器上傳，傳到一半斷線</td><td>舊的 1.0 版手把程式更新時沒有關藍牙，Wi-Fi 會被擠到斷線 → 改用 Arduino IDE 網路上傳換成本頁的新版；手把版 1.1 之後（現在是 1.3）瀏覽器上傳就正常</td></tr>
+      <tr><td>在手把版用瀏覽器上傳，傳到一半斷線</td><td>舊的 1.0 版手把程式更新時沒有關藍牙，Wi-Fi 會被擠到斷線 → 改用 Arduino IDE 網路上傳換成本頁的新版；手把版 1.1 之後（現在是 1.4）瀏覽器上傳就正常</td></tr>
       <tr><td>上傳了沒有 OTA 的程式後再也不能無線更新</td><td>例如 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> 原版沒有 Wi-Fi → 接 USB 燒回本頁任一支程式</td></tr>
       <tr><td>連不上 <code>Car-01</code></td><td>車子剛重開機要等幾秒；手機可能自動跳回家裡的 Wi-Fi（因為 Car-01 沒有網路）→ 手機選「保持連線」</td></tr>
       <tr><td>開 /update 一直要求登入</td><td>帳號 <code>admin</code>，密碼是 <code>OTA_PASS</code>（不是 Wi-Fi 密碼）</td></tr>
@@ -199,6 +200,7 @@
 <span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
 <span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
 <span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）</span>
 <span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
@@ -246,7 +248,7 @@
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS3 手把遙控";  // 顯示在狀態頁</span>
-<span class="l">const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *FW_VERSION = "1.4";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -258,6 +260,7 @@
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
 <span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）</span>
 <span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
 <span class="l"></span>
 <span class="l">// ---------- LEDC 硬體 PWM ----------</span>
@@ -426,6 +429,8 @@
 <span class="l">// ---------- 馬達 ----------</span>
 <span class="l">void motorStop() {</span>
 <span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l">  curDir = 0;</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -435,7 +440,9 @@
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  uint8_t in1 = dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR;</span>
+<span class="l">  digitalWrite(PIN_DIR1, in1);</span>
+<span class="l">  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反</span>
 <span class="l">  ledcWrite(PIN_PWM1, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -559,6 +566,8 @@
 <span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
 <span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
 <span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_AIN2, OUTPUT);</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l"></span>
 <span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
 <span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>
@@ -696,6 +705,7 @@
 <span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
 <span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
 <span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）</span>
 <span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
@@ -744,7 +754,7 @@
 <span class="l"></span>
 <span class="l">// ---------- 無線更新（OTA） ----------</span>
 <span class="l">const char *FW_NAME    = "PS4 手把遙控";  // 顯示在狀態頁</span>
-<span class="l">const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
+<span class="l">const char *FW_VERSION = "1.4";            // 程式版本：每次改程式順便改，更新後在狀態頁確認</span>
 <span class="l">const char *AP_SSID    = "Car-01";         // 車子的 Wi-Fi 名稱（和 Wi-Fi 遙控版相同，換程式後手機不用重設）</span>
 <span class="l">const char *AP_PASS    = "12345678";       // Wi-Fi 密碼（至少 8 個字）</span>
 <span class="l">const uint8_t AP_CHANNEL = 6;              // Wi-Fi 頻道 1～13</span>
@@ -756,6 +766,7 @@
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
 <span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）</span>
 <span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
 <span class="l"></span>
 <span class="l">// ---------- LEDC 硬體 PWM ----------</span>
@@ -937,6 +948,8 @@
 <span class="l">// ---------- 馬達 ----------</span>
 <span class="l">void motorStop() {</span>
 <span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l">  curDir = 0;</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -946,7 +959,9 @@
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  uint8_t in1 = dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR;</span>
+<span class="l">  digitalWrite(PIN_DIR1, in1);</span>
+<span class="l">  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反</span>
 <span class="l">  ledcWrite(PIN_PWM1, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -1096,6 +1111,8 @@
 <span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
 <span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
 <span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_AIN2, OUTPUT);</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l"></span>
 <span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
 <span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>

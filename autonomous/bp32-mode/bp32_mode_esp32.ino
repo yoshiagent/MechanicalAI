@@ -65,6 +65,7 @@
     PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V
       D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255
       D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW
+      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）
       D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時 ESP32 還沒執行程式，
         轉換板內建的上拉電阻可能把 PWM1 拉高；USB 燒錄時輪子還會轉，就改用 1 kΩ
     MG90S 伺服馬達（轉向）
@@ -106,7 +107,7 @@ const bool FORGET_PADS    = false; // true＝開機時忘記所有配對過的�
 
 // ---------- Wi-Fi 與無線更新（OTA） ----------
 const char *FW_NAME    = "手把／Wi-Fi 模式切換（Bluepad32）";  // 顯示在序列埠
-const char *FW_VERSION = "1.3";            // 程式版本：每次改程式順便改，網頁右上角會顯示
+const char *FW_VERSION = "1.4";            // 程式版本：每次改程式順便改，網頁右上角會顯示
 // 下面四個是出廠預設值；客製化燒錄網頁存過設定後，改用 NVS 裡的（見 Config）
 const char *DEF_SSID   = "Car-01";         // 車子的 Wi-Fi 名稱（和其他版本相同，換程式後手機不用重設）
 const char *DEF_PASS   = "12345678";       // Wi-Fi 密碼（至少 8 個字）
@@ -124,6 +125,7 @@ const unsigned long WEB_IDLE_MS = 60000;   // Wi-Fi 模式：這麼久都沒有�
 // ---------- 腳位 ----------
 const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉
 const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2
+const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）
 const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3
 
 // ---------- LEDC 硬體 PWM ----------
@@ -631,6 +633,8 @@ void servoWrite(int angle) {
 // ---------- 馬達 ----------
 void motorStop() {
   ledcWrite(CH_MOTOR, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止
+  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）
+  digitalWrite(PIN_AIN2, LOW);
   curDir = 0;
 }
 
@@ -641,7 +645,9 @@ void motorRun(int8_t dir, uint8_t speed) {
     delay(REVERSE_PAUSE_MS);
   }
   bool fwd = (dir > 0) != cfg.motorRev;   // 勾了「馬達反轉」就反過來
-  digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);
+  uint8_t in1 = fwd ? FORWARD_DIR : !FORWARD_DIR;
+  digitalWrite(PIN_DIR1, in1);
+  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反
   ledcWrite(CH_MOTOR, speed);
   curDir = dir;
 }
@@ -1147,6 +1153,8 @@ void setup() {
   pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住
   digitalWrite(PIN_PWM1, LOW);
   pinMode(PIN_DIR1, OUTPUT);
+  pinMode(PIN_AIN2, OUTPUT);
+  digitalWrite(PIN_AIN2, LOW);
 
   // 2.0 版核心的 LEDC 寫法：先設定通道（頻率、解析度），再把腳位接到通道
   ledcSetup(CH_MOTOR, MOTOR_FREQ, MOTOR_BITS);

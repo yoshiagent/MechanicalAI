@@ -54,6 +54,7 @@
     <span class="eyebrow">Wi-Fi Web Remote</span>
     <h1>Wi-Fi 網頁遙控程式（ESP32 版）</h1>
     <p class="lead">不用手把，<strong>用手機的瀏覽器遙控</strong> ESP32 模型車：ESP32 自己開一個 Wi-Fi 基地台，手機連上後打開 <code>http://192.168.4.1</code> 就出現遙控頁，<strong>不必上網、不必裝 App</strong>，電腦也能用鍵盤開。左邊直條控制油門（比例調速，可前進、倒車），右邊橫條控制轉向角度，畫面上的 1／2／3 換三段速度，紅色按鈕緊急停車。硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a>、<a class="lk" href="../ps3-control/">PS3</a>／<a class="lk" href="../ps4-control/">PS4 手把遙控程式</a> <strong>完全相同，不用改線</strong>。程式用 ESP32 開發板套件 3.2.1 加 WebSockets 程式庫編譯通過，已燒進照片中的車子，<strong>用手機連線、遙控實測成功（2026-12-02）</strong>；前進方向、轉向與各檔速度請依下方「調整參數」確認，第一次使用請先把車架高試。加上 OLED 顯示（選用）的這一版，同一段 OLED 程式已在 <a class="lk" href="../wifi-ota/">OTA 版</a> 實測顯示正常（2026-12-02）。想換成單搖桿或方向按鈕、改顏色與車名、連教室的 Wi-Fi，或加上控制車燈、喇叭的自訂按鈕，可以用 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a>；改程式不想每次接 USB，可以用 <a class="lk" href="../wifi-ota/">OTA 無線更新版</a>。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：程式已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <section>
@@ -130,7 +131,7 @@
       <li><strong>開發板套件</strong>：Arduino IDE「開發板管理員」搜尋 <strong>esp32</strong>，安裝 Espressif Systems 的 <strong>3.2.1</strong> 版（第一次用 ESP32 要先在「偏好設定 → 額外的開發板管理員網址」加上 <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code> ）。和 PS3／PS4 版用同一個版本。</li>
       <li><strong>程式庫</strong>：「程式庫管理員」搜尋 <strong>WebSockets</strong>，安裝 Markus Sattler 的 <strong>WebSockets</strong>（2.7.2 版；搜尋結果很多同名的，認作者名字）。WiFi、WebServer 是開發板套件內建的，不用另外裝。</li>
       <li><strong>OLED 程式庫</strong>：「程式庫管理員」搜尋 <strong>U8g2</strong>，安裝 oliver 的 <strong>U8g2</strong>（課程用過的 U8g2_TW 也可以）。<strong>沒接 OLED 也要裝</strong>，否則編譯會找不到 <code>U8g2lib.h</code>；程式開機時找不到 OLED 就自動跳過，照常開車。</li>
-      <li><strong>改 Wi-Fi 名稱</strong>：教室有好幾台車時，把程式第 60 行的 <code>AP_SSID</code> 改成每台不同（<code>Car-01</code>、<code>Car-02</code>…），密碼 <code>AP_PASS</code> 至少 8 個字。</li>
+      <li><strong>改 Wi-Fi 名稱</strong>：教室有好幾台車時，把程式第 61 行的 <code>AP_SSID</code> 改成每台不同（<code>Car-01</code>、<code>Car-02</code>…），密碼 <code>AP_PASS</code> 至少 8 個字。</li>
     </ol>
     <p class="warnbox">⚠ <strong>開發板套件版本</strong>：本頁程式在 <strong>3.2.1 編譯通過</strong>（程式約佔 79% 程式空間）；4.x、3.3.x 沒有測試。編譯時 WebSockets 程式庫會出現一行 <code>'virtual void NetworkClient::flush()' is deprecated</code> 的 warning，是程式庫內部的，不影響使用。</p>
   </section>
@@ -203,7 +204,7 @@
   </section>
 
   <section>
-    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_car_esp32.ino" download>下載 .ino（26.8 KB）</a></span></div>
+    <div class="codehead"><h2 class="sec">程式碼</h2><span><button class="btn" type="button" id="copy">複製</button> <a class="btn" href="wifi_car_esp32.ino" download>下載 .ino（27.3 KB）</a></span></div>
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：Wi-Fi 網頁遙控</span>
 <span class="l">  ---------------------------------------------------------------</span>
@@ -231,6 +232,7 @@
 <span class="l">    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V</span>
 <span class="l">      D25（GPIO25）→ LV1 → HV1 → PWM1  速度：0～255</span>
 <span class="l">      D26（GPIO26）→ LV2 → HV2 → DIR1  方向：HIGH／LOW</span>
+<span class="l">      D33（GPIO33）→ 轉換板第 3 路 → TB6612 AIN2（換 TB6612 才要接；這時 D25→PWMA、D26→AIN1）</span>
 <span class="l">      D25 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉</span>
 <span class="l">    MG90S 伺服馬達（轉向）</span>
 <span class="l">      D27（GPIO27）→ LV3 → HV3 → 訊號線（橘）；紅接 5V、棕接 GND</span>
@@ -270,6 +272,7 @@
 <span class="l">// ---------- 腳位 ----------</span>
 <span class="l">const uint8_t PIN_PWM1  = 25;  // D25，經轉換板 LV1→HV1；另接 2.2 kΩ 下拉</span>
 <span class="l">const uint8_t PIN_DIR1  = 26;  // D26，經轉換板 LV2→HV2</span>
+<span class="l">const uint8_t PIN_AIN2  = 33;  // D33，經轉換板第 3 路到 TB6612 AIN2（舊驅動模組不用接）</span>
 <span class="l">const uint8_t PIN_SERVO = 27;  // D27，經轉換板 LV3→HV3</span>
 <span class="l"></span>
 <span class="l">// ---------- LEDC 硬體 PWM ----------</span>
@@ -618,6 +621,8 @@
 <span class="l">// ---------- 馬達 ----------</span>
 <span class="l">void motorStop() {</span>
 <span class="l">  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止</span>
+<span class="l">  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l">  curDir = 0;</span>
 <span class="l">}</span>
 <span class="l"></span>
@@ -627,7 +632,9 @@
 <span class="l">    motorStop();</span>
 <span class="l">    delay(REVERSE_PAUSE_MS);</span>
 <span class="l">  }</span>
-<span class="l">  digitalWrite(PIN_DIR1, dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR);</span>
+<span class="l">  uint8_t in1 = dir &gt; 0 ? FORWARD_DIR : !FORWARD_DIR;</span>
+<span class="l">  digitalWrite(PIN_DIR1, in1);</span>
+<span class="l">  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反</span>
 <span class="l">  ledcWrite(PIN_PWM1, speed);</span>
 <span class="l">  curDir = dir;</span>
 <span class="l">}</span>
@@ -728,6 +735,8 @@
 <span class="l">  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住</span>
 <span class="l">  digitalWrite(PIN_PWM1, LOW);</span>
 <span class="l">  pinMode(PIN_DIR1, OUTPUT);</span>
+<span class="l">  pinMode(PIN_AIN2, OUTPUT);</span>
+<span class="l">  digitalWrite(PIN_AIN2, LOW);</span>
 <span class="l"></span>
 <span class="l">  ledcAttachChannel(PIN_PWM1, MOTOR_FREQ, MOTOR_BITS, CH_MOTOR);</span>
 <span class="l">  ledcAttachChannel(PIN_SERVO, SERVO_FREQ, SERVO_BITS, CH_SERVO);</span>

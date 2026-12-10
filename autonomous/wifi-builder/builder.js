@@ -11,7 +11,7 @@
     color: "blue",                         // 遙控頁主題色
     keyboard: true,                        // 電腦鍵盤也能開
     gears: "120, 180, 255", startGear: 1,
-    pinPwm: 25, pinDir: 26, pinServo: 27,
+    pinPwm: 25, pinDir: 26, pinServo: 27, pinAin2: 33,  // pinAin2＝TB6612 AIN2
     forwardDir: "HIGH",
     center: 90, left: 60, right: 120,
     servoMinUs: 500, servoMaxUs: 2400,
@@ -79,7 +79,7 @@
     if (!MODES[c.mode]) c.mode = "dual";
     c.wifiMode = c.wifiMode === "sta" ? "sta" : "ap";
     if (!THEMES[c.color]) c.color = "blue";
-    ["channel", "startGear", "pinPwm", "pinDir", "pinServo", "center", "left", "right", "servoMinUs", "servoMaxUs",
+    ["channel", "startGear", "pinPwm", "pinDir", "pinServo", "pinAin2", "center", "left", "right", "servoMinUs", "servoMaxUs",
      "minSpeed", "deadzone", "timeoutMs", "reversePauseMs"].forEach(function (k) { c[k] = int(c[k], DEFAULT_CFG[k]); });
     c.ssid = String(c.ssid == null ? "" : c.ssid);
     c.pass = String(c.pass == null ? "" : c.pass);
@@ -128,7 +128,7 @@
     if (!c.title.length || c.title.length > 20) w.push("車名要 1～20 個字。");
     if (hasCtrl(c.title)) w.push("車名不能有換行等控制字元。");
 
-    var pins = [["PWM1", c.pinPwm], ["DIR1", c.pinDir], ["伺服", c.pinServo]];
+    var pins = [["PWM1", c.pinPwm], ["DIR1", c.pinDir], ["伺服", c.pinServo], ["AIN2", c.pinAin2]];
     c.aux.forEach(function (a) { pins.push(["自訂按鈕「" + (a.name || a.slot) + "」", a.pin]); });
     pins.forEach(function (p) {
       if (BAD_PIN[p[1]]) w.push(p[0] + "：GPIO" + p[1] + "（" + BAD_PIN[p[1]] + "）不能當輸出。");
@@ -731,6 +731,7 @@
     p("    PWM 雙馬達驅動模組（只用 M1，L9110），J3 邏輯電源接 5V");
     p("      " + pinLabel(c.pinPwm) + "（GPIO" + c.pinPwm + "）→ 轉換板 → PWM1  速度：0～255");
     p("      " + pinLabel(c.pinDir) + "（GPIO" + c.pinDir + "）→ 轉換板 → DIR1  方向：HIGH／LOW");
+    p("      " + pinLabel(c.pinAin2) + "（GPIO" + c.pinAin2 + "）→ 轉換板 → TB6612 AIN2（換 TB6612 才要接；這時 PWM1→PWMA、DIR1→AIN1）");
     p("      " + pinLabel(c.pinPwm) + " 另接 2.2 kΩ 到 GND（下拉）：開機／燒錄時讓 PWM1 保持 LOW，馬達不會自己轉");
     p("    MG90S 伺服馬達（轉向）");
     p("      " + pinLabel(c.pinServo) + "（GPIO" + c.pinServo + "）→ 轉換板 → 訊號線（橘）；紅接 5V、棕接 GND");
@@ -790,6 +791,7 @@
     p("// ---------- 腳位 ----------");
     p("const uint8_t PIN_PWM1  = " + pad(c.pinPwm + ";", 4) + "  // " + pinLabel(c.pinPwm) + "，經轉換板到驅動模組 PWM1；另接 2.2 kΩ 下拉");
     p("const uint8_t PIN_DIR1  = " + pad(c.pinDir + ";", 4) + "  // " + pinLabel(c.pinDir) + "，經轉換板到驅動模組 DIR1");
+    p("const uint8_t PIN_AIN2  = " + pad(c.pinAin2 + ";", 4) + "  // " + pinLabel(c.pinAin2) + "，經轉換板到 TB6612 AIN2（舊驅動模組不用接）");
     p("const uint8_t PIN_SERVO = " + pad(c.pinServo + ";", 4) + "  // " + pinLabel(c.pinServo) + "，經轉換板到伺服訊號線");
     if (hasAux) {
       p("");
@@ -874,6 +876,8 @@
     p("// ---------- 馬達 ----------");
     p("void motorStop() {");
     p("  ledcWrite(PIN_PWM1, 0);  // PWM=0 → L9110 兩輸入都為 0，馬達滑行停止");
+    p("  digitalWrite(PIN_DIR1, LOW);  // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（一高一低會變短路煞車）");
+    p("  digitalWrite(PIN_AIN2, LOW);");
     p("  curDir = 0;");
     p("}");
     p("");
@@ -883,7 +887,9 @@
     p("    motorStop();");
     p("    delay(REVERSE_PAUSE_MS);");
     p("  }");
-    p("  digitalWrite(PIN_DIR1, dir > 0 ? FORWARD_DIR : !FORWARD_DIR);");
+    p("  uint8_t in1 = dir > 0 ? FORWARD_DIR : !FORWARD_DIR;");
+    p("  digitalWrite(PIN_DIR1, in1);");
+    p("  digitalWrite(PIN_AIN2, !in1);  // TB6612：AIN2 永遠和 AIN1 相反");
     p("  ledcWrite(PIN_PWM1, speed);");
     p("  curDir = dir;");
     p("}");
@@ -1052,6 +1058,8 @@
     p("  pinMode(PIN_PWM1, OUTPUT);    // 最先把 PWM1 設成 LOW，馬達確定停住");
     p("  digitalWrite(PIN_PWM1, LOW);");
     p("  pinMode(PIN_DIR1, OUTPUT);");
+    p("  pinMode(PIN_AIN2, OUTPUT);");
+    p("  digitalWrite(PIN_AIN2, LOW);");
     if (hasAux) {
       p("  for (uint8_t i = 0; i < AUX_COUNT; i++) {");
       p("    pinMode(AUX_PIN[i], OUTPUT);");
