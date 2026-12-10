@@ -45,6 +45,10 @@
   ・1.7 版：使用者要取消「跑滿 60 秒停車」→ 跑幾秒可設 0＝不限時間（出廠改 0），要停就按 BOOT 或手機「停止」。
   ・1.8 版：ESP32 改用 3 顆 AA 供電後 4 分半 0 次電壓不足重開；但轉台擺動讓車子 5 次在 94～172 cm 就停
     → 斜方向讀數只採用前進路線（中線左右 16 cm）內的，旁邊的東西不再觸發停車。
+  ・1.9 版：改兩個行動電源（馬達只剩 5 V）後換 TB6612 驅動板（壓降小，速度約多 15～20%）。
+    TB6612 要三支腳：PWMA＝D25（速度）、AIN1＝D26、AIN2＝D33（新增，經轉換板 ① 第 3 路）。
+    前進 AIN1/AIN2＝H/L、倒車 L/H；停車兩支都 L＝馬達斷電滑行（和舊驅動模組 PWM 0 一樣，滑行補償照用）。
+    舊驅動模組照樣能用（D33 沒接也沒關係）。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -79,7 +83,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "1.8";
+const char *FW_VERSION = "1.9";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -107,7 +111,8 @@ char apHost[32] = "car01";
 
 // ---------- 腳位 ----------
 const uint8_t PIN_PWM1   = 25;
-const uint8_t PIN_DIR1   = 26;
+const uint8_t PIN_DIR1   = 26;   // 舊驅動模組 DIR1；TB6612 的 AIN1
+const uint8_t PIN_AIN2   = 33;   // 1.9 版：TB6612 的 AIN2（永遠和 AIN1 相反；停車時兩支都 LOW）
 const uint8_t PIN_STEER  = 27;
 const uint8_t PIN_TURRET = 21;
 const uint8_t PIN_TRIG   = 22;
@@ -443,6 +448,8 @@ unsigned long rampMs = 0;
 
 void motorStop() {
   ledcWrite(PIN_PWM1, 0);      // PWM＝0：馬達斷電滑行
+  digitalWrite(PIN_DIR1, LOW); // TB6612：AIN1＝AIN2＝LOW 才是斷電滑行（PWM 0 而 AIN 一高一低會變短路煞車）
+  digitalWrite(PIN_AIN2, LOW);
   motorTarget = 0;
   motorApplied = 0;
   curDir = 0;
@@ -453,7 +460,9 @@ void motorStop() {
 void motorRun(int8_t dir, uint8_t spd) {
   if (curDir != 0 && dir != curDir) { motorStop(); delay(150); }
   bool fwd = (dir > 0) != motorRev;
-  digitalWrite(PIN_DIR1, fwd ? FORWARD_DIR : !FORWARD_DIR);
+  uint8_t in1 = fwd ? FORWARD_DIR : !FORWARD_DIR;
+  digitalWrite(PIN_DIR1, in1);
+  digitalWrite(PIN_AIN2, !in1);
   curDir = dir;
   motorTarget = spd;
   if (motorApplied >= spd) {                 // 減速：馬上降
@@ -1365,6 +1374,8 @@ void setup() {
   digitalWrite(PIN_PWM1, LOW);
   pinMode(PIN_DIR1, OUTPUT);
   digitalWrite(PIN_DIR1, LOW);
+  pinMode(PIN_AIN2, OUTPUT);
+  digitalWrite(PIN_AIN2, LOW);
   pinMode(PIN_TRIG, OUTPUT);
   digitalWrite(PIN_TRIG, LOW);
   pinMode(PIN_ECHO, INPUT);
