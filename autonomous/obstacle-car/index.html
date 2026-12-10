@@ -444,28 +444,28 @@
     <p><strong>控制與動力完全分開，只共地</strong>：從車子上方往下看，麵包板的三排電源分別是</p>
     <div class="tablewrap"><table>
       <tr><th>電源排</th><th>電壓</th><th>從哪裡來</th><th>給誰</th></tr>
-      <tr><td><strong>最上排</strong>（上板外側，原「左軌」）</td><td>A 5 V（約 4.7 V）</td><td>行動電源 A 插 ESP32 USB，經 VIN 腳 <code>a30</code> 送出</td><td>控制：轉換板 ①② 的 HV 端、TB6612 的 VCC 和 STBY、HC-SR04</td></tr>
-      <tr><td><strong>中間排</strong></td><td>3.3 V</td><td>ESP32 的 3V3 腳（下板 <code>a30</code>）</td><td>兩塊轉換板的 LV 端（不變）</td></tr>
+      <tr><td><strong>最上排</strong>（上板外側，原「左軌」）</td><td>A 5 V</td><td>行動電源 A 的紅、黑線直接插這排（右端第 2、3 排）；ESP32 由 <code>a30</code> 吃這排的 5 V 進 VIN，USB 只在電腦燒錄時插</td><td>控制：ESP32、轉換板 ①② 的 5 V 側、TB6612 的 VCC 和 STBY、HC-SR04</td></tr>
+      <tr><td><strong>中間排</strong></td><td>3.3 V</td><td>ESP32 的 3V3 腳（下板 <code>a30</code>）</td><td>兩塊轉換板的 3.3 V 側（轉換板 ② 經第 2 排跨溝槽送到下半邊）</td></tr>
       <tr><td><strong>最下排</strong>（下板外側，原「下軌」）</td><td>B 5 V</td><td>行動電源 B 的紅、黑線直接插這排</td><td>動力：TB6612 的 VM（馬達）、伺服 ①②、470 µF 電容</td></tr>
     </table></div>
-    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排 d、g 列，伺服 ② 插頭改到 i1～i3，OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 j4（轉換板 ② HV 電源）"></a>
+    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、7、8 排；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c7、c8；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）"></a>
       <div class="cap">點圖放大。粗線＝電源（紫＝A、紅＝B、橙＝3.3 V、黑＝GND）；虛線＝拱起來跨過模組的杜邦線；黃點＝元件插腳；灰點＝ESP32 沒用到的腳。</div></div>
     <h3 style="margin-top:16px">和現在接法不一樣的地方</h3>
     <div class="tablewrap"><table>
       <tr><th>動作</th><th>位置</th><th>原因</th></tr>
-      <tr><td><strong>拔</strong></td><td>行動電源 B 的紅、黑線（原插最上排）</td><td>改插<strong>最下排</strong>（圖中第 20、21 排附近）</td></tr>
+      <tr><td><strong>改</strong></td><td>行動電源 A 直接插<strong>最上排</strong>右端；行動電源 B 插<strong>最下排</strong>右端</td><td>照片上已經這樣接；ESP32 改由最上排經 <code>a30</code> 供電，USB 不插</td></tr>
       <tr><td><strong>拔</strong></td><td>最上排＋ ↔ 最下排＋ 的連接線（如果有）</td><td><strong>一定要拔</strong>，否則 A、B 的 5 V 會接在一起；最上排－ ↔ 最下排－ 那條可留著（共地）</td></tr>
-      <tr><td><strong>接回</strong></td><td><code>a30 → 最上排＋</code></td><td>上一版為了雙電源拔掉的 VIN 線接回來：現在最上排就是 A，由 ESP32 VIN 供電</td></tr>
+      <tr><td><strong>接回</strong></td><td><code>a30 → 最上排＋</code></td><td>上一版為了雙電源拔掉的 VIN 線接回來：現在最上排就是 A，ESP32 從這裡吃電</td></tr>
       <tr><td><strong>拔</strong></td><td>舊驅動模組（a8～a11、插在電源排的 J3）</td><td>換 TB6612</td></tr>
       <tr><td><strong>搬</strong></td><td>轉換板 ①：e9～e14／h9～h14 → <strong>e10～e15／h10～h15</strong>（往第 30 排那邊移一排）</td><td>和 TB6612 邊緣干涉；第 9 排空出來。接在它旁邊的線、下拉電阻都跟著移一排（見下表）</td></tr>
-      <tr><td><strong>搬</strong></td><td>伺服 ② 3P 排針：下板 i3～i5 → <strong>i3 橘、i2 紅、i1 棕</strong></td><td>同上，原位置紅線吃轉換板 ② HV 電源；插頭棕色換到第 1 排那端</td></tr>
-      <tr><td><strong>改</strong></td><td>下板 <code>j4</code>：原接最下排＋ → 改接<strong>最上排＋</strong>（長線從右端繞過去）</td><td>轉換板 ② HV 端屬於控制，吃 A</td></tr>
-      <tr><td><strong>改</strong></td><td>HC-SR04 VCC → 下板 <code>i4</code>、GND → 下板 <code>i5</code></td><td>原接最下排（B），改吃轉換板 ② HV 端那排的 A</td></tr>
+      <tr><td><strong>改</strong></td><td>轉換板 ② 位置不動，但<strong>5 V 側在上（d4～d9）、3.3 V 側在下（g4～g9）</strong></td><td>和原本第 4 階段的圖相反，下板的線全部照下表重接</td></tr>
+      <tr><td><strong>搬</strong></td><td>伺服 ② 3P 排針 → 下板 <strong>c10 橘、c11 紅、c12 棕</strong></td><td>訊號從 5 V 側第 9 排來；紅線吃 B</td></tr>
+      <tr><td><strong>搬</strong></td><td>HC-SR04 四條線 → 下板 VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c7</code>、Echo <code>c8</code></td><td>都插在轉換板 ② 5 V 側那半邊，電源吃 A</td></tr>
     </table></div>
     <h3 style="margin-top:16px">完整接線（上板）</h3>
     <div class="tablewrap"><table>
       <tr><th>從</th><th>到</th><th>作用</th></tr>
-      <tr><td><code>a30</code>／<code>a29</code></td><td>最上排 ＋／－</td><td>ESP32 VIN、GND：A 的 5 V 從這裡送上最上排</td></tr>
+      <tr><td><code>a30</code>／<code>a29</code></td><td>最上排 ＋／－</td><td>ESP32 VIN、GND：ESP32 吃最上排的 A</td></tr>
       <tr><td><code>e30 → f30</code>、<code>e29 → f29</code></td><td>跨溝槽</td><td>接到 ESP32 VIN（j30）、GND（j29）（不變）</td></tr>
       <tr><td><code>f10 → f23</code>、<code>g12 → g24</code>、<code>i13 → i25</code>、<code>d13 → d16</code></td><td>貼平跳線</td><td>D25、D26、D27 經轉換板 ①；伺服 ① 訊號（<strong>起點跟著轉換板移一排</strong>）</td></tr>
       <tr><td><code>a15</code>／<code>a14</code></td><td>最上排 ＋／－</td><td>轉換板 ① HV 電源（現在是 A）</td></tr>
@@ -475,7 +475,7 @@
       <tr><td><code>c10 → c8</code>、<code>b11 → b7</code>、<code>a12 → a6</code></td><td>短線</td><td>PWMA ← 第 4 路（D25）、AIN2 ← 第 3 路（D33）、AIN1 ← 第 2 路（D26）</td></tr>
       <tr><td><code>a5</code>／<code>a1</code></td><td>最上排 ＋／－</td><td>STBY 接 A；TB6612 GND</td></tr>
       <tr><td><code>j7</code></td><td>最上排 ＋</td><td>VCC 接 A（拱過模組）</td></tr>
-      <tr><td><code>j8</code>／<code>j6</code></td><td>最下排 ＋／－</td><td><strong>VM 接 B</strong>＋馬達電流回 B 的地線：兩條長線，經下板第 10、11 排的空孔往下</td></tr>
+      <tr><td><code>j8</code>／<code>j6</code></td><td>最下排 ＋／－</td><td><strong>VM 接 B</strong>＋馬達電流回 B 的地線：兩條長線，經下板第 13、14 排往下</td></tr>
       <tr><td><code>j5</code>、<code>j4</code></td><td>TT 馬達</td><td>AO1、AO2；架高試轉往後轉就對調</td></tr>
       <tr><td><code>i8 → d17</code></td><td>拱過轉換板 ①</td><td>B 的 5 V 送到伺服 ① 紅線那排</td></tr>
       <tr><td><code>a18</code></td><td>最上排 －</td><td>伺服 ① 棕線那排接地</td></tr>
@@ -485,16 +485,21 @@
     <div class="tablewrap"><table>
       <tr><th>從</th><th>到</th><th>作用</th></tr>
       <tr><td><code>a30</code>／<code>a29</code></td><td>中間排 ＋／－</td><td>ESP32 3V3、GND 供中間排（不變，在 ESP32 底下）</td></tr>
-      <tr><td><code>a4</code>／<code>a5</code></td><td>中間排 ＋／－</td><td>轉換板 ② LV 電源（不變）</td></tr>
-      <tr><td><code>e20 → a6</code>、<code>e17 → b7</code>、<code>e16 → c8</code></td><td>跳線</td><td>D21 伺服 ②、D22 Trig、D23 Echo（不變）</td></tr>
-      <tr><td>最上排 ＋</td><td><code>j4</code></td><td><strong>改</strong>：轉換板 ② HV 電源吃 A，長線從麵包板右端繞過去</td></tr>
-      <tr><td><code>j5</code></td><td>最下排 －</td><td>轉換板 ② HV GND（不變）</td></tr>
-      <tr><td><code>h6 → h3</code></td><td>短線</td><td>伺服 ② 訊號（不變）</td></tr>
-      <tr><td>3P 排針</td><td><code>i3</code> 橘、<code>i2</code> 紅、<code>i1</code> 棕</td><td><strong>改</strong>：伺服 ② 插頭，棕色對 i1</td></tr>
-      <tr><td><code>j2</code>／<code>j1</code></td><td>最下排 ＋／－</td><td>伺服 ② 吃 B</td></tr>
-      <tr><td>HC-SR04</td><td>VCC <code>i4</code>、GND <code>i5</code>、Trig <code>j7</code>、Echo <code>j8</code></td><td><strong>VCC、GND 改位置</strong>：吃 A</td></tr>
-      <tr><td>470 µF 電容</td><td>最下排 ＋／－</td><td>長腳接 ＋（不變）</td></tr>
-      <tr><td>行動電源 B</td><td>最下排 ＋（紅）／－（黑）</td><td><strong>改</strong>：原本插最上排</td></tr>
+      <tr><td>轉換板 ②</td><td>5 V 側 <code>d4～d9</code>、3.3 V 側 <code>g4～g9</code></td><td>兩側由第 4 排往第 9 排都是：電源、GND、第 1、2、3、4 路</td></tr>
+      <tr><td>中間排 ＋／－</td><td><code>a2</code>／<code>a3</code></td><td>3.3 V、GND 帶到第 2、3 排</td></tr>
+      <tr><td><code>e2 → f2</code>、<code>e3 → f3</code></td><td>跨溝槽</td><td>3.3 V、GND 送到下半邊</td></tr>
+      <tr><td><code>h2 → h4</code>／<code>j3 → j5</code></td><td>短線</td><td>轉換板 ② 3.3 V 側的電源／GND</td></tr>
+      <tr><td>最上排 ＋</td><td><code>a4</code></td><td>轉換板 ② 5 V 側電源吃 A，長線從麵包板右端繞過來</td></tr>
+      <tr><td><code>a5</code></td><td>中間排 －</td><td>轉換板 ② 5 V 側 GND</td></tr>
+      <tr><td><code>e20 → f20</code>、<code>e17 → f17</code>、<code>e16 → f16</code></td><td>跨溝槽</td><td>ESP32 的 D21、D22、D23 送到下半邊</td></tr>
+      <tr><td><code>h20 → h9</code>、<code>i17 → i7</code>、<code>j16 → j8</code></td><td>長線（貼平）</td><td>D21 → 第 4 路、D22 → 第 2 路、D23 → 第 3 路（3.3 V 側）</td></tr>
+      <tr><td><code>b9 → b10</code></td><td>短線</td><td>第 4 路 5 V 側 → 伺服 ② 訊號</td></tr>
+      <tr><td>3P 排針</td><td><code>c10</code> 橘、<code>c11</code> 紅、<code>c12</code> 棕</td><td>伺服 ② 插頭，棕色對 c12</td></tr>
+      <tr><td>最下排 ＋</td><td><code>b11</code></td><td>伺服 ② 吃 B（拱過下半邊）</td></tr>
+      <tr><td><code>a12</code></td><td>中間排 －</td><td>伺服 ② 棕線那排接地</td></tr>
+      <tr><td>HC-SR04</td><td>VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c7</code>、Echo <code>c8</code></td><td>都在 5 V 側：Trig＝第 2 路、Echo＝第 3 路，電源吃 A</td></tr>
+      <tr><td>470 µF 電容</td><td>最下排 ＋／－</td><td>長腳接 ＋</td></tr>
+      <tr><td>行動電源 B</td><td>最下排 ＋（紅）／－（黑）</td><td>右端</td></tr>
       <tr><td>OLED</td><td><code>h27～h30</code>＋4 條短線</td><td>不變</td></tr>
     </table></div>
     <ol class="steps" style="margin-top:12px">
@@ -502,12 +507,12 @@
       <li><span class="num">2</span>關掉兩個行動電源，照「和現在接法不一樣的地方」拔線、搬插頭，拔掉舊驅動模組。</li>
       <li><span class="num">3</span>上板先把轉換板 ① 和它的線移到新位置（第 10～15 排），再插三條短線 <code>c10→c8</code>、<code>b11→b7</code>、<code>a12→a6</code>（模組插上去會蓋住附近），再插 <code>a5</code>、<code>a1</code> 到最上排。</li>
       <li><span class="num">4</span><strong>插 TB6612 前翻背面看字</strong>：PWMA 插 d8、VM 插 h8、兩個 GND 在第 1 排。插反會把 5 V 接到訊號腳。</li>
-      <li><span class="num">5</span>插其餘的線：<code>j7→最上排＋</code>、<code>j8→最下排＋</code>、<code>j6→最下排－</code>、<code>i8→d17</code>、<code>a18→最上排－</code>、<code>i11→h22</code>、<code>a30→最上排＋</code>、下板 <code>最上排＋→j4</code>；馬達線插 <code>j4</code>、<code>j5</code>。</li>
-      <li><span class="num">6</span><strong>先只開 A</strong>，三用電表量：最上排 ≈ 4.6～4.7 V、中間排 3.3 V、<strong>最下排 0 V</strong>（量到電壓就是 A、B 還有地方接在一起，馬上關掉找）。</li>
-      <li><span class="num">7</span><strong>再開 B</strong>：最下排 ≈ 5 V、最上排仍 ≈ 4.7 V、中間排仍 3.3 V。以後都是<strong>先開 A、再開 B</strong>。</li>
+      <li><span class="num">5</span>插其餘的線：<code>j7→最上排＋</code>、<code>j8→最下排＋</code>、<code>j6→最下排－</code>、<code>i8→d17</code>、<code>a18→最上排－</code>、<code>i11→h22</code>、<code>a30→最上排＋</code>、下板 <code>最上排＋→a4</code>；馬達線插上板 <code>j4</code>、<code>j5</code>。下板照「完整接線（下板）」接。</li>
+      <li><span class="num">6</span><strong>先只開 A</strong>，三用電表量：最上排 ≈ 5 V、中間排 3.3 V、下板 <code>h4</code> ≈ 3.3 V、下板 <code>c4</code> ≈ 5 V、<strong>最下排 0 V</strong>（量到電壓就是 A、B 還有地方接在一起，馬上關掉找）。</li>
+      <li><span class="num">7</span><strong>再開 B</strong>：最下排 ≈ 5 V、最上排仍 ≈ 5 V、中間排仍 3.3 V。以後都是<strong>先開 A、再開 B</strong>。</li>
       <li><span class="num">8</span>車子架高按 BOOT：輪子往前轉 → 放地上；往後轉 → 關電、對調 <code>j4</code>、<code>j5</code> 馬達線。伺服 ①、轉台都要能正常擺動。</li>
     </ol>
-    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A、B 的 5 V 絕對不能接在一起</strong>：最上排＋和最下排＋之間不能有任何線，只有 GND 相通。② <strong>中間排是 ESP32 的 3.3 V，只接轉換板 LV 端</strong>，5 V 的東西都不能接。③ 最上排的 A 經 ESP32 板上二極體，約 4.6～4.7 V，給控制電路（耗電不到 100 mA）夠用；不要把伺服、馬達接到最上排。④ 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。⑤ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 j8 那條 VM 線）。</div>
+    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A、B 的 5 V 絕對不能接在一起</strong>：最上排＋和最下排＋之間不能有任何線，只有 GND 相通。② <strong>中間排是 ESP32 的 3.3 V，只接轉換板 LV 端</strong>，5 V 的東西都不能接。③ 不要把伺服、馬達接到最上排。用電腦 USB 燒錄時 A 可以開著（ESP32 板上有二極體隔開）。④ 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。⑤ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 j8 那條 VM 線）。</div>
   </section>
 
   <section>
