@@ -448,7 +448,7 @@
       <tr><td><strong>中間排</strong></td><td>3.3 V</td><td>ESP32 的 3V3 腳（下板 <code>a30</code>）</td><td>兩塊轉換板的 3.3 V 側（轉換板 ② 經第 2 排跨溝槽送到下半邊）</td></tr>
       <tr><td><strong>最下排</strong>（下板外側，原「下軌」）</td><td>B 5 V</td><td>行動電源 B 的紅、黑線直接插這排</td><td>動力：TB6612 的 VM（馬達）、伺服 ①②、470 µF 電容</td></tr>
     </table></div>
-    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、7、8 排；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c7、c8；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）"></a>
+    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、6、7 排（第 8 排第 3 路空著）；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c6、c7；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）"></a>
       <div class="cap">點圖放大。粗線＝電源（紫＝A、紅＝B、橙＝3.3 V、黑＝GND）；虛線＝拱起來跨過模組的杜邦線；黃點＝元件插腳；灰點＝ESP32 沒用到的腳。</div></div>
     <h3 style="margin-top:16px">和現在接法不一樣的地方</h3>
     <div class="tablewrap"><table>
@@ -460,7 +460,7 @@
       <tr><td><strong>搬</strong></td><td>轉換板 ①：e9～e14／h9～h14 → <strong>e10～e15／h10～h15</strong>（往第 30 排那邊移一排）</td><td>和 TB6612 邊緣干涉；第 9 排空出來。接在它旁邊的線、下拉電阻都跟著移一排（見下表）</td></tr>
       <tr><td><strong>改</strong></td><td>轉換板 ② 位置不動，但<strong>5 V 側在上（d4～d9）、3.3 V 側在下（g4～g9）</strong></td><td>和原本第 4 階段的圖相反，下板的線全部照下表重接</td></tr>
       <tr><td><strong>搬</strong></td><td>伺服 ② 3P 排針 → 下板 <strong>c10 橘、c11 紅、c12 棕</strong></td><td>訊號從 5 V 側第 9 排來；紅線吃 B</td></tr>
-      <tr><td><strong>搬</strong></td><td>HC-SR04 四條線 → 下板 VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c7</code>、Echo <code>c8</code></td><td>都插在轉換板 ② 5 V 側那半邊，電源吃 A</td></tr>
+      <tr><td><strong>搬</strong></td><td>HC-SR04 四條線 → 下板 VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c6</code>、Echo <code>c7</code></td><td>都插在轉換板 ② 5 V 側那半邊，電源吃 A</td></tr>
     </table></div>
     <h3 style="margin-top:16px">完整接線（上板）</h3>
     <div class="tablewrap"><table>
@@ -492,12 +492,12 @@
       <tr><td>最上排 ＋</td><td><code>a4</code></td><td>轉換板 ② 5 V 側電源吃 A，長線從麵包板右端繞過來</td></tr>
       <tr><td><code>a5</code></td><td>中間排 －</td><td>轉換板 ② 5 V 側 GND</td></tr>
       <tr><td><code>e20 → f20</code>、<code>e17 → f17</code>、<code>e16 → f16</code></td><td>跨溝槽</td><td>ESP32 的 D21、D22、D23 送到下半邊</td></tr>
-      <tr><td><code>h20 → h9</code>、<code>i17 → i7</code>、<code>j16 → j8</code></td><td>長線（貼平）</td><td>D21 → 第 4 路、D22 → 第 2 路、D23 → 第 3 路（3.3 V 側）</td></tr>
+      <tr><td><code>h20 → h9</code>、<code>i17 → i6</code>、<code>j16 → j7</code></td><td>長線（貼平）</td><td>D21 → 第 4 路（伺服 ②）、D22 → 第 1 路（Trig）、D23 → 第 2 路（Echo）；第 3 路空著</td></tr>
       <tr><td><code>b9 → b10</code></td><td>短線</td><td>第 4 路 5 V 側 → 伺服 ② 訊號</td></tr>
       <tr><td>3P 排針</td><td><code>c10</code> 橘、<code>c11</code> 紅、<code>c12</code> 棕</td><td>伺服 ② 插頭，棕色對 c12</td></tr>
       <tr><td>最下排 ＋</td><td><code>b11</code></td><td>伺服 ② 吃 B（拱過下半邊）</td></tr>
       <tr><td><code>a12</code></td><td>中間排 －</td><td>伺服 ② 棕線那排接地</td></tr>
-      <tr><td>HC-SR04</td><td>VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c7</code>、Echo <code>c8</code></td><td>都在 5 V 側：Trig＝第 2 路、Echo＝第 3 路，電源吃 A</td></tr>
+      <tr><td>HC-SR04</td><td>VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c6</code>、Echo <code>c7</code></td><td>都在 5 V 側：Trig＝第 1 路、Echo＝第 2 路，電源吃 A</td></tr>
       <tr><td>470 µF 電容</td><td>最下排 ＋／－</td><td>長腳接 ＋</td></tr>
       <tr><td>行動電源 B</td><td>最下排 ＋（紅）／－（黑）</td><td>右端</td></tr>
       <tr><td>OLED</td><td><code>h27～h30</code>＋4 條短線</td><td>不變</td></tr>
