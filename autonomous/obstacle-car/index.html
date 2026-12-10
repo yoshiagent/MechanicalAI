@@ -439,32 +439,32 @@
 
   <section id="tb6612">
     <h2 class="sec">換 TB6612 驅動板（提高 5 V 下的車速，2026-12-10）</h2>
-    <p>改兩個行動電源後馬達只吃 5 V，程式速度已經是 255（PWM 全開），只能靠硬體提速。TB6612 用 MOSFET，壓降約 0.2 V，原本的驅動模組約 1 V，換了以後馬達多拿到約 0.8 V，速度約快 15～20%。TB6612 每一路要三支控制腳（PWMA 速度、AIN1／AIN2 方向），比原本多一支：<strong>新增 ESP32 的 D33</strong>，走轉換板 ① 沒用到的第 3 路。程式 <strong>1.9 版</strong>已支援，舊驅動模組也照樣能用，所以可以先更新程式再換板子。</p>
-    <div class="figure"><img src="img/tb6612-layout.svg" width="880" height="520" style="width:100%;height:auto" alt="左板第 1～14 排配置：TB6612 跨中間溝槽插在 d1～d8、h1～h8，晶片朝上，左邊由上往下 GND、PWMB、BIN2、BIN1、STBY、AIN1、AIN2、PWMA，右邊 GND、BO1、BO2、AO2、AO1、GND、VCC、VM；轉換板 ① 在第 9～14 排不動；c8→c9、b7→b10、a6→a11 三條短線把 PWMA、AIN2、AIN1 接到轉換板第 4、3、2 路；a5 接左軌＋、a1 接左軌－；i8 繞過上方接左軌＋，j7→j8；j4、j5 接 TT 馬達；i10 往下接 h22（D33）">
+    <p>改兩個行動電源後馬達只吃 5 V，程式速度已經是 255（PWM 全開），只能靠硬體提速。TB6612 用 MOSFET，壓降約 0.2 V，原本的驅動模組約 1 V，換了以後馬達多拿到約 0.8 V，速度約快 15～20%。TB6612 每一路要三支控制腳（PWMA 速度、AIN1／AIN2 方向），比原本多一支：<strong>新增 ESP32 的 D33</strong>，走轉換板 ① 沒用到的第 3 路。程式 <strong>1.9 版</strong>已支援，舊驅動模組也照樣能用，所以可以先更新程式再換板子。<strong>控制與動力完全分開（只共地）</strong>：TB6612 的邏輯電源 VCC 和啟用腳 STBY 屬於控制，接行動電源 A（經 ESP32 的 VIN 腳）；馬達電源 VM 屬於動力，接行動電源 B。</p>
+    <div class="figure"><img src="img/tb6612-layout.svg" width="880" height="520" style="width:100%;height:auto" alt="左板第 1～14 排配置：TB6612 跨中間溝槽插在 d1～d8、h1～h8，晶片朝上，左邊由上往下 GND、PWMB、BIN2、BIN1、STBY、AIN1、AIN2、PWMA，右邊 GND、BO1、BO2、AO2、AO1、GND、VCC、VM；轉換板 ① 在第 9～14 排不動；c8→c9、b7→b10、a6→a11 三條短線把 PWMA、AIN2、AIN1 接到轉換板第 4、3、2 路；a5（STBY）和 j7（VCC）往下接第 30 排 ESP32 VIN，a1 接左軌－；i8（VM）繞過上方接左軌＋；j4、j5 接 TT 馬達；i10 往下接 h22（D33）">
       <div class="cap">左板第 1～14 排。灰點是麵包板孔、黃點是模組插腳；轉換板 ① 和下面的 ESP32、伺服、下拉電阻都不動。</div></div>
     <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>TB6612 腳</th><th>插在</th><th>接到</th><th>說明</th></tr>
       <tr><td>PWMA</td><td><code>d8</code></td><td><code>c8 → c9</code>（第 4 路 HV）</td><td>D25 速度（原 PWM1）；D25 的 1 kΩ 下拉電阻照留，開機、燒錄時 PWMA 低電位，馬達不會轉</td></tr>
       <tr><td>AIN2</td><td><code>d7</code></td><td><code>b7 → b10</code>（第 3 路 HV）</td><td><strong>新</strong>：D33，程式永遠給它和 AIN1 相反的電位</td></tr>
       <tr><td>AIN1</td><td><code>d6</code></td><td><code>a6 → a11</code>（第 2 路 HV）</td><td>D26 方向（原 DIR1）</td></tr>
-      <tr><td>STBY</td><td><code>d5</code></td><td><code>a5 → 左軌 ＋</code></td><td>接 5 V＝一直啟用</td></tr>
+      <tr><td>STBY</td><td><code>d5</code></td><td><code>a5 → b30</code>（ESP32 VIN）</td><td><strong>控制</strong>：接 A 的 5 V＝一直啟用，和 VCC 同一個電源</td></tr>
       <tr><td>BIN1、BIN2、PWMB</td><td><code>d4、d3、d2</code></td><td>不接</td><td>B 路沒用</td></tr>
       <tr><td>GND</td><td><code>d1</code></td><td><code>a1 → 左軌 －</code></td><td>模組上所有 GND 內部相通，接一支就好</td></tr>
-      <tr><td>VM</td><td><code>h8</code></td><td><code>i8 → 左軌 ＋</code></td><td>馬達電源 5 V（行動電源 B）。線從模組上方繞過去；<strong>不要接右邊的中間軌（3.3 V）</strong></td></tr>
-      <tr><td>VCC</td><td><code>h7</code></td><td><code>j7 → j8</code></td><td>邏輯電源，和 VM 一起吃 5 V；輸入是轉換板 HV 端的 5 V 訊號，所以 VCC 要 5 V</td></tr>
+      <tr><td>VM</td><td><code>h8</code></td><td><code>i8 → 左軌 ＋</code></td><td><strong>動力</strong>：馬達電源 5 V（行動電源 B）。線從模組上方繞過去；<strong>不要接右邊的中間軌（3.3 V）</strong></td></tr>
+      <tr><td>VCC</td><td><code>h7</code></td><td><code>j7 → c30</code>（ESP32 VIN）</td><td><strong>控制</strong>：邏輯電源接 A。第 30 排左半邊經 <code>e30 → f30</code> 通到 ESP32 的 VIN（USB 的 5 V 經板上二極體，約 4.6～4.7 V；VCC 可吃 2.7～5.5 V）。輸入訊號來自轉換板 HV 端（B 的 5 V），在輸入腳容許範圍內（最高 6 V）</td></tr>
       <tr><td>AO1、AO2</td><td><code>h5、h4</code></td><td><code>j5、j4</code> → TT 馬達</td><td>馬達兩條線；架高試轉時輪子往後轉，就把 j4、j5 兩條線對調</td></tr>
       <tr><td>（ESP32 D33）</td><td>ESP32 <code>j22</code></td><td><code>i10 → h22</code></td><td><strong>新</strong>：第 3 路 LV 接 D33。i 欄、f 欄、g 欄在第 22 排都被原本的跳線蓋住，只有 h22 空著；用一般杜邦線拱起來跨過去</td></tr>
     </table></div>
     <ol class="steps" style="margin-top:12px">
       <li><span class="num">1</span>先<strong>無線更新 1.9 版</strong>（舊驅動模組照樣能跑），確認車子網頁版本是 1.9。</li>
       <li><span class="num">2</span>關掉兩個行動電源，拔掉<strong>舊驅動模組</strong>（a8～a11 的 4 支腳和插在左軌的電源腳），以及選用的 <code>b8 → 左軌 －</code> 線（如果有接）。</li>
-      <li><span class="num">3</span><strong>先插三條短線</strong>（模組插上去會蓋住附近）：<code>c8→c9</code>、<code>b7→b10</code>、<code>a6→a11</code>，再插 <code>a5→左軌＋</code>、<code>a1→左軌－</code>。</li>
+      <li><span class="num">3</span><strong>先插三條短線</strong>（模組插上去會蓋住附近）：<code>c8→c9</code>、<code>b7→b10</code>、<code>a6→a11</code>，再插 <code>a1→左軌－</code>。</li>
       <li><span class="num">4</span><strong>插 TB6612 前先翻過來看背面字</strong>：晶片朝上，<strong>PWMA 插 d8、VM 插 h8、兩個 GND 在第 1 排</strong>。插反會把 5 V 接到訊號腳。</li>
-      <li><span class="num">5</span>插 <code>j7→j8</code>、<code>i8→左軌＋</code>（從模組上方繞）、<code>i10→h22</code>，馬達兩條線插 <code>j4</code>、<code>j5</code>。</li>
-      <li><span class="num">6</span>先只開 B，三用電表量：<code>h8</code>（VM）≈ 5 V、<code>d5</code>（STBY）≈ 5 V、<strong>中間軌仍是 3.3 V</strong>；再開 A。</li>
+      <li><span class="num">5</span>插 <code>i8→左軌＋</code>（VM，從模組上方繞）、<code>i10→h22</code>（D33），以及接 A 的兩條：<code>j7→c30</code>（VCC）、<code>a5→b30</code>（STBY），用一般杜邦線拱起來跨過去；馬達兩條線插 <code>j4</code>、<code>j5</code>。<strong>左軌＋ → a30 的 VIN 跳線維持拔除</strong>，否則 A、B 的 5 V 會接在一起。</li>
+      <li><span class="num">6</span>先只開 A，三用電表量：<code>h7</code>（VCC）、<code>d5</code>（STBY）≈ 4.6～4.7 V，<code>h8</code>（VM）≈ 0 V，中間軌 3.3 V；再開 B：<code>h8</code> ≈ 5 V、<strong>中間軌仍是 3.3 V</strong>。以後也是<strong>先開 A、再開 B</strong>。</li>
       <li><span class="num">7</span>車子架高按 BOOT：輪子往前轉 → 放地上；往後轉 → 關電、把 <code>j4</code>、<code>j5</code> 兩條馬達線對調。</li>
     </ol>
-    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① VM、VCC 只能接左軌 5 V，<strong>右邊的中間軌是 ESP32 的 3.3 V，不能接</strong>。② 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。③ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 VM，VCC 和伺服仍接 5 V）。</div>
+    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① VM 只接左軌（B），VCC、STBY 只接第 30 排 ESP32 VIN（A）；<strong>右邊的中間軌是 ESP32 的 3.3 V，都不能接</strong>；A 和 B 的 5 V 絕對不能接在一起。② 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。③ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 VM；VCC 本來就接 A，不用改）。④ 轉換板 ①② 的 HV 端和 HC-SR04 目前仍吃 B 的 5 V（和伺服同一條軌），屬於控制但還沒分開。</div>
   </section>
 
   <section>
