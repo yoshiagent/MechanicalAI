@@ -512,7 +512,7 @@
       <li><span class="num">7</span><strong>再開 B</strong>：最下排 ≈ 5 V、最上排仍 ≈ 5 V、中間排仍 3.3 V。以後都是<strong>先開 A、再開 B</strong>。</li>
       <li><span class="num">8</span>車子架高按 BOOT：輪子往前轉 → 放地上；往後轉 → 關電、對調 <code>j4</code>、<code>j5</code> 馬達線。伺服 ①、轉台都要能正常擺動。</li>
     </ol>
-    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A、B 的 5 V 絕對不能接在一起</strong>：最上排＋和最下排＋之間不能有任何線，只有 GND 相通。② <strong>中間排是 ESP32 的 3.3 V，只接轉換板 LV 端</strong>，5 V 的東西都不能接。③ 不要把伺服、馬達接到最上排。用電腦 USB 燒錄時 A 可以開著（ESP32 板上有二極體隔開）。④ 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。⑤ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 j8 那條 VM 線）。</div>
+    <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A、B 的 5 V 絕對不能接在一起</strong>：最上排＋和最下排＋之間不能有任何線，只有 GND 相通。② <strong>中間排是 ESP32 的 3.3 V，只接轉換板 LV 端</strong>，5 V 的東西都不能接。③ 不要把伺服、馬達接到最上排。用電腦 USB 燒錄時 A 可以開著（ESP32 板上有二極體隔開）。④ 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。⑤ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 j8 那條 VM 線）。⑥ <strong>實測（2026-12-10）</strong>：1.9 版第一次跑時車子完全不動（程式判斷推不動就停車掃描），原因是 <code>c10 → c8</code>（PWMA）那條短線和轉換板第 4 路靠太近、接觸不良，重插後正常。車子不動時先檢查這條。</div>
   </section>
 
   <section>
