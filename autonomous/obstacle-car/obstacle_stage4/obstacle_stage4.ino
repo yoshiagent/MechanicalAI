@@ -59,6 +59,7 @@
     兩顆伺服和馬達都吃 B，ESP32 吃 A，所以不會像 0.8 版那樣讓 ESP32 電壓不足重開。
   ・2.2 版：實測「鎖住＋轉台小擺」單獨開、馬達那招關掉，B 放 2 分鐘以上都沒關 → 馬達那招出廠改 0（關閉），
     要用再從手機網頁或 @set ka 打開。
+  ・2.3 版：控制頁加 no-store，手機不會再用快取的舊頁面（2.1 版新增的「待機伺服」選項手機看不到）。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -96,7 +97,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "2.2";
+const char *FW_VERSION = "2.3";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -997,7 +998,7 @@ void netBegin() {
   ArduinoOTA.onError([](ota_error_t e) { Serial.printf("無線更新失敗（錯誤 %u）\n", (unsigned)e); updating = false; });
   ArduinoOTA.begin();
   MDNS.addService("http", "tcp", 80);
-  server.on("/", []() { server.send_P(200, "text/html; charset=utf-8", PAGE, sizeof(PAGE) - 1); });
+  server.on("/", []() { server.sendHeader("Cache-Control", "no-store"); server.send_P(200, "text/html; charset=utf-8", PAGE, sizeof(PAGE) - 1); });
   server.on("/status", sendStatus);
   server.on("/go", []() { startCountdown(); sendStatus(); });
   server.on("/stop", []() {
