@@ -70,6 +70,7 @@
     <span class="eyebrow">PS4 Remote Builder</span>
     <h1>PS4 遙控程式產生器</h1>
     <p class="lead">選好操控方式、按鍵、震動、燈條、速度與腳位，下方自動產生 <strong>ESP32</strong> 的 PS4 手把（DualShock 4）遙控程式，複製或下載就能上傳。硬體和 <a class="lk" href="../ps4-control/">PS4 手把遙控程式（ESP32 版）</a> 相同（接線同 <a class="lk" href="../s-path-esp32/">S 形來回範例 ESP32 版</a>）；手把配對、開發板套件 <strong>3.2.1</strong> 與「PS4Controller」程式庫的安裝，見 <a class="lk" href="../ps4-control/#pair">PS4 手把連線方法</a>。用 PS3 手把的話請改用 <a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a>；不用手把、改用手機網頁遙控請用 <a class="lk" href="../wifi-builder/">Wi-Fi 遙控程式產生器</a>。勾選「無線更新」的話，之後不用插 USB 就能換程式（見 <a class="lk" href="../ota-switch/">OTA 程式切換</a>）。接了 OLED 小螢幕可以勾「OLED 顯示」，在車上看檔位、速度與連線狀態（見 <a class="lk" href="../oled/">OLED 顯示</a>）。</p>
+    <p class="warnbox"><strong>建議改用 Bluepad32 版（2026-12-11）</strong>：這個產生器產出的程式用 PS4Controller 函式庫，要先用 SixaxisPairTool 把手把記錄的主機位址改成程式裡的位址才連得上，<strong>副廠手把多半連不上</strong>。現在 PS4 手把一律建議改用 <a class="lk" href="../bp32-mode/">Bluepad32 模式切換版</a>：原廠、副廠都能用，按 <strong>Share＋PS</strong> 就能配對，同樣有 Wi-Fi 模式和無線更新；新板子可以用 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 直接燒。原廠手把配過 Bluepad32 後，要再用 PS4Controller 的程式得重跑 SixaxisPairTool。</p>
     <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：產生的程式已支援 TB6612，腳位設定多了「AIN2 腳位」（預設 D33）。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 

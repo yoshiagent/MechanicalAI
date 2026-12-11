@@ -52,6 +52,7 @@
     <span class="eyebrow">PS4 + Wi-Fi Dual Remote</span>
     <h1>PS4 手把＋Wi-Fi 雙遙控（ESP32）</h1>
     <p class="lead">把 <a class="lk" href="../ps4-control/">PS4 手把遙控</a> 和 <a class="lk" href="../wifi-control/">Wi-Fi 網頁遙控</a> 合成一支程式：ESP32 <strong>同時開藍牙和 Wi-Fi</strong>，手把和手機都能開同一台車，<strong>手把優先</strong>——手把連線時由手把開，手機只看狀態、可換檔與急停；手把按 <span class="key">OPTIONS</span> 就把控制權交給手機（再按一次取回），手把關機或斷線也會自動換手機開。內建 <a class="lk" href="../ota-switch/">OTA 無線更新</a>，接線和其他版本完全相同。用 ESP32 開發板套件 3.2.1 編譯通過（Minimal SPIFFS，程式佔 90%），1.1 版：2026-12-05 實車測過手把開車、手機開車、按 OPTIONS 交出與取回控制權、兩邊急停，全部正常，也沒有再當機重開。1.2 版：2026-12-05 起 OLED 改接 RX2（SDA）／D4（SCL），只改了這兩支腳，其他不變。想要更穩、更簡單的做法，見一次只開一種無線電的 <a class="lk" href="../ps4-wifi-mode/">PS4／Wi-Fi 模式切換</a>。</p>
+    <p class="warnbox"><strong>建議改用 Bluepad32 版（2026-12-11）</strong>：這頁的程式用 PS4Controller 函式庫，要先用 SixaxisPairTool 把手把記錄的主機位址改成程式裡的位址才連得上，<strong>副廠手把多半連不上</strong>。現在 PS4 手把一律建議改用 <a class="lk" href="../bp32-mode/">Bluepad32 模式切換版</a>：原廠、副廠都能用，按 <strong>Share＋PS</strong> 就能配對，同樣有 Wi-Fi 模式和無線更新；新板子可以用 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 直接燒。原廠手把配過 Bluepad32 後，要再用 PS4Controller 的程式得重跑 SixaxisPairTool。</p>
     <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：<strong>1.3 版</strong>起已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
