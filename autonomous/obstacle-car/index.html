@@ -446,9 +446,9 @@
       <tr><th>電源排</th><th>電壓</th><th>從哪裡來</th><th>給誰</th></tr>
       <tr><td><strong>最上排</strong>（上板外側，原「左軌」）</td><td>A 5 V</td><td>行動電源 A 的紅、黑線直接插這排（右端第 2、3 排）；ESP32 由 <code>a30</code> 吃這排的 5 V 進 VIN，USB 只在電腦燒錄時插</td><td>控制：ESP32、轉換板 ①② 的 5 V 側、TB6612 的 VCC 和 STBY、HC-SR04</td></tr>
       <tr><td><strong>中間排</strong></td><td>3.3 V</td><td>ESP32 的 3V3 腳（下板 <code>a30</code>）</td><td>兩塊轉換板的 3.3 V 側（轉換板 ② 經第 2 排跨溝槽送到下半邊）</td></tr>
-      <tr><td><strong>最下排</strong>（下板外側，原「下軌」）</td><td>B 5 V</td><td>行動電源 B 的紅、黑線直接插這排</td><td>動力：TB6612 的 VM（馬達）、伺服 ①②、470 µF 電容</td></tr>
+      <tr><td><strong>最下排</strong>（下板外側，原「下軌」）</td><td>B 5 V</td><td>行動電源 B 的紅、黑線直接插這排</td><td>動力：TB6612 的 VM（馬達）、伺服 ①②、470 µF 電容、B 假負載（見下方）</td></tr>
     </table></div>
-    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、6、7 排（第 8 排第 3 路空著）；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c6、c7；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）"></a>
+    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、6、7 排（第 8 排第 3 路空著）；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c6、c7；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）。左下角是 B 假負載兩種接法擇一：① 150Ω 跨在最下排第 29 排＋與第 27 排－；② 300Ω 跨第 24 排＋與第 22 排－，再加一組 150Ω 串 LED 從第 21 排＋到第 19 排－"></a>
       <div class="cap">點圖放大。粗線＝電源（紫＝A、紅＝B、橙＝3.3 V、黑＝GND）；虛線＝拱起來跨過模組的杜邦線；黃點＝元件插腳；灰點＝ESP32 沒用到的腳。</div></div>
     <h3 style="margin-top:16px">和現在接法不一樣的地方</h3>
     <div class="tablewrap"><table>
@@ -500,6 +500,7 @@
       <tr><td>HC-SR04</td><td>VCC <code>c4</code>、GND <code>c5</code>、Trig <code>c6</code>、Echo <code>c7</code></td><td>都在 5 V 側：Trig＝第 1 路、Echo＝第 2 路，電源吃 A</td></tr>
       <tr><td>470 µF 電容</td><td>最下排 ＋／－</td><td>長腳接 ＋</td></tr>
       <tr><td>行動電源 B</td><td>最下排 ＋（紅）／－（黑）</td><td>右端</td></tr>
+      <tr><td>B 假負載（擇一）</td><td>① <code>150 Ω</code>：最下排 ＋（第 29 排）→ 最下排 －（第 27 排）<br>② <code>300 Ω</code>：＋（第 24 排）→ －（第 22 排），再加 <code>150 Ω</code> 串 LED：＋（第 21 排）→ 150 Ω → LED 長腳，LED 短腳 → －（第 19 排）</td><td>讓行動電源 B 一直有約 30 mA 負載、不會自己關機（見下方說明）</td></tr>
       <tr><td>OLED</td><td><code>h27～h30</code>＋4 條短線</td><td>不變</td></tr>
     </table></div>
     <ol class="steps" style="margin-top:12px">
@@ -513,6 +514,14 @@
       <li><span class="num">8</span>車子架高按 BOOT：輪子往前轉 → 放地上；往後轉 → 關電、對調 <code>j4</code>、<code>j5</code> 馬達線。伺服 ①、轉台都要能正常擺動。</li>
     </ol>
     <div class="warnbox" style="margin-top:12px"><strong>注意</strong>：① <strong>A、B 的 5 V 絕對不能接在一起</strong>：最上排＋和最下排＋之間不能有任何線，只有 GND 相通。② <strong>中間排是 ESP32 的 3.3 V，只接轉換板 LV 端</strong>，5 V 的東西都不能接。③ 不要把伺服、馬達接到最上排。用電腦 USB 燒錄時 A 可以開著（ESP32 板上有二極體隔開）。④ 提速後停車距離、滑行補償會自動重新學，前幾次停車可能比較靠近牆，先在空曠處跑幾趟。⑤ 想再更快：在行動電源 B 和 VM 之間加 XL6009 升壓到 7.4 V（只給 j8 那條 VM 線）。⑥ <strong>實測（2026-12-10）</strong>：1.9 版第一次跑時車子完全不動（程式判斷推不動就停車掃描），原因是 <code>c10 → c8</code>（PWMA）那條短線和轉換板第 4 路靠太近、接觸不良，重插後正常。車子不動時先檢查這條。</div>
+    <h3 style="margin-top:16px">行動電源 B 不自動關機：假負載（2026-12-11）</h3>
+    <p>行動電源 B（單顆 18650 升壓盒，沒有電源鍵）只供馬達和伺服，車子停著時幾乎不吃電，約 30 秒後就自動關機，而且要重新插拔才會再送電。程式試過待機時給馬達小電流（2.0 版，PWM 30／0.3 秒、PWM 50／2 秒都沒用），鎖住伺服加轉台小擺（2.1 版）有效，但轉台會一直晃；最後實測<strong>直接在最下排＋和－之間接一個持續約 30 mA 的負載</strong>最簡單：</p>
+    <div class="tablewrap"><table>
+      <tr><th>接法</th><th>電流</th><th>B 輸出功率</th><th>說明</th></tr>
+      <tr><td>① 150 Ω</td><td>約 33 mA</td><td>約 0.17 W</td><td>最簡單；電阻用 1/2 W 較安心（1/4 W 也可以，會微溫）</td></tr>
+      <tr><td>② 300 Ω ＋（LED＋150 Ω）</td><td>約 17 mA＋13～20 mA（看 LED 顏色）≈ 30～37 mA</td><td>約 0.15～0.19 W</td><td>LED 順便當「B 有電」指示燈，B 一關就看得出來；電阻 1/4 W 即可</td></tr>
+    </table></div>
+    <p>兩種都實測 B 放 2 分鐘以上不會關機（B 的門檻低於約 30 mA）。用了假負載，程式的兩個保持喚醒功能都可以關：手機控制頁「保持 B 開著 PWM」設 0、「待機伺服」選「放鬆」（2.2 版起出廠就是 PWM 0）。<strong>注意</strong>：假負載會一直吃 B 的電（一顆 18650 約可撐 40 小時以上），車子不玩時把 B 拔掉；B 如果已經關機，假負載叫不醒它，要重新插拔。</p>
   </section>
 
   <section>
