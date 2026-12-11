@@ -53,6 +53,10 @@
     約 30 秒後自動關機、要重新插拔才會再送電 → 待機時每 8 秒給 TT 馬達 0.3 秒低 PWM（出廠 30，
     低於車子會走的起步速度），前進、倒車輪流給，讓 B 以為還有人在用。跑的時候馬達本來就在吃電，不做。
     手機網頁可調 PWM（0＝關閉）和每次幾毫秒；B 已經關掉的話這招叫不醒，要重新插拔。
+  ・2.1 版：2.0 實測（PWM 30／0.3 秒、PWM 50／2 秒）B 還是會關 → 間歇電流不夠，要一直有負載。
+    待機時伺服也吃 B 的電，加三段選擇（手機網頁、@set sv）：0＝和以前一樣放鬆、1＝方向盤和轉台都鎖住、
+    2＝鎖住＋轉台在正前方 ±3° 慢慢來回擺（出廠；伺服內部馬達一直在動，持續吃電）。
+    兩顆伺服和馬達都吃 B，ESP32 吃 A，所以不會像 0.8 版那樣讓 ESP32 電壓不足重開。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -66,6 +70,7 @@
     @set sonarC 度／@set sonarDir 1／-1   和第 1～3 階段相同
     @set ka PWM       待機保持行動電源 B 開著的馬達 PWM（0＝關閉，0～120，出廠 30）
     @set kams 毫秒     每次給幾毫秒（100～2000，出廠 300；每 8 秒一次）
+    @set sv 0／1／2    待機伺服：0 放鬆、1 鎖住、2 鎖住＋轉台 ±3° 來回擺（出廠 2）
     @save             存進 NVS "car" 區         @get  讀目前設定
   手機網頁（車子熱點）：http://192.168.4.1/  開始、急停、掃描圖、改參數、每次換向結果
                        http://192.168.4.1/update  無線更新
@@ -89,7 +94,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "2.0";
+const char *FW_VERSION = "2.1";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -154,6 +159,9 @@ const unsigned long RAMP_GAP_MS = 12;
 const unsigned long KA_EVERY_MS = 8000;   // 2.0 版：待機每 8 秒給馬達一下小電流（行動電源 B 約 30 秒沒負載就關機）
 const int DEF_KA_PWM = 30;               // 出廠 PWM 30（低於起步速度 70，車子不會走）；0＝關閉
 const int DEF_KA_MS  = 300;              // 每次 0.3 秒
+const int DEF_SV_MODE = 2;               // 2.1 版：待機伺服 0 放鬆／1 鎖住／2 鎖住＋轉台小擺
+const int SV_SWAY_DEG = 3;               // 轉台小擺 ±3°
+const unsigned long SV_SWAY_PAUSE_MS = 150;   // 擺到一邊停 0.15 秒再擺回來
 const int STEER_LIMIT = 175;        // 轉向左右各最多 17.5°（超過約 22° 連桿會翻過死點卡住）
 
 // ---------- 避障參數（手機網頁、序列埠可改，「存進車子」寫進 NVS） ----------
@@ -206,6 +214,7 @@ int     runSpd      = 120;
 int     coastMm     = DEF_COAST_MM;
 int     kaPwm       = DEF_KA_PWM;
 int     kaMs        = DEF_KA_MS;
+int     svMode      = DEF_SV_MODE;
 
 void cfgLoad() {
   if (prefs.begin("car", true)) {
@@ -228,6 +237,7 @@ void cfgLoad() {
     runSec  = prefs.getInt("runSec", DEF_RUN_SEC);
     kaPwm   = prefs.getInt("kaPwm", DEF_KA_PWM);
     kaMs    = prefs.getInt("kaMs", DEF_KA_MS);
+    svMode  = prefs.getInt("svMode", DEF_SV_MODE);
     if (prefs.isKey("ssid")) {
       char b[64];
       if (prefs.getString("ssid", b, 33) && strlen(b) >= 1) strlcpy(apSsid, b, sizeof(apSsid));
@@ -250,6 +260,7 @@ void cfgLoad() {
   if (runSpd < minSpd || runSpd > 255) runSpd = max<int>(gear1, minSpd);
   if (kaPwm < 0 || kaPwm > 120) kaPwm = DEF_KA_PWM;
   if (kaMs < 100 || kaMs > 2000) kaMs = DEF_KA_MS;
+  if (svMode < 0 || svMode > 2) svMode = DEF_SV_MODE;
 }
 
 void cfgSave() {
@@ -265,6 +276,7 @@ void cfgSave() {
   prefs.putInt("runSec", runSec);
   prefs.putInt("kaPwm", kaPwm);
   prefs.putInt("kaMs", kaMs);
+  prefs.putInt("svMode", svMode);
   prefs.end();
 }
 
@@ -574,8 +586,13 @@ void turretTick() {
   unsigned long now = millis();
   // 到位了：停穩後放鬆。只有掃描中（放鬆再出力舵臂會頓一下）和直走中（震動可能讓轉台偏掉、看錯方向）出力撐住。
   // 1.2 版除了待機都撐住，實測電壓不足重開變多（倒車、轉向時也撐著），1.3 改成只在這兩個狀態撐住
-  bool hold = st == ST_SCAN || st == ST_RUN;
+  bool idle = st == ST_IDLE || st == ST_TRAPPED;
+  bool hold = st == ST_SCAN || st == ST_RUN || (idle && svMode >= 1);   // 2.1 版：待機也可以鎖住
   if (turretPos10 == turretGoal10) {
+    if (idle && svMode == 2 && now - turretT0 > turretDur + SV_SWAY_PAUSE_MS) {   // 2.1 版：待機小擺，讓 B 一直有負載
+      turretTo(turretAt > 90 ? 90 - SV_SWAY_DEG : 90 + SV_SWAY_DEG);
+      return;
+    }
     if (st == ST_RUN) {                         // 1.5 版：直走中到一邊就往另一邊擺
       turretTo(turretAt > 90 ? 90 - SWAY_DEG : 90 + SWAY_DEG);
       return;
@@ -604,15 +621,19 @@ void turretTick() {
 // ---------- 方向盤：車子停著時放鬆 ----------
 unsigned long steerMs = 0;
 bool steerLimp = false;
+int steerLast10 = 900;
 
 void steerWrite(int deg10) {
   servoWrite10(PIN_STEER, deg10);
+  steerLast10 = deg10;
   steerMs = millis();
   steerLimp = false;
 }
 
 void steerTick() {
-  if (steerLimp || millis() - steerMs < STEER_HOLD_MS) return;
+  bool holdIdle = svMode >= 1 && (st == ST_IDLE || st == ST_TRAPPED);   // 2.1 版：待機也可以鎖住
+  if (steerLimp) { if (holdIdle) steerWrite(steerLast10); return; }
+  if (holdIdle || millis() - steerMs < STEER_HOLD_MS) return;
   if (st == ST_RUN || st == ST_BACK || st == ST_TURN) return;   // 車子在動：方向盤要出力撐住
   ledcWrite(PIN_STEER, 0);
   steerLimp = true;
@@ -622,6 +643,7 @@ void steerTick() {
 void startCountdown() {
   if (st != ST_IDLE) return;
   kaEnd();
+  turretTo(90);                                 // 2.1 版：待機小擺停在 ±3°，出發前回正
   resumeRun = false;
   rtcRunFlag = RUN_FLAG;                        // 從這裡開始，電壓不足重開機就自動接著跑
   rtcRunUsedMs = 0;
@@ -820,10 +842,11 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     <label>一趟最多 <input type="number" id="rs" min="0" max="3600" step="10"> 秒（0＝不限）</label>
     <label>保持 B 開著 PWM <input type="number" id="ka" min="0" max="120" step="5">（0＝關）</label>
     <label>每次 <input type="number" id="kams" min="100" max="2000" step="100"> 毫秒</label>
+    <label>待機伺服 <select id="sv" style="font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 6px"><option value="0">放鬆</option><option value="1">鎖住</option><option value="2">鎖住＋轉台小擺</option></select></label>
   </div>
   <div class="row"><button class="small" id="apply" type="button">套用</button><button class="small" id="save" type="button">存進車子</button><button class="small" id="rcoast" type="button">重設滑行補償</button></div>
   <p class="muted">倒車時間、轉向前進時間決定車頭一次轉多少：轉不夠就加長，倒車會撞到後面就縮短。跑的時候不能改。</p>
-  <p class="muted">保持 B 開著：待機時每 8 秒給馬達一下小電流（前進、倒車輪流），行動電源 B 才不會自己關機。輪子會動就調小；B 還是會關就把 PWM 或毫秒調大。<span id="kan"></span></p>
+  <p class="muted">保持 B 開著：待機時每 8 秒給馬達一下小電流（前進、倒車輪流），行動電源 B 才不會自己關機。輪子會動就調小；B 還是會關就把 PWM 或毫秒調大。待機伺服：鎖住＝方向盤和轉台一直出力；小擺＝轉台在正前方 ±3° 慢慢來回擺，伺服持續吃電（B 要一直有負載才不關時用）。<span id="kan"></span></p>
 </div>
 <div class="card">
   <div style="display:flex;align-items:baseline"><b>最近 10 次停車換向</b><span class="sp"></span><span id="okc" class="muted"></span></div>
@@ -892,7 +915,7 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       $("spd").min = j.min; $("spd").value = j.spd; $("spdv").textContent = j.spd;
       $("stopcm").value = j.stop; $("clr").value = j.clr; $("trap").value = j.trap;
       $("bk").value = (j.bk / 1000).toFixed(1); $("tn").value = (j.tn / 1000).toFixed(1); $("rs").value = j.rs;
-      $("ka").value = j.ka; $("kams").value = j.kams;
+      $("ka").value = j.ka; $("kams").value = j.kams; $("sv").value = j.sv;
     }
     $("kan").textContent = j.ka > 0 ? "（開機後已給 " + j.kan + " 次）" : "（已關閉）";
     drawFan(j);
@@ -912,12 +935,12 @@ const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   function q() {
     return "spd=" + $("spd").value + "&stop=" + $("stopcm").value + "&clear=" + $("clr").value + "&trap=" + $("trap").value +
       "&back=" + Math.round($("bk").value * 1000) + "&turn=" + Math.round($("tn").value * 1000) + "&runs=" + $("rs").value +
-      "&ka=" + $("ka").value + "&kams=" + $("kams").value;
+      "&ka=" + $("ka").value + "&kams=" + $("kams").value + "&sv=" + $("sv").value;
   }
   $("go").addEventListener("click", function () { req("/go"); });
   $("stop").addEventListener("click", function () { req("/stop"); });
   $("spd").addEventListener("input", function () { edited = true; $("spdv").textContent = this.value; });
-  ["stopcm", "clr", "trap", "bk", "tn", "rs", "ka", "kams"].forEach(function (id) { $(id).addEventListener("input", function () { edited = true; }); });
+  ["stopcm", "clr", "trap", "bk", "tn", "rs", "ka", "kams", "sv"].forEach(function (id) { $(id).addEventListener(id === "sv" ? "change" : "input", function () { edited = true; }); });
   $("apply").addEventListener("click", function () { edited = false; req("/set?" + q()); });
   $("save").addEventListener("click", function () { edited = false; req("/set?" + q() + "&save=1"); });
   $("rcoast").addEventListener("click", function () { req("/set?coast=3"); });
@@ -944,7 +967,7 @@ void sendStatus() {
        ",\"spd\":" + String(runSpd) + ",\"min\":" + String(minSpd) + ",\"pwm\":" + String(ledcRead(PIN_PWM1)) +
        ",\"side\":" + String(side) + ",\"cyc\":" + String(cycles) + ",\"sc\":" + String(scans) + ",\"ok\":" + String(runAvoid) +
        ",\"si\":" + String(si) + ",\"rr\":" + String(resetReason) + ",\"bo\":" + String(rtcBrownouts) + ",\"ar\":" + String(rtcRunFlag == RUN_FLAG ? rtcAutoRestarts : 0) +
-       ",\"up\":" + String(millis() / 1000) + ",\"ka\":" + String(kaPwm) + ",\"kams\":" + String(kaMs) + ",\"kan\":" + String(kaCount) + ",\"scan\":[";
+       ",\"up\":" + String(millis() / 1000) + ",\"ka\":" + String(kaPwm) + ",\"kams\":" + String(kaMs) + ",\"kan\":" + String(kaCount) + ",\"sv\":" + String(svMode) + ",\"scan\":[";
   for (uint8_t k = 0; k < SCAN_N; k++) { if (k) s += ','; s += String(scanMm[colIdx(k)]); }
   s += "],\"msg\":\"" + String(msgZh) + "\",\"eps\":[";
   // 最新的在最前面：[編號, 觸發mm, 停住mm, 左外, 左, 前, 右, 右外, 選邊, 迴轉, 掃描次數, 結果]
@@ -992,6 +1015,7 @@ void netBegin() {
       if (server.hasArg("coast")) coastMm = constrain(server.arg("coast").toInt() * 10, 0, 200);
       if (server.hasArg("ka"))    kaPwm   = constrain(server.arg("ka").toInt(), 0, 120);
       if (server.hasArg("kams"))  kaMs    = constrain(server.arg("kams").toInt(), 100, 2000);
+      if (server.hasArg("sv"))    svMode  = constrain(server.arg("sv").toInt(), 0, 2);
       if (server.hasArg("save")) { cfgSave(); setMsg("saved", "已存進車子（NVS）"); }
       else setMsg("set", "已套用（沒有存，關電後還原）");
     } else {
@@ -1036,9 +1060,9 @@ void buttonPoll() {
 
 void printCfg() {
   Serial.printf("@cfg {\"fw\":\"%s\",\"stage\":4,\"stop\":%d,\"clear\":%d,\"trap\":%d,\"back\":%d,\"turn\":%d,\"runs\":%d,\"spd\":%d,\"coast\":%d,"
-                "\"minSpd\":%u,\"gear1\":%u,\"motorRev\":%d,\"center\":%d,\"left\":%d,\"right\":%d,\"sonarC\":%d,\"sonarDir\":%d,\"ka\":%d,\"kams\":%d}\n",
+                "\"minSpd\":%u,\"gear1\":%u,\"motorRev\":%d,\"center\":%d,\"left\":%d,\"right\":%d,\"sonarC\":%d,\"sonarDir\":%d,\"ka\":%d,\"kams\":%d,\"sv\":%d}\n",
                 FW_VERSION, stopCm, clearCm, trapCm, backMs, turnMs, runSec, runSpd, coastMm,
-                minSpd, gear1, motorRev ? 1 : 0, steerCenter, steerLeftLim, steerRightLim, sonarCenter, sonarDir, kaPwm, kaMs);
+                minSpd, gear1, motorRev ? 1 : 0, steerCenter, steerLeftLim, steerRightLim, sonarCenter, sonarDir, kaPwm, kaMs, svMode);
 }
 
 // 檢查範圍並設定；回傳 false＝超出範圍
@@ -1074,6 +1098,7 @@ void handleCommand(char *line) {
     else if (!strcmp(a1, "spd"))   ok = setRange(runSpd, v, minSpd, 255, "spd");
     else if (!strcmp(a1, "ka"))    ok = setRange(kaPwm, v, 0, 120, "ka");
     else if (!strcmp(a1, "kams"))  ok = setRange(kaMs, v, 100, 2000, "kams");
+    else if (!strcmp(a1, "sv"))    ok = setRange(svMode, v, 0, 2, "sv");
     else if (!strcmp(a1, "coast")) { ok = v >= 0 && v <= 20; if (ok) coastMm = v * 10; else Serial.println("@err coast 0-20"); }
     else if (!strcmp(a1, "sonarC")) {
       ok = setRange(sonarCenter, v, 60, 120, "sonarC");

@@ -723,7 +723,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
 
   <section id="stage4">
     <h2 class="sec">第 4 階段程式：停車掃描＋倒車換向</h2>
-    <p>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 直走（同第 3 階段，含自動補滑行）→ 離牆約 25 cm 停車 → <strong>轉台掃 30／60／90／120／150°，每個角度量 3 次取中位數</strong> → 選比較空的一邊 → <strong>方向盤打反邊倒車、再打正邊前進</strong> → 正前方超過 60 cm 就回正繼續直走，找下一面牆。v1.7 起不限時間，再按一次 BOOT（或手機「停止」）才停。原始碼 <a class="lk" href="obstacle_stage4/obstacle_stage4.ino" download>obstacle_stage4.ino</a>（v2.0：v1.9 支援 TB6612，見 <a class="lk" href="#tb6612">換 TB6612</a>；v2.0 加「保持行動電源 B 開著」：單顆 18650 升壓盒沒負載約 30 秒會自動關機、要重插才送電，所以待機時每 8 秒給馬達 0.3 秒低 PWM〔出廠 30，低於起步速度，前進倒車輪流〕，手機網頁可調 PWM〔0＝關〕和毫秒）、編好的 <a class="lk" href="obstacle_stage4/firmware/obstacle-stage4.bin" download>obstacle-stage4.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
+    <p>按 BOOT（或手機「開始」）→ 倒數 3 秒 → 直走（同第 3 階段，含自動補滑行）→ 離牆約 25 cm 停車 → <strong>轉台掃 30／60／90／120／150°，每個角度量 3 次取中位數</strong> → 選比較空的一邊 → <strong>方向盤打反邊倒車、再打正邊前進</strong> → 正前方超過 60 cm 就回正繼續直走，找下一面牆。v1.7 起不限時間，再按一次 BOOT（或手機「停止」）才停。原始碼 <a class="lk" href="obstacle_stage4/obstacle_stage4.ino" download>obstacle_stage4.ino</a>（v2.1：v1.9 支援 TB6612，見 <a class="lk" href="#tb6612">換 TB6612</a>；v2.0 加「保持行動電源 B 開著」：單顆 18650 升壓盒沒負載約 30 秒會自動關機、要重插才送電，所以待機時每 8 秒給馬達 0.3 秒低 PWM〔出廠 30，低於起步速度，前進倒車輪流〕，手機網頁可調 PWM〔0＝關〕和毫秒；實測 PWM 30／0.3 秒、PWM 50／2 秒 B 都還是會關 → v2.1 加「待機伺服」三段：放鬆／鎖住／鎖住＋轉台在正前方 ±3° 慢慢來回擺〔出廠〕，讓 B 一直有負載）、編好的 <a class="lk" href="obstacle_stage4/firmware/obstacle-stage4.bin" download>obstacle-stage4.bin</a>（無線更新方法同 <a class="lk" href="#stage1">第 1 階段</a>）。</p>
     <div class="warnbox"><strong>先架高試一次：</strong>車子墊高、輪子離地，車頭前 25 cm 內放一本書，按 BOOT。看掃描後：OLED 標題列寫 <code>&lt;LEFT</code>（往左轉開）時，<strong>倒車（BACK）方向盤要打右、前進（TURN）要打左</strong>；打反了代表客製化燒錄頁的轉向左右校正反了，先改好再上地板。倒車時超音波看不到後面，車子後面要留至少 40 cm。</div>
     <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>項目</th><th>做法</th></tr>
@@ -758,7 +758,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     <div class="callout">
       <ul>
         <li><a class="lk" href="#stage3">第 3 階段</a>已通過（11/11），車上速度存成 255（這台車最高速約 11～13 cm/s）。</li>
-        <li><a class="lk" href="#stage4">第 4 階段</a> v2.0 已上車（2026-12-11 無線更新到 GimBo 那塊板子，待機每 8 秒給一次確認有在跑；B 會不會再自動關機待實測）：先架高確認倒車／前進打的方向，再實測正對牆、左牆角、右牆角各幾次，依結果調倒車／轉向前進時間。</li>
+        <li><a class="lk" href="#stage4">第 4 階段</a> v2.1 已上車（2026-12-11 無線更新到 GimBo 那塊板子；待機伺服鎖住＋轉台小擺，B 會不會再自動關機待實測）：先架高確認倒車／前進打的方向，再實測正對牆、左牆角、右牆角各幾次，依結果調倒車／轉向前進時間。</li>
         <li>通過後做<strong>第 5 階段完整漫步避障</strong>：漫步隨機轉向、閃避（減速往空的一邊）、卡住偵測。</li>
       </ul>
     </div>
