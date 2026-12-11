@@ -57,6 +57,8 @@
     待機時伺服也吃 B 的電，加三段選擇（手機網頁、@set sv）：0＝和以前一樣放鬆、1＝方向盤和轉台都鎖住、
     2＝鎖住＋轉台在正前方 ±3° 慢慢來回擺（出廠；伺服內部馬達一直在動，持續吃電）。
     兩顆伺服和馬達都吃 B，ESP32 吃 A，所以不會像 0.8 版那樣讓 ESP32 電壓不足重開。
+  ・2.2 版：實測「鎖住＋轉台小擺」單獨開、馬達那招關掉，B 放 2 分鐘以上都沒關 → 馬達那招出廠改 0（關閉），
+    要用再從手機網頁或 @set ka 打開。
 
   序列埠（115200）
     @go  開始（同按 BOOT）   @stop  急停
@@ -68,7 +70,7 @@
     @set runs 秒       一趟最多跑幾秒（0＝不限時間，或 10～3600；出廠 0）
     @set spd PWM      速度（起步速度～255）     @set coast 公分  重設滑行補償（0～20）
     @set sonarC 度／@set sonarDir 1／-1   和第 1～3 階段相同
-    @set ka PWM       待機保持行動電源 B 開著的馬達 PWM（0＝關閉，0～120，出廠 30）
+    @set ka PWM       待機保持行動電源 B 開著的馬達 PWM（0＝關閉，0～120，出廠 0；2.0～2.1 版出廠 30）
     @set kams 毫秒     每次給幾毫秒（100～2000，出廠 300；每 8 秒一次）
     @set sv 0／1／2    待機伺服：0 放鬆、1 鎖住、2 鎖住＋轉台 ±3° 來回擺（出廠 2）
     @save             存進 NVS "car" 區         @get  讀目前設定
@@ -94,7 +96,7 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "2.1";
+const char *FW_VERSION = "2.2";
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -157,7 +159,7 @@ const wifi_power_t WIFI_TX_POWER = WIFI_POWER_8_5dBm;   // Wi-Fi 發射功率調
 const uint8_t RAMP_STEP = 8;              // 軟起步：每 12 ms 加 8（70→255 約 0.3 秒）
 const unsigned long RAMP_GAP_MS = 12;
 const unsigned long KA_EVERY_MS = 8000;   // 2.0 版：待機每 8 秒給馬達一下小電流（行動電源 B 約 30 秒沒負載就關機）
-const int DEF_KA_PWM = 30;               // 出廠 PWM 30（低於起步速度 70，車子不會走）；0＝關閉
+const int DEF_KA_PWM = 0;                // 2.2 版出廠 0＝關閉（待機伺服小擺就夠讓 B 不關）；要用設 30～50（低於起步速度 70）
 const int DEF_KA_MS  = 300;              // 每次 0.3 秒
 const int DEF_SV_MODE = 2;               // 2.1 版：待機伺服 0 放鬆／1 鎖住／2 鎖住＋轉台小擺
 const int SV_SWAY_DEG = 3;               // 轉台小擺 ±3°
