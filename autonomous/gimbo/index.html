@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>GimBo 車專用：程式下載與無線更新 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .key { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; }
+  a.lk { color: var(--blue-soft); }
+  .now { display: inline-block; font-size: 0.78rem; font-weight: 700; color: #052e16; background: #4ade80; border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: middle; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+  @media (max-width: 720px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+  .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; }
+  .facts b { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+  .facts strong { font-size: 1.05rem; }
+  pre.shot { margin: 8px 0 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-family: var(--mono); font-size: 0.82rem; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>GimBo 車專用</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">GimBo · Firmware &amp; OTA</span>
+    <h1>GimBo 車專用：程式下載與無線更新</h1>
+    <p class="lead">這頁只給 <strong>GimBo 這台車</strong>用：列出它能跑的所有程式，每支都有現成的 <code>.bin</code> 可以下載，用 <strong>OTA 無線更新</strong>（Over-The-Air）就能互相切換，不用接 USB。這幾支程式開機都會讀車上存的熱點名稱，<strong>換哪一支熱點都還是 <code>GimBo</code></strong>，手機不用重設；方向盤校正、馬達方向等設定也存在車上，換程式不會掉。</p>
+    <p class="callout"><strong>先下載、再連車子</strong>：手機或電腦連上 GimBo 的 Wi-Fi 之後就<strong>沒有網路</strong>，打不開這一頁。所以要先在有網路時把 <code>.bin</code> 下載好，再連 GimBo 上傳。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">GimBo 基本資料</h2>
+    <div class="facts">
+      <div><b>Wi-Fi 熱點</b><strong><code>GimBo</code></strong><br>密碼 <code>12345678</code></div>
+      <div><b>車子網址</b><strong><code>http://192.168.4.1</code></strong><br>無線更新 <code>/update</code></div>
+      <div><b>無線更新帳密</b><strong><code>admin</code></strong><br>密碼 <code>car12345</code></div>
+    </div>
+    <ul>
+      <li><strong>車上現在</strong>：Bluepad32 模式切換版 <strong>1.4</strong>（2026-12-11 換上，PS4 手把實測連線成功）。</li>
+      <li><strong>硬體</strong>：ESP32（熱點 BSSID <code>a4:cf:12:55:86:ad</code>）＋TB6612 驅動板（D25→PWMA、D26→AIN1、D33→AIN2）＋方向盤伺服 D27＋超音波轉台伺服 D21＋HC-SR04（Trig D22、Echo D23）＋OLED（SDA RX2、SCL D4）。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 雙行動電源接線</a>。</li>
+      <li><strong>電源</strong>：行動電源 A 供 ESP32；行動電源 B 供馬達和兩顆伺服。B 要接假負載才不會約 30 秒後自己關機，見 <a class="lk" href="../obstacle-car/#tb6612">假負載接法</a>。</li>
+      <li><strong>分割區</strong>：Minimal SPIFFS（程式區 1.9 MB），下面每支都放得下，用 OTA 直接互換。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">程式下載</h2>
+    <p>按「下載 .bin」存到手機或電腦。檔名前面都加了 <code>GimBo-</code>，比較好找。</p>
+    <div class="tablewrap"><table>
+      <tr><th>程式</th><th>版本</th><th>做什麼</th><th>怎麼進入可以 OTA 的狀態</th><th>下載</th></tr>
+      <tr>
+        <td><strong>PS4 手把／Wi-Fi 模式切換</strong>（Bluepad32）<span class="now">車上現在</span><br><a class="lk" href="../bp32-mode/">說明頁</a></td>
+        <td class="n">1.4</td>
+        <td>PS4 手把開車（<strong>原廠、副廠都可以</strong>，Share＋PS 配對），或換 Wi-Fi 模式用手機開車</td>
+        <td>要在 <strong>Wi-Fi 模式</strong>才能上傳：手把按 <span class="key">OPTIONS</span>，或開機 30 秒沒有手把連線會自動換過去（Wi-Fi 模式 60 秒沒有手機連線又會換回手把模式）</td>
+        <td><a class="btn pri" href="../bp32-mode/firmware/car-bp32-mode.bin" download="GimBo-bp32-mode-1.4.bin">下載 .bin</a><br><span class="muted">1.29 MB</span></td>
+      </tr>
+      <tr>
+        <td><strong>避障車 第 4 階段：掃描＋倒車換向</strong><br><a class="lk" href="../obstacle-car/#stage4">說明頁</a></td>
+        <td class="n">2.3</td>
+        <td>按 BOOT（或手機「開始」）自己跑：遇到障礙停車、轉台掃描、倒車換方向</td>
+        <td>Wi-Fi 一直開著，連上就能傳（車子在跑的話先按「急停」）</td>
+        <td><a class="btn pri" href="../obstacle-car/obstacle_stage4/firmware/obstacle-stage4.bin" download="GimBo-obstacle-stage4-2.3.bin">下載 .bin</a><br><span class="muted">1.09 MB</span></td>
+      </tr>
+      <tr>
+        <td><strong>避障車 第 3 階段：撞牆前停車</strong><br><a class="lk" href="../obstacle-car/#stage3">說明頁</a></td>
+        <td class="n">0.6</td>
+        <td>直走，接近牆先減速，約 25 cm 停下（第一次會動馬達）</td>
+        <td>Wi-Fi 一直開著</td>
+        <td><a class="btn" href="../obstacle-car/obstacle_stage3/firmware/obstacle-stage3.bin" download="GimBo-obstacle-stage3-0.6.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
+      </tr>
+      <tr>
+        <td><strong>避障車 第 2 階段：迷你雷達</strong><br><a class="lk" href="../obstacle-car/#stage2">說明頁</a></td>
+        <td class="n">0.3</td>
+        <td>轉台來回掃，OLED 和手機畫扇形雷達圖；<strong>不動馬達</strong></td>
+        <td>Wi-Fi 一直開著</td>
+        <td><a class="btn" href="../obstacle-car/obstacle_stage2/firmware/obstacle-stage2.bin" download="GimBo-obstacle-stage2-0.3.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
+      </tr>
+      <tr>
+        <td><strong>避障車 第 1 階段：感測器測試</strong><br><a class="lk" href="../obstacle-car/#stage1">說明頁</a></td>
+        <td class="n">0.2</td>
+        <td>測超音波距離、轉台左右方向；<strong>不動馬達</strong>（轉台接錯、讀數怪時先回這支檢查）</td>
+        <td>Wi-Fi 一直開著</td>
+        <td><a class="btn" href="../obstacle-car/obstacle_stage1/firmware/obstacle-stage1.bin" download="GimBo-obstacle-stage1-0.2.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
+      </tr>
+    </table></div>
+    <p class="warnbox" style="margin-top:12px"><strong>沒有列在這裡的程式</strong>：Wi-Fi 遙控 OTA 版、OTA 程式切換頁的 PS3／PS4 版、PS4＋Wi-Fi 雙遙控、PS4／Wi-Fi 模式切換（PS4Controller 版）這幾支，熱點名稱是寫死在程式裡的 <code>Car-01</code>，燒進 GimBo 會變成 Car-01，和另一台車撞名；PS4 手把現在一律用上面的 Bluepad32 版。要用其他程式，先改程式裡的熱點名稱再編譯。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">用手機無線更新（OTA）</h2>
+    <ol>
+      <li>在有網路的地方，從上表<strong>下載要換的 .bin</strong>。</li>
+      <li>讓車子進入可以 OTA 的狀態：現在是 Bluepad32 版的話，手把按 <span class="key">OPTIONS</span> 換 Wi-Fi 模式（或開機後等 30 秒）；避障車各階段 Wi-Fi 一直開著。</li>
+      <li>手機 Wi-Fi 連 <code>GimBo</code>（密碼 <code>12345678</code>）。手機說「沒有網路」時選<strong>保持連線</strong>。</li>
+      <li>瀏覽器開 <code>http://192.168.4.1/update</code>，帳號 <code>admin</code>、密碼 <code>car12345</code>。</li>
+      <li>「Firmware」選剛才下載的 <code>.bin</code> → 按 <strong>Update</strong>，約 15～20 秒傳完，車子自動重新開機。</li>
+      <li>重開後重新連 <code>GimBo</code>，開 <code>http://192.168.4.1</code> 看版本。Bluepad32 版開機會先進手把模式（這時沒有 Wi-Fi），等 30 秒才會出現熱點。</li>
+    </ol>
+    <p class="warnbox" style="margin-top:12px"><strong>傳到一半斷掉沒關係</strong>：OTA 是先寫到另一個程式區，傳完、檢查無誤才切過去；中途斷線，車子會繼續跑原本的程式，重傳一次就好。真的開不了機（OLED 全黑、熱點也不出現），接 USB 用 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 重燒 Bluepad32 版，熱點名稱記得填 <code>GimBo</code>。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">用電腦無線更新</h2>
+    <p>電腦連上 <code>GimBo</code> 後，在 PowerShell 執行下面這行（把路徑換成下載的檔案）。一定要帶 <code>Origin</code> 這一行，車子才收。</p>
+    <pre class="shot">curl.exe -u admin:car12345 -H "Origin: http://192.168.4.1" -F "update=@$HOME\Downloads\GimBo-obstacle-stage4-2.3.bin;filename=firmware.bin" http://192.168.4.1/update</pre>
+    <ul style="margin-top:10px">
+      <li>回 <code>Update Success</code>（或沒有錯誤訊息）＝傳完，車子會自己重開。</li>
+      <li>第一次常因為剛連上 Wi-Fi 還沒準備好而逾時，<strong>隔幾秒再執行一次</strong>通常就會成功。</li>
+      <li>也可以用 Arduino IDE「網路連接埠」上傳（Bluepad32 版、避障車各階段都支援），密碼同樣是 <code>car12345</code>。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">換程式後設定會不會掉</h2>
+    <ul>
+      <li><strong>不會</strong>：熱點名稱、密碼、方向盤中心和左右角度、馬達反轉、最低速度，所有程式共用車上同一塊設定區（NVS 的 <code>car</code> 區）。</li>
+      <li><strong>避障車自己的設定</strong>（停車距離、倒車時間、轉台中心、待機伺服等）也存在同一區，換成 Bluepad32 版再換回來還在。</li>
+      <li>避障車的行駛速度有自己的設定（手機頁「速度」按「存進車子」），改它不會動到 Bluepad32 版的<strong>檔位速度</strong>（目前 120／180／255）。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>韌體連到各程式說明頁的同一個檔案，說明頁更新 <code>.bin</code> 時這裡會自動是新版。GimBo 熱點名稱存在車上的 NVS 設定區（由 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 寫入）。2026-12-11 建立。</p>
+  </footer>
+</main>
+</body>
+</html>
