@@ -97,7 +97,12 @@
 #endif
 
 const char *FW_NAME    = "超音波避障車 第 4 階段：停車掃描＋倒車換向";
-const char *FW_VERSION = "2.3";
+const char *FW_VERSION = "2.4";
+// 2.4 版：超音波診斷計數（說明見 pingMm）
+uint32_t pkHi = 0, pkTo = 0, pkRg = 0, pkOk = 0;
+unsigned long pkUs = 0;        // 最後一次的脈衝寬度（µs）
+bool trigHold = false;         // 量線測試：D22（Trig）一直高電位
+unsigned long trigHoldMs = 0;
 
 // 重開機原因：電壓不足（brownout）重開幾次，存在 RTC 記憶體（重開機不清，斷電才清）
 RTC_NOINIT_ATTR uint32_t rtcMagic;
@@ -970,7 +975,10 @@ void sendStatus() {
        ",\"spd\":" + String(runSpd) + ",\"min\":" + String(minSpd) + ",\"pwm\":" + String(ledcRead(PIN_PWM1)) +
        ",\"side\":" + String(side) + ",\"cyc\":" + String(cycles) + ",\"sc\":" + String(scans) + ",\"ok\":" + String(runAvoid) +
        ",\"si\":" + String(si) + ",\"rr\":" + String(resetReason) + ",\"bo\":" + String(rtcBrownouts) + ",\"ar\":" + String(rtcRunFlag == RUN_FLAG ? rtcAutoRestarts : 0) +
-       ",\"up\":" + String(millis() / 1000) + ",\"ka\":" + String(kaPwm) + ",\"kams\":" + String(kaMs) + ",\"kan\":" + String(kaCount) + ",\"sv\":" + String(svMode) + ",\"scan\":[";
+       ",\"up\":" + String(millis() / 1000) + ",\"ka\":" + String(kaPwm) + ",\"kams\":" + String(kaMs) + ",\"kan\":" + String(kaCount) + ",\"sv\":" + String(svMode) +
+       ",\"pk\":[" + String(pkOk) + "," + String(pkHi) + "," + String(pkTo) + "," + String(pkRg) + "," + String(pkUs) + "," + String(digitalRead(PIN_ECHO)) + "]" +
+       ",\"th\":" + String(trigHold ? 1 : 0) +
+       ",\"scan\":[";
   for (uint8_t k = 0; k < SCAN_N; k++) { if (k) s += ','; s += String(scanMm[colIdx(k)]); }
   s += "],\"msg\":\"" + String(msgZh) + "\",\"eps\":[";
   // 最新的在最前面：[編號, 觸發mm, 停住mm, 左外, 左, 前, 右, 右外, 選邊, 迴轉, 掃描次數, 結果]
@@ -1000,6 +1008,13 @@ void netBegin() {
   MDNS.addService("http", "tcp", 80);
   server.on("/", []() { server.sendHeader("Cache-Control", "no-store"); server.send_P(200, "text/html; charset=utf-8", PAGE, sizeof(PAGE) - 1); });
   server.on("/status", sendStatus);
+  server.on("/trig", []() {       // 2.4 版：量線測試，/trig?on=1 讓 D22 常高（待機才行，5 分鐘自動關）
+    bool on = server.arg("on") == "1" && st == ST_IDLE;
+    trigHold = on;
+    trigHoldMs = millis();
+    if (on) digitalWrite(PIN_TRIG, HIGH); else digitalWrite(PIN_TRIG, LOW);
+    sendStatus();
+  });
   server.on("/go", []() { startCountdown(); sendStatus(); });
   server.on("/stop", []() {
     if (st == ST_IDLE) motorStop();
@@ -1155,20 +1170,33 @@ void waitMs(unsigned long ms) {
 
 // ---------- HC-SR04 ----------
 unsigned long lastPingMs = 0;
+// 2.4 版：超音波診斷計數（/status 的 pk）。GimBo 實測一直沒回音，要分出是哪一種沒回音：
+// hi＝量之前 Echo 就卡在高電位（模組沒電、Echo 線斷被轉換板上拉、或山寨模組卡死）
+// to＝送了 Trig 但 Echo 一直沒拉高（Trig 沒送到、模組沒電或壞了）
+// rg＝有脈衝但超出 2～400 cm；ok＝正常
+//（變數宣告在檔案前面 FW_VERSION 旁，因為 sendStatus 在這之前）
 
 int pingMm() {
   unsigned long gap = millis() - lastPingMs;
   if (gap < PING_GAP_MS) waitMs(PING_GAP_MS - gap);
   lastPingMs = millis();
-  if (digitalRead(PIN_ECHO) == HIGH) return -1;
+  // 2.4 版：量線測試。/trig?on=1 讓 D22 一直輸出高電位（只在待機時），用電錶量轉換板 HV 側 Trig 有沒有 5V。
+  // 5 分鐘自動關，出發或 /trig?on=0 也會關
+  if (trigHold && (st != ST_IDLE || millis() - trigHoldMs > 300000UL)) trigHold = false;
+  if (trigHold) { digitalWrite(PIN_TRIG, HIGH); return -1; }
+  if (digitalRead(PIN_ECHO) == HIGH) { pkHi++; return -1; }
   digitalWrite(PIN_TRIG, LOW);
   delayMicroseconds(4);
   digitalWrite(PIN_TRIG, HIGH);
   delayMicroseconds(10);
   digitalWrite(PIN_TRIG, LOW);
   unsigned long us = pulseIn(PIN_ECHO, HIGH, ECHO_TIMEOUT_US);
-  int mm = us ? (int)(us * SOUND_MPS / 2000UL) : -1;
-  return (mm < MIN_MM || mm > MAX_MM) ? -1 : mm;
+  pkUs = us;
+  if (!us) { pkTo++; return -1; }
+  int mm = (int)(us * SOUND_MPS / 2000UL);
+  if (mm < MIN_MM || mm > MAX_MM) { pkRg++; return -1; }
+  pkOk++;
+  return mm;
 }
 
 int medianInt(int *v, uint8_t n) {
