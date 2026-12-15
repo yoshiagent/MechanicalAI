@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>人形機器人專題規劃（強化學習走路・抗推・跌倒起身）· MechanicalAI</title>
+<link rel="stylesheet" href="../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  pre.formula { font-family: var(--mono); font-size: 0.88rem; color: #7dd3fc; background: #07111e; border: 1px solid rgba(59,130,246,.35); border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; overflow-x: auto; line-height: 1.6; }
+  a.lk { color: var(--blue-soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.6; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-family: var(--mono); text-align: right; }
+  tr.sum td { background: var(--deep); }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } }
+  .pick div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; line-height: 1.6; }
+  .pick b { display: block; margin-bottom: 4px; color: var(--fg); }
+  .pick .no b { color: #94a3b8; }
+  .pick .yes { border-color: rgba(59,130,246,.6); }
+  .pick .yes b { color: #93c5fd; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><span>人形機器人</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">RL-Trained Desktop Humanoid · Project Plan</span>
+    <h1>人形機器人專題規劃</h1>
+    <p class="lead">做一台約 <strong>40 cm、1.7 kg、18 自由度</strong>的桌上型人形機器人：結構件 3D 列印、關節用<strong>有回授的匯流排舵機</strong>，在模擬器裡用<strong>強化學習（Reinforcement Learning, RL）</strong>訓練出<strong>走路、被推不倒、跌倒自己爬起來</strong>三種能力，再搬到實機（Sim-to-Real）。ESP32 管即時底層與安全，Raspberry Pi 跑訓練好的神經網路。沿用 <a class="lk" href="../autonomous/">自駕車</a>、<a class="lk" href="../drone/">無人機</a> 的經驗（ESP32、IMU、NVS 設定網頁、text-to-cad＋Bambu 列印、電源防掉電）。分 <strong>8 個階段</strong>，每階段都有可量測的驗收標準。<strong>狀態：規劃（2026-12-15），尚未開工、尚未採購。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">一句話結論</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>規模選方案 A：</strong>桌上型 40 cm、Feetech <strong>STS3215 12 V 匯流排舵機</strong> × 18（約 30 kg·cm、內建 12 位元磁編碼器、能回讀位置／負載／溫度）。</li>
+        <li><strong>先模擬、後買件：</strong>第 0 階段不花錢——先用 CAD 產生模擬模型、在模擬器裡走起來，<strong>讀出每個關節的峰值扭力</strong>，確認舵機夠力才下單。</li>
+        <li><strong>訓練用 MuJoCo Playground（GPU 版 MuJoCo）＋PPO</strong>；本機 JamesHome 沒有 NVIDIA 顯示卡，<strong>訓練要用雲端 GPU 或另購顯示卡</strong>（待拍板）。</li>
+        <li><strong>跌倒起身分兩步：</strong>先做固定動作（關鍵影格）起身，保證能用；再進階訓練 RL 起身。</li>
+        <li><strong>硬體預算約 NT$ 25,000～35,000</strong>（只是報價估算，未下單）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">硬體規模怎麼選</h2>
+    <div class="pick">
+      <div class="yes"><b>✔ A. 桌上型 40 cm／匯流排舵機（建議）</b>約 1.7 kg、18 自由度。STS3215 舵機一顆約 NT$ 600～900，摔了頂多換舵機或重印零件；開源專案 Open Duck Mini 已證明<strong>同款舵機＋RL 能在實機走路</strong>。風險和花費都在個人可承擔範圍。</div>
+      <div class="no"><b>B. 中型 70～90 cm／無刷關節</b>無刷馬達＋3D 列印擺線減速機、CAN 匯流排驅動（Berkeley Humanoid Lite 路線，官方稱材料費約 US$ 5,000）。關節能做扭力控制、更像真人形機器人，但<strong>花費 5～8 倍、摔一次代價高、夾手危險</strong>。適合 A 做成功後的第二代。</div>
+      <div class="no"><b>C. 買現成人形機器人</b>例如 Unitree G1 等商用平台，硬體與 SDK 完整，<strong>價格數十萬台幣起</strong>；而且機構、驅動、模擬模型都是別人做的，學不到這個專題的核心（從 CAD 到模擬到實機）。</div>
+    </div>
+    <div class="warnbox" style="margin-top:10px">
+      <strong>不能用 MG90S／SG90／MG996R 這類 PWM 舵機當腿：</strong>它們<strong>沒有位置回授</strong>（RL 策略每一步都要讀關節角度）、扭力小（MG90S 約 2 kg·cm）、齒輪背隙大、塑膠齒輪一摔就崩。MG90S 留給頭部或手腕這類不受力的位置。
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">自由度配置（18 軸，可擴充到 21 軸）</h2>
+    <div class="two">
+      <div class="figure">
+        <svg viewBox="0 0 300 380" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11">
+          <!-- body -->
+          <circle cx="150" cy="40" r="22" fill="none" stroke="#94a3b8" stroke-width="3"/>
+          <rect x="112" y="70" width="76" height="100" rx="12" fill="#131f2e" stroke="#94a3b8" stroke-width="3"/>
+          <text x="150" y="112" fill="#94a3b8" text-anchor="middle">Pi／電池</text>
+          <text x="150" y="128" fill="#94a3b8" text-anchor="middle">ESP32／IMU</text>
+          <!-- arms -->
+          <path d="M112 84 L78 92 L62 150 L58 200" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M188 84 L222 92 L238 150 L242 200" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- legs -->
+          <path d="M130 170 L128 196 L124 270 L124 340" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M170 170 L172 196 L176 270 L176 340" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="98" y="342" width="44" height="12" rx="4" fill="#131f2e" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="158" y="342" width="44" height="12" rx="4" fill="#131f2e" stroke="#94a3b8" stroke-width="2"/>
+          <!-- arm joints (purple) -->
+          <g fill="#a78bfa"><circle cx="112" cy="84" r="7"/><circle cx="188" cy="84" r="7"/><circle cx="80" cy="92" r="7"/><circle cx="220" cy="92" r="7"/><circle cx="62" cy="150" r="7"/><circle cx="238" cy="150" r="7"/></g>
+          <!-- hip joints (orange) -->
+          <g fill="#fb923c"><circle cx="130" cy="172" r="7"/><circle cx="170" cy="172" r="7"/><circle cx="128" cy="194" r="7"/><circle cx="172" cy="194" r="7"/></g>
+          <g fill="#fb923c" opacity=".75"><circle cx="138" cy="186" r="5"/><circle cx="162" cy="186" r="5"/></g>
+          <!-- knee (red) -->
+          <g fill="#f87171"><circle cx="124" cy="270" r="7"/><circle cx="176" cy="270" r="7"/></g>
+          <!-- ankle (green) -->
+          <g fill="#4ade80"><circle cx="124" cy="330" r="7"/><circle cx="176" cy="330" r="7"/><circle cx="124" cy="342" r="5"/><circle cx="176" cy="342" r="5"/></g>
+          <!-- foot sensors -->
+          <g fill="#fde047"><circle cx="104" cy="358" r="3"/><circle cx="136" cy="358" r="3"/><circle cx="164" cy="358" r="3"/><circle cx="196" cy="358" r="3"/></g>
+          <!-- labels -->
+          <text x="10" y="80" fill="#c4b5fd">肩 pitch／roll</text>
+          <text x="10" y="168" fill="#c4b5fd">肘</text>
+          <text x="190" y="226" fill="#fdba74">髖 yaw／roll／pitch</text>
+          <text x="196" y="274" fill="#fca5a5">膝</text>
+          <text x="196" y="324" fill="#86efac">踝 pitch／roll</text>
+          <text x="150" y="376" fill="#fde047" text-anchor="middle">足底壓力感測 ×4／腳</text>
+        </svg>
+        <div class="cap">正視示意（非比例）。腿 6 軸 ×2＋手臂 3 軸 ×2＝18 軸。</div>
+      </div>
+      <div class="tablewrap"><table>
+        <tr><th>部位</th><th>關節</th><th>軸數</th><th>用途</th></tr>
+        <tr><td>髖</td><td>yaw、roll、pitch</td><td class="n">3 ×2</td><td>轉向、左右移重心、跨步</td></tr>
+        <tr><td>膝</td><td>pitch</td><td class="n">1 ×2</td><td>抬腳、蹲站（最吃力）</td></tr>
+        <tr><td>踝</td><td>pitch、roll</td><td class="n">2 ×2</td><td>平衡（踝策略）、吸收衝擊</td></tr>
+        <tr><td>肩</td><td>pitch、roll</td><td class="n">2 ×2</td><td>擺臂平衡、<strong>起身時撐地</strong></td></tr>
+        <tr><td>肘</td><td>pitch</td><td class="n">1 ×2</td><td>起身撐地、跌倒時護身</td></tr>
+        <tr class="sum"><td colspan="2"><strong>第一版合計</strong></td><td class="n"><strong>18</strong></td><td>—</td></tr>
+        <tr><td>選配</td><td>腰 yaw、頭 pan／tilt</td><td class="n">+1～3</td><td>腰部讓起身更容易；頭部之後裝相機用（可用 MG90S）</td></tr>
+      </table></div>
+    </div>
+    <p style="margin-top:10px">為什麼手臂不能省：<strong>跌倒起身一定要手撐地</strong>。只有腿的雙足機器人（像 Open Duck Mini）能走、能抗推，但趴倒後爬不起來。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">每關節扭力估算</h2>
+    <pre class="formula">需求扭力 τ ≈ (承受的重量 m·g) × (重心到關節的水平距離 d) × 動態係數（走路 2、起身 1.5）
+全機 m ≈ 1.7 kg → m·g ≈ 16.7 N；腿長約 18 cm（大腿 9 cm＋小腿 9 cm）
+選型原則：估算峰值 ≤ 舵機堵轉扭力（stall torque）的 70%；長時間負載 ≤ 50%（不然會過熱）</pre>
+    <div class="tablewrap"><table>
+      <tr><th>關節</th><th>最吃力的情況</th><th>估算</th><th>峰值（×動態）</th><th>STS3215 12 V（約 30 kg·cm）</th></tr>
+      <tr><td>膝 pitch</td><td>單腳支撐、膝彎 60°，d ≈ 6 cm</td><td class="n">1.0 N·m</td><td class="n">≈ 20 kg·cm</td><td>67%，<strong>剛好夠、最緊</strong></td></tr>
+      <tr><td>髖 pitch</td><td>單腳支撐、上身前傾，d ≈ 6 cm</td><td class="n">1.0 N·m</td><td class="n">≈ 20 kg·cm</td><td>67%，剛好夠</td></tr>
+      <tr><td>髖 roll</td><td>單腳支撐時側向力矩，d ≈ 4.5 cm</td><td class="n">0.75 N·m</td><td class="n">≈ 15 kg·cm</td><td>50%，夠</td></tr>
+      <tr><td>踝 pitch</td><td>上限由腳掌長度決定（重心超出腳掌就倒，再大的力也沒用），半腳長 5 cm</td><td class="n">0.83 N·m</td><td class="n">≈ 9 kg·cm</td><td>30%，夠</td></tr>
+      <tr><td>踝 roll</td><td>單腳支撐側向，腳寬一半 3 cm</td><td class="n">0.5 N·m</td><td class="n">≈ 8 kg·cm</td><td>27%，夠</td></tr>
+      <tr><td>肩 pitch</td><td>趴姿撐起，單臂撐 40% 體重，臂長 12 cm</td><td class="n">0.8 N·m</td><td class="n">≈ 12 kg·cm</td><td>40%，夠</td></tr>
+      <tr><td>肘、髖 yaw、肩 roll</td><td>負載小</td><td class="n">&lt; 0.5 N·m</td><td class="n">≤ 8 kg·cm</td><td>夠</td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li><strong>結論：全部用 STS3215 12 V 可行，但膝和髖 pitch 只有約 30% 餘裕</strong>，所以重量要壓在 <strong>1.7 kg 以下</strong>；超重就把膝、髖 pitch 換成同系列更大扭力型號（例如 STS3250，約 50 kg·cm，型號與規格採購前再確認）。</li>
+      <li>以上是手算估計。<strong>第 0 階段在模擬器裡跑走路、抗推、起身，直接記錄每個關節的峰值與平均扭力</strong>，比手算準得多——這就是「先模擬、後買件」的原因。</li>
+      <li>其他舵機選項：Dynamixel XL430／XM430（ToddlerBot 用的，精度與可靠度更好，但一顆貴 3～10 倍）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">系統架構：ESP32 管即時、Raspberry Pi 管大腦</h2>
+    <div class="figure">
+      <svg viewBox="0 0 860 410" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker></defs>
+        <!-- Pi -->
+        <rect x="290" y="16" width="280" height="96" rx="14" fill="#0f2040" stroke="#a78bfa" stroke-width="2.5"/>
+        <text x="430" y="44" fill="#c4b5fd" text-anchor="middle" font-weight="700" font-size="16">Raspberry Pi 5（上層大腦）</text>
+        <text x="430" y="68" fill="#e2e8f0" text-anchor="middle" font-size="13">RL 策略網路（ONNX）50 Hz</text>
+        <text x="430" y="90" fill="#94a3b8" text-anchor="middle" font-size="12">走路／起身切換、記錄資料、Wi-Fi 下指令</text>
+        <!-- ESP32 -->
+        <rect x="290" y="170" width="280" height="120" rx="14" fill="#0f2040" stroke="#3b82f6" stroke-width="2.5"/>
+        <text x="430" y="198" fill="#93c5fd" text-anchor="middle" font-weight="700" font-size="16">ESP32（底層即時）</text>
+        <text x="430" y="222" fill="#e2e8f0" text-anchor="middle" font-size="13">讀 IMU、足底壓力、舵機狀態 200 Hz</text>
+        <text x="430" y="244" fill="#e2e8f0" text-anchor="middle" font-size="13">平滑目標角度 → 舵機同步寫入</text>
+        <text x="430" y="266" fill="#94a3b8" text-anchor="middle" font-size="12">安全：跌倒斷力、過溫、低電壓、看門狗</text>
+        <path d="M410 112 V166" stroke="#a78bfa" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M450 166 V116" stroke="#3b82f6" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="345" y="146" fill="#c4b5fd" text-anchor="middle" font-size="12">目標角度</text>
+        <text x="520" y="146" fill="#93c5fd" text-anchor="middle" font-size="12">狀態（UART 2 Mbps）</text>
+        <!-- sensors -->
+        <rect x="20" y="160" width="200" height="56" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2"/>
+        <text x="120" y="184" fill="#e2e8f0" text-anchor="middle" font-weight="700">IMU（BNO085）</text>
+        <text x="120" y="204" fill="#94a3b8" text-anchor="middle" font-size="12">裝在骨盆／軀幹中心</text>
+        <path d="M220 188 H286" stroke="#22c55e" stroke-width="2" marker-end="url(#ar)"/>
+        <rect x="20" y="240" width="200" height="56" rx="10" fill="#131f2e" stroke="#fde047" stroke-width="2"/>
+        <text x="120" y="264" fill="#e2e8f0" text-anchor="middle" font-weight="700">足底壓力 ×8</text>
+        <text x="120" y="284" fill="#94a3b8" text-anchor="middle" font-size="12">FSR，每腳 4 點 → ADC1</text>
+        <path d="M220 268 H286" stroke="#fde047" stroke-width="2" marker-end="url(#ar)"/>
+        <!-- servo buses -->
+        <rect x="660" y="140" width="180" height="76" rx="12" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+        <text x="750" y="166" fill="#e2e8f0" text-anchor="middle" font-weight="700">左半身匯流排</text>
+        <text x="750" y="188" fill="#94a3b8" text-anchor="middle" font-size="12">左腿 6＋左手 3＝9 顆</text>
+        <text x="750" y="206" fill="#94a3b8" text-anchor="middle" font-size="11">STS3215，1 Mbps 半雙工</text>
+        <rect x="660" y="240" width="180" height="76" rx="12" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+        <text x="750" y="266" fill="#e2e8f0" text-anchor="middle" font-weight="700">右半身匯流排</text>
+        <text x="750" y="288" fill="#94a3b8" text-anchor="middle" font-size="12">右腿 6＋右手 3＝9 顆</text>
+        <text x="750" y="306" fill="#94a3b8" text-anchor="middle" font-size="11">兩條各用一個硬體 UART</text>
+        <path d="M570 210 C 610 210, 620 178, 656 178" stroke="#fb923c" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <path d="M570 250 C 610 250, 620 278, 656 278" stroke="#fb923c" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <text x="612" y="236" fill="#fdba74" text-anchor="middle" font-size="12">轉接板</text>
+        <!-- power -->
+        <rect x="20" y="336" width="200" height="60" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+        <text x="120" y="360" fill="#e2e8f0" text-anchor="middle" font-weight="700">3S 鋰電 11.1 V</text>
+        <text x="120" y="380" fill="#94a3b8" text-anchor="middle" font-size="12">開發期接 12 V 電源供應器</text>
+        <rect x="300" y="336" width="260" height="60" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+        <text x="430" y="360" fill="#e2e8f0" text-anchor="middle" font-weight="700">降壓 5 V／5 A（獨立）</text>
+        <text x="430" y="380" fill="#94a3b8" text-anchor="middle" font-size="12">給 Pi 與 ESP32；舵機直接吃電池</text>
+        <path d="M220 366 H296" stroke="#fb923c" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M200 336 C 260 300, 300 330, 640 330 Q 700 330 700 320" stroke="#fb923c" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <text x="720" y="356" fill="#fdba74" text-anchor="middle" font-size="12">舵機電源（粗線＋大電容）</text>
+      </svg>
+      <div class="cap">分工原則：會讓機器人摔壞的事（斷力、過溫、通訊中斷）都在 ESP32 處理，不依賴 Linux；Pi 當機時 ESP32 在 100 ms 內讓機器人進入保護姿勢。</div>
+    </div>
+    <div class="tablewrap" style="margin-top:10px"><table>
+      <tr><th>層</th><th>建議</th><th>理由</th></tr>
+      <tr><td>上層算力</td><td><strong>Raspberry Pi 5（4 GB）</strong>；輕量版可用 Pi Zero 2W</td><td>走路策略只是 3 層、每層 256 個神經元的小網路，CPU 推論 &lt; 1 ms，<strong>不需要 Jetson</strong>。Jetson Orin Nano 留給之後加相機做視覺時再換</td></tr>
+      <tr><td>底層即時</td><td><strong>ESP32（經典款或 S3 皆可）</strong></td><td>有 3 個硬體 UART（左右匯流排＋接 Pi），時序固定；沿用自駕車的 NVS 設定網頁做舵機零點校正。這裡不用藍牙手把，所以 S3 也行</td></tr>
+      <tr><td>舵機通訊</td><td>左右兩條匯流排、同步寫入（SYNC WRITE）一包送 9 顆</td><td>每條讀 9 顆狀態＋寫一次約 3～4 ms，50 Hz 控制週期（20 ms）綽綽有餘；分兩條讓延遲減半</td></tr>
+      <tr><td>IMU</td><td><strong>BNO085</strong>（內建姿態融合）；備案 ICM-42688</td><td>直接輸出重力方向與角速度，就是策略網路要的輸入；MPU6050 漂移與雜訊偏大，不建議</td></tr>
+      <tr><td>足底感測</td><td>FSR 402 薄膜壓力感測 ×8；備案：只用舵機負載估計</td><td>判斷哪隻腳著地、偵測滑倒；第一版的策略可以不用它（很多 RL 走路只靠 IMU＋關節）</td></tr>
+      <tr><td>電源</td><td>3S 鋰電 2200 mAh（≥30C）；開發期一律接 <strong>12 V 30 A 電源供應器</strong></td><td>18 顆舵機起身時瞬間電流可到 20 A 以上；<strong>電壓一掉舵機就重開機</strong>（避障車的 brownout 教訓）→ 粗線、XT60、匯流排端加大電容、邏輯電源獨立降壓</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">「經訓練」的路線：從 CAD 到實機</h2>
+    <div class="figure">
+      <svg viewBox="0 0 860 240" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker></defs>
+        <g text-anchor="middle">
+          <rect x="10" y="40" width="140" height="70" rx="10" fill="#131f2e" stroke="#4ade80" stroke-width="2"/><text x="80" y="68" fill="#e2e8f0" font-weight="700">CAD（build123d）</text><text x="80" y="90" fill="#94a3b8" font-size="11">零件＋關節＋質量</text>
+          <rect x="180" y="40" width="140" height="70" rx="10" fill="#131f2e" stroke="#4ade80" stroke-width="2"/><text x="250" y="68" fill="#e2e8f0" font-weight="700">MJCF／URDF</text><text x="250" y="90" fill="#94a3b8" font-size="11">慣性、碰撞體、致動器</text>
+          <rect x="350" y="40" width="170" height="70" rx="10" fill="#0f2040" stroke="#3b82f6" stroke-width="2"/><text x="435" y="66" fill="#e2e8f0" font-weight="700">MuJoCo Playground</text><text x="435" y="86" fill="#94a3b8" font-size="11">GPU 上同時跑數千隻</text><text x="435" y="102" fill="#94a3b8" font-size="11">PPO＋隨機化＋推擾</text>
+          <rect x="550" y="40" width="130" height="70" rx="10" fill="#131f2e" stroke="#a78bfa" stroke-width="2"/><text x="615" y="68" fill="#e2e8f0" font-weight="700">策略 ONNX</text><text x="615" y="90" fill="#94a3b8" font-size="11">sim-to-sim 交叉驗證</text>
+          <rect x="710" y="40" width="140" height="70" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/><text x="780" y="68" fill="#e2e8f0" font-weight="700">實機</text><text x="780" y="90" fill="#94a3b8" font-size="11">吊繩保護 → 放手</text>
+          <rect x="350" y="160" width="330" height="60" rx="10" fill="#131f2e" stroke="#fde047" stroke-width="2" stroke-dasharray="6 4"/><text x="515" y="186" fill="#e2e8f0" font-weight="700">系統識別（System Identification）</text><text x="515" y="206" fill="#94a3b8" font-size="11">量實機：舵機響應、延遲、背隙、零件實重 → 回填模擬</text>
+        </g>
+        <path d="M150 75 H176 M320 75 H346 M520 75 H546 M680 75 H706" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar2)"/>
+        <path d="M780 110 V190 H684" stroke="#fde047" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+        <path d="M435 160 V114" stroke="#fde047" stroke-width="2" marker-end="url(#ar2)"/>
+        <text x="430" y="24" fill="#94a3b8" text-anchor="middle" font-size="12">走路、抗推、起身三個策略都走這條管線；黃色虛線是「實機回饋模擬」的迴圈，通常要轉 2～3 圈</text>
+      </svg>
+      <div class="cap">Sim-to-Real 的成敗主要取決於兩件事：模擬模型準不準（系統識別）、策略對誤差夠不夠耐（隨機化）。</div>
+    </div>
+
+    <h3 style="margin:16px 0 8px">1. 模擬模型怎麼從 CAD 來</h3>
+    <ul>
+      <li>用 <strong>build123d</strong> 設計參數化組合件（舵機尺寸、腿長、腳掌大小都是參數），每個關節定義旋轉軸與角度範圍。</li>
+      <li>用 text-to-cad 的 <strong>robot-simulation</strong> 流程從組合件產生 <strong>URDF</strong>（ROS 通用格式）與 <strong>MJCF</strong>（MuJoCo 格式）：連桿、關節、慣性矩陣、碰撞體。</li>
+      <li><strong>質量不要信 CAD：</strong>3D 列印有填充率，CAD 算的密度會偏差。每個零件<strong>印好後上秤</strong>，把實重填回模型；舵機當 55 g 的實心塊。</li>
+      <li>碰撞體用簡化形狀（腳掌用方塊、小腿用膠囊），模擬才快、接觸才穩。</li>
+      <li>舵機在模擬裡是<strong>位置致動器</strong>：kp（剛性）、阻尼、扭力上限、最高轉速，參數由第 1 階段系統識別量出來（參考 Rhoban 的 BAM 舵機模型方法）。</li>
+    </ul>
+
+    <h3 style="margin:16px 0 8px">2. 訓練什麼、怎麼訓練</h3>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>設定</th></tr>
+      <tr><td>演算法</td><td><strong>PPO</strong>（近端策略最佳化，Proximal Policy Optimization）；數千個機器人同時在 GPU 上跑</td></tr>
+      <tr><td>策略輸入（觀測）</td><td>IMU 重力方向＋角速度、18 個關節角度與角速度、上一步動作、速度指令（前後、左右、轉向）、步態相位（sin／cos）</td></tr>
+      <tr><td>策略輸出（動作）</td><td>18 個關節的<strong>目標角度偏移</strong>（相對站姿），50 Hz；舵機內部自己做位置控制</td></tr>
+      <tr><td>獎勵（走路）</td><td>跟上速度指令＋身體直立＋腳要抬起來；懲罰：扭力大、動作抖、關節撞極限、腳滑、身體晃</td></tr>
+      <tr><td>隨機化（Domain Randomization）</td><td>質量 ±15%、重心偏移 ±1 cm、地面摩擦 0.4～1.2、舵機剛性與扭力 ±20%、<strong>控制延遲 10～40 ms</strong>、背隙、IMU 雜訊與偏移、零點誤差 ±2°</td></tr>
+      <tr><td>抗推訓練</td><td>每 3～8 秒隨機給身體一個推力（速度突變 0.3～0.8 m/s 或 0.1 秒的外力脈衝），方向隨機；逐步加大（課程式學習，Curriculum）</td></tr>
+      <tr><td>跌倒起身</td><td>獨立一個起身策略：起點是隨機摔倒姿勢（趴、仰、側），獎勵頭部高度與軀幹直立、懲罰大扭力與撞擊；扭力上限設得比實機低，逼它學省力的起法</td></tr>
+      <tr><td>策略切換</td><td>IMU 偵測傾角 &gt; 50° → 進入保護姿勢（縮手、放軟）→ 靜止後切起身策略 → 站穩後切回走路策略</td></tr>
+    </table></div>
+
+    <h3 style="margin:16px 0 8px">3. 需要的算力（待拍板）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>選項</th><th>說明</th><th>花費（報價估算）</th></tr>
+      <tr><td><strong>A. 雲端 GPU（建議先用）</strong></td><td>Google Colab Pro 或按小時租 GPU（L4／A100 等級）。MuJoCo Playground 的人形走路範例在單張高階 GPU 上約數十分鐘到數小時可訓練完成</td><td>Colab Pro 約 NT$ 300／月；租用約 NT$ 30～60／小時，整個專題估 50～100 小時</td></tr>
+      <tr><td>B. 自購 NVIDIA 顯示卡</td><td>本機 JamesHome 目前只有 Intel 內顯。RTX 4070 以上（≥12 GB VRAM），JAX 要在 WSL2（Windows 裡的 Linux）跑</td><td>約 NT$ 18,000 起；長期訓練、反覆調參比較划算</td></tr>
+      <tr><td>✘ 只用 CPU</td><td>單機 CPU 版 MuJoCo 可以檢查模型、看動作，但訓練要幾億步，<strong>CPU 跑不動</strong></td><td>—</td></tr>
+    </table></div>
+    <p style="margin-top:10px">替代方案：Isaac Lab（NVIDIA）也能訓練，但一定要 NVIDIA 顯示卡、安裝較重。MuJoCo 與 text-to-cad 輸出的 MJCF 直接相容，所以主線用 MuJoCo，Isaac Lab 當 sim-to-sim 交叉驗證備案。</p>
+
+    <h3 style="margin:16px 0 8px">4. 實機延遲與舵機限制怎麼處理</h3>
+    <ul>
+      <li><strong>先量延遲：</strong>「IMU 讀值 → 策略 → 舵機開始動」整條路徑，在實機上用時間戳記錄；量到的值（預估 20～40 ms）放進模擬，並在附近隨機化。</li>
+      <li><strong>背隙與死區：</strong>STS3215 齒輪背隙約 0.5～1°；在模擬裡加背隙模型，否則站立時會抖。</li>
+      <li><strong>扭力與溫度：</strong>模擬裡的扭力上限設成實機的 70～80%；ESP32 監控每顆舵機溫度，&gt; 65°C 降功率、&gt; 70°C 停止並坐下。</li>
+      <li><strong>動作平滑：</strong>策略輸出加一階低通濾波，並在訓練時懲罰動作變化率，避免舵機嘎嘎抖。</li>
+      <li><strong>零點校正：</strong>每顆舵機的安裝誤差存在 ESP32 的 NVS，用網頁校正（沿用 <a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>的 Web Serial 做法）。</li>
+      <li><strong>先吊繩、後放手：</strong>實機第一次跑策略一律掛在吊架上（腳剛好碰地），摔了不會壞。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">分階段實作</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>產出</th><th>狀態</th></tr>
+      <tr><td><strong>0. 模擬先行</strong></td><td>build123d 參數化骨架（舵機用假體）→ MJCF；用推估的舵機參數訓練站立＋走路</td><td>模擬中以 0.2 m/s 走 20 秒，<strong>隨機化下成功率 ≥ 90%</strong>；記錄各關節峰值扭力 <strong>≤ 舵機堵轉的 70%</strong>（否則改舵機或減重）</td><td>CAD 骨架、MJCF、扭力報告、模擬影片</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>1. 舵機特性</strong></td><td>先買 3 顆 STS3215＋轉接板；ESP32 同步讀寫；量步階響應、延遲、背隙、溫升 → 擬合模擬致動器模型</td><td>模擬與實測角度軌跡 <strong>誤差 RMS &lt; 2°</strong>；9 顆一條匯流排讀＋寫一輪 <strong>&lt; 5 ms</strong></td><td>舵機模型參數、量測網頁</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>2. 單腿試驗台</strong></td><td>印一條腿（6 軸）固定在架上，掛半身重量的配重；逆運動學蹲起</td><td><strong>連續 100 次蹲起</strong>不打滑、零件不裂，舵機溫度 <strong>&lt; 60°C</strong></td><td>腿部 STEP／3MF、溫升紀錄</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>3. 整機站立</strong></td><td>18 軸組裝、零點校正、IMU 與足底感測；先用傳統控制（PD＋踝策略）站立；ESP32 安全機制</td><td>站立 <strong>5 分鐘不倒</strong>；手指輕推能恢復；斷 Pi 通訊後 <strong>100 ms 內</strong>進保護姿勢</td><td>整機、實重回填後的 MJCF v2</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>4. 模擬訓練走路</strong></td><td>用實測舵機模型＋實重重訓；完整隨機化；Isaac Lab 或不同時間步長做 sim-to-sim 交叉檢查</td><td>前進、後退、側移、轉向 <strong>500 回合成功率 ≥ 95%</strong>；換模擬器後仍能走</td><td>走路策略 ONNX</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>5. 實機走路</strong></td><td>Pi 上跑策略；吊繩 → 放手；調延遲與濾波</td><td>不吊繩，平地<strong>前進 2 m＋原地轉 90°</strong>，5 次至少 4 次成功</td><td>實機影片、延遲量測</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>6. 抗推</strong></td><td>加大推擾重訓；做一個可重複的推擾工具（擺錘：固定重量從固定高度擺下撞胸口）</td><td>站立與行走中被擺錘從前、後、側各推 10 次，<strong>每個方向 ≥ 8 次不倒</strong>（記錄撞擊動量）</td><td>抗推策略、擺錘治具</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>7. 跌倒起身</strong></td><td>7a 安全倒地（偵測跌倒→縮手放軟）；7b 固定動作起身（趴、仰兩套）；7c RL 起身策略</td><td>趴姿、仰姿各 10 次，<strong>≥ 8 次在 10 秒內站起</strong>；摔 20 次無零件損壞；起身後能接著走</td><td>起身動作／策略、完整展示影片、專題頁</td><td><span class="st">未開始</span></td></tr>
+    </table></div>
+    <p style="margin-top:10px">之後可以加：頭部相機＋視覺（換 Jetson）、手機網頁或 PS4 手把下速度指令、上下坡與不平地面、寫成 <a class="lk" href="/myProjects/">我的專題</a>頁。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">重量預算</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>估計重量</th></tr>
+      <tr><td>STS3215 舵機 ×18（每顆約 55 g）</td><td class="n">990 g</td></tr>
+      <tr><td>3D 列印結構件（PETG，含舵臂與軸承座）</td><td class="n">380 g</td></tr>
+      <tr><td>3S 2200 mAh 鋰電池</td><td class="n">180 g</td></tr>
+      <tr><td>Pi 5＋ESP32＋IMU＋降壓＋轉接板</td><td class="n">110 g</td></tr>
+      <tr><td>線材、螺絲、軸承、足底感測</td><td class="n">80 g</td></tr>
+      <tr class="sum"><td><strong>合計</strong></td><td class="n"><strong>約 1.74 kg</strong></td></tr>
+    </table></div>
+    <p style="margin-top:10px">已經在 1.7 kg 邊緣——結構件要做減重孔、電池可降到 1500 mAh（約 130 g）；開發期接電源線，電池重量另外加配重模擬。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">成本與採購清單（只列報價估算，未下單）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>品項</th><th>規格</th><th>數量</th><th>估價（NT$）</th><th>何時買</th></tr>
+      <tr><td>匯流排舵機</td><td>Feetech STS3215 12 V 版（約 30 kg·cm、磁編碼器）</td><td class="n">3 → 20</td><td class="n">600～900／顆<br>合計 12,000～18,000</td><td>第 1 階段先 3 顆，過關再補 17 顆（含 2 顆備品）</td></tr>
+      <tr><td>舵機轉接板</td><td>半雙工匯流排轉 UART（或自己用 74HC126 做，可放進 <a class="lk" href="/myProducts/">自創產品</a>）</td><td class="n">2</td><td class="n">300～600</td><td>第 1 階段</td></tr>
+      <tr><td>上層電腦</td><td>Raspberry Pi 5 4 GB＋散熱＋記憶卡</td><td class="n">1</td><td class="n">2,500～3,000</td><td>第 3 階段</td></tr>
+      <tr><td>底層主控</td><td>ESP32 開發板</td><td class="n">1</td><td class="n">手邊已有</td><td>—</td></tr>
+      <tr><td>IMU</td><td>BNO085 模組</td><td class="n">1</td><td class="n">800～1,200</td><td>第 3 階段</td></tr>
+      <tr><td>足底壓力</td><td>FSR 402</td><td class="n">8</td><td class="n">1,000～1,500</td><td>第 3 階段（可延後）</td></tr>
+      <tr><td>電池</td><td>3S 鋰聚合物 1500～2200 mAh、≥30C、XT60</td><td class="n">2</td><td class="n">1,600～2,200</td><td>第 5 階段</td></tr>
+      <tr><td>平衡充電器</td><td>3S 平衡充（手邊沒有才買）</td><td class="n">1</td><td class="n">1,000～1,500</td><td>第 5 階段</td></tr>
+      <tr><td>電源供應器</td><td>12 V 30 A 電源供應器（開發期主力電源）</td><td class="n">1</td><td class="n">800～1,500</td><td>第 1 階段</td></tr>
+      <tr><td>降壓模組</td><td>12 V → 5 V 5 A</td><td class="n">1</td><td class="n">200～400</td><td>第 3 階段</td></tr>
+      <tr><td>線材五金</td><td>16 AWG 矽膠線、XT60、軸承、M2／M3 螺絲、大電容</td><td class="n">1 批</td><td class="n">1,500～2,000</td><td>分批</td></tr>
+      <tr><td>列印耗材</td><td>PETG（受力件）＋TPU（腳底、護墊）</td><td class="n">3～4 kg</td><td class="n">1,500～2,000</td><td>分批</td></tr>
+      <tr><td>吊架</td><td>鋁擠型或 PVC 管＋吊繩</td><td class="n">1</td><td class="n">1,000～2,000</td><td>第 3 階段</td></tr>
+      <tr class="sum"><td colspan="3"><strong>硬體合計</strong></td><td class="n"><strong>約 25,000～35,000</strong></td><td>分 4 次採購，每次過關才買下一批</td></tr>
+      <tr><td>訓練算力</td><td>雲端 GPU（或自購顯示卡約 18,000 起）</td><td class="n">—</td><td class="n">1,500～6,000</td><td>第 0 階段起，<strong>待拍板</strong></td></tr>
+    </table></div>
+    <p style="margin-top:10px">價格是 2026-12 的粗估，實際下單前會再逐項報價給你確認。方案 B（無刷關節 80 cm）整機估 NT$ 150,000～250,000。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">安全須知</h2>
+    <div class="warnbox">
+      <ul>
+        <li>舵機關節<strong>會夾手</strong>（30 kg·cm 在指尖約 3 kg 的夾力）；測試時手不要放在關節縫裡，程式要有一鍵斷力（ESP32 按鍵＋網頁按鈕）。</li>
+        <li>實機跑新策略<strong>一律先掛吊架</strong>；周圍淨空 1 m。</li>
+        <li>3S 鋰電：用平衡充電器、有人看著充；每芯不低於 3.3 V；鼓起來的不要用；機身裡電池要有防撞保護。</li>
+        <li>電源供應器線材要能承受 30 A（16 AWG 以上），接頭用 XT60，不用杜邦線供舵機電。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">主要風險與難點</h2>
+    <div class="tablewrap"><table>
+      <tr><th>風險</th><th>對策</th></tr>
+      <tr><td><strong>舵機扭力不夠、過熱</strong>（小型人形機器人最常見的失敗原因）</td><td>第 0 階段在模擬中讀出峰值扭力再決定型號；重量壓 1.7 kg；訓練懲罰扭力；溫度監控；膝、髖 pitch 預留升級大扭力型號</td></tr>
+      <tr><td><strong>Sim-to-Real 落差</strong>：模擬能走、實機一放就倒</td><td>系統識別（舵機模型、延遲、實重）＋寬隨機化＋sim-to-sim 交叉驗證；吊繩上逐步調</td></tr>
+      <tr><td>舵機內部位置控制是黑盒，延遲和剛性跟負載有關</td><td>第 1 階段在不同負載下量步階響應；模擬用量測擬合的模型而不是理想位置控制</td></tr>
+      <tr><td>3D 列印結構太軟或斷裂（髖部、小腿最容易）</td><td>受力件用 PETG（必要時 PA-CF，需硬化噴嘴）；舵機輸出軸對面加軸承做雙邊支撐；層線方向順著受力；第 2 階段 100 次蹲起驗證</td></tr>
+      <tr><td>起身時瞬間大電流讓電壓下陷、舵機重開</td><td>開發期用 30 A 電源供應器；匯流排端加大電容；邏輯電源獨立降壓（避障車 470 µF 經驗）</td></tr>
+      <tr><td>跌倒摔壞舵機齒輪</td><td>安全倒地動作（縮手、放軟）；TPU 護墊；備品舵機 2 顆</td></tr>
+      <tr><td>RL 訓練調不出來（獎勵設計、超參數）</td><td>從 MuJoCo Playground 的人形走路範例改起，不從零寫；參考 Open Duck Mini、ToddlerBot 的開源設定；起身先用固定動作保底</td></tr>
+      <tr><td>本機沒有 NVIDIA GPU</td><td>先用雲端 GPU；確定會長期做再考慮自購顯示卡</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">建議的第一步（第 0 階段，不用花錢）</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>我會做：</strong>用 build123d 畫參數化的人形骨架（STS3215 外形當假體、18 軸、腳掌與腿長可調）→ 產生 MJCF → 在本機用 CPU 版 MuJoCo 確認模型能站、關節方向與範圍正確，做成 3D 檢視＋說明頁。</li>
+        <li>接著用 GPU 訓練第一版站立＋走路策略，輸出<strong>各關節扭力報告</strong>，確認 STS3215 夠不夠力。</li>
+        <li><strong>需要你拍板兩件事：</strong>① 規模用方案 A（40 cm 匯流排舵機）？② 訓練算力先用雲端 GPU（Colab Pro 或按小時租），還是直接買顯示卡？</li>
+        <li>第 0 階段過關後，才請你買第一批：<strong>STS3215 × 3＋轉接板＋12 V 電源供應器</strong>（約 NT$ 3,500～4,500，下單前再報價）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="src">
+    參考資料：Google DeepMind <a class="lk" href="https://github.com/google-deepmind/mujoco_playground">MuJoCo Playground</a>（GPU 版 MuJoCo 的機器人訓練環境，含人形走路範例）、<a class="lk" href="https://mujoco.org/">MuJoCo</a>、NVIDIA <a class="lk" href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a>；開源機器人：<a class="lk" href="https://github.com/apirrone/Open_Duck_Mini">Open Duck Mini</a>（STS3215＋RL 實機行走）、<a class="lk" href="https://toddlerbot.github.io/">ToddlerBot</a>（Stanford，3D 列印小型人形）、<a class="lk" href="https://lite.berkeley-humanoid.org/">Berkeley Humanoid Lite</a>（無刷關節開源人形）；舵機模型：Rhoban <a class="lk" href="https://github.com/Rhoban/bam">BAM</a>（Better Actuator Models）；演算法：PPO（Schulman et al., 2017）。扭力、重量、價格皆為估計值，以第 0、1 階段的模擬與實測、以及下單前報價為準。
+  </footer>
+</main>
+</body>
+</html>
