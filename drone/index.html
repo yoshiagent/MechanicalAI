@@ -248,8 +248,8 @@
     <h3>必買</h3>
     <div class="tablewrap"><table>
       <tr><th>材料</th><th>規格</th><th>建議數量</th><th>注意</th></tr>
-      <tr><td>空心杯馬達</td><td><strong>8520 有刷</strong>，3.7 V</td><td class="n">4＋2 備品</td><td>正轉 2、反轉 2（一般用紅藍線／黑白線區分）；空心杯是消耗品，多買 2 顆</td></tr>
-      <tr><td>螺旋槳</td><td><strong>55 mm</strong>，正槳與反槳</td><td class="n">3～4 組</td><td><strong>槳的軸孔要跟馬達軸徑一樣</strong>（0.8 或 1.0 mm），下單前看清楚馬達規格</td></tr>
+      <tr><td>空心杯馬達</td><td><strong>8520 有刷</strong>，3.7 V</td><td class="n">4＋2 備品</td><td>正轉 2、反轉 2（一般用紅藍線／黑白線區分）；空心杯是消耗品，多買 2 顆。<strong>手上已有 4 顆 7 mm 空心杯（見下方「已經有」），先拿來練驅動電路和量推力</strong>；7 mm 推力估計每顆只有約 15～25 g，帶不動 60 g 的機身，8520 等量完 7 mm 的推力曲線再買</td></tr>
+      <tr><td>螺旋槳</td><td><strong>55 mm</strong>，正槳與反槳</td><td class="n">3～4 組</td><td><strong>槳的軸孔要跟馬達軸徑一樣</strong>（0.8 或 1.0 mm），下單前看清楚馬達規格。練習用的 7 mm 馬達直接用原機的槳</td></tr>
       <tr><td>MOSFET</td><td><strong>AO3400</strong> 或 <strong>SI2302</strong>（SOT-23 封裝，N 通道）</td><td class="n">10</td><td>3.3 V 就能完全導通；很便宜，多買備用</td></tr>
       <tr><td>SOT-23 轉 DIP 轉接板</td><td>SOT-23 轉 2.54 mm 排針</td><td class="n">4～6</td><td>MOSFET 很小，焊在轉接板上才插得進麵包板；也可以直接買「AO3400 MOSFET 模組」省去焊接</td></tr>
       <tr><td>肖特基二極體</td><td><strong>SS14</strong>（或 1N5819）</td><td class="n">4～10</td><td>跨接在馬達兩端，吸收馬達的反電動勢</td></tr>
@@ -272,6 +272,7 @@
       <li>ESP32 開發板、GY-521（第 1 階段那一套）</li>
       <li>麵包板、杜邦線、電烙鐵</li>
       <li><strong>廚房電子秤</strong>：最小刻度 1 g、最大秤重 ≥ 200 g 就夠</li>
+      <li><strong>舊微型四軸（BETAFPV F3 有刷飛控 OSD FR V1.1）</strong>：2026-12-15 用 USB＋MSP 檢查，Betaflight 3.2.0 主控、陀螺儀正常；<strong>4 顆 7 mm 空心杯馬達單顆低速測試都會轉</strong>（紅藍線、黑白線各 2 顆＝正反轉各 2）。馬達是 JST 小插頭，<strong>直接拔下來就能接到我們的 MOSFET 電路</strong>，不用焊；原機的槳也一起拿來用</li>
     </ul>
 
     <h3>第 2 階段先不用買</h3>
@@ -280,6 +281,7 @@
       <li><strong>機架、第 2 顆電池</strong>：等推力量完、確定推重比夠了再定。</li>
     </ul>
     <div class="callout" style="margin-top:10px">量推力時把馬達固定在秤上、<strong>槳往上吹</strong>，推力會把馬達往下壓在秤上，秤的讀數就是推力。需要一個小支架：材料到了之後，用 3D 列印做一個<strong>推力測試座</strong>。</div>
+    <div class="warnbox" style="margin-top:10px">⚠ <strong>接電池前一定先用電表量極性</strong>：防呆插頭只保證插得進去，<strong>不保證紅對紅</strong>。PH2.0／Molex 51005 這類小插頭，不同廠商的紅黑腳位常常相反。2026-12-15 測舊機時就是電池盒轉接線紅黑相反：一接上，電流經 MOSFET 的寄生二極體直通，四顆馬達全轉、18650 冒煙。另外要用<strong>有保護板</strong>的電池，不用裸電芯；接上的瞬間馬達若自己轉，<strong>立刻拔掉</strong>。</div>
 
     <h3 id="why-not-driver-board">為什麼不用 SimpleFOCMini／馬達驅動板？</h3>
     <p>常有人問：能不能用 SimpleFOCMini（DRV8313）這類現成驅動板推空心杯馬達？<strong>結論：這台不適合</strong>，第 2 階段照上面的清單用 MOSFET 低側開關。</p>
