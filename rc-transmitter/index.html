@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ESP32 遙控器專題規劃 · MechanicalAI</title>
+<link rel="stylesheet" href="../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  pre { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; color: #cbd5e1; }
+  pre code { border: 0; background: none; padding: 0; color: inherit; font-size: inherit; }
+  a.lk { color: var(--blue-soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.6; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-family: var(--mono); text-align: right; }
+  td.m { white-space: nowrap; font-family: var(--mono); }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .st.done { color: #86efac; border-color: rgba(74,222,128,.5); }
+  .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pick.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .pick, .pick.two { grid-template-columns: minmax(0, 1fr); } }
+  .pick div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; line-height: 1.6; }
+  .pick b { display: block; margin-bottom: 4px; color: var(--fg); }
+  .pick .no b { color: #94a3b8; }
+  .pick .yes { border-color: rgba(59,130,246,.6); }
+  .pick .yes b { color: #93c5fd; }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><span>ESP32 遙控器</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">ESP32 FrSky D8 Transmitter · Project Plan</span>
+    <h1>ESP32 遙控器專題規劃</h1>
+    <p class="lead">用 <strong>ESP32＋CC2500 2.4 GHz 模組</strong>自己做一支 <strong>FrSky D8 相容的遙控發射端（Transmitter，TX）</strong>，拿來飛手上那台舊的 <strong>BETAFPV F3 有刷微型四軸</strong>（飛控內建 FrSky 接收機）。操作端先用已經熟悉的 <strong>PS4 手把（Bluepad32）</strong>，備案是 ESP32 自己接搖桿。通訊協定參考開源的 <strong>DIY Multiprotocol</strong> 發射模組，移植到 ESP32。分 <strong>6 個階段</strong>，前 5 個階段都<strong>只接 USB、不接電池、不裝槳</strong>，用 Betaflight 的 MSP 讀回通道值驗收。<strong>狀態：規劃中（2026-12-15），下一步＝買 CC2500 模組，做第 1 階段。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">這個專題在做什麼</h2>
+    <div class="pick">
+      <div class="yes"><b>✔ ESP32＋CC2500 自製 D8 發射端（本專題）</b>CC2500 是 FrSky 接收機本身用的射頻晶片，協定公開（DIY Multiprotocol 已經實作），材料只要一片 CC2500 模組。學得到 SPI、跳頻、封包格式、即時排程，做完還能沿用到別的 FrSky 機。</div>
+      <div class="no"><b>買現成多協定遙控器</b>內含 CC2500 或 4 合 1 模組的遙控器（例如裝 Multiprotocol 的機種）綁上就能飛，最快；但要花錢、學不到協定。專題卡關太久可以當退路。</div>
+      <div class="no"><b>拆掉內建接收機、改用別的協定</b>例如換成 ESP32 能直接發射的協定。微型四軸重量和空間都很緊，而且等於重做飛控板周邊，不划算。</div>
+    </div>
+    <p style="margin-top:10px">和 <a class="lk" href="../drone/">ESP32 無人機專題</a>（8520 馬達、自寫飛控）是<strong>兩個獨立專題</strong>：那邊是自己做飛機，這邊是替現成飛機做遙控器。學到的 Bluepad32 與即時排程經驗可以互相沿用。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">已經知道的事（2026-12-15 實測）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>內容</th></tr>
+      <tr><td>飛控</td><td><strong>BETAFPV F3 有刷飛控 OSD FR V1.1</strong>，STM32F303CCT6，<strong>Betaflight 3.2.0</strong>（target <code>BFF3</code>，2017 年版）</td></tr>
+      <tr><td>接電腦</td><td>Micro USB → <code>COM8</code>（VID 0483、PID 5740），可以用 <strong>MSP v1</strong> 查詢；查詢腳本 <code>msp.ps1</code> 有 <code>-Mode info／imu／motor</code> 三種模式，第 3 階段要加 <code>rc</code>（讀 <code>MSP_RC</code>）</td></tr>
+      <tr><td>接收機</td><td>板上內建 <strong>FrSky 接收機</strong>（有 BIND 鍵），以 <strong>SBUS</strong> 接到板內 UART；Betaflight 設定 <code>serialrx_provider = SBUS</code>，FEATURE <code>0x00040408</code>，<strong>沒有開 VBAT 電壓量測</strong></td></tr>
+      <tr><td>其他硬體</td><td>主控、陀螺儀正常；4 顆 7 mm 空心杯馬達單顆測試都會轉。<strong>M3、M4 插頭可能對調了</strong>，原機要飛之前要先對調</td></tr>
+      <tr><td>還沒確定</td><td>內建接收機是 <strong>D8</strong> 還是 <strong>D16（FrSky X）</strong>。這個年代的 BETAFPV FrSky 版多半是 D8，本規劃以 D8 為主；第 2 階段綁不上時，再評估 D16（封包、跳頻都不同，工作量約 2 倍）</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">系統方塊圖</h2>
+    <div class="figure">
+      <svg viewBox="0 0 860 330" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker></defs>
+        <g text-anchor="middle">
+          <!-- PS4 -->
+          <rect x="10" y="30" width="150" height="62" rx="10" fill="#131f2e" stroke="#a78bfa" stroke-width="2"/>
+          <text x="85" y="56" fill="#e2e8f0" font-weight="700">PS4 手把</text>
+          <text x="85" y="77" fill="#94a3b8" font-size="12">傳統藍牙（BR/EDR）</text>
+          <rect x="10" y="130" width="150" height="62" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="85" y="156" fill="#e2e8f0" font-weight="700">備案：實體搖桿</text>
+          <text x="85" y="177" fill="#94a3b8" font-size="12">ADC1 類比＋開關</text>
+          <!-- ESP32 -->
+          <rect x="220" y="20" width="230" height="190" rx="14" fill="#0f2040" stroke="#3b82f6" stroke-width="2.5"/>
+          <text x="335" y="48" fill="#93c5fd" font-weight="700" font-size="16">ESP32（經典款）</text>
+          <text x="335" y="78" fill="#e2e8f0" font-size="13">core 0：Bluepad32</text>
+          <text x="335" y="98" fill="#94a3b8" font-size="12">讀手把 → 解鎖邏輯 → 8 通道</text>
+          <text x="335" y="132" fill="#e2e8f0" font-size="13">core 1：射頻任務（最高優先）</text>
+          <text x="335" y="152" fill="#94a3b8" font-size="12">每 9 ms：跳頻 → 封包 → 發射</text>
+          <text x="335" y="186" fill="#94a3b8" font-size="12">Wi-Fi 關閉；OLED／蜂鳴器（選用）</text>
+          <!-- CC2500 -->
+          <rect x="510" y="60" width="140" height="70" rx="10" fill="#131f2e" stroke="#fb923c" stroke-width="2"/>
+          <text x="580" y="88" fill="#e2e8f0" font-weight="700">CC2500</text>
+          <text x="580" y="110" fill="#94a3b8" font-size="12">2.4 GHz · SPI</text>
+          <!-- quad -->
+          <rect x="700" y="20" width="150" height="190" rx="12" fill="#131f2e" stroke="#22c55e" stroke-width="2"/>
+          <text x="775" y="46" fill="#86efac" font-weight="700">BETAFPV F3</text>
+          <rect x="716" y="60" width="118" height="44" rx="8" fill="#0b1522" stroke="#2d3f55"/>
+          <text x="775" y="80" fill="#e2e8f0" font-size="13">內建 FrSky RX</text>
+          <text x="775" y="97" fill="#94a3b8" font-size="11">D8（待確認）</text>
+          <rect x="716" y="140" width="118" height="54" rx="8" fill="#0b1522" stroke="#2d3f55"/>
+          <text x="775" y="162" fill="#e2e8f0" font-size="13">STM32F303</text>
+          <text x="775" y="181" fill="#94a3b8" font-size="11">Betaflight 3.2.0</text>
+          <path d="M775 104 V136" stroke="#22c55e" stroke-width="2" marker-end="url(#ar)"/>
+          <text x="800" y="124" fill="#86efac" font-size="11">SBUS</text>
+          <!-- PC -->
+          <rect x="700" y="250" width="150" height="62" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+          <text x="775" y="276" fill="#e2e8f0" font-weight="700">電腦（驗收）</text>
+          <text x="775" y="297" fill="#94a3b8" font-size="12">MSP_RC 讀回通道</text>
+          <path d="M775 194 V246" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+          <text x="815" y="225" fill="#94a3b8" font-size="11">USB COM8</text>
+        </g>
+        <path d="M160 61 H216" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <path d="M160 161 H216" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <path d="M450 95 H506" stroke="#fb923c" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="478" y="86" fill="#fdba74" font-size="12" text-anchor="middle">SPI</text>
+        <path d="M650 82 H712" stroke="#22c55e" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#ar)"/>
+        <text x="681" y="72" fill="#86efac" font-size="11" text-anchor="middle">FrSky D8</text>
+        <path d="M712 100 H654" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ar)"/>
+        <text x="681" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">遙測（選用）</text>
+        <text x="330" y="250" fill="#fdba74" font-size="12" text-anchor="middle">⚠ PS4 藍牙與 CC2500 都在 2.4 GHz、天線又在同一個盒子裡 → 見「自干擾」一節</text>
+      </svg>
+      <div class="cap">ESP32 只負責「把手把狀態變成 FrSky D8 無線封包」；飛機端完全不改。驗收全部靠 USB 讀 Betaflight 收到的通道值。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">硬體：CC2500 模組怎麼選</h2>
+    <div class="tablewrap"><table>
+      <tr><th>比較</th><th>CC2500 模組（無功率放大）</th><th>CC2500＋PA／LNA 模組</th></tr>
+      <tr><td>長相</td><td>小板子，PCB 天線或 IPEX 小天線座；晶片旁一顆 26 MHz 晶振</td><td>多一顆功率放大器（Power Amplifier，PA）＋低雜訊放大器（Low Noise Amplifier，LNA）晶片，例如 CC2591、RFX2401C、SE2431L；通常是 SMA 外接天線</td></tr>
+      <tr><td>發射功率</td><td>最大約 <strong>+1 dBm</strong>（約 1 mW）</td><td>約 <strong>+18～+22 dBm</strong>（依 PA 晶片）</td></tr>
+      <tr><td>距離（估計）</td><td>室內 10～30 m，<strong>飛微型四軸夠用</strong></td><td>開闊處數百公尺以上</td></tr>
+      <tr><td>供電</td><td><strong>只能 3.3 V</strong>（1.8～3.6 V），發射約 21 mA</td><td>3.3 V，發射時 <strong>100 mA 以上</strong>；需要大一點的電容</td></tr>
+      <tr><td>額外腳位</td><td>不需要</td><td>PA 開／LNA 開要切換。常見做法是由 CC2500 的 <code>GDO0</code>／<code>GDO2</code> 直接控制（DIY Multiprotocol 的寫法：發射時 <code>IOCFG0=0x6F</code>、<code>IOCFG2=0x2F</code>；接收時相反）；<strong>有些模組把 TXEN／RXEN 拉出來要 MCU 控制，買到後看線路圖確認</strong></td></tr>
+      <tr><td>自干擾</td><td>小，和 ESP32 藍牙比較好相處</td><td>大，會壓過 ESP32 收 PS4 手把的訊號，天線一定要拉開</td></tr>
+      <tr><td>建議</td><td><strong>✔ 先買這個（買 2 片，一片備用）</strong></td><td>以後要到戶外飛才考慮</td></tr>
+    </table></div>
+    <div class="warnbox" style="margin-top:10px">
+      <ul>
+        <li><strong>CC2500 的 I/O 不能接 5 V</strong>：VCC 接 ESP32 的 3V3，不能接 5V／VIN。ESP32 本身是 3.3 V 邏輯，訊號線可以直接接。</li>
+        <li><strong>確認晶振是 26 MHz</strong>：FrSky 的頻率設定是照 26 MHz 算的，用錯晶振的模組（極少數是 27 MHz）頻率會整個偏掉、永遠綁不上。商品頁或晶振上的字看不清楚就問賣家。</li>
+        <li><strong>確認排針間距</strong>：很多 CC2500 小模組是 <strong>2.0 mm</strong> 間距，插不進麵包板，要另買 2.0→2.54 mm 轉接板或直接焊杜邦線。</li>
+        <li><strong>PA 版一定要接天線才能發射</strong>，沒接天線發射可能燒壞 PA。</li>
+        <li>每片 CC2500 晶振都有小誤差，FrSky 接收機頻寬窄，<strong>通常要做頻率微調</strong>（<code>FSCTRL0</code>，DIY Multiprotocol 的「option」值）；第 2 階段會做掃描。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">接線（ESP32 經典款）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>CC2500 腳位</th><th>ESP32</th><th>說明</th></tr>
+      <tr><td class="m">VCC</td><td class="m">3V3</td><td>模組旁邊加 <strong>10 µF＋100 nF</strong> 電容（PA 版再加 100 µF）</td></tr>
+      <tr><td class="m">GND</td><td class="m">GND</td><td>和 ESP32 共地，線越短越好</td></tr>
+      <tr><td class="m">SCLK（SCK）</td><td class="m">GPIO18</td><td>VSPI 時脈；先用 <strong>4 MHz</strong>（CC2500 單次存取上限 10 MHz、連續讀寫上限 6.5 MHz）</td></tr>
+      <tr><td class="m">SI（MOSI）</td><td class="m">GPIO23</td><td>ESP32 → CC2500</td></tr>
+      <tr><td class="m">SO（MISO／GDO1）</td><td class="m">GPIO19</td><td>CC2500 → ESP32；<strong>拉低 CSn 後要等 SO 變低（CHIP_RDYn）</strong>才能開始傳，重置後尤其要等</td></tr>
+      <tr><td class="m">CSn</td><td class="m">GPIO27</td><td>手動控制的片選；<strong>不用 GPIO5</strong>（開機設定腳，開機時會輸出 PWM）</td></tr>
+      <tr><td class="m">GDO0</td><td class="m">GPIO4（選用）</td><td>無 PA 模組可接來當「封包送完」中斷；PA 模組通常板上已接到 PA 開關，<strong>不要再接到 ESP32 輸出</strong></td></tr>
+      <tr><td class="m">GDO2</td><td class="m">不接（選用）</td><td>PA 模組可能用來開 LNA</td></tr>
+    </table></div>
+    <p style="margin-top:10px"><strong>其他腳位規劃</strong>：OLED <code>SDA GPIO21／SCL GPIO22</code>（沿用自駕車）、蜂鳴器 <code>GPIO17</code>、狀態 LED <code>GPIO2</code>、綁定鍵用板上 <code>BOOT（GPIO0）</code>。備案實體搖桿用 <strong>ADC1</strong> 腳：<code>GPIO32／33／34／35</code>（四軸），電池電壓 <code>GPIO39</code>；開關 <code>GPIO13／14／16</code>（內部上拉）。避開 <code>GPIO0／2／5／12／15</code> 當輸入（開機設定腳）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">材料清單（只列清單，不下單）</h2>
+    <h3>必買</h3>
+    <div class="tablewrap"><table>
+      <tr><th>材料</th><th>規格</th><th>數量</th><th>注意</th></tr>
+      <tr><td>CC2500 模組</td><td><strong>TI CC2500</strong>，26 MHz 晶振，3.3 V，SPI；無 PA 版</td><td class="n">2</td><td>一片用、一片備用（模組間頻率誤差不同，有備品可以交叉比對）；看清楚排針間距與天線形式</td></tr>
+      <tr><td>排針轉接板</td><td>2.0 mm → 2.54 mm（若模組是 2.0 mm）</td><td class="n">2</td><td>模組本身是 2.54 mm 就不用買</td></tr>
+      <tr><td>電容</td><td>10 µF（陶瓷或鉭質）、100 nF 陶瓷</td><td class="n">各 2～4</td><td>緊貼 CC2500 的 VCC／GND；家裡有就不用買</td></tr>
+    </table></div>
+
+    <h3>建議一起買</h3>
+    <div class="tablewrap"><table>
+      <tr><th>材料</th><th>規格</th><th>用途</th></tr>
+      <tr><td>USB 邏輯分析儀</td><td>8 通道、24 MHz（Saleae 相容型），搭配免費的 PulseView</td><td>看 SPI 波形、量每包的發射時間點與抖動。第 1、2 階段卡關時最有用</td></tr>
+      <tr><td>1S 鋰聚合物電池（飛機用）</td><td>3.7 V，配原機插頭（PH2.0 或 JST 1.25 等，先量原機），高放電倍率</td><td>第 6 階段試飛用；<strong>到時再買</strong>，先確認原機電池座規格</td></tr>
+    </table></div>
+
+    <h3>操作端（兩種擇一，先用 PS4）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>方案</th><th>材料</th><th>注意</th></tr>
+      <tr><td><strong>A. PS4 手把（已有）</strong></td><td>不用買；沿用自駕車的 <a class="lk" href="../autonomous/bp32-mode/">Bluepad32 模式切換版</a>編譯環境</td><td>PS4 左搖桿會<strong>自動回中</strong>，不適合當油門 → 預設用 <strong>R2 類比板機當油門</strong>（放開＝油門最低，比較安全），之後再試「搖桿增量式油門」</td></tr>
+      <tr><td>B. 自製搖桿盒</td><td>雙軸搖桿 ×2、撥動開關 ×3、OLED、18650 擴充板（含保護、5 V 輸出）</td><td>常見 KY-023 搖桿也會回中、精度差；要好用得拆舊遙控器的搖桿組（gimbal），油門軸不回中。沒有藍牙，自干擾問題消失</td></tr>
+    </table></div>
+
+    <h3>已經有</h3>
+    <ul>
+      <li>ESP32 經典款開發板、PS4 手把、OLED、麵包板、杜邦線、電烙鐵、電表</li>
+      <li>BETAFPV F3 微型四軸（含 4 顆 7 mm 馬達、原機槳）、USB 線、<code>msp.ps1</code> 查詢腳本</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">軟體路線：移植 DIY Multiprotocol 的 FrSky D8</h2>
+    <p>DIY Multiprotocol（<code>FrSkyD_cc2500.ino</code>）是目前最完整、被最多人驗證過的開源 D8 發射端實作，以下整理自它的原始碼（2026-12-15 讀 master 分支）。</p>
+
+    <h3>無線參數（CC2500 暫存器）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>設定</th><th>意思</th></tr>
+      <tr><td>基準頻率</td><td class="m">FREQ2/1/0 = 0x5C 76 27</td><td>約 2404 MHz（26 MHz 晶振）</td></tr>
+      <tr><td>頻道間距</td><td class="m">CHANNR × 約 300 kHz</td><td>頻道號 0～0xEA，涵蓋約 2404～2474 MHz</td></tr>
+      <tr><td>調變／速率</td><td class="m">MDMCFG4/3/2 = 0xAA 39 11</td><td>GFSK、約 31 kbps</td></tr>
+      <tr><td>封包</td><td class="m">PKTCTRL0=0x05、PKTCTRL1=0x05、PKTLEN=0x19</td><td>可變長度、硬體 CRC、位址檢查、自動附 RSSI／LQI</td></tr>
+      <tr><td>頻率微調</td><td class="m">FSCTRL0 = option</td><td>每片模組不同，要掃描找出</td></tr>
+      <tr><td>每次跳頻</td><td class="m">SIDLE → CHANNR → FSCAL3=0x89 → SFRX</td><td>D8 不用逐頻道預先校正（FrSky X／D16 才要）</td></tr>
+      <tr><td>發射功率</td><td class="m">PATABLE</td><td>綁定時 0x50（約 −30 dBm，只在近距離綁）；平常 0xFF（+1 dBm）或 0x7F（低功率）</td></tr>
+    </table></div>
+
+    <h3>跳頻表</h3>
+    <p>D8 用 <strong>47 個頻道</strong>輪流跳。DIY Multiprotocol 的 D8（非複製模式）跳頻表是<strong>固定公式</strong>，不跟著發射端 ID 變（為了和已綁定的接收機相容）：</p>
+<pre><code>for (i = 0; i &lt; 50; i++) {
+  f = (i * 0x1E) % 0xEB;        // 間距 30 個頻道，繞 235 取餘數
+  if (i == 3 || i == 23 || i == 47) f++;   // 避開特定頻道
+  hop[i] = (i &gt; 47) ? 0 : f;
+}
+// 資料封包用 hop[counter % 47]；綁定封包固定在頻道 0 發</code></pre>
+    <p>綁定時發射端把整張表（5 個一組、索引 0、5、10…45）傳給接收機，接收機記住後照同一張表跳。</p>
+
+    <h3>封包格式</h3>
+    <div class="tablewrap"><table>
+      <tr><th>位元組</th><th>綁定封包</th><th>資料封包</th></tr>
+      <tr><td class="m">[0]</td><td class="m">0x11（長度）</td><td class="m">0x11（長度）</td></tr>
+      <tr><td class="m">[1]～[2]</td><td class="m">0x03, 0x01</td><td>發射端 ID（2 bytes）</td></tr>
+      <tr><td class="m">[3]</td><td>發射端 ID 高位</td><td>封包計數器 0～187（每 9 ms 加 1，也決定跳到哪個頻道）</td></tr>
+      <tr><td class="m">[4]</td><td>發射端 ID 低位</td><td>遙測計數（不做遙測時填 0）</td></tr>
+      <tr><td class="m">[5]</td><td>跳頻表索引（0, 5 … 45）</td><td class="m">0x01</td></tr>
+      <tr><td class="m">[6]～[10]</td><td>跳頻表 5 個頻道</td><td>[6]～[9]：通道 1～4 的低 8 位；[10]：通道 1、2 的高 4 位</td></tr>
+      <tr><td class="m">[11]～[17]</td><td>0（[17] 填 0x01）</td><td>[11]：通道 3、4 高 4 位；[12]～[15]：通道 5～8 低 8 位；[16]、[17]：通道 5～8 高 4 位</td></tr>
+    </table></div>
+    <p style="margin-top:10px"><strong>通道值換算</strong>：每個通道 12 位元，數值 ≈ <strong>脈寬（µs）× 1.5</strong>，例如中立 1500 µs → 2250。接收機再把它轉成 SBUS 給 Betaflight。</p>
+
+    <h3>時序：每 36 ms 一個循環</h3>
+    <div class="figure">
+      <svg viewBox="0 0 860 150" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12">
+        <g text-anchor="middle">
+          <line x1="30" y1="100" x2="830" y2="100" stroke="#2d3f55" stroke-width="2"/>
+          <!-- scale 800px / 36ms = 22.22 px/ms -->
+          <rect x="30" y="50" width="149" height="40" rx="6" fill="#0f2040" stroke="#3b82f6"/><text x="104" y="75" fill="#e2e8f0">發射 1</text>
+          <rect x="230" y="50" width="149" height="40" rx="6" fill="#0f2040" stroke="#3b82f6"/><text x="304" y="75" fill="#e2e8f0">發射 2</text>
+          <rect x="430" y="50" width="149" height="40" rx="6" fill="#0f2040" stroke="#3b82f6"/><text x="504" y="75" fill="#e2e8f0">發射 3</text>
+          <rect x="626" y="50" width="204" height="40" rx="6" fill="#131f2e" stroke="#22c55e" stroke-dasharray="5 4"/><text x="728" y="75" fill="#86efac">收遙測（約 9.2 ms）</text>
+          <text x="30" y="120" fill="#94a3b8">0</text><text x="230" y="120" fill="#94a3b8">9</text><text x="430" y="120" fill="#94a3b8">18</text>
+          <text x="597" y="120" fill="#94a3b8">25.5</text><text x="626" y="138" fill="#94a3b8">26.8</text><text x="822" y="120" fill="#94a3b8">36 ms</text>
+          <text x="430" y="28" fill="#94a3b8" font-size="13">每格換一個頻道；一包在空中約 6～7 ms（31 kbps）</text>
+        </g>
+        <path d="M30 100 V94 M230 100 V94 M430 100 V94 M597 100 V94 M626 100 V94 M830 100 V94" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+      <div class="cap">發 3 包、收 1 次遙測，每格跳一個頻道。不做遙測的第一版也要<strong>保留第 4 格不發射</strong>，免得和接收機回傳的時間撞在一起。</div>
+    </div>
+
+    <h3>移植到 ESP32 的難點</h3>
+    <div class="tablewrap"><table>
+      <tr><th>難點</th><th>DIY Multiprotocol 的做法</th><th>ESP32 的對策</th></tr>
+      <tr><td>排程</td><td>AVR／STM32 計時器比較中斷，每個狀態回傳「下次幾 µs 後再叫我」</td><td>保留這個「狀態機回傳延遲」的結構；用 <code>esp_timer</code> 單次觸發叫醒 core 1 上最高優先權的射頻任務。驗收：每包間隔抖動 ≤ ±100 µs</td></tr>
+      <tr><td>SPI</td><td>自己的 <code>SPI_Write</code>／<code>CSN</code> 巨集</td><td>ESP-IDF <code>spi_master</code> 輪詢模式（<code>spi_device_polling_transmit</code>，不用 DMA 中斷）；CSn 自己用 GPIO 控制，拉低後等 MISO 變低再傳。一格約 25 bytes，4 MHz 下 &lt; 100 µs</td></tr>
+      <tr><td>Bluepad32 共存</td><td>無（原本沒有藍牙）</td><td>Bluepad32 在 core 0；射頻任務釘在 core 1。手把資料由 Bluepad32 回呼寫入「8 通道結構」，射頻任務只<strong>複製</strong>（<code>portMUX</code> 臨界區，幾 µs），<strong>射頻任務裡不呼叫任何 Bluepad32 函式</strong></td></tr>
+      <tr><td>Flash 寫入卡住</td><td>EEPROM 寫入不影響</td><td>ESP32 寫 NVS／Flash 時兩核心從 Flash 執行的程式都會停幾 ms → 射頻程式與計時器回呼放 <code>IRAM_ATTR</code>，而且<strong>只在上鎖時才寫 NVS</strong>（頻率微調值、發射端 ID）</td></tr>
+      <tr><td>頻率誤差</td><td>使用者在遙控器上調 option 值</td><td>韌體提供掃描模式：option 從 −60 到 +60 每步 5 試綁，記下能綁上的範圍、取中間存 NVS；以後可做成 Web Serial 設定網頁（沿用 <a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>的 <code>@get</code>／<code>@set</code>）</td></tr>
+      <tr><td>發射端 ID</td><td>由模組 ID 產生</td><td>由 ESP32 的 MAC 位址取 2 bytes，存 NVS；換 ESP32 要重新綁定</td></tr>
+      <tr><td>遙測</td><td>收 RSSI、A1／A2 電壓</td><td>第一版只保留時槽、不解析；穩定後再加（可在 OLED 顯示訊號強度）</td></tr>
+      <tr><td>授權</td><td>GPL-3.0</td><td>參考或改寫它的程式碼，<strong>公開分享時也要用 GPL-3.0 並註明出處</strong></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">2.4 GHz 自干擾</h2>
+    <p>PS4 手把的藍牙（2402～2480 MHz，跳 79 個頻道）和 FrSky D8（約 2404～2474 MHz）<strong>頻段完全重疊</strong>，而且 ESP32 的藍牙天線和 CC2500 天線在同一個盒子裡，距離只有幾公分。</p>
+    <div class="tablewrap"><table>
+      <tr><th>現象</th><th>原因</th><th>對策</th></tr>
+      <tr><td>PS4 手把延遲、斷線</td><td>CC2500 每 9 ms 發射一次，近距離把 ESP32 的藍牙接收「壓住」（降低靈敏度）</td><td>兩支天線<strong>拉開 ≥ 10 cm、方向互相垂直</strong>；CC2500 先用低功率（<code>PATABLE 0x7F</code>）；不買 PA 版</td></tr>
+      <tr><td>遙測收不到</td><td>ESP32 藍牙發射時剛好落在遙測時槽</td><td>第一版不靠遙測；遙測只當參考</td></tr>
+      <tr><td>飛機偶爾掉包</td><td>兩邊都在跳頻，偶爾撞同頻</td><td>D8 接收機掉幾包會沿用上一包，不影響；用 Betaflight 的丟包統計驗收</td></tr>
+      <tr><td>Wi-Fi 更吵</td><td>Wi-Fi 一次佔 20 MHz、發射功率大</td><td><strong>韌體開頭 <code>WiFi.mode(WIFI_OFF)</code></strong>；若 Bluepad32 能關 BLE 也關掉</td></tr>
+    </table></div>
+    <p style="margin-top:10px">ESP32 的藍牙和 CC2500 是兩顆獨立的射頻晶片，<strong>不需要軟體共存機制</strong>，問題只在射頻層面。第 4 階段驗收要量：CC2500 一直發射時，手把 10 分鐘不斷線、Bluepad32 每秒收到的手把資料筆數不明顯下降。真的不行就改用方案 B（實體搖桿，沒有藍牙）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">通道對應（Betaflight 預設 AETR）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>通道</th><th>Betaflight 功能</th><th>PS4（模式 2）</th><th>備註</th></tr>
+      <tr><td class="m">CH1</td><td>Roll（翻滾，Aileron）</td><td>右搖桿左右</td><td>±500 µs，加小死區</td></tr>
+      <tr><td class="m">CH2</td><td>Pitch（俯仰，Elevator）</td><td>右搖桿上下</td><td>上推＝往前（數值增加）</td></tr>
+      <tr><td class="m">CH3</td><td>Throttle（油門）</td><td><strong>R2 板機</strong></td><td>放開＝1000 µs；之後可改左搖桿增量式</td></tr>
+      <tr><td class="m">CH4</td><td>Yaw（偏航，Rudder）</td><td>左搖桿左右</td><td></td></tr>
+      <tr><td class="m">CH5</td><td>AUX1：<strong>解鎖（ARM）</strong></td><td>L1＋R1 按住 2 秒解鎖；<strong>✕ 鍵立即上鎖</strong></td><td>解鎖條件：油門最低＋手把已連線</td></tr>
+      <tr><td class="m">CH6</td><td>AUX2：飛行模式</td><td>△ 切換 Angle（自穩）／Horizon</td><td>預設 Angle</td></tr>
+      <tr><td class="m">CH7</td><td>AUX3：蜂鳴器（找飛機）</td><td>○</td><td>機上有蜂鳴器才有用</td></tr>
+      <tr><td class="m">CH8</td><td>保留</td><td>—</td><td>固定 1500</td></tr>
+    </table></div>
+    <p style="margin-top:10px">實際順序以 Betaflight CLI 的 <code>map</code>（或 <code>MSP_RX_MAP</code>）為準；解鎖開關要在 Betaflight 的 Modes 頁把 ARM 綁到 AUX1（1700～2100）。PS4 手把<strong>斷線時發射端不停止發射，而是改送「上鎖＋油門最低」</strong>，比等接收機失效保護更快、更確定。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">分階段實作</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
+      <tr><td><strong>1. CC2500 讀晶片 ID</strong></td><td>接線、SPI 初始化、<code>SRES</code> 重置、等 CHIP_RDYn；讀狀態暫存器；寫入 D8 初始化暫存器表再讀回</td><td><code>PARTNUM = 0x80</code>、<code>VERSION = 0x03</code>，連讀 100 次全對；36 個初始化暫存器寫入後讀回全部一致；寫 FIFO 後 <code>TXBYTES</code> 數量正確</td><td><span class="st next">下一步（等模組）</span></td></tr>
+      <tr><td><strong>2. 綁定成功</strong></td><td>發綁定封包（頻道 0、每 9 ms、低功率）→ 接收機按住 BIND 鍵<strong>只插 USB 上電</strong> → 改發資料封包；頻率微調掃描</td><td>接收機 LED 從閃爍變<strong>恆亮</strong>（綁定成功）；拔掉 USB 重插，<strong>不必重綁 1 秒內恢復連線</strong>；記下可綁上的 option 範圍、取中間值存 NVS</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>3. Betaflight 收到通道值</strong></td><td>發射端送固定測試值（CH1～8 = 1000、1250、1500、1750、2000、1100、1900、1500 µs）；<code>msp.ps1</code> 加 <code>-Mode rc</code> 讀 <code>MSP_RC</code>（指令 105）</td><td>8 個通道讀回值與送出值<strong>相差 ≤ 5 µs</strong>，順序符合 <code>map</code>；連續 10 分鐘沒有 RXLOSS；每包間隔抖動 ≤ ±100 µs（邏輯分析儀或 <code>esp_timer</code> 時間戳）</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>4. 手把控制</strong></td><td>Bluepad32 讀 PS4 → 通道對應、死區、解鎖組合鍵；Wi-Fi 關閉；天線擺放</td><td>MSP 讀回的四個搖桿通道跟著手把動、方向正確；解鎖／上鎖在 <code>MSP_STATUS</code> 的 ARM 旗標看得到（只插 USB）；CC2500 持續發射下<strong>手把 10 分鐘不斷線</strong></td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>5. 失效保護</strong></td><td>三種狀況：① PS4 手把斷線 ② 發射端斷電或重開機 ③ 發射端開機狀態；Betaflight 設 <code>failsafe_procedure = DROP</code></td><td>① 手把關機後 <strong>0.3 秒內</strong>通道變「上鎖＋油門最低」；② 拔發射端電源後 Betaflight <strong>1 秒內</strong>進入失效保護並上鎖；③ 發射端重開機一律上鎖，必須油門最低＋組合鍵才能再解鎖（<strong>不會自動恢復解鎖</strong>）。先只插 USB 驗，再接電池、<strong>不裝槳</strong>驗一次</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>6. 試飛</strong></td><td>修正 M3／M4 插頭、確認槳的正反方向、開 VBAT 量測；室內空曠處 Angle 模式低空試飛</td><td>Betaflight 馬達頁單顆測試順序符合 Quad X 圖；VBAT 讀值與電表差 ≤ 0.1 V；<strong>離地 50 cm 穩定懸停 10 秒</strong>、前後左右操控正確；飛行範圍內不觸發失效保護</td><td><span class="st">未開始</span></td></tr>
+    </table></div>
+    <p style="margin-top:10px">之後可以加：遙測（訊號強度、電池電壓顯示在 OLED）→ Web Serial 設定網頁（微調、通道反向、油門曲線）→ 方案 B 實體搖桿盒（3D 列印外殼）→ 評估 D16（FrSky X）支援。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">韌體架構</h2>
+    <ul>
+      <li><strong>開機</strong>：<code>WiFi.mode(WIFI_OFF)</code> → 讀 NVS（發射端 ID、頻率微調）→ CC2500 重置與初始化 → 啟動 Bluepad32 → 射頻任務開始發資料封包（<strong>一律「上鎖＋油門最低」</strong>）。</li>
+      <li><strong>射頻任務（core 1、最高優先權）</strong>：<code>esp_timer</code> 叫醒 → 跑狀態機（發 1／發 2／發 3／切接收／收遙測）→ 回傳下一次延遲。只做 SPI 和複製通道值，不碰 Bluepad32、不寫 NVS、不印序列埠。</li>
+      <li><strong>控制邏輯（core 0）</strong>：Bluepad32 回呼 → 死區、通道對應 → 解鎖狀態機（上鎖／解鎖中／已解鎖）→ 寫入通道結構並記錄時間；超過 300 ms 沒新資料就強制上鎖。</li>
+      <li><strong>綁定模式</strong>：開機時按住 BOOT 鍵 → 發綁定封包 10 秒（低功率）→ 自動回到正常模式。頻率掃描另設一個模式。</li>
+      <li><strong>序列埠指令</strong>：沿用 <code>@get</code>／<code>@set</code> 格式（微調值、通道反向、測試固定值），方便第 3 階段送測試圖案。</li>
+      <li><strong>編譯環境</strong>：沿用自駕車 <a class="lk" href="../autonomous/bp32-mode/">bp32-mode</a> 的 Bluepad32 設定（經典 ESP32，PS4 手把要傳統藍牙，S3／C3 不行）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">安全須知</h2>
+    <div class="warnbox">
+      <ul>
+        <li><strong>接電池前一定先用電表量極性</strong>：防呆插頭只保證插得進去，<strong>不保證紅對紅</strong>，不同廠商的小插頭紅黑腳位常常相反。2026-12-15 測這台舊機時，18650 電池盒轉接線紅黑相反，一接上電流就經 MOSFET 的寄生二極體直通，<strong>四顆馬達全轉、18650 冒煙</strong>。量好再接，接上的瞬間馬達若自己轉，<strong>立刻拔掉</strong>。</li>
+        <li><strong>用有保護板的電池</strong>：不用裸電芯（當時那顆是低放電率的裸 18650）；飛機用 1S 鋰聚合物電池配原機規格的插頭，專用充電器、充電時有人看著，<strong>每顆不低於 3.3 V</strong>，鼓起來的不要再用。</li>
+        <li><strong>第 1～5 階段只插 USB、不接電池、不裝槳</strong>：綁定、通道驗收、解鎖測試都在 USB 供電下做；第 5 階段接電池驗失效保護時<strong>一樣不裝槳</strong>。</li>
+        <li><strong>解鎖前先確認</strong>：油門最低、飛行模式正確、Betaflight 的失效保護設定已驗過。試飛時 ✕ 鍵（立即上鎖）是緊急停止，手指隨時放在上面。</li>
+        <li><strong>試飛前先修 M3／M4 插頭</strong>，再用 Betaflight 馬達頁逐顆確認位置和轉向；裝槳後手不要放在槳的旋轉面上，戴護目鏡，旁邊沒有人和寵物。</li>
+        <li><strong>射頻</strong>：自製發射端沒有型式認證，保持<strong>低功率、室內、自己使用</strong>；PA 版不要在沒接天線時發射。戶外飛行要遵守民航法規（禁航區、高度、目視範圍）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">主要風險與對策</h2>
+    <div class="tablewrap"><table>
+      <tr><th>風險</th><th>對策</th></tr>
+      <tr><td>內建接收機其實是 D16（FrSky X），D8 綁不上</td><td>第 2 階段先做頻率掃描排除頻率問題；仍綁不上再查接收機型號、評估改寫 FrSkyX（多了逐頻道校正與 CRC 計算）</td></tr>
+      <tr><td>CC2500 頻率誤差太大</td><td>option 掃描；換備用模組比較；邏輯分析儀確認 SPI 寫入正確</td></tr>
+      <tr><td>射頻任務時序被藍牙或 Flash 寫入打亂</td><td>core 1 最高優先權、IRAM、只在上鎖時寫 NVS；量每包間隔抖動</td></tr>
+      <tr><td>PS4 手把被 CC2500 干擾而斷線</td><td>天線拉開、低功率、關 Wi-Fi；不行就改方案 B 實體搖桿</td></tr>
+      <tr><td>失效保護沒作用，飛機失控</td><td>第 5 階段三種狀況都驗過才試飛；發射端主動送上鎖，不只靠接收機</td></tr>
+      <tr><td>Betaflight 3.2.0 太舊、設定方式和新版不同</td><td>用 CLI 指令（<code>map</code>、<code>aux</code>、<code>set failsafe_*</code>）設定；先 <code>dump</code> 備份原設定，不急著升級韌體</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">第 1 階段要準備</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>CC2500 模組（無 PA、26 MHz 晶振）2 片</strong>，若是 2.0 mm 排針再加轉接板；10 µF＋100 nF 電容。</li>
+        <li>手邊的 ESP32 30 pin 開發板、杜邦線 6 條（3V3、GND、SCK→18、MOSI→23、MISO→19、CSn→27）。</li>
+        <li>材料到了之後：我寫第 1 階段韌體（讀 ID＋暫存器讀回自我測試），燒進去看序列埠輸出就能驗收。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="src">
+    參考資料：<a class="lk" href="https://github.com/pascallanger/DIY-Multiprotocol-TX-Module">DIY Multiprotocol TX Module</a>（<code>FrSkyD_cc2500.ino</code>、<code>FrSkyDVX_common.ino</code>、<code>CC2500_SPI.ino</code>，GPL-3.0）、Texas Instruments CC2500 資料手冊、<a class="lk" href="https://github.com/ricardoquesada/bluepad32">Bluepad32</a>、Betaflight MSP 協定（<code>MSP_RC</code> 105、<code>MSP_STATUS</code> 101、<code>MSP_RX_MAP</code> 64）。協定細節為 2026-12-15 讀原始碼整理，CC2500 頻率與速率為依暫存器推算的近似值；距離為估計值，以實測為準。
+  </footer>
+</main>
+</body>
+</html>
