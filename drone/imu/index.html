@@ -82,7 +82,7 @@
   <header class="hero">
     <span class="eyebrow">Stage 1 · MPU6050 Attitude Estimation · Web Serial</span>
     <h1>第 1 階段：MPU6050 即時姿態</h1>
-    <p class="lead">ESP32 每 <strong>2 ms（500 Hz）</strong>讀一次 MPU6050，用<strong>互補濾波（Complementary Filter）</strong>和 <strong>Madgwick 濾波</strong>同時估算 Roll／Pitch／Yaw。這一頁用 <strong>Chrome 或 Edge</strong> 接 USB，就能燒錄、即時看 3D 姿態和曲線，也能做校正和 1 分鐘漂移測試，<strong>不用裝 Arduino IDE</strong>。韌體 <strong>0.1 版</strong>（2026-12-15）。<strong>狀態：程式完成，待實機驗收。</strong></p>
+    <p class="lead">ESP32 每 <strong>2 ms（500 Hz）</strong>讀一次 MPU6050，用<strong>互補濾波（Complementary Filter）</strong>和 <strong>Madgwick 濾波</strong>同時估算 Roll／Pitch／Yaw。這一頁用 <strong>Chrome 或 Edge</strong> 接 USB，就能燒錄、即時看 3D 姿態和曲線，也能做校正和 1 分鐘漂移測試，<strong>不用裝 Arduino IDE</strong>。韌體 <strong>0.1 版</strong>（2026-12-15）。<strong>狀態：2026-12-15 實機驗收通過</strong>（500 Hz 零抖動、I2C 錯誤 0、三軸方向正確、靜置 60 秒漂移 0.06°）。</p>
   </header>
 
   <div class="warnbox" id="nosupport" hidden>這個瀏覽器不支援 Web Serial。請用<strong>電腦版 Chrome 或 Edge</strong> 開這一頁（手機、Firefox、Safari 都不行）。</div>
@@ -140,7 +140,7 @@
     <ul style="margin-top:10px">
       <li>GY-521 板上有 3.3 V 穩壓和 I2C 上拉電阻，<strong>接 ESP32 的 3V3 就好</strong>（不要接 5V 到 SDA/SCL）。</li>
       <li>8 支排針要焊好；只用插的、沒焊，I2C 會時通時斷（這一頁的「I2C 錯誤」會一直跳）。</li>
-      <li>模組平放、<strong>晶片面朝上、X 箭頭朝前</strong>，之後裝上機架也照這個方向。角度定義：<strong>Roll 右邊往下為正、Pitch 機頭抬起為正、Yaw 機頭往右為正</strong>（航空慣例）。</li>
+      <li>模組平放、<strong>晶片面朝上、X 箭頭朝前</strong>，之後裝上機架也照這個方向。<strong>實測（GY-521）：X 軸跟排針那一排垂直，機頭＝離排針最遠的那條長邊；INT 端在右、VCC 端在左；排針朝後</strong>（不是沿著排針 INT→VCC）。角度定義：<strong>Roll 右邊往下為正、Pitch 機頭抬起為正、Yaw 機頭往右為正</strong>（航空慣例）。</li>
       <li>測試時板子要能擺平、能拿起來轉：建議把 ESP32 和 GY-521 一起固定在小塊紙板或麵包板上。</li>
     </ul>
   </section>
