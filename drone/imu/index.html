@@ -97,12 +97,12 @@
         <rect x="150" y="130" width="70" height="70" rx="4" fill="#0f172a" stroke="#64748b"/>
         <text x="185" y="170" fill="#94a3b8" text-anchor="middle" font-size="11">晶片</text>
         <!-- axis arrows -->
-        <path d="M70 200 V130" stroke="#e2e8f0" stroke-width="2.5" marker-end="url(#ah)"/>
-        <path d="M70 200 H130" stroke="#e2e8f0" stroke-width="2.5" marker-end="url(#ah)"/>
+        <path d="M70 135 V200" stroke="#fb923c" stroke-width="2.5" marker-end="url(#aw)"/>
+        <path d="M70 135 H125" stroke="#e2e8f0" stroke-width="2.5" marker-end="url(#ah)"/>
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e2e8f0"/></marker>
         <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#fb923c"/></marker></defs>
-        <text x="58" y="128" fill="#e2e8f0" font-weight="700">Y</text>
-        <text x="136" y="205" fill="#e2e8f0" font-weight="700">X</text>
+        <text x="80" y="212" fill="#fdba74" font-weight="700">X（機頭）</text>
+        <text x="130" y="140" fill="#e2e8f0" font-weight="700">Y</text>
         <!-- pins -->
         <g font-size="12" text-anchor="middle">
           <circle cx="55" cy="62" r="9" fill="#cbd5e1"/><text x="55" y="90" fill="#94a3b8">INT</text>
@@ -132,8 +132,8 @@
         <path d="M295 62 C 420 40, 500 115, 578 115" stroke="#94a3b8" stroke-width="3" fill="none"/>
         <path d="M255 62 C 400 70, 480 155, 578 155" stroke="#38bdf8" stroke-width="3" fill="none"/>
         <path d="M215 62 C 380 100, 460 195, 578 195" stroke="#fde047" stroke-width="3" fill="none"/>
-        <path d="M430 300 H 520" stroke="#fb923c" stroke-width="3" marker-end="url(#aw)"/>
-        <text x="420" y="305" fill="#fdba74" text-anchor="end" font-size="13">X 箭頭朝「機頭」方向擺</text>
+        <path d="M40 286 H350" stroke="#fb923c" stroke-width="4"/>
+        <text x="195" y="318" fill="#fdba74" text-anchor="middle" font-size="14" font-weight="700">▼ 機頭（前）＝離排針最遠的長邊</text>
       </svg>
       <div class="cap">杜邦線 4 條：VCC→3V3、GND→GND、SCL→D22、SDA→D21。XDA、XCL、AD0、INT 都不接（AD0 不接＝I2C 位址 0x68）。</div>
     </div>
@@ -141,8 +141,31 @@
       <li>GY-521 板上有 3.3 V 穩壓和 I2C 上拉電阻，<strong>接 ESP32 的 3V3 就好</strong>（不要接 5V 到 SDA/SCL）。</li>
       <li>8 支排針要焊好；只用插的、沒焊，I2C 會時通時斷（這一頁的「I2C 錯誤」會一直跳）。</li>
       <li>模組平放、<strong>晶片面朝上、X 箭頭朝前</strong>，之後裝上機架也照這個方向。<strong>實測（GY-521）：X 軸跟排針那一排垂直，機頭＝離排針最遠的那條長邊；INT 端在右、VCC 端在左；排針朝後</strong>（不是沿著排針 INT→VCC）。角度定義：<strong>Roll 右邊往下為正、Pitch 機頭抬起為正、Yaw 機頭往右為正</strong>（航空慣例）。</li>
+      <li>對照下面的實物照片擺：<strong>橘色箭頭＝機頭</strong>，<strong>看得到晶片的這一面朝上</strong>。</li>
       <li>測試時板子要能擺平、能拿起來轉：建議把 ESP32 和 GY-521 一起固定在小塊紙板或麵包板上。</li>
     </ul>
+    <div class="figure" style="margin-top:12px">
+      <svg viewBox="0 0 1100 1020" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" role="img" aria-label="GY-521 實物照片：機頭方向與上方標示">
+        <defs><marker id="pa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#fb923c"/></marker></defs>
+        <image href="gy521_photo.jpg" x="100" y="110" width="900" height="739"/>
+        <!-- 上方：晶片面朝上 -->
+        <g>
+          <rect x="700" y="14" width="385" height="76" rx="38" fill="#052e16" stroke="#4ade80" stroke-width="3"/>
+          <circle cx="748" cy="52" r="20" fill="none" stroke="#4ade80" stroke-width="5"/><circle cx="748" cy="52" r="6" fill="#4ade80"/>
+          <text x="782" y="66" fill="#86efac" font-size="40" font-weight="700">上：晶片面朝上</text>
+        </g>
+        <!-- 後：排針 -->
+        <text x="360" y="70" fill="#cbd5e1" font-size="40" font-weight="700" text-anchor="middle">▲ 後：排針（接線端）</text>
+        <!-- 左右 -->
+        <text transform="translate(70 480) rotate(-90)" fill="#fca5a5" font-size="40" font-weight="700" text-anchor="middle">右（INT 端）</text>
+        <text transform="translate(1032 480) rotate(90)" fill="#93c5fd" font-size="40" font-weight="700" text-anchor="middle">左（VCC 端）</text>
+        <!-- 機頭邊 -->
+        <path d="M150 778 H978" stroke="#fb923c" stroke-width="8" stroke-linecap="round"/>
+        <path d="M550 800 V915" stroke="#fb923c" stroke-width="18" marker-end="url(#pa)"/>
+        <text x="550" y="1002" fill="#fdba74" font-size="54" font-weight="800" text-anchor="middle">▼ 機頭（前）</text>
+      </svg>
+      <div class="cap">從上往下看。機頭朝下時，飛機的「右邊」在照片左側（INT 端）。2026-12-15 實機三軸測試確認：壓 INT 端 Roll 為正、機頭邊抬起 Pitch 為正。</div>
+    </div>
   </section>
 
   <section class="steps">
