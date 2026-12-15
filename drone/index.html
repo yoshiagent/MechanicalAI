@@ -280,6 +280,21 @@
       <li><strong>機架、第 2 顆電池</strong>：等推力量完、確定推重比夠了再定。</li>
     </ul>
     <div class="callout" style="margin-top:10px">量推力時把馬達固定在秤上、<strong>槳往上吹</strong>，推力會把馬達往下壓在秤上，秤的讀數就是推力。需要一個小支架：材料到了之後，用 3D 列印做一個<strong>推力測試座</strong>。</div>
+
+    <h3 id="why-not-driver-board">為什麼不用 SimpleFOCMini／馬達驅動板？</h3>
+    <p>常有人問：能不能用 SimpleFOCMini（DRV8313）這類現成驅動板推空心杯馬達？<strong>結論：這台不適合</strong>，第 2 階段照上面的清單用 MOSFET 低側開關。</p>
+    <div class="tablewrap"><table>
+      <tr><th>比較項目</th><th>SimpleFOCMini（DRV8313）</th><th>AO3400 MOSFET 低側開關</th></tr>
+      <tr><td>工作電壓</td><td><strong>最低約 8 V</strong>：1S 電池（3.7～4.2 V）會觸發欠壓保護，<strong>根本不會輸出</strong></td><td>3.3 V 閘極就能完全導通，1S 電池直接用</td></tr>
+      <tr><td>適用的馬達</td><td>三相<strong>無刷</strong>馬達的磁場導向控制（FOC），例如雲台馬達</td><td>兩條線的<strong>有刷</strong>空心杯（8520），單向轉＋PWM 調速就夠</td></tr>
+      <tr><td>電流</td><td>每個半橋峰值約 2.5 A、連續約 1.5 A，8520 滿油門約 1.5～2 A，<strong>卡在邊緣</strong></td><td>AO3400 連續電流約 5 A，餘裕很大</td></tr>
+      <tr><td>四顆馬達要幾塊</td><td>一塊推 1 顆（正反轉）或 3 顆（單向），要 2～4 塊</td><td>4 顆 MOSFET＋4 顆二極體</td></tr>
+      <tr><td>重量</td><td>每塊數公克，乘上塊數</td><td>全部加起來 <strong>不到 1 g</strong></td></tr>
+    </table></div>
+    <ul>
+      <li><strong>以後升級無刷四軸</strong>（例如 1103／1104 無刷馬達＋2S 電池）時，一般也不用 FOC 驅動板，而是用無人機專用的 <strong>4 合 1 電調</strong>（BLHeli／AM32 韌體）。無人機馬達轉速常超過每分鐘 2 萬轉，SimpleFOC 在 ESP32 上的迴圈速度、無感測 FOC 都不是它的強項。</li>
+      <li><strong>SimpleFOCMini 真正適合</strong>的是低速、要精準角度或力矩的場合：雲台、機器手臂關節、平衡車。手上已經有的話，可以留給那類實驗用。</li>
+    </ul>
   </section>
 
   <footer class="src">
