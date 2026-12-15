@@ -169,7 +169,7 @@
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>產出</th><th>狀態</th></tr>
       <tr><td><strong>1. 感測器</strong></td><td>讀 MPU6050（I2C 400 kHz）、陀螺儀零點校正、加速度計水平校正；互補濾波或 Madgwick 姿態估測</td><td>網頁即時畫出 Roll／Pitch；手轉板子角度跟得上，<strong>靜置 1 分鐘漂移 &lt; 1°</strong></td><td><a class="lk" href="imu/">「感測器即時姿態」網頁＋韌體</a>（Web Serial，韌體 0.1）</td><td><span class="st done">✓ 實機驗收通過（漂移 0.06°）</span></td></tr>
-      <tr><td><strong>2. 馬達</strong></td><td>MOSFET 驅動電路、PWM（約 20 kHz、10 位元）、單顆試轉、推力量測</td><td>用廚房秤量出油門對推力的曲線，<strong>四顆差異 &lt; 10%</strong></td><td>推力曲線圖、電路圖</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>2. 馬達</strong></td><td>MOSFET 驅動電路、PWM（約 20 kHz、10 位元）、單顆試轉、推力量測</td><td>用廚房秤量出油門對推力的曲線，<strong>四顆差異 &lt; 10%</strong></td><td>推力曲線圖、電路圖；<a class="lk" href="#stage2-parts">材料清單</a></td><td><span class="st next">準備材料</span></td></tr>
       <tr><td><strong>3. 機架</strong></td><td>text-to-cad 設計 3D 列印機架、馬達座、電池座、IMU 減震</td><td><strong>全重 &lt; 70 g、推重比 ≥ 2</strong>；摔落 1 m 不斷臂</td><td>機架 STEP／3MF、組裝說明（見 3D 列印作品集的 <a class="lk" href="/3dp-portfolio/works/esp32-micro-quad.html">ESP32 有刷微型四軸 列印件</a>）</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 單軸試驗台</strong></td><td>機架架在一根橫軸上只能翻滾，先調<strong>角速度 PID</strong>，再調角度 PID</td><td>撥動後 <strong>1 秒內穩定、不振盪</strong>；兩軸都過（<strong>最重要的安全步驟</strong>）</td><td>試驗台列印件、PID 調參網頁</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>5. 遙控與安全</strong></td><td>PS4 手把（Bluepad32）、解鎖／上鎖、斷線保護、低電壓保護、翻覆保護</td><td>關掉手把後 <strong>馬達 0.5 秒內停</strong>；電池 &lt; 3.3 V 自動降落或停機</td><td>遙控韌體、操作說明</td><td><span class="st">未開始</span></td></tr>
@@ -236,9 +236,50 @@
       <ul>
         <li><strong>MPU6050（GY-521）模組 1 片</strong>、手邊的 ESP32 30 pin 開發板、杜邦線 4 條（3V3、GND、SDA→GPIO21、SCL→GPIO22）。</li>
         <li><strong>2026-12-15 已完成</strong>：<a class="lk" href="imu/">第 1 階段頁</a>可以直接網頁燒錄，即時看 3D 姿態和 Roll／Pitch／Yaw 曲線（互補濾波、Madgwick 兩種），做陀螺儀零點校正、水平校正和 1 分鐘漂移測試。<br><strong>同日實機驗收 5 項全過</strong>：500 Hz、週期 2000 µs 零抖動、I2C 錯誤 0；三軸手轉方向正確；靜置 60 秒 Roll／Pitch 最大偏離 0.04°／0.06°（互補濾波）、0.12°／0.15°（Madgwick），遠低於 1°。</li>
-        <li>其他零件（馬達、MOSFET、電池）可以等第 1 階段做完再買。</li>
+        <li>其他零件（馬達、MOSFET、電池）可以等第 1 階段做完再買 → 見下方<a class="lk" href="#stage2-parts">第 2 階段材料清單</a>。</li>
       </ul>
     </div>
+  </section>
+
+  <section id="stage2-parts">
+    <h2 class="sec">第 2 階段要準備（材料清單）</h2>
+    <p>第 2 階段要做的是 <strong>MOSFET 馬達驅動電路＋PWM 控制＋用廚房秤量推力曲線</strong>，驗收標準是四顆馬達推力差異 &lt; 10%。2026-12-15 整理。</p>
+
+    <h3>必買</h3>
+    <div class="tablewrap"><table>
+      <tr><th>材料</th><th>規格</th><th>建議數量</th><th>注意</th></tr>
+      <tr><td>空心杯馬達</td><td><strong>8520 有刷</strong>，3.7 V</td><td class="n">4＋2 備品</td><td>正轉 2、反轉 2（一般用紅藍線／黑白線區分）；空心杯是消耗品，多買 2 顆</td></tr>
+      <tr><td>螺旋槳</td><td><strong>55 mm</strong>，正槳與反槳</td><td class="n">3～4 組</td><td><strong>槳的軸孔要跟馬達軸徑一樣</strong>（0.8 或 1.0 mm），下單前看清楚馬達規格</td></tr>
+      <tr><td>MOSFET</td><td><strong>AO3400</strong> 或 <strong>SI2302</strong>（SOT-23 封裝，N 通道）</td><td class="n">10</td><td>3.3 V 就能完全導通；很便宜，多買備用</td></tr>
+      <tr><td>SOT-23 轉 DIP 轉接板</td><td>SOT-23 轉 2.54 mm 排針</td><td class="n">4～6</td><td>MOSFET 很小，焊在轉接板上才插得進麵包板；也可以直接買「AO3400 MOSFET 模組」省去焊接</td></tr>
+      <tr><td>肖特基二極體</td><td><strong>SS14</strong>（或 1N5819）</td><td class="n">4～10</td><td>跨接在馬達兩端，吸收馬達的反電動勢</td></tr>
+      <tr><td>電阻</td><td>10 kΩ（閘極下拉）、100 Ω（閘極串聯）</td><td class="n">各 4～10</td><td>一般 1/4 W 即可</td></tr>
+      <tr><td>電池</td><td><strong>1S 鋰聚合物 3.7 V 500～600 mAh</strong>，高放電倍率（≥ 20C）</td><td class="n">先 1 顆</td><td>馬達只能用電池供電，USB 帶不動 4 顆馬達；第 2 顆等機架定了再買</td></tr>
+      <tr><td>鋰電池充電板</td><td>1S 專用（TP4056 類，有過放保護）</td><td class="n">1</td><td>確認插頭跟電池的接頭一樣</td></tr>
+      <tr><td>電解電容</td><td><strong>470 µF</strong> 低 ESR（電池端）</td><td class="n">1～2</td><td>壓住馬達啟動時的電壓下陷；做<a class="lk" href="../autonomous/obstacle-car/">避障車</a>時用過同規格，有剩可直接用</td></tr>
+    </table></div>
+
+    <h3>建議一起買</h3>
+    <div class="tablewrap"><table>
+      <tr><th>材料</th><th>用途</th></tr>
+      <tr><td>電池接頭公母座＋矽膠線（26 AWG）</td><td>接電池到麵包板／馬達。先看電池附的是 PH2.0 還是 Molex 51005，買同款</td></tr>
+      <tr><td>INA219 電流模組，或有 10 A 檔位的電錶</td><td>量每顆馬達的電流，推算飛行時間、選電池容量</td></tr>
+      <tr><td>護目鏡</td><td>槳轉起來很快，斷槳會亂飛；量推力時務必戴</td></tr>
+    </table></div>
+
+    <h3>已經有／家裡應該有</h3>
+    <ul>
+      <li>ESP32 開發板、GY-521（第 1 階段那一套）</li>
+      <li>麵包板、杜邦線、電烙鐵</li>
+      <li><strong>廚房電子秤</strong>：最小刻度 1 g、最大秤重 ≥ 200 g 就夠</li>
+    </ul>
+
+    <h3>第 2 階段先不用買</h3>
+    <ul>
+      <li><strong>3.3 V 穩壓 LDO</strong>：這個階段 ESP32 用 USB 供電、馬達用電池，兩邊<strong>共地</strong>即可；第 4 階段裝上機架、全部改電池供電時才需要。</li>
+      <li><strong>機架、第 2 顆電池</strong>：等推力量完、確定推重比夠了再定。</li>
+    </ul>
+    <div class="callout" style="margin-top:10px">量推力時把馬達固定在秤上、<strong>槳往上吹</strong>，推力會把馬達往下壓在秤上，秤的讀數就是推力。需要一個小支架：材料到了之後，用 3D 列印做一個<strong>推力測試座</strong>。</div>
   </section>
 
   <footer class="src">
