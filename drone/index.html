@@ -45,7 +45,7 @@
   <header class="hero">
     <span class="eyebrow">ESP32 Micro Quadcopter · Project Plan</span>
     <h1>ESP32 無人機專題規劃</h1>
-    <p class="lead">用 <strong>ESP32</strong> 自己做一台<strong>有刷微型四軸</strong>（全重約 <strong>60 g</strong>）：<a class="lk" href="/3dp-portfolio/works/esp32-micro-quad.html">3D 列印機架</a>、自己寫飛控（姿態估測＋PID）、<strong>PS4 手把</strong>遙控。盡量沿用 <a class="lk" href="../autonomous/">自駕車</a> 已經驗證過的東西（Bluepad32 手把、<a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>、OLED、text-to-cad＋Bambu 列印流程），分 <strong>6 個階段</strong>，每階段都有可量測的驗收標準。<strong>狀態：規劃（2026-12-07），尚未開工。</strong></p>
+    <p class="lead">用 <strong>ESP32</strong> 自己做一台<strong>有刷微型四軸</strong>（全重約 <strong>60 g</strong>）：<a class="lk" href="/3dp-portfolio/works/esp32-micro-quad.html">3D 列印機架</a>、自己寫飛控（姿態估測＋PID）、<strong>PS4 手把</strong>遙控。盡量沿用 <a class="lk" href="../autonomous/">自駕車</a> 已經驗證過的東西（Bluepad32 手把、<a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>、OLED、text-to-cad＋Bambu 列印流程），分 <strong>6 個階段</strong>，每階段都有可量測的驗收標準。<strong>狀態：第 1 階段程式完成、待實機驗收（2026-12-15）</strong> → <a class="lk" href="imu/">第 1 階段：MPU6050 即時姿態</a>。</p>
   </header>
 
   <section>
@@ -167,7 +167,7 @@
     <h2 class="sec">分階段實作</h2>
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>產出</th><th>狀態</th></tr>
-      <tr><td><strong>1. 感測器</strong></td><td>讀 MPU6050（I2C 400 kHz）、陀螺儀零點校正、加速度計水平校正；互補濾波或 Madgwick 姿態估測</td><td>網頁即時畫出 Roll／Pitch；手轉板子角度跟得上，<strong>靜置 1 分鐘漂移 &lt; 1°</strong></td><td>「感測器即時姿態」網頁＋韌體（Web Serial）</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>1. 感測器</strong></td><td>讀 MPU6050（I2C 400 kHz）、陀螺儀零點校正、加速度計水平校正；互補濾波或 Madgwick 姿態估測</td><td>網頁即時畫出 Roll／Pitch；手轉板子角度跟得上，<strong>靜置 1 分鐘漂移 &lt; 1°</strong></td><td><a class="lk" href="imu/">「感測器即時姿態」網頁＋韌體</a>（Web Serial，韌體 0.1）</td><td><span class="st next">程式完成·待實機驗收</span></td></tr>
       <tr><td><strong>2. 馬達</strong></td><td>MOSFET 驅動電路、PWM（約 20 kHz、10 位元）、單顆試轉、推力量測</td><td>用廚房秤量出油門對推力的曲線，<strong>四顆差異 &lt; 10%</strong></td><td>推力曲線圖、電路圖</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. 機架</strong></td><td>text-to-cad 設計 3D 列印機架、馬達座、電池座、IMU 減震</td><td><strong>全重 &lt; 70 g、推重比 ≥ 2</strong>；摔落 1 m 不斷臂</td><td>機架 STEP／3MF、組裝說明（見 3D 列印作品集的 <a class="lk" href="/3dp-portfolio/works/esp32-micro-quad.html">ESP32 有刷微型四軸 列印件</a>）</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 單軸試驗台</strong></td><td>機架架在一根橫軸上只能翻滾，先調<strong>角速度 PID</strong>，再調角度 PID</td><td>撥動後 <strong>1 秒內穩定、不振盪</strong>；兩軸都過（<strong>最重要的安全步驟</strong>）</td><td>試驗台列印件、PID 調參網頁</td><td><span class="st">未開始</span></td></tr>
@@ -234,7 +234,7 @@
     <div class="callout">
       <ul>
         <li><strong>MPU6050（GY-521）模組 1 片</strong>、手邊的 ESP32 30 pin 開發板、杜邦線 4 條（3V3、GND、SDA→GPIO21、SCL→GPIO22）。</li>
-        <li>我會做：一支讀 IMU＋姿態估測的韌體，和一頁用 Chrome 接 USB 就能<strong>即時畫出 Roll／Pitch／Yaw 曲線</strong>、做陀螺儀與水平校正的網頁。</li>
+        <li><strong>2026-12-15 已完成</strong>：<a class="lk" href="imu/">第 1 階段頁</a>可以直接網頁燒錄，即時看 3D 姿態和 Roll／Pitch／Yaw 曲線（互補濾波、Madgwick 兩種），做陀螺儀零點校正、水平校正和 1 分鐘漂移測試。</li>
         <li>其他零件（馬達、MOSFET、電池）可以等第 1 階段做完再買。</li>
       </ul>
     </div>
