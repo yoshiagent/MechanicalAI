@@ -155,6 +155,24 @@
     </div>
   </section>
 
+  <section id="faq-nrf24">
+    <h2 class="sec">常見問題：可以用 nRF24L01 代替 CC2500 嗎？</h2>
+    <p><strong>不行。</strong>不是程式的問題，是兩顆晶片的無線電規格（物理層）不一樣，nRF24L01 發不出、也收不到 FrSky D8 的訊號。</p>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>FrSky D8（CC2500）</th><th>nRF24L01(+)</th></tr>
+      <tr><td>傳輸速率</td><td><strong>約 31 kbps</strong></td><td>只有 <strong>250 kbps／1 Mbps／2 Mbps</strong> 三檔（沒有「+」的舊版只有 1／2 Mbps）</td></tr>
+      <tr><td>頻道間距</td><td>約 300 kHz，跳 47 個頻道</td><td>固定 1 MHz 一格，大部分 FrSky 頻道對不上</td></tr>
+      <tr><td>調變</td><td>GFSK，頻偏（Deviation）可以自己設</td><td>GFSK，頻偏是固定的</td></tr>
+      <tr><td>封包格式</td><td>4 bytes 前導碼（Preamble）＋2 bytes 同步字（Sync Word）＋長度＋CC2500 的 CRC16</td><td>1 byte 前導碼＋3～5 bytes 位址＋nRF24 自己的 CRC</td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li><strong>最關鍵的是速率</strong>：nRF24 最慢也有 250 kbps，比 D8 快 8 倍，速率差這麼多，接收機根本解不出來。</li>
+      <li><strong>反過來可以</strong>：CC2500 的參數很彈性，可以模擬 nRF24 類晶片（DIY Multiprotocol 就是用 CC2500 去模擬 XN297 這種 nRF24 相容晶片）；nRF24 沒辦法模擬 CC2500。所以多協定的 4 合 1 模組會同時裝 CC2500、nRF24、A7105、CYRF6936 四顆晶片，各家協定只能用各自的晶片發射。</li>
+      <li><strong>nRF24L01 能拿來做什麼</strong>：飛玩具級四軸（Syma、Bayang、CX-10 等協定，DIY Multiprotocol 裡都有 nRF24 的實作）；或給 <a class="lk" href="../drone/">ESP32 無人機</a>當備用遙控鏈路、ESP32 對 ESP32 雙向通訊（兩端都是自己寫的程式，協定可以自訂）。</li>
+    </ul>
+    <p style="margin-top:10px">這台 BETAFPV 是內建 FrSky 接收機，所以本專題一定要用 CC2500。</p>
+  </section>
+
   <section>
     <h2 class="sec">接線（ESP32 經典款）</h2>
     <div class="tablewrap"><table>
