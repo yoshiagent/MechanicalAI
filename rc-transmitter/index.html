@@ -50,7 +50,7 @@
   <header class="hero">
     <span class="eyebrow">ESP32 FrSky D8 Transmitter · Project Plan</span>
     <h1>ESP32 遙控器專題規劃</h1>
-    <p class="lead">用 <strong>ESP32＋CC2500 2.4 GHz 模組</strong>自己做一支 <strong>FrSky D8 相容的遙控發射端（Transmitter，TX）</strong>，拿來飛手上那台舊的 <strong>BETAFPV F3 有刷微型四軸</strong>（飛控內建 FrSky 接收機）。操作端先用已經熟悉的 <strong>PS4 手把（Bluepad32）</strong>，備案是 ESP32 自己接搖桿。通訊協定參考開源的 <strong>DIY Multiprotocol</strong> 發射模組，移植到 ESP32。分 <strong>6 個階段</strong>，前 5 個階段都<strong>只接 USB、不接電池、不裝槳</strong>，用 Betaflight 的 MSP 讀回通道值驗收。<strong>狀態：規劃中（2026-12-15），下一步＝買 CC2500 模組，做第 1 階段。</strong></p>
+    <p class="lead">用 <strong>ESP32＋CC2500 2.4 GHz 模組</strong>自己做一支 <strong>FrSky D8 相容的遙控發射端（Transmitter，TX）</strong>，拿來飛手上那台舊的 <strong>TINY6 有刷微型四軸</strong>（65 mm 軸距；飛控是 BETAFPV F3，內建 FrSky 接收機），另一台 <strong>TINY7</strong> 修好馬達後也可能用得上（見<a class="lk" href="#airframe">目標機規格</a>）。操作端先用已經熟悉的 <strong>PS4 手把（Bluepad32）</strong>，備案是 ESP32 自己接搖桿。通訊協定參考開源的 <strong>DIY Multiprotocol</strong> 發射模組，移植到 ESP32。分 <strong>6 個階段</strong>，前 5 個階段都<strong>只接 USB、不接電池、不裝槳</strong>，用 Betaflight 的 MSP 讀回通道值驗收。<strong>狀態：規劃中（2026-12-15），下一步＝買 CC2500 模組，做第 1 階段。</strong></p>
   </header>
 
   <section>
@@ -67,12 +67,97 @@
     <h2 class="sec">已經知道的事（2026-12-15 實測）</h2>
     <div class="tablewrap"><table>
       <tr><th>項目</th><th>內容</th></tr>
+      <tr><td>機架</td><td><strong>TINY6</strong>（65 mm 軸距、615 有刷馬達、31 mm 槳），規格見下一節</td></tr>
       <tr><td>飛控</td><td><strong>BETAFPV F3 有刷飛控 OSD FR V1.1</strong>，STM32F303CCT6，<strong>Betaflight 3.2.0</strong>（target <code>BFF3</code>，2017 年版）</td></tr>
       <tr><td>接電腦</td><td>Micro USB → <code>COM8</code>（VID 0483、PID 5740），可以用 <strong>MSP v1</strong> 查詢；查詢腳本 <code>msp.ps1</code> 有 <code>-Mode info／imu／motor</code> 三種模式，第 3 階段要加 <code>rc</code>（讀 <code>MSP_RC</code>）</td></tr>
       <tr><td>接收機</td><td>板上內建 <strong>FrSky 接收機</strong>（有 BIND 鍵），以 <strong>SBUS</strong> 接到板內 UART；Betaflight 設定 <code>serialrx_provider = SBUS</code>，FEATURE <code>0x00040408</code>，<strong>沒有開 VBAT 電壓量測</strong></td></tr>
-      <tr><td>其他硬體</td><td>主控、陀螺儀正常；4 顆 7 mm 空心杯馬達單顆測試都會轉。<strong>M3、M4 插頭可能對調了</strong>，原機要飛之前要先對調</td></tr>
+      <tr><td>其他硬體</td><td>主控、陀螺儀正常；4 顆 615 空心杯馬達（6×15 mm，原本推測 7 mm，依說明書更正）單顆測試都會轉。<strong>M3、M4 插頭可能對調了</strong>，原機要飛之前要先對調</td></tr>
       <tr><td>還沒確定</td><td>內建接收機是 <strong>D8</strong> 還是 <strong>D16（FrSky X）</strong>。這個年代的 BETAFPV FrSky 版多半是 D8，本規劃以 D8 為主；第 2 階段綁不上時，再評估 D16（封包、跳頻都不同，工作量約 2 倍）</td></tr>
     </table></div>
+  </section>
+
+  <section id="airframe">
+    <h2 class="sec">目標機規格：TINY6／TINY7（說明書整理）</h2>
+    <p>兩台都是 <strong>TINY 系列有刷微型四軸</strong>（說明書「TINY Mini-Drone Instruction Manual」），2026-12-16 依使用者提供的說明書照片整理。</p>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>TINY6（原測試機）</th><th>TINY7（一顆馬達壞，待修）</th></tr>
+      <tr><td>軸距</td><td class="m">65 mm</td><td class="m">75 mm</td></tr>
+      <tr><td>螺旋槳</td><td class="m">31 mm</td><td class="m">40 mm</td></tr>
+      <tr><td>馬達</td><td><strong>615 有刷</strong>（直徑 6 mm × 長 15 mm）</td><td><strong>720 有刷</strong>（直徑 7 mm × 長 20 mm）</td></tr>
+      <tr><td>電池（原廠）</td><td>1S 3.7 V <strong>250 mAh</strong> 30C</td><td>1S 3.7 V <strong>500 mAh</strong> 30C</td></tr>
+      <tr><td>重量</td><td>19.2 g（不含接收機、電池）</td><td>31.3 g（不含接收機、電池）</td></tr>
+      <tr><td>飛控（說明書）</td><td colspan="2">Micro F3（Betaflight），和圖傳做在同一片板子（FC＋VTX）</td></tr>
+      <tr><td>圖傳／鏡頭</td><td colspan="2">VTX 5.8 GHz 25 mW／16 頻道；鏡頭 800TVL、視角 150°</td></tr>
+      <tr><td>接收機選項</td><td colspan="2"><strong>AC800</strong>（FrSky D8R 相容，配 X9D／X9E／X12S）、FM800（Futaba FASST）、FS PPM（Flysky FS-RX2A，配 FS-i6／i6X／i6S／TM8／TM10／i10）、DSM2</td></tr>
+      <tr><td>充電器</td><td colspan="2">200／500 mA 可切換；基本版＝1S 單孔（USB 供電），進階版＝1S 五孔（USB 或 2～6S 電池供電）。板上兩種插座適用兩種電池，<strong>不能同時充</strong></td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li><strong>TINY6 的飛控換過</strong>：說明書原廠是 Micro F3（燒 <code>SPRACINGF3</code> 韌體、接收機外接），但實測這台是 <strong>BETAFPV F3 OSD FR</strong>（<code>BFF3</code>、Betaflight 3.2.0、內建 FrSky）。協定、腳位一律<strong>以實測的 BETAFPV 板為準</strong>。</li>
+      <li><strong>對本專題的好消息</strong>：原廠 FrSky 選項 AC800 是 <strong>D8</strong> 相容，這個機種的 FrSky 生態以 D8 為主；但 BETAFPV 板上那顆接收機是不是 D8，仍要第 2 階段實際綁定才算確認。</li>
+      <li><strong>TINY7 能不能用本專題的遙控器，要看它的接收機</strong>：2026-12-15 看到的 LDA-F3-BVT 有刷一體板（馬達線焊死）推測就是這台的原廠飛控。接收機若是 <strong>AC800（FrSky D8）</strong>就能用；若是 Flysky、Futaba 或 DSM2，晶片和協定都不同，<strong>不能用</strong>。</li>
+      <li><strong>馬達尺寸更正</strong>：之前推測舊機是 7 mm 馬達，依說明書 TINY6 是 <strong>615（6 mm）</strong>；7 mm 的 <strong>720</strong> 是 TINY7 的。</li>
+    </ul>
+
+    <h3>馬達位置與轉向</h3>
+    <div class="pick two">
+      <div class="figure">
+        <svg viewBox="0 0 320 240" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+          <path d="M100 70 L220 170 M220 70 L100 170" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+          <rect x="140" y="100" width="40" height="40" rx="8" fill="#3b82f6"/>
+          <path d="M160 20 L150 36 H170 Z" fill="#86efac"/><text x="160" y="14" fill="#86efac" text-anchor="middle" font-size="12">機頭</text>
+          <g text-anchor="middle">
+            <circle cx="100" cy="70" r="30" fill="none" stroke="#fb923c" stroke-width="2.5"/><text x="100" y="66" fill="#e2e8f0" font-weight="700">M4</text><text x="100" y="84" fill="#fdba74" font-size="12">CW ↻</text>
+            <circle cx="220" cy="70" r="30" fill="none" stroke="#7dd3fc" stroke-width="2.5"/><text x="220" y="66" fill="#e2e8f0" font-weight="700">M2</text><text x="220" y="84" fill="#7dd3fc" font-size="12">CCW ↺</text>
+            <circle cx="100" cy="170" r="30" fill="none" stroke="#7dd3fc" stroke-width="2.5"/><text x="100" y="166" fill="#e2e8f0" font-weight="700">M3</text><text x="100" y="184" fill="#7dd3fc" font-size="12">CCW ↺</text>
+            <circle cx="220" cy="170" r="30" fill="none" stroke="#fb923c" stroke-width="2.5"/><text x="220" y="166" fill="#e2e8f0" font-weight="700">M1</text><text x="220" y="184" fill="#fdba74" font-size="12">CW ↻</text>
+            <text x="160" y="228" fill="#94a3b8" font-size="12">從上往下看</text>
+          </g>
+        </svg>
+      </div>
+      <div class="tablewrap" style="padding:0"><table>
+        <tr><th>位置</th><th>編號</th><th>轉向</th><th>線色（一般慣例）</th></tr>
+        <tr><td>左前</td><td class="m">M4</td><td>順時針 CW</td><td>紅／藍</td></tr>
+        <tr><td>右前</td><td class="m">M2</td><td>逆時針 CCW</td><td>黑／白</td></tr>
+        <tr><td>左後</td><td class="m">M3</td><td>逆時針 CCW</td><td>黑／白</td></tr>
+        <tr><td>右後</td><td class="m">M1</td><td>順時針 CW</td><td>紅／藍</td></tr>
+      </table></div>
+    </div>
+    <ul style="margin-top:10px">
+      <li>依說明書圖上的<strong>箭頭</strong>整理，和 <strong>Betaflight 標準 Quad X（槳往內轉）</strong>一致。說明書圖旁的文字把 M2 印成「CW」、M1 印成「CCW」，和箭頭相反，<strong>應是印刷錯誤</strong>（對角兩顆一定同向），以箭頭為準。</li>
+      <li>線色是多數空心杯馬達的慣例，<strong>不同廠可能相反，以實際試轉為準</strong>。槳也分正反（CW 槳／CCW 槳），要和馬達轉向配對。</li>
+      <li>2026-12-15 MSP 單顆測試時，M3、M4 的實際位置和上表相反 → TINY6 的 M3、M4 插頭要對調（第 6 階段第一步）。</li>
+      <li><strong>TINY7 修馬達</strong>：買 <strong>720 有刷</strong>、轉向和壞掉那顆相同（看位置與線色）；先量舊馬達的<strong>軸徑</strong>配 40 mm 槳，看接頭是小插頭還是焊線。壞的是哪一顆待確認。</li>
+    </ul>
+
+    <h3>原廠飛控板（Micro F3，FC＋VTX）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>面</th><th>焊點／按鍵</th><th>用途</th></tr>
+      <tr><td>底面</td><td><code>5V</code>、<code>GND</code>、<code>VIDEO</code></td><td>接鏡頭</td></tr>
+      <tr><td>底面</td><td><code>PPM</code>、<code>RX</code>、<code>5V</code>、<code>3.3V</code>、<code>GND</code></td><td>接外掛接收機（PPM 或序列式接收機）</td></tr>
+      <tr><td>底面</td><td>USB</td><td>接 Betaflight Configurator</td></tr>
+      <tr><td>頂面</td><td><strong>FREQ</strong> 鍵</td><td>按一下換圖傳頻點</td></tr>
+      <tr><td>頂面</td><td><strong>BOOT</strong> 鍵</td><td>飛控開機模式（按住再插 USB＝進入燒錄模式）</td></tr>
+      <tr><td>頂面</td><td><strong>1S</strong> 焊點（標 <code>+</code>／<code>−</code>）</td><td>電池線；<strong>焊之前、接之前都先用電表對極性</strong></td></tr>
+      <tr><td>頂面／底面</td><td>M1～M4</td><td>馬達接點（位置同上方馬達圖）</td></tr>
+    </table></div>
+
+    <h3>原廠韌體與設定（說明書）</h3>
+    <ul>
+      <li>用 Betaflight Configurator 燒 <code>SPRACINGF3</code> target、版本 <code>3.0.1</code>（2016-10-18）。燒錄選項：No reboot sequence 開、Flash on connect 關、Full chip erase 開、Manual baud rate 開（256000）、Show unstable releases 關。</li>
+      <li>預設陀螺儀更新 4 kHz、PID 迴圈 4 kHz；<strong>解鎖（ARM）預設用 AUX1</strong>，和本專題 CH5＝AUX1 的規劃一致。</li>
+      <li>⚠ <strong>這是原廠 Micro F3 的設定，不要燒到 TINY6 現在那片 BETAFPV 板</strong>（那片是 <code>BFF3</code> target）；TINY7 若要重燒才照這組。燒之前先用 CLI <code>dump</code> 備份原設定。</li>
+    </ul>
+
+    <h3>圖傳頻率表（16 頻道，FREQ 鍵切換）</h3>
+    <p>板上兩顆 LED 的顏色表示目前頻點：第 1 顆＝組別、第 2 顆＝頻道（⬜＝不亮）。看圖傳要另外有 5.8 GHz 接收器或眼鏡，<strong>和本專題的 2.4 GHz 遙控無關</strong>，列出來備查。</p>
+    <div class="tablewrap"><table>
+      <tr><th>第 1 顆＼第 2 顆</th><th>🟥 紅</th><th>🟩 綠</th><th>🟦 藍</th><th>⬜ 不亮</th></tr>
+      <tr><td>🟥 紅</td><td class="n">5658</td><td class="n">5695</td><td class="n">5732</td><td class="n">5769</td></tr>
+      <tr><td>🟩 綠</td><td class="n">5806</td><td class="n">5843</td><td class="n">5880</td><td class="n">5917</td></tr>
+      <tr><td>🟦 藍</td><td class="n">5705</td><td class="n">5740</td><td class="n">5760</td><td class="n">5780</td></tr>
+      <tr><td>⬜ 不亮</td><td class="n">5790</td><td class="n">5820</td><td class="n">5860</td><td class="n">5945</td></tr>
+    </table></div>
+    <p style="margin-top:6px;color:var(--muted);font-size:.88rem">單位 MHz。紅、綠兩列就是常見的 Raceband 1～8。</p>
   </section>
 
   <section>
@@ -170,7 +255,7 @@
       <li><strong>反過來可以</strong>：CC2500 的參數很彈性，可以模擬 nRF24 類晶片（DIY Multiprotocol 就是用 CC2500 去模擬 XN297 這種 nRF24 相容晶片）；nRF24 沒辦法模擬 CC2500。所以多協定的 4 合 1 模組會同時裝 CC2500、nRF24、A7105、CYRF6936 四顆晶片，各家協定只能用各自的晶片發射。</li>
       <li><strong>nRF24L01 能拿來做什麼</strong>：飛玩具級四軸（Syma、Bayang、CX-10 等協定，DIY Multiprotocol 裡都有 nRF24 的實作）；或給 <a class="lk" href="../drone/">ESP32 無人機</a>當備用遙控鏈路、ESP32 對 ESP32 雙向通訊（兩端都是自己寫的程式，協定可以自訂）。</li>
     </ul>
-    <p style="margin-top:10px">這台 BETAFPV 是內建 FrSky 接收機，所以本專題一定要用 CC2500。</p>
+    <p style="margin-top:10px">TINY6 現在這片 BETAFPV 飛控是內建 FrSky 接收機，所以本專題一定要用 CC2500。</p>
   </section>
 
   <section>
@@ -207,7 +292,7 @@
     </table></div>
 
     <h3 id="battery">試飛電池怎麼選（BETAFPV 原廠 1S）</h3>
-    <p>原機電池座是機身下方的框，電池整顆插進去。2026-12-15 整理，<strong>建議買 BETAFPV「PH2.0 300mAh 1S 30C」HV（3.8 V）版</strong>。</p>
+    <p>TINY6 原廠電池是 <strong>1S 3.7 V 250 mAh 30C</strong>（TINY7 是 500 mAh，說明書）。原機電池座是機身下方的框，電池整顆插進去。2026-12-15 整理，<strong>建議買 BETAFPV「PH2.0 300mAh 1S 30C」HV（3.8 V）版</strong>。</p>
     <div class="tablewrap"><table>
       <tr><th>型號</th><th>插頭</th><th>尺寸（長×寬×厚）</th><th>重量</th><th>結論</th></tr>
       <tr><td><strong>PH2.0 300mAh 1S 30C HV</strong></td><td>PH2.0</td><td class="n">約 58～63 × 11 × 6 mm</td><td class="n">約 7.5～8.3 g</td><td>⭐ <strong>首選</strong>：插頭和原機一樣，零售商標示為 Beta65／75 這類機的標準電池；新版比舊版長一點</td></tr>
@@ -216,7 +301,7 @@
     </table></div>
     <ul>
       <li><strong>下單前先量兩件事</strong>：① 電池座的寬和高。這些電池寬 11～12 mm、厚約 6 mm，所以座要<strong>寬 ≥ 11.5 mm、高 ≥ 6.5 mm</strong>（初估寬約 10 mm，可能放不下，要用游標卡尺再量）。② 原機電池插頭兩根針的間距，<strong>2.0 mm＝PH2.0</strong>。</li>
-      <li><strong>電流夠嗎</strong>：PH2.0 連續電流約 4.5 A；四顆 7 mm 有刷馬達全油門約 4 A，剛好夠。</li>
+      <li><strong>電流夠嗎</strong>：PH2.0 連續電流約 4.5 A；四顆 615 有刷馬達全油門估計約 4 A 以內，剛好夠。</li>
       <li><strong>HV（3.8 V）優於 3.7 V</strong>：剛充飽時推力比較好，充電器要支援 HV（4.35 V 充飽）。</li>
       <li>一起買 <strong>PH2.0 插孔的 1S 充電器</strong>（BETAFPV 有多孔充電板）；電池到貨先用電表量極性再插。</li>
       <li>尺寸、電流數字取自 BETAFPV 與零售商商品頁，不同批次略有差異，以實物為準：<a class="lk" href="https://betafpv.com/collections/bfcm2026/products/300mah-1s-30c-hv-battery-8pcs">PH2.0 300mAh</a>、<a class="lk" href="https://www.getfpv.com/betafpv-300mah-1s-30c-hv-battery-8pcs.html">GetFPV</a>、<a class="lk" href="https://www.rotorama.com/baterie/betafpv-1s-260mah-lihv">260mAh（Rotorama）</a>、<a class="lk" href="https://betafpv.com/collections/all/products/bt2-0-300mah-1s-30c-battery-8pcs">BT2.0 300mAh</a>。</li>
@@ -232,7 +317,8 @@
     <h3>已經有</h3>
     <ul>
       <li>ESP32 經典款開發板、PS4 手把、OLED、麵包板、杜邦線、電烙鐵、電表</li>
-      <li>BETAFPV F3 微型四軸（含 4 顆 7 mm 馬達、原機槳）、USB 線、<code>msp.ps1</code> 查詢腳本</li>
+      <li>TINY6 微型四軸（BETAFPV F3 飛控、4 顆 615 馬達、原機槳）、USB 線、<code>msp.ps1</code> 查詢腳本</li>
+      <li>TINY7 微型四軸（720 馬達，一顆壞待修；接收機型號待確認）、TINY 原廠說明書</li>
     </ul>
   </section>
 
@@ -346,7 +432,7 @@
       <tr><td><strong>3. Betaflight 收到通道值</strong></td><td>發射端送固定測試值（CH1～8 = 1000、1250、1500、1750、2000、1100、1900、1500 µs）；<code>msp.ps1</code> 加 <code>-Mode rc</code> 讀 <code>MSP_RC</code>（指令 105）</td><td>8 個通道讀回值與送出值<strong>相差 ≤ 5 µs</strong>，順序符合 <code>map</code>；連續 10 分鐘沒有 RXLOSS；每包間隔抖動 ≤ ±100 µs（邏輯分析儀或 <code>esp_timer</code> 時間戳）</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 手把控制</strong></td><td>Bluepad32 讀 PS4 → 通道對應、死區、解鎖組合鍵；Wi-Fi 關閉；天線擺放</td><td>MSP 讀回的四個搖桿通道跟著手把動、方向正確；解鎖／上鎖在 <code>MSP_STATUS</code> 的 ARM 旗標看得到（只插 USB）；CC2500 持續發射下<strong>手把 10 分鐘不斷線</strong></td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>5. 失效保護</strong></td><td>三種狀況：① PS4 手把斷線 ② 發射端斷電或重開機 ③ 發射端開機狀態；Betaflight 設 <code>failsafe_procedure = DROP</code></td><td>① 手把關機後 <strong>0.3 秒內</strong>通道變「上鎖＋油門最低」；② 拔發射端電源後 Betaflight <strong>1 秒內</strong>進入失效保護並上鎖；③ 發射端重開機一律上鎖，必須油門最低＋組合鍵才能再解鎖（<strong>不會自動恢復解鎖</strong>）。先只插 USB 驗，再接電池、<strong>不裝槳</strong>驗一次</td><td><span class="st">未開始</span></td></tr>
-      <tr><td><strong>6. 試飛</strong></td><td>修正 M3／M4 插頭、確認槳的正反方向、開 VBAT 量測；室內空曠處 Angle 模式低空試飛</td><td>Betaflight 馬達頁單顆測試順序符合 Quad X 圖；VBAT 讀值與電表差 ≤ 0.1 V；<strong>離地 50 cm 穩定懸停 10 秒</strong>、前後左右操控正確；飛行範圍內不觸發失效保護</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>6. 試飛</strong></td><td>修正 M3／M4 插頭、照<a class="lk" href="#airframe">馬達轉向表</a>確認槳的正反方向、開 VBAT 量測；室內空曠處 Angle 模式低空試飛</td><td>Betaflight 馬達頁單顆測試順序符合 Quad X 圖；VBAT 讀值與電表差 ≤ 0.1 V；<strong>離地 50 cm 穩定懸停 10 秒</strong>、前後左右操控正確；飛行範圍內不觸發失效保護</td><td><span class="st">未開始</span></td></tr>
     </table></div>
     <p style="margin-top:10px">之後可以加：遙測（訊號強度、電池電壓顯示在 OLED）→ Web Serial 設定網頁（微調、通道反向、油門曲線）→ 方案 B 實體搖桿盒（3D 列印外殼）→ 評估 D16（FrSky X）支援。</p>
   </section>
