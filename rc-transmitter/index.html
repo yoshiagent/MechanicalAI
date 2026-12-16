@@ -207,6 +207,19 @@
     </table></div>
     <p style="margin-top:10px"><strong>怎麼確認接收機</strong>：插 USB（不接電池）→ Betaflight CLI 打 <code>get serialrx_provider</code>。<code>SPEKTRUM1024</code>／<code>SPEKTRUM2048</code>＝DSM2，不能用；<code>SBUS</code>＝AC800 或 FM800，等本專題第 2 階段拿發射端試綁，<strong>綁得上就是 AC800（FrSky D8）</strong>。目前 TINY7 先擱置，專題以 TINY6 為主。</p>
 
+    <h3 id="tiny7-test">TINY7 USB＋MSP 實測（2026-12-16）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>結果</th><th>說明</th></tr>
+      <tr><td>連線</td><td><code>COM7</code>（Silicon Labs CP210x，VID 10C4、PID EA60），MSP 115200</td><td>和 TINY6 的 <code>COM8</code>（STM32 原生 USB）不同；序號會依插入順序變，以裝置名稱為準</td></tr>
+      <tr><td>韌體</td><td><strong>Betaflight 3.0.1</strong>，board <code>SRF3</code>（SPRACINGF3），編譯日 2016-10-18</td><td>和說明書一致＝原廠韌體沒動過</td></tr>
+      <tr><td>接收機設定</td><td><code>serialrx_provider = SBUS</code>；FEATURE <code>0x0008011A</code>（VBAT、RX_SERIAL、MOTOR_STOP、LED_STRIP）</td><td><strong>排除 DSM2</strong>（那會是 SPEKTRUM）；剩 AC800（FrSky D8）或 FM800（Futaba FASST），要靠第 2 階段試綁確認</td></tr>
+      <tr><td>遙控訊號</td><td>油門 885、其他通道 1500、RSSI 0</td><td>目前沒有遙控器在發射＝收不到訊號（油門 885 是沒訊號時的預設值）</td></tr>
+      <tr><td>電池電壓</td><td>接 18650 仍讀 <strong>0.0 V</strong>（VBAT 已開、換算 110、警告 3.5 V）</td><td>馬達有轉＝電池有供電，<strong>是這片板子量不到電壓</strong>（可能沒裝分壓電路）。飛的時候不能靠飛控看電量，要自己量、別過放</td></tr>
+      <tr><td>感測器</td><td>迴圈週期約 250～350 µs、I2C 錯誤 0</td><td>主控、陀螺儀正常</td></tr>
+      <tr><td><strong>馬達</strong>（<code>MSP_SET_MOTOR</code> 單顆 2 秒，結束必送全停）</td><td><strong>M2、M4：1100 就會轉</strong>；<strong>M1：1100 不轉、1250 會轉</strong>；M3：插頭沒接，未測</td><td>三顆馬達和對應的驅動電路都是好的；M1 起動要較大油門，靜摩擦偏大（可能較舊或磨耗），先觀察就好。M3 位置待換新 720 馬達</td></tr>
+    </table></div>
+    <p style="margin-top:10px">這次轉向沒有逐顆確認；之後要飛前，照上方<a class="lk" href="#airframe">馬達轉向表</a>從上往下看，逐顆對位置和順／逆時針。</p>
+
     <h3>原廠飛控板（Micro F3，FC＋VTX）</h3>
     <div class="tablewrap"><table>
       <tr><th>面</th><th>焊點／按鍵</th><th>用途</th></tr>
