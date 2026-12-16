@@ -94,7 +94,7 @@
     <ul style="margin-top:10px">
       <li><strong>TINY6 的飛控換過</strong>：說明書原廠是 Micro F3（燒 <code>SPRACINGF3</code> 韌體、接收機外接），但實測這台是 <strong>BETAFPV F3 OSD FR</strong>（<code>BFF3</code>、Betaflight 3.2.0、內建 FrSky）。協定、腳位一律<strong>以實測的 BETAFPV 板為準</strong>。</li>
       <li><strong>對本專題的好消息</strong>：原廠 FrSky 選項 AC800 是 <strong>D8</strong> 相容，這個機種的 FrSky 生態以 D8 為主；但 BETAFPV 板上那顆接收機是不是 D8，仍要第 2 階段實際綁定才算確認。</li>
-      <li><strong>TINY7 能不能用本專題的遙控器，要看它的接收機</strong>：2026-12-15 看到的 LDA-F3-BVT 有刷一體板（馬達線焊死）推測就是這台的原廠飛控。接收機若是 <strong>AC800（FrSky D8）</strong>就能用；若是 Flysky、Futaba 或 DSM2，晶片和協定都不同，<strong>不能用</strong>。</li>
+      <li><strong>TINY7 能不能用本專題的遙控器，要看它的接收機</strong>：接收機若是 <strong>AC800（FrSky D8）</strong>就能用；若是 Flysky、Futaba 或 DSM2，協定不同，<strong>不能用</strong>。實拍判讀見下方「TINY7 實拍」。</li>
       <li><strong>馬達尺寸更正</strong>：之前推測舊機是 7 mm 馬達，依說明書 TINY6 是 <strong>615（6 mm）</strong>；7 mm 的 <strong>720</strong> 是 TINY7 的。</li>
     </ul>
 
@@ -126,8 +126,20 @@
       <li>依說明書圖上的<strong>箭頭</strong>整理，和 <strong>Betaflight 標準 Quad X（槳往內轉）</strong>一致。說明書圖旁的文字把 M2 印成「CW」、M1 印成「CCW」，和箭頭相反，<strong>應是印刷錯誤</strong>（對角兩顆一定同向），以箭頭為準。</li>
       <li>線色是多數空心杯馬達的慣例，<strong>不同廠可能相反，以實際試轉為準</strong>。槳也分正反（CW 槳／CCW 槳），要和馬達轉向配對。</li>
       <li>2026-12-15 MSP 單顆測試時，M3、M4 的實際位置和上表相反 → TINY6 的 M3、M4 插頭要對調（第 6 階段第一步）。</li>
-      <li><strong>TINY7 修馬達</strong>：買 <strong>720 有刷</strong>、轉向和壞掉那顆相同（看位置與線色）；先量舊馬達的<strong>軸徑</strong>配 40 mm 槳，看接頭是小插頭還是焊線。壞的是哪一顆待確認。</li>
+      <li><strong>TINY7 修馬達</strong>：買 <strong>720 有刷</strong>、轉向和壞掉那顆相同（看位置與線色）；先量舊馬達的<strong>軸徑</strong>配 40 mm 槳；馬達是插頭式（見下方實拍），買附同款 2 pin 小插頭的。壞的是哪一顆待確認。</li>
     </ul>
+
+    <h3 id="tiny7">TINY7 實拍（2026-12-16 照片判讀）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>看到的</th><th>代表什麼</th></tr>
+      <tr><td>飛控</td><td>紫色板，絲印 <strong>LDA-F3-BVT</strong>（另印 61117）、「1S Lipo ONLY」；主控 <strong>STM32F303CCT6</strong></td><td>就是說明書的原廠 Micro F3，和 TINY6 現在那片 BETAFPV F3 是<strong>不同的板子</strong></td></tr>
+      <tr><td>USB</td><td>Micro USB 旁有一顆 <strong>Silabs CP2102</strong>（USB 轉序列晶片）</td><td>接電腦會出現 <strong>CP210x 的 COM 埠</strong>（不是 TINY6 那種 STM32 原生 USB）；說明書燒錄要開「No reboot sequence＋手動鮑率 256000」就是因為走 CP2102。MSP 一樣可以查</td></tr>
+      <tr><td>接收機</td><td>外掛綠色小板疊在飛控上：一顆 BIND 鍵、一顆 QFN-20 射頻晶片＋晶振、一顆 TSSOP-20 晶片（多半是微控制器）；天線是一段銅線和一條灰色同軸線</td><td>晶片上的字照片看不清楚。FrSky 和 Futaba FASST 相容接收機都用 CC2500，<strong>外觀分不出來</strong></td></tr>
+      <tr><td>接收機接線</td><td>紅→<code>5V</code>、黑→<code>GND</code>、<strong>黃→<code>RX</code> 焊點</strong>；<code>PPM</code>、<code>3V3</code> 焊點空著</td><td>訊號走序列埠（UART）不是 PPM → <strong>排除 Flysky PPM 版</strong>；剩 <strong>AC800（FrSky D8，SBUS）</strong>、FM800（Futaba FASST，SBUS）、DSM2（Spektrum 序列）三種可能</td></tr>
+      <tr><td>馬達</td><td>插頭式：M1 紅藍線、M2 黑白線；照片中 M3、M4 插座沒插</td><td>線色符合上方轉向表（M1 CW＝紅藍、M2 CCW＝黑白）；換馬達直接拔插，不用焊</td></tr>
+      <tr><td>電池線</td><td>紅黑線接白色小插頭</td><td>插頭型號與極性要用電表確認</td></tr>
+    </table></div>
+    <p style="margin-top:10px"><strong>怎麼確認接收機</strong>：插 USB（不接電池）→ Betaflight CLI 打 <code>get serialrx_provider</code>。<code>SPEKTRUM1024</code>／<code>SPEKTRUM2048</code>＝DSM2，不能用；<code>SBUS</code>＝AC800 或 FM800，等本專題第 2 階段拿發射端試綁，<strong>綁得上就是 AC800（FrSky D8）</strong>。目前 TINY7 先擱置，專題以 TINY6 為主。</p>
 
     <h3>原廠飛控板（Micro F3，FC＋VTX）</h3>
     <div class="tablewrap"><table>
