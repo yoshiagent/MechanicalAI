@@ -107,7 +107,34 @@
       <li><strong>馬達尺寸更正</strong>：之前推測舊機是 7 mm 馬達，依說明書 TINY6 是 <strong>615（6 mm）</strong>；7 mm 的 <strong>720</strong> 是 TINY7 的。</li>
     </ul>
 
-    <h3 id="tiny6">TINY6 實拍：機頭的板子是圖傳，不是接收機（2026-12-16）</h3>
+    <h3 id="tiny6-fc">TINY6 飛控板實拍：BETAFPV F3 OSD FR V1.1（2026-12-15 照片）</h3>
+    <div class="photos2" style="margin-bottom:10px">
+      <figure class="photo">
+        <a href="img/tiny6-fc-top.jpg" target="_blank" rel="noopener"><img src="img/tiny6-fc-top.jpg" alt="BETAFPV F3 OSD FR V1.1 正面：STM32F303CCT6、BIND 鍵、ANT 天線焊點（紅色漆包線）、Micro USB、馬達插座" loading="lazy"></a>
+        <figcaption>正面：STM32F303CCT6、右上 <strong>BIND 鍵</strong>與 <strong>ANT</strong> 焊點（紅色漆包線＝2.4 GHz 接收天線）、左下 Micro USB</figcaption>
+      </figure>
+      <figure class="photo">
+        <a href="img/tiny6-fc-bottom.jpg" target="_blank" rel="noopener"><img src="img/tiny6-fc-bottom.jpg" alt="BETAFPV F3 背面：AT7456E OSD 晶片、BOOT 鍵、電池正負焊點、+5V／GND／VTX／CAM 焊點、M1～M4 馬達焊點" loading="lazy"></a>
+        <figcaption>背面：AT7456E（OSD 疊字晶片）、BOOT 鍵、電池 <code>−</code>／<code>+</code> 焊點、下緣 <code>+5V</code>／<code>GND</code>／<code>VTX</code>／<code>CAM</code>、四角 M1～M4</figcaption>
+      </figure>
+    </div>
+    <figure class="photo" style="margin-bottom:10px;max-width:520px">
+      <a href="img/tiny6-top-view.jpg" target="_blank" rel="noopener"><img src="img/tiny6-top-view.jpg" alt="TINY6 整機俯視：BETAFPV 飛控裝在機架中央，四顆 615 馬達與槳" loading="lazy"></a>
+      <figcaption>TINY6 整機俯視：BETAFPV 飛控裝在 65 mm 機架中央</figcaption>
+    </figure>
+    <div class="tablewrap"><table>
+      <tr><th>看到的</th><th>代表什麼／注意</th></tr>
+      <tr><td>絲印「BETAFPV OSD FR V1.1」</td><td>OSD＝畫面疊字（電壓、飛行模式疊在圖傳畫面上），<strong>FR＝內建 FrSky 接收機</strong>；和說明書原廠 Micro F3 不同，確認飛控換過</td></tr>
+      <tr><td><strong>BIND 鍵</strong>＋<strong>ANT</strong> 焊點（紅色漆包線）</td><td>接收機的綁定鍵與 2.4 GHz 天線就在這片板上。第 2 階段綁定按的就是這顆；<strong>天線不要折斷或剪短</strong>（長度約 1/4 波長、約 3 cm，影響收訊距離）</td></tr>
+      <tr><td>主控 STM32F303CCT6、Micro USB</td><td>STM32 原生 USB（電腦看到 <code>COM8</code>，VID 0483），不像 TINY7 走 CP2102</td></tr>
+      <tr><td>背面 <strong>AT7456E</strong></td><td>OSD 疊字晶片：鏡頭影像先進飛控疊字，再從 <code>VTX</code> 焊點送去圖傳板</td></tr>
+      <tr><td>背面 <code>CAM</code>／<code>VTX</code>／<code>+5V</code>／<code>GND</code></td><td>接鏡頭與圖傳板（見下方圖傳照片）</td></tr>
+      <tr><td>背面 <strong>BOOT</strong> 鍵</td><td>按住再插 USB＝進燒錄模式（DFU）；平常用不到，<strong>本專題不重燒韌體</strong></td></tr>
+      <tr><td>電池 <code>−</code>／<code>+</code> 焊點</td><td>電池線焊在這裡；<strong>接電池前一定先用電表對極性</strong>（2026-12-15 事故就是插頭紅黑相反）</td></tr>
+      <tr><td>正面馬達 2 pin 插座（M1 紅藍、M2 黑白…）</td><td>馬達可直接拔插；M3、M4 插頭要對調（見下方馬達轉向表）</td></tr>
+    </table></div>
+
+    <h3 id="tiny6">TINY6 圖傳板實拍：機頭的板子是圖傳，不是接收機（2026-12-16）</h3>
     <div class="photos2" style="margin-bottom:10px">
       <figure class="photo">
         <a href="img/tiny6-vtx-camera.jpg" target="_blank" rel="noopener"><img src="img/tiny6-vtx-camera.jpg" alt="TINY6 機頭：藍色圖傳板（RTC6705 晶片、左上天線焊點）與下方鏡頭模組" loading="lazy"></a>
