@@ -216,9 +216,9 @@
       <tr><td>遙控訊號</td><td>油門 885、其他通道 1500、RSSI 0</td><td>目前沒有遙控器在發射＝收不到訊號（油門 885 是沒訊號時的預設值）</td></tr>
       <tr><td>電池電壓</td><td>接 18650 仍讀 <strong>0.0 V</strong>（VBAT 已開、換算 110、警告 3.5 V）</td><td>馬達有轉＝電池有供電，<strong>是這片板子量不到電壓</strong>（可能沒裝分壓電路）。飛的時候不能靠飛控看電量，要自己量、別過放</td></tr>
       <tr><td>感測器</td><td>迴圈週期約 250～350 µs、I2C 錯誤 0</td><td>主控、陀螺儀正常</td></tr>
-      <tr><td><strong>馬達</strong>（<code>MSP_SET_MOTOR</code> 單顆 2 秒，結束必送全停）</td><td><strong>M2、M4：1100 就會轉</strong>；<strong>M1：1100 不轉、1250 會轉</strong>；M3：插頭沒接，未測</td><td>三顆馬達和對應的驅動電路都是好的；M1 起動要較大油門，靜摩擦偏大（可能較舊或磨耗），先觀察就好。M3 位置待換新 720 馬達</td></tr>
+      <tr><td><strong>馬達</strong>（<code>MSP_SET_MOTOR</code> 單顆 2 秒，結束必送全停）</td><td><strong>M2：1100 就轉、逆時針 ✓</strong>；<strong>M4：1100 就轉、順時針 ✓</strong>；<strong>M1：時好時壞</strong>（1100 兩次不轉、1250 一次轉一次不轉、1300 不轉）；M3：插頭沒接，未測</td><td>M2、M4 轉向符合轉向表。<strong>M1 不穩</strong>：時好時壞比較像馬達卡住（碳刷磨耗、軸髒）或插頭接觸不良，不像驅動電路壞（壞通常完全不轉）。M3 位置待換新 720 馬達</td></tr>
     </table></div>
-    <p style="margin-top:10px">這次轉向沒有逐顆確認；之後要飛前，照上方<a class="lk" href="#airframe">馬達轉向表</a>從上往下看，逐顆對位置和順／逆時針。</p>
+    <p style="margin-top:10px"><strong>M1 下一步</strong>：拔電池後手撥槳看順不順 → 插頭拔下重插 → 仍不穩就把 M1 馬達改插到空的 M3 插座試轉 M3：在 M3 也不穩＝馬達壞，要和 M3 一起換（買 720 有刷、順時針＝紅藍線）；在 M3 正常＝問題在飛控 M1 那一路或插座。M1 的轉向（應為順時針）等它能穩定轉再確認。</p>
 
     <h3>原廠飛控板（Micro F3，FC＋VTX）</h3>
     <div class="tablewrap"><table>
