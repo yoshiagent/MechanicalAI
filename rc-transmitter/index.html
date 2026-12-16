@@ -40,6 +40,11 @@
   .pick .no b { color: #94a3b8; }
   .pick .yes { border-color: rgba(59,130,246,.6); }
   .pick .yes b { color: #93c5fd; }
+  .photo { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 0; }
+  .photo img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .photo figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; line-height: 1.6; }
+  .photos2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  @media (max-width: 760px) { .photos2 { grid-template-columns: minmax(0, 1fr); } }
   footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
 </style>
 </head>
@@ -79,6 +84,10 @@
   <section id="airframe">
     <h2 class="sec">目標機規格：TINY6／TINY7（說明書整理）</h2>
     <p>兩台都是 <strong>TINY 系列有刷微型四軸</strong>（說明書「TINY Mini-Drone Instruction Manual」），2026-12-16 依使用者提供的說明書照片整理。</p>
+    <figure class="photo" style="margin-bottom:10px">
+      <a href="img/tiny-manual.jpg" target="_blank" rel="noopener"><img src="img/tiny-manual.jpg" alt="TINY Mini-Drone 說明書：TINY6／TINY7 規格、馬達轉向、FC＋VTX 板、圖傳頻率表、韌體設定" loading="lazy"></a>
+      <figcaption>TINY 說明書原件（點圖看大圖）：中間欄＝TINY6、右欄＝TINY7 規格；左下馬達轉向、中下 FC＋VTX 板與圖傳頻率表、右下韌體設定</figcaption>
+    </figure>
     <div class="tablewrap"><table>
       <tr><th>項目</th><th>TINY6（原測試機）</th><th>TINY7（一顆馬達壞，待修）</th></tr>
       <tr><td>軸距</td><td class="m">65 mm</td><td class="m">75 mm</td></tr>
@@ -130,6 +139,16 @@
     </ul>
 
     <h3 id="tiny7">TINY7 實拍（2026-12-16 照片判讀）</h3>
+    <div class="photos2" style="margin-bottom:10px">
+      <figure class="photo">
+        <a href="img/tiny7-fc-bottom.jpg" target="_blank" rel="noopener"><img src="img/tiny7-fc-bottom.jpg" alt="TINY7 飛控 LDA-F3-BVT：STM32F303CCT6、CP2102、Micro USB、馬達插座 M1～M4、接收機焊點" loading="lazy"></a>
+        <figcaption>飛控 LDA-F3-BVT（主控 STM32F303CCT6、USB 轉序列 CP2102）；右上 PPM／RX／5V／3V3／GND 焊點，黃線接 RX</figcaption>
+      </figure>
+      <figure class="photo">
+        <a href="img/tiny7-rx-top.jpg" target="_blank" rel="noopener"><img src="img/tiny7-rx-top.jpg" alt="TINY7 另一面：綠色外掛接收機（BIND 鍵、射頻晶片、銅線天線）與右上鏡頭模組" loading="lazy"></a>
+        <figcaption>另一面：綠色外掛接收機（有 BIND 鍵、銅線＋灰色同軸天線），右上是鏡頭模組；飛控上有 FREQ 鍵</figcaption>
+      </figure>
+    </div>
     <div class="tablewrap"><table>
       <tr><th>項目</th><th>看到的</th><th>代表什麼</th></tr>
       <tr><td>飛控</td><td>紫色板，絲印 <strong>LDA-F3-BVT</strong>（另印 61117）、「1S Lipo ONLY」；主控 <strong>STM32F303CCT6</strong></td><td>就是說明書的原廠 Micro F3，和 TINY6 現在那片 BETAFPV F3 是<strong>不同的板子</strong></td></tr>
