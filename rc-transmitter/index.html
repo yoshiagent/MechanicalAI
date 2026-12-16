@@ -107,6 +107,26 @@
       <li><strong>馬達尺寸更正</strong>：之前推測舊機是 7 mm 馬達，依說明書 TINY6 是 <strong>615（6 mm）</strong>；7 mm 的 <strong>720</strong> 是 TINY7 的。</li>
     </ul>
 
+    <h3 id="tiny6">TINY6 實拍：機頭的板子是圖傳，不是接收機（2026-12-16）</h3>
+    <div class="photos2" style="margin-bottom:10px">
+      <figure class="photo">
+        <a href="img/tiny6-vtx-camera.jpg" target="_blank" rel="noopener"><img src="img/tiny6-vtx-camera.jpg" alt="TINY6 機頭：藍色圖傳板（RTC6705 晶片、左上天線焊點）與下方鏡頭模組" loading="lazy"></a>
+        <figcaption>TINY6 機頭：藍色板＝5.8 GHz 圖傳（RTC6705），左上黑線是圖傳天線；下方是鏡頭模組（黃＝影像、紅＝電源、黑＝地）</figcaption>
+      </figure>
+      <div class="tablewrap" style="padding:0"><table>
+        <tr><th>看到的</th><th>代表什麼</th></tr>
+        <tr><td>主晶片印 <strong>RTC6705</strong></td><td>Richwave 的 <strong>5.8 GHz 圖傳（VTX）發射晶片</strong>，把鏡頭畫面發給眼鏡或螢幕；說明書寫的 25 mW／16 頻道就是它</td></tr>
+        <tr><td>左上金色焊點焊一條黑線</td><td>5.8 GHz 圖傳天線</td></tr>
+        <tr><td>下方小板＋鏡頭，紅黑黃三線</td><td>鏡頭模組：黃＝影像訊號、紅＝電源、黑＝地</td></tr>
+        <tr><td>板上找不到 BIND 鍵或 2.4 GHz 射頻晶片</td><td><strong>不是遙控接收機</strong>。TINY6 的 FrSky 接收機做在 <strong>BETAFPV F3「OSD FR」飛控板上</strong>（FR＝FrSky 接收機，BIND 鍵也在飛控上）</td></tr>
+      </table></div>
+    </div>
+    <ul>
+      <li><strong>圖傳 5.8 GHz、遙控 2.4 GHz</strong>，兩者頻段不同，<strong>不會互相干擾</strong>；本專題只跟 2.4 GHz 那顆有關。</li>
+      <li>圖傳一通電就發射：<strong>天線不能拔掉或斷掉</strong>，沒天線發射容易燒 RTC6705；長時間放桌上通電會很燙，試綁、調參時盡量只插 USB。</li>
+      <li>想看飛行畫面要另外有 <strong>5.8 GHz 接收器或 FPV 眼鏡</strong>，頻點對照上方說明書照片的頻率表（這片圖傳若與原廠 FC＋VTX 不同，切頻方式以實物為準）。</li>
+    </ul>
+
     <h3>馬達位置與轉向</h3>
     <div class="pick two">
       <div class="figure">
