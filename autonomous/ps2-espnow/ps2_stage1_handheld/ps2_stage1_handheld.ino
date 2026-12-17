@@ -1,23 +1,29 @@
 /*
   PS2 手把＋ESP-NOW 遙控模型車：第 1 階段 手把端讀 PS2（自我測試版）
-  版本 0.1（2026-12-17）
+  版本 0.2（2026-12-17）：同一支程式支援 ESP32 與 ESP8266（D1 mini），
+                          編譯時依開發板自動選腳位。
 
-  目的：確認 ESP32 不經轉換板、直接讀 PS2 手把（接收器吃 3.3 V）是否穩定。
+  目的：確認 ESP32／ESP8266 不經轉換板、直接讀 PS2 手把（接收器吃 3.3 V）是否穩定。
   只插 USB，不接電池、不接車子。序列埠 115200。
 
-  接線（ESP32 經典款 30 pin）：
-    PS2 接收器 VCC  → 3V3   （不要接 5V）
-    PS2 接收器 GND  → GND
-    DAT（DI）       → GPIO19（程式開內部上拉；不穩再外加 10kΩ 接 3.3V）
-    CMD（DO）       → GPIO23
-    CLK             → GPIO18
-    ATT（CS）       → GPIO27
-    板上 LED        = GPIO2（連線正常恆亮、斷線閃爍）
-  用 PSX 轉接板（印 GND／SS／CLK／MISO／MOSI／5V）時：
-    MOSI→D23、MISO→D19、CLK→D18、SS→D27、GND→GND、「5V」腳→3V3
-    麵包板接線圖：autonomous/ps2-espnow/stage1-wiring.svg
+  接線（PS2 訊號／PSX 轉接板印字 → 開發板）：
+    PS2 訊號    轉接板印字   ESP32 經典款 30 pin   D1 mini（ESP8266）
+    VCC         5V           3V3                   3V3      ← 都接 3.3 V，不要接 5V
+    GND         GND          GND                   G
+    DAT（DI）   MISO         GPIO19                D6（GPIO12）
+    CMD（DO）   MOSI         GPIO23                D7（GPIO13）
+    CLK         CLK          GPIO18                D5（GPIO14）
+    ATT（CS）   SS           GPIO27                D0（GPIO16）
+    狀態 LED（連線恆亮、斷線閃）  GPIO2（高電位亮）   D4 板上 LED（低電位亮）
+  DAT 程式開內部上拉；不穩再外加 10kΩ 接 3.3V。
+  D1 mini 刻意不用 D3、D4、D8（開機設定腳）；D1、D2 留給之後的 OLED（I2C）。
+  麵包板接線圖：autonomous/ps2-espnow/stage1-wiring.svg（ESP32）、
+                stage1-wiring-d1mini.svg（D1 mini）
 
-  程式庫：同資料夾的 PS2X_lib.h／PS2X_lib.cpp（PS2X v1.8 的 ESP32 移植版，
+  開發板選擇：ESP32 →「ESP32 Dev Module」（套件 3.2.1）
+              D1 mini →「LOLIN(WEMOS) D1 R2 & mini」（esp8266 套件 3.1.2）
+
+  程式庫：同資料夾的 PS2X_lib.h／PS2X_lib.cpp（PS2X v1.8 的 ESP32／ESP8266 移植版，
           和應用電子學課程頁附的 PS2X_ESP32.zip 相同），不用另外安裝。
 
   驗收（全部通過＝第 1 階段完成）：
@@ -31,14 +37,32 @@
 
 #include "PS2X_lib.h"
 
-// ===== 腳位 =====
+// ===== 腳位（依開發板自動選）=====
+#if defined(ESP8266)
+const char   *BOARD   = "ESP8266（D1 mini）";
+const uint8_t PS2_DAT = D6;   // GPIO12
+const uint8_t PS2_CMD = D7;   // GPIO13
+const uint8_t PS2_CLK = D5;   // GPIO14
+const uint8_t PS2_ATT = D0;   // GPIO16
+const uint8_t LED_PIN = D4;   // GPIO2，板上藍色 LED
+const bool    LED_ON  = LOW;  // D1 mini 板上 LED 低電位亮
+const char   *PIN_TXT = "DAT=D6 CMD=D7 CLK=D5 ATT=D0 LED=D4";
+#elif defined(ESP32)
+const char   *BOARD   = "ESP32";
 const uint8_t PS2_DAT = 19;
 const uint8_t PS2_CMD = 23;
 const uint8_t PS2_CLK = 18;
 const uint8_t PS2_ATT = 27;
 const uint8_t LED_PIN = 2;
+const bool    LED_ON  = HIGH;
+const char   *PIN_TXT = "DAT=GPIO19 CMD=GPIO23 CLK=GPIO18 ATT=GPIO27 LED=GPIO2";
+#else
+#error "只支援 ESP32 或 ESP8266"
+#endif
 
-const char *FW_VER = "0.1";
+const char *FW_VER = "0.2";
+
+void ledSet(bool on) { digitalWrite(LED_PIN, on ? LED_ON : !LED_ON); }
 
 // ===== 參數 =====
 const uint32_t READ_MS   = 20;    // 每 20 ms 讀一次（之後 ESP-NOW 也是 50 次／秒）
@@ -168,8 +192,8 @@ void printStatus() {
 
 void printHelp() {
   Serial.println();
-  Serial.printf("PS2 手把端 第 1 階段自我測試 v%s\n", FW_VER);
-  Serial.printf("腳位：DAT=%u CMD=%u CLK=%u ATT=%u LED=%u；接收器 VCC 接 3V3\n", PS2_DAT, PS2_CMD, PS2_CLK, PS2_ATT, LED_PIN);
+  Serial.printf("PS2 手把端 第 1 階段自我測試 v%s（%s）\n", FW_VER, BOARD);
+  Serial.printf("腳位：%s；接收器 VCC（轉接板「5V」腳）接 3V3\n", PIN_TXT);
   Serial.println("指令：h 說明  s 印狀態  r 重設統計  c 重新設定手把");
   Serial.println("驗收：16 顆鍵都按一次、4 軸推到兩端、連續 10 分鐘讀取失敗≈0");
   Serial.println("提醒：無線手把要按 MODE 讓燈變紅（類比模式），搖桿才有數值");
@@ -279,7 +303,7 @@ void loop() {
   }
 
   // LED：連線恆亮；斷線每 250 ms 閃
-  if (linkOk) digitalWrite(LED_PIN, HIGH);
+  if (linkOk) ledSet(true);
   else if (now - tLed >= 250) { tLed = now; digitalWrite(LED_PIN, !digitalRead(LED_PIN)); }
 
   if (now - tStatus >= STATUS_MS) {
