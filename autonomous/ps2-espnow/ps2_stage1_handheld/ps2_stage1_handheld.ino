@@ -1,6 +1,6 @@
 /*
   PS2 手把＋ESP-NOW 遙控模型車：第 1 階段 手把端讀 PS2（自我測試版）
-  版本 0.3（2026-12-17）：同一支程式支援 ESP32 與 ESP8266（D1 mini），
+  版本 0.4（2026-12-17）：同一支程式支援 ESP32 與 ESP8266（D1 mini），
                           編譯時依開發板自動選腳位；DATA／CMD 接反時自動偵測、換腳。
   MJKDZ「PSX 轉接板」正面有 662K（3.3 V 穩壓）＋4 路準位轉換＋10kΩ 上拉：
   印「5V」的腳接開發板 3V3 → 接收器約 3.2 V、送回開發板的訊號 ≤ 3.3 V（安全）；
@@ -13,12 +13,14 @@
     PS2 訊號    轉接板印字   ESP32 經典款 30 pin   D1 mini（ESP8266）
     VCC         5V           3V3                   3V3      ← 都接 3.3 V，不要接 5V
     GND         GND          GND                   G
-    DAT（DI）   MISO         GPIO19                D6（GPIO12）
-    CMD（DO）   MOSI         GPIO23                D7（GPIO13）
+    DAT（DI）   MOSI(*)      GPIO23                D7（GPIO13）
+    CMD（DO）   MISO(*)      GPIO19                D6（GPIO12）
     CLK         CLK          GPIO18                D5（GPIO14）
     ATT（CS）   SS           GPIO27                D0（GPIO16）
     狀態 LED（連線恆亮、斷線閃）  GPIO2（高電位亮）   D4 板上 LED（低電位亮）
-  DAT 程式開內部上拉；不穩再外加 10kΩ 接 3.3V。
+  (*) MJKDZ 轉接板背面印的 MOSI 其實是 DATA（手把→開發板）、MISO 是 CMD，和一般 SPI 叫法相反；
+      2026-12-17 D1 mini 實機確認。接反也沒關係，程式會自動偵測換腳。
+  DAT 程式開內部上拉；轉接板上已有 10kΩ 上拉。
   D1 mini 刻意不用 D3、D4、D8（開機設定腳）；D1、D2 留給之後的 OLED（I2C）。
   麵包板接線圖：autonomous/ps2-espnow/stage1-wiring.svg（ESP32）、
                 stage1-wiring-d1mini.svg（D1 mini）
@@ -43,27 +45,27 @@
 // ===== 腳位（依開發板自動選）=====
 #if defined(ESP8266)
 const char   *BOARD   = "ESP8266（D1 mini）";
-const uint8_t PS2_DAT = D6;   // GPIO12
-const uint8_t PS2_CMD = D7;   // GPIO13
+const uint8_t PS2_DAT = D7;   // GPIO13（轉接板 MOSI）
+const uint8_t PS2_CMD = D6;   // GPIO12（轉接板 MISO）
 const uint8_t PS2_CLK = D5;   // GPIO14
 const uint8_t PS2_ATT = D0;   // GPIO16
 const uint8_t LED_PIN = D4;   // GPIO2，板上藍色 LED
 const bool    LED_ON  = LOW;  // D1 mini 板上 LED 低電位亮
-const char   *PIN_TXT = "DAT=D6 CMD=D7 CLK=D5 ATT=D0 LED=D4";
+const char   *PIN_TXT = "DAT=D7 CMD=D6 CLK=D5 ATT=D0 LED=D4";
 #elif defined(ESP32)
 const char   *BOARD   = "ESP32";
-const uint8_t PS2_DAT = 19;
-const uint8_t PS2_CMD = 23;
+const uint8_t PS2_DAT = 23;   // 轉接板 MOSI
+const uint8_t PS2_CMD = 19;   // 轉接板 MISO
 const uint8_t PS2_CLK = 18;
 const uint8_t PS2_ATT = 27;
 const uint8_t LED_PIN = 2;
 const bool    LED_ON  = HIGH;
-const char   *PIN_TXT = "DAT=GPIO19 CMD=GPIO23 CLK=GPIO18 ATT=GPIO27 LED=GPIO2";
+const char   *PIN_TXT = "DAT=GPIO23 CMD=GPIO19 CLK=GPIO18 ATT=GPIO27 LED=GPIO2";
 #else
 #error "只支援 ESP32 或 ESP8266"
 #endif
 
-const char *FW_VER = "0.3";
+const char *FW_VER = "0.4";
 bool swapped = false;   // true＝DATA／CMD 兩條線接反，程式自動對調腳位
 
 void ledSet(bool on) { digitalWrite(LED_PIN, on ? LED_ON : !LED_ON); }
@@ -135,8 +137,8 @@ void connectPad() {
     if (err == 0) {
       Serial.printf("[設定] 成功（第 %u 次，%lu ms）\n", tries, (unsigned long)(millis() - t0));
       if (swapped) {
-        Serial.println("[設定] ⚠ 偵測到 DATA／CMD 兩條線接反（轉接板 MISO、MOSI 對調了）。");
-        Serial.println("        程式已自動換腳，可以照常測試；之後寫第 2 階段前，請把這兩條杜邦線對調回來。");
+        Serial.println("[設定] ⚠ 偵測到 DATA／CMD 兩條線接反（轉接板 MISO、MOSI 和接線圖相反）。");
+        Serial.println("        程式已自動換腳，可以照常測試；有空再照接線圖把這兩條杜邦線對調。");
       }
       byte type = ps2x.readType();   // 函式庫自己會印 Controller_type
       Serial.printf("[設定] 手把類型 %u：%s\n", type,

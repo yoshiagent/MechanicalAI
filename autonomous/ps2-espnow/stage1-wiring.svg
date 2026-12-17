@@ -143,10 +143,10 @@
 <text x="854" y="450" font-size="11" fill="#fecaca">＝PS2 CLK</text>
 <rect x="785" y="469" width="10" height="10" fill="#fbbf24" stroke="#92400e"/>
 <text x="804" y="478" font-size="12" font-weight="700" fill="#ffffff">MISO</text>
-<text x="854" y="478" font-size="11" fill="#fecaca">＝PS2 DAT</text>
+<text x="854" y="478" font-size="11" fill="#fecaca">＝PS2 CMD</text>
 <rect x="785" y="497" width="10" height="10" fill="#fbbf24" stroke="#92400e"/>
 <text x="804" y="506" font-size="12" font-weight="700" fill="#ffffff">MOSI</text>
-<text x="854" y="506" font-size="11" fill="#fecaca">＝PS2 CMD</text>
+<text x="854" y="506" font-size="11" fill="#fecaca">＝PS2 DAT</text>
 <rect x="785" y="525" width="10" height="10" fill="#fbbf24" stroke="#92400e"/>
 <text x="804" y="534" font-size="12" font-weight="700" fill="#ffffff">5V</text>
 <text x="854" y="534" font-size="11" fill="#fecaca">＝PS2 VCC</text>

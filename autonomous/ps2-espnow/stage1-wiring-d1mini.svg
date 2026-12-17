@@ -88,10 +88,10 @@
 <text x="134" y="390" font-size="11" fill="#fecaca">PS2 CLK＝</text>
 <rect x="305" y="409" width="10" height="10" fill="#fbbf24" stroke="#92400e"/>
 <text x="296" y="418" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">MISO</text>
-<text x="134" y="418" font-size="11" fill="#fecaca">PS2 DAT＝</text>
+<text x="134" y="418" font-size="11" fill="#fecaca">PS2 CMD＝</text>
 <rect x="305" y="437" width="10" height="10" fill="#fbbf24" stroke="#92400e"/>
 <text x="296" y="446" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">MOSI</text>
-<text x="134" y="446" font-size="11" fill="#fecaca">PS2 CMD＝</text>
+<text x="134" y="446" font-size="11" fill="#fecaca">PS2 DAT＝</text>
 <rect x="305" y="465" width="10" height="10" fill="#fbbf24" stroke="#92400e"/>
 <text x="296" y="474" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">5V</text>
 <text x="134" y="474" font-size="11" fill="#fecaca">PS2 VCC＝</text>
