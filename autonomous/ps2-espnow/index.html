@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>PS2 手把＋ESP-NOW 遙控模型車（規劃） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  pre { margin: 0; background: #07111e; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; color: #cbd5e1; }
+  pre code { border: 0; background: none; padding: 0; color: inherit; font-size: inherit; }
+  a.lk { color: var(--blue-soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.6; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-family: var(--mono); text-align: right; }
+  td.m { white-space: nowrap; font-family: var(--mono); }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } }
+  .pick div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; line-height: 1.6; }
+  .pick b { display: block; margin-bottom: 4px; color: var(--fg); }
+  .pick .no b { color: #94a3b8; }
+  .pick .yes { border-color: rgba(59,130,246,.6); }
+  .pick .yes b { color: #93c5fd; }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>PS2＋ESP-NOW</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">PS2 Controller → ESP-NOW → Model Car · Project Plan</span>
+    <h1>PS2 手把＋ESP-NOW 遙控模型車（規劃）</h1>
+    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：規劃中（2026-12-17），下一步＝第 1 階段，手把端讀 PS2。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">三條路比較</h2>
+    <div class="pick">
+      <div class="no"><b>① PS2 接收器直接裝在車上</b>只限<strong>無線 PS2 手把</strong>。接收器吃 <strong>3.3 V</strong>，4 條訊號線直接接車上 ESP32，不用轉換板（見 <a class="lk" href="https://yoshiagent.github.io/appliedElectronics/ps2/ps2.html">應用電子學 PS2 頁</a>）。<strong>最簡單</strong>，但車上要多占 4 支腳，距離受 PS2 原廠無線限制（約 10 m），一支手把只能配一台車。</div>
+      <div class="yes"><b>✔ ② 手把端 ESP32＋ESP-NOW（本專題）</b>有線 DualShock 2、無線 PS2 都能用；車上不用接任何 PS2 零件。ESP-NOW 距離比 PS2 原廠無線遠，<strong>一支手把可以切換控制 Car-01、GimBo</strong>。學得到 ESP-NOW，手把盒的硬體也能和 <a class="lk" href="../../rc-transmitter/">ESP32 遙控器專題</a>共用。</div>
+      <div class="no"><b>③ 拆手把、重做電路板</b>16 顆按鍵＋4 個類比軸直接接 ESP32：腳位不夠要加 IO 擴充晶片；按鍵是導電膠壓在原電路板上，拆了得自己做板子。ESP8266 只有 1 個類比輸入，做不到。<strong>不建議。</strong></div>
+    </div>
+    <p style="margin-top:10px">只想「遙控車子」的話，<a class="lk" href="../bp32-mode/">PS4 手把＋Bluepad32</a> 已經能用、最省事。本專題的價值在：<strong>把手邊的 PS2 手把用起來</strong>、接續課程的 PS2X 教材、學 ESP-NOW。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">系統方塊圖</h2>
+    <div class="figure">
+      <svg viewBox="0 0 880 300" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker></defs>
+        <g text-anchor="middle">
+          <rect x="10" y="40" width="116" height="62" rx="10" fill="#131f2e" stroke="#a78bfa" stroke-width="2"/>
+          <text x="68" y="66" fill="#e2e8f0" font-weight="700">PS2 手把</text>
+          <text x="68" y="87" fill="#94a3b8" font-size="12">有線或無線</text>
+          <rect x="190" y="20" width="300" height="170" rx="14" fill="#0f2040" stroke="#3b82f6" stroke-width="2.5"/>
+          <text x="340" y="44" fill="#93c5fd" font-weight="700" font-size="15">手把端小盒子</text>
+          <rect x="206" y="60" width="110" height="56" rx="8" fill="#0b1522" stroke="#2d3f55"/>
+          <text x="261" y="84" fill="#e2e8f0" font-size="13">PS2 接收器</text>
+          <text x="261" y="102" fill="#94a3b8" font-size="11">或手把插座</text>
+          <rect x="364" y="60" width="110" height="56" rx="8" fill="#0b1522" stroke="#2d3f55"/>
+          <text x="419" y="84" fill="#e2e8f0" font-size="13">ESP32</text>
+          <text x="419" y="102" fill="#94a3b8" font-size="11">PS2X＋ESP-NOW</text>
+          <text x="340" y="146" fill="#94a3b8" font-size="12">全部 3.3 V，不用轉換板</text>
+          <text x="340" y="168" fill="#94a3b8" font-size="12">1S 鋰電池＋TP4056＋3.3 V 穩壓</text>
+          <rect x="590" y="20" width="200" height="170" rx="14" fill="#131f2e" stroke="#22c55e" stroke-width="2"/>
+          <text x="690" y="44" fill="#86efac" font-weight="700" font-size="15">模型車 ESP32</text>
+          <text x="690" y="74" fill="#e2e8f0" font-size="13">收 ESP-NOW → 油門／轉向</text>
+          <text x="690" y="96" fill="#94a3b8" font-size="12">0.3 秒沒收到 → 停車</text>
+          <text x="690" y="126" fill="#e2e8f0" font-size="13">Wi-Fi 熱點（頻道 6）</text>
+          <text x="690" y="148" fill="#94a3b8" font-size="12">OTA 無線更新照常</text>
+          <text x="690" y="172" fill="#94a3b8" font-size="12">OLED 顯示連線狀態</text>
+          <rect x="590" y="226" width="200" height="56" rx="10" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+          <text x="690" y="250" fill="#e2e8f0" font-weight="700">TB6612＋轉向伺服</text>
+          <text x="690" y="270" fill="#94a3b8" font-size="12">D25／D26／D33、D27</text>
+          <rect x="820" y="40" width="50" height="62" rx="8" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+          <text x="845" y="76" fill="#94a3b8" font-size="12">手機</text>
+        </g>
+        <path d="M126 71 H202" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <text x="158" y="62" fill="#c4b5fd" font-size="11" text-anchor="middle">線／2.4G</text>
+        <path d="M316 88 H360" stroke="#7dd3fc" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="338" y="130" fill="#7dd3fc" font-size="11" text-anchor="middle">4 線</text>
+        <path d="M474 88 H586" stroke="#22c55e" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#ar)"/>
+        <text x="530" y="78" fill="#86efac" font-size="12" text-anchor="middle">ESP-NOW</text>
+        <text x="530" y="108" fill="#86efac" font-size="11" text-anchor="middle">50 次／秒</text>
+        <path d="M690 190 V222" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M820 71 H794" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ar)"/>
+      </svg>
+      <div class="cap">手把端只負責「讀 PS2 → 打包 → 用 ESP-NOW 廣播」；車端只負責「收封包 → 檢查車名 → 開車」。兩邊都是自己寫的程式，協定自訂。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">手把端接線</h2>
+    <h3>ESP32 經典款（建議）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>PS2 接收器／插座</th><th>ESP32</th><th>說明</th></tr>
+      <tr><td class="m">VCC</td><td class="m">3V3</td><td><strong>接 3.3 V，不要接 5 V</strong>：接收器吃 3.3 V 時，送回來的 DAT 也是 3.3 V，ESP32 可以直接讀</td></tr>
+      <tr><td class="m">GND</td><td class="m">GND</td><td></td></tr>
+      <tr><td class="m">DAT（DI）</td><td class="m">GPIO19</td><td>接收器 → ESP32；要上拉（程式庫通常開內部上拉，不穩再外加 10 kΩ 接 3.3 V）</td></tr>
+      <tr><td class="m">CMD（DO）</td><td class="m">GPIO23</td><td>ESP32 → 接收器</td></tr>
+      <tr><td class="m">CLK</td><td class="m">GPIO18</td><td>ESP32 → 接收器</td></tr>
+      <tr><td class="m">ATT（CS）</td><td class="m">GPIO27</td><td>片選；<strong>不用 GPIO5</strong>（開機設定腳）</td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li>這 4 支腳和 <a class="lk" href="../../rc-transmitter/">ESP32 遙控器專題</a>接 CC2500 的腳位相同（18／19／23／27），<strong>手把盒可以做成同一塊底板</strong>，換插不同模組。</li>
+      <li>其他：狀態 LED <code>GPIO2</code>、電池電壓 <code>GPIO35</code>（100 kΩ／100 kΩ 分壓）、選車按鍵用手把的 SELECT 鍵，不另接。</li>
+      <li>有線 DualShock 2 的插頭要配 <strong>PS2 手把母座轉接板</strong>（母座轉排針）；課程用的無線 PS2 套組，接收器通常已經附轉接板。</li>
+    </ul>
+    <h3>D1 mini（ESP8266）也可以</h3>
+    <p>沿用 <a class="lk" href="https://yoshiagent.github.io/appliedElectronics/ps2/ps2_1.html">課程 PS2 頁</a> D1 mini 範例的腳位：<code>DAT D1</code>、<code>CMD D2</code>、<code>CLK D3</code>、<code>ATT D4</code>。D3、D4 是開機設定腳，CLK 和 ATT 平常都是高電位，一般不影響開機；開不了機再改腳位。ESP8266 和 ESP32 之間可以互傳 ESP-NOW。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">ESP-NOW 封包與規則</h2>
+    <ul>
+      <li><strong>頻道一定要一樣</strong>：車子的 Wi-Fi 熱點在<strong>頻道 6</strong>（<code>AP_CHANNEL = 6</code>），手把端也要設頻道 6。<strong>頻道不同就完全收不到，是 ESP-NOW 最常見的問題。</strong></li>
+      <li><strong>用廣播、封包裡帶車名</strong>：手把端送到 <code>FF:FF:FF:FF:FF:FF</code>，車子只收「車名＝自己熱點名稱」的封包。好處是不用查 MAC，也不用管熱點介面的 MAC 和站台介面的 MAC 不同；同一支手把按 SELECT 就能切換 Car-01／GimBo。</li>
+      <li><strong>每 20 ms 送一包</strong>（50 次／秒），PS2X 每次讀手把也是這個節奏；加上 ESP-NOW 傳輸約 1～3 ms，整體延遲<strong>約 30 ms 以內</strong>。</li>
+      <li><strong>失效保護在車端</strong>：<strong>超過 300 ms 沒收到合法封包 → 馬達停、方向回正</strong>。手把端關機、沒電、走出範圍都會觸發。</li>
+      <li><strong>Arduino ESP32 核心 3.x</strong> 的接收回呼函式寫法和 2.x 不同（第一個參數改成 <code>esp_now_recv_info_t*</code>）；車上用的是 3.2.1，照新寫法。</li>
+    </ul>
+    <p style="margin-top:10px">封包格式（草稿，第 2 階段實作時以實際程式為準）：</p>
+    <pre><code>struct __attribute__((packed)) Ps2Pkt {
+  char     magic[2];   // 'P','2'
+  uint8_t  ver;        // 1
+  char     car[8];     // 車名，例如 "Car-01"、"GimBo"（不足補 0）
+  uint16_t seq;        // 流水號，車端算掉包率
+  uint16_t btn;        // 16 顆按鍵，PS2X ButtonDataByte()
+  uint8_t  lx, ly, rx, ry;  // 搖桿 0～255，中間約 128
+  uint8_t  flags;      // bit0 = 手把有連上
+  uint8_t  sum;        // 前面所有 byte 加總（簡單檢查）
+};                     // 共 21 bytes（ESP-NOW 上限 250）</code></pre>
+    <p style="margin-top:10px"><code>packed</code> 一定要加：ESP8266 和 ESP32 的結構對齊方式可能不同，不加的話兩邊大小會對不上。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">操作對應（沿用 bp32-mode）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>PS2 手把</th><th>動作</th><th>說明</th></tr>
+      <tr><td>左搖桿上下（<code>PSS_LY</code>）</td><td>油門（前進／倒車）</td><td>PS2 的 Y 軸往上推是 0、往下是 255，換算成 <code>throttle = 128 − LY</code></td></tr>
+      <tr><td>右搖桿左右（<code>PSS_RX</code>）</td><td>轉向</td><td>和 <a class="lk" href="../bp32-mode/">bp32-mode</a> 的 PS4 操作一樣，死區、轉向角讀車上 NVS 的校正值</td></tr>
+      <tr><td>L1／R1</td><td>降檔／升檔</td><td>第 3 階段對照 bp32-mode 的檔位設計再定</td></tr>
+      <tr><td>SELECT</td><td>切換要控制的車</td><td>車名清單寫在手把端程式裡（Car-01、GimBo），切換時 LED 閃對應次數</td></tr>
+      <tr><td>✕</td><td>緊急停車</td><td>按住時油門一律 0</td></tr>
+    </table></div>
+    <p style="margin-top:10px">無線 PS2 手把要按 <strong>MODE（ANALOG）</strong>讓燈變紅，搖桿才有類比值；綠燈模式搖桿沒有作用。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">車端程式</h2>
+    <ul>
+      <li><strong>新寫一支車端程式</strong>（暫名 <code>ps2-espnow-car</code>）：熱點名稱、方向盤校正、馬達反轉、檔位都讀 NVS <code>car</code> 這組設定（和 bp32-mode、避障車第 1～4 階段相同），所以 <strong>Car-01、GimBo 都能直接燒</strong>，熱點名稱就是 ESP-NOW 封包要比對的車名。</li>
+      <li><strong>Wi-Fi 熱點＋ESP-NOW 同時開</strong>：<code>WIFI_AP_STA</code> 模式，熱點固定頻道 6；<code>/update</code> 和 ArduinoOTA 照常，以後換程式不用接 USB。</li>
+      <li><strong>不開藍牙</strong>：不用 Bluepad32，記憶體比 bp32-mode 寬鬆很多。</li>
+      <li><strong>OLED</strong>（SDA RX2、SCL D4）顯示：手把連線狀態、掉包率、油門、檔位。</li>
+      <li>做好之後加進 <a class="lk" href="../gimbo/">GimBo 車專用頁</a>和 <a class="lk" href="../ota-switch/">OTA 程式切換頁</a>，提供 <code>.bin</code> 下載。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">材料清單（只列清單，不下單）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>材料</th><th>規格</th><th>數量</th><th>注意</th></tr>
+      <tr><td>ESP32 開發板</td><td>經典款 30 pin（或 D1 mini）</td><td class="n">1</td><td>手邊已有</td></tr>
+      <tr><td>PS2 手把</td><td>課程用無線 PS2 套組，或有線 DualShock 2</td><td class="n">1</td><td>手邊已有</td></tr>
+      <tr><td>PS2 手把母座轉接板</td><td>母座轉排針</td><td class="n">1</td><td>只有有線手把、或接收器沒附轉接板時才需要</td></tr>
+      <tr><td>1S 鋰電池</td><td>有保護板，1000 mAh 以上（或 18650＋電池座）</td><td class="n">1</td><td>第 4 階段才用；前面用 USB 供電</td></tr>
+      <tr><td>充電板</td><td>TP4056（有保護、Type-C 款）</td><td class="n">1</td><td></td></tr>
+      <tr><td>3.3 V 穩壓</td><td><strong>低壓差</strong> LDO，≥ 500 mA（例如 ME6211、AP2112K、RT9080）</td><td class="n">1</td><td><strong>不要用 AMS1117</strong>：壓差約 1.1 V，鋰電池 3.7 V 時輸出不到 3.3 V。穩壓後直接接 ESP32 的 3V3 腳</td></tr>
+      <tr><td>電阻、電容、開關、LED</td><td>100 kΩ×2、10 kΩ、10 µF＋100 nF、滑動開關</td><td class="n">—</td><td>電池分壓、DAT 上拉備用、電源開關</td></tr>
+      <tr><td>外殼</td><td>3D 列印</td><td class="n">1</td><td>第 4 階段再設計</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">分階段實作</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
+      <tr><td><strong>1. 手把端讀 PS2</strong></td><td>接收器接 3.3 V、4 條線直接接 ESP32；ESP32 版 PS2X 程式庫；序列埠印出按鍵和搖桿（只插 USB）</td><td>16 顆按鍵按下／放開都正確；4 個搖桿軸中間約 128、推到底 0／255；<strong>連續 10 分鐘</strong>不掉線；接收器在 3.3 V 下配對正常</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>2. ESP-NOW 傳輸測試</strong></td><td>手把端每 20 ms 廣播一包；車端先燒測試程式，熱點開在頻道 6，序列埠印收到的流水號</td><td>10 m 內<strong>掉包率 &lt; 1%</strong>；熱點開著、手機連著時一樣收得到；車名不符的封包會被丟掉</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>3. 車端整合</strong></td><td>車端程式：讀 NVS 設定、收封包 → 油門／轉向／檔位、失效保護、OLED、OTA</td><td>前進、倒車、轉向方向正確；<strong>手把端拔電 0.3 秒內停車</strong>；手機仍能連熱點做 OTA；Car-01、GimBo 同時開機時，<strong>只有選到的那台會動</strong></td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>4. 手把端電池化＋外殼</strong></td><td>1S 鋰電池＋TP4056＋低壓差 LDO；電池電壓量測；3D 列印盒子</td><td>充飽後<strong>連續使用 ≥ 2 小時</strong>；電壓低於 3.4 V 時 LED 警示；盒子可以夾在手把上或掛在手把線上</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>5. 加值（選用）</strong></td><td>車端回傳（雙向 ESP-NOW：車子電壓、超音波距離）；D1 mini 版手把端</td><td>手把端 LED 顯示車子低電壓；D1 mini 版與 ESP32 版功能相同</td><td><span class="st">未開始</span></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">主要風險與對策</h2>
+    <div class="tablewrap"><table>
+      <tr><th>風險</th><th>對策</th></tr>
+      <tr><td>原版 PS2X 程式庫在 ESP32 上編譯失敗或時序不對</td><td>改用 ESP32 版（課程頁附的 <code>PS2X_ESP32.zip</code>，或 PsxLib）；讀不到時加大時脈延遲</td></tr>
+      <tr><td>副廠接收器在 3.3 V 下配對不穩</td><td>改吃 5 V，<strong>只在 DAT 這一條</strong>加分壓（1 kΩ／2 kΩ）或用轉換板的一路，其他 3 條仍直接接</td></tr>
+      <tr><td>ESP-NOW 收不到</td><td>先查兩邊頻道是否都是 6；車端熱點改頻道時，手把端要跟著改</td></tr>
+      <tr><td>兩台車互相干擾</td><td>封包帶車名，車端只認自己；兩台車熱點仍在同一頻道，流量很小不影響</td></tr>
+      <tr><td>手把端電池電壓太低，ESP32 重開機</td><td>低壓差 LDO＋10 µF 電容；3.4 V 警示；車端失效保護兜底</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">第 1 階段要準備</h2>
+    <div class="callout">
+      <ul>
+        <li>ESP32 30 pin 開發板、無線 PS2 手把套組（或有線手把＋母座轉接板）、杜邦線 6 條（3V3、GND、DAT→19、CMD→23、CLK→18、ATT→27）。</li>
+        <li>手把裝 2 顆 AAA 電池；接好後按 MODE 讓燈變紅。</li>
+        <li>材料都有了就可以開始：我寫第 1 階段測試程式，燒進去看序列埠輸出就能驗收。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="src">
+    參考資料：<a class="lk" href="https://github.com/madsci1016/Arduino-PS2X">Arduino-PS2X</a>（PS2X 程式庫）、<a class="lk" href="https://yoshiagent.github.io/appliedElectronics/ps2/ps2_1.html">應用電子學 PS2 無線手把（2022 改版）</a>、Espressif ESP-NOW 說明文件、本站 <a class="lk" href="../bp32-mode/">bp32-mode</a> 與 <a class="lk" href="../wifi-ota/">Wi-Fi OTA</a> 程式（熱點頻道 6、NVS <code>car</code> 設定）。延遲、掉包率、電池續航為估計值，以實測為準。2026-12-17 規劃。
+  </footer>
+</main>
+</body>
+</html>
