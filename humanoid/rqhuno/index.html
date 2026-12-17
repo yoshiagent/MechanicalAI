@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>RQ-HUNO 第 1 階段：ESP32 接管舵機 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 1040px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  .doc li { min-width: 0; }
+  #pBus { white-space: normal; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  a.lk { color: var(--blue-soft); }
+  .callout { background: #0f2040; border: 1px solid rgba(59,130,246,.3); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 16px; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .btn.red { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 3px 9px; font-size: 0.85rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+  .card h3 { margin: 0; font-size: 1.05rem; }
+  .card.off { opacity: .5; pointer-events: none; }
+  .steps { counter-reset: st; display: grid; gap: 14px; }
+  .steps > .card > h3::before { counter-increment: st; content: counter(st); display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 8px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.85rem; }
+  .hint { font-size: 0.86rem; color: var(--muted); margin: 0; line-height: 1.7; }
+  .err { font-size: 0.86rem; color: #fca5a5; min-height: 1em; }
+  .stat { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--deep); color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+  .pill.ok { color: #86efac; border-color: rgba(34,197,94,.5); }
+  .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,.5); }
+  .pill.warn { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .bar { height: 10px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+  pre.log { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; height: 200px; overflow: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table.t { border-collapse: collapse; width: 100%; font-size: 0.9rem; line-height: 1.6; }
+  table.t th, table.t td { padding: 6px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+  table.t th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  table.t tr:last-child td { border-bottom: 0; }
+  td.m { font-family: var(--mono); white-space: nowrap; }
+  td.dup select { border-color: #f87171; }
+  table.t select, label.f select, label.f input, table.t input { font: inherit; font-size: 0.88rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  table.t input[type=number] { width: 6em; }
+  table.t input[type=text] { width: 9em; }
+  label.f { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  .pbar { width: 110px; height: 8px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; position: relative; display: inline-block; vertical-align: middle; }
+  .pbar > i { position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: #60a5fa; margin-left: -2px; }
+  .md { font-family: var(--mono); font-weight: 700; }
+  .md.p { color: #fdba74; } .md.h { color: #86efac; } .md.b { color: #f87171; } .md.q { color: var(--muted); }
+  .chk { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chk li { display: flex; gap: 10px; align-items: baseline; }
+  .chk .mk { width: 1.4em; text-align: center; font-weight: 700; color: var(--muted); flex: none; }
+  .chk .mk.ok { color: #4ade80; } .chk .mk.bad { color: #f87171; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">人形機器人</a><span>/</span><span>RQ-HUNO 第 1 階段</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">RQ-HUNO · SAM-3 Servo Bus on ESP32 · Web Serial</span>
+    <h1>RQ-HUNO 第 1 階段：ESP32 接管 16 顆舵機</h1>
+    <p class="lead">把 RQ-HUNO 原廠控制器上的舵機線拔下來，改接 ESP32，<strong>16 顆 SAM-3 舵機全部留用</strong>。這一頁用 <strong>Chrome 或 Edge</strong> 接 USB 就能燒錄、<strong>自動掃描舵機（不用先知道鮑率和哪條是 TX）</strong>、即時讀角度、找出每個 ID 是哪個關節，再用<strong>手教</strong>（放鬆→用手擺姿勢→記錄→播放）做出第一個動作。之後要換回原廠控制器，<strong>把線插回去就好</strong>；這支程式<strong>不會</strong>改舵機的 ID、鮑率或增益。韌體 <strong>0.1 版</strong>（2026-12-17）。<strong>狀態：程式完成、尚未實機測試。</strong></p>
+  </header>
+
+  <div class="warnbox" id="nosupport" hidden>這個瀏覽器不支援 Web Serial。請用<strong>電腦版 Chrome 或 Edge</strong> 開這一頁（手機、Firefox、Safari 都不行）。</div>
+
+  <section>
+    <h2 class="sec">開始前：安全</h2>
+    <div class="warnbox">
+      <ul>
+        <li><strong>機器人先躺平</strong>（仰躺在桌上、四肢懸空也行）。「放鬆」後關節沒力，站著會直接倒下。</li>
+        <li><strong>11 V 絕對不能碰到 ESP32</strong>：舵機電源只接舵機線的 VCC；ESP32 這階段只用 USB 供電，兩邊只共用 GND。</li>
+        <li>有<strong>可調電源</strong>最好：設 11 V、限流 2 A，撞到東西或接錯會先限流。用原廠鋰電池就串一個 <strong>3 A 保險絲＋開關</strong>，電池別放電到每芯 3.5 V 以下（就算原廠控制器有低電保護，拔掉後也沒有了，建議接一個鋰電池低電壓警報器）。</li>
+        <li><strong>第一次先接一條手臂</strong>（3 顆舵機）就好，全部正常再接全身。</li>
+        <li>舵機卡住、發燙、有焦味 → 立刻按「全部放鬆」或關電源。SAM-3 過載時自己也會進入放鬆模式。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">第 0 步：用三用電錶量接頭（不用 ESP32）</h2>
+    <p>原廠控制器先<strong>照平常方式開機</strong>（舵機有出力），用三用電錶的<strong>直流電壓檔</strong>，黑棒接電池負極，紅棒從接頭背面（線進去的那一側）輕碰每一根針。量完把結果填在下面，會存在這台電腦的瀏覽器裡。</p>
+    <div class="tablewrap"><table class="t" id="measTbl">
+      <tr><th>接頭第幾根</th><th>線的顏色</th><th>量到的電壓（V）</th><th>判斷</th></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li><strong>0 V</strong>＝GND；<strong>約 11～12 V</strong>（跟電池一樣）＝VCC（舵機電源）；剩下兩根＝<strong>訊號線</strong>，平常應該是高電位，約 <strong>5 V</strong> 或 <strong>3.3 V</strong>。</li>
+      <li>兩條訊號線哪條是 TX、哪條是 RX <strong>不用分</strong>：程式會兩種接法都試。</li>
+      <li>訊號量到約 5 V → <strong>要用電平轉換板</strong>（ESP32 是 3.3 V，直接接 5 V 會傷到）；量到約 3.3 V → 可以不用轉換板，但 1 kΩ 電阻還是要串。</li>
+      <li>每一條鏈（例如右手臂、左腿）的接頭都量一下，應該都一樣。數一下控制器上<strong>插了幾條舵機鏈</strong>：之後全身要把這幾條並聯在一起。</li>
+    </ul>
+    <div class="grid2" style="margin-top:10px">
+      <label class="f">訊號線電壓（決定要不要轉換板）<select id="mLevel"><option value="">（還沒量）</option><option value="5">約 5 V → 用電平轉換板</option><option value="3.3">約 3.3 V → 不用轉換板</option></select></label>
+      <label class="f">控制器上插了幾條舵機鏈<input type="number" id="mChains" min="1" max="10" placeholder="例如 4"></label>
+    </div>
+    <p class="hint" id="measMsg"></p>
+  </section>
+
+  <section>
+    <h2 class="sec">接線</h2>
+    <div class="figure">
+      <svg viewBox="0 0 900 300" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
+        <!-- ESP32 -->
+        <rect x="20" y="40" width="200" height="240" rx="12" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>
+        <text x="110" y="268" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="15">ESP32 30 pin</text>
+        <text x="40" y="170" fill="#94a3b8" font-size="12">USB → 電腦</text>
+        <text x="40" y="186" fill="#94a3b8" font-size="12">（供電＋通訊）</text>
+        <g font-weight="700" text-anchor="end">
+          <text x="212" y="74" fill="#f87171">5V（VIN）</text>
+          <text x="212" y="114" fill="#fca5a5">3V3</text>
+          <text x="212" y="154" fill="#e2e8f0">GND</text>
+          <text x="212" y="204" fill="#38bdf8">GPIO17</text>
+          <text x="212" y="244" fill="#fde047">GPIO16</text>
+        </g>
+        <!-- shifter -->
+        <rect x="320" y="40" width="160" height="240" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+        <text x="400" y="268" fill="#e2e8f0" text-anchor="middle" font-weight="700">電平轉換板</text>
+        <g font-size="12" fill="#cbd5e1">
+          <text x="328" y="114">LV</text><text x="328" y="154">GND</text><text x="328" y="204">LV1</text><text x="328" y="244">LV2</text>
+          <text x="472" y="74" text-anchor="end">HV</text><text x="472" y="154" text-anchor="end">GND</text><text x="472" y="204" text-anchor="end">HV1</text><text x="472" y="244" text-anchor="end">HV2</text>
+        </g>
+        <!-- power -->
+        <rect x="600" y="12" width="160" height="68" rx="10" fill="#2a1414" stroke="#f87171" stroke-width="2"/>
+        <text x="680" y="34" fill="#fca5a5" text-anchor="middle" font-weight="700">電池 11.1 V</text>
+        <text x="680" y="52" fill="#fca5a5" text-anchor="middle" font-size="11">（或限流電源 11 V／2 A）</text>
+        <text x="680" y="70" fill="#fca5a5" text-anchor="middle" font-size="11">開關＋3 A 保險絲</text>
+        <!-- connector -->
+        <rect x="620" y="120" width="120" height="160" rx="10" fill="#0f2040" stroke="#3b82f6" stroke-width="2"/>
+        <text x="680" y="262" fill="#dbeafe" text-anchor="middle" font-weight="700" font-size="12">舵機線頭</text>
+        <text x="680" y="276" fill="#93c5fd" text-anchor="middle" font-size="11">（原本插控制器）</text>
+        <g font-size="12" font-weight="700">
+          <text x="652" y="140" fill="#e2e8f0" text-anchor="middle">GND</text>
+          <text x="712" y="140" fill="#f87171" text-anchor="middle">VCC</text>
+          <text x="628" y="196" fill="#38bdf8">訊號 1</text>
+          <text x="628" y="236" fill="#fde047">訊號 2</text>
+        </g>
+        <!-- servos -->
+        <g>
+          <rect x="790" y="140" width="90" height="34" rx="6" fill="#111827" stroke="#475569"/><text x="835" y="162" fill="#cbd5e1" text-anchor="middle" font-size="12">SAM-3</text>
+          <rect x="790" y="186" width="90" height="34" rx="6" fill="#111827" stroke="#475569"/><text x="835" y="208" fill="#cbd5e1" text-anchor="middle" font-size="12">SAM-3</text>
+          <rect x="790" y="232" width="90" height="34" rx="6" fill="#111827" stroke="#475569"/><text x="835" y="254" fill="#cbd5e1" text-anchor="middle" font-size="12">SAM-3</text>
+          <path d="M740 200 H770 V157 H790 M770 203 H790 M770 200 V249 H790" stroke="#94a3b8" stroke-width="4" fill="none"/>
+          <text x="835" y="290" fill="#94a3b8" text-anchor="middle" font-size="11">先接一條手臂</text>
+        </g>
+        <!-- wires -->
+        <path d="M220 70 H260 V22 H520 V70 H480" stroke="#f87171" stroke-width="2.5" fill="none"/>
+        <path d="M220 110 H320" stroke="#fca5a5" stroke-width="2.5"/>
+        <path d="M220 150 H320" stroke="#94a3b8" stroke-width="2.5"/>
+        <path d="M220 200 H320" stroke="#38bdf8" stroke-width="2.5"/>
+        <path d="M220 240 H320" stroke="#fde047" stroke-width="2.5"/>
+        <path d="M480 150 H600 V100 H652 V120" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+        <path d="M652 80 V120" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="652" cy="100" r="4" fill="#94a3b8"/>
+        <path d="M712 80 V120" stroke="#f87171" stroke-width="3"/>
+        <text x="604" y="94" fill="#94a3b8" font-size="11">−</text><text x="720" y="100" fill="#f87171" font-size="11">＋</text>
+        <path d="M480 200 H530 M580 200 H620" stroke="#38bdf8" stroke-width="2.5"/>
+        <path d="M480 240 H530 M580 240 H620" stroke="#fde047" stroke-width="2.5"/>
+        <rect x="530" y="192" width="50" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/><text x="555" y="204" fill="#fde68a" text-anchor="middle" font-size="11">1 kΩ</text>
+        <rect x="530" y="232" width="50" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/><text x="555" y="244" fill="#fde68a" text-anchor="middle" font-size="11">1 kΩ</text>
+      </svg>
+      <div class="cap">訊號量到 5 V 時的接法。ESP32 的 5V（VIN）腳在插 USB 時約 5 V，拿來當轉換板高壓側的參考。訊號量到 3.3 V：拿掉轉換板，GPIO17、GPIO16 各串 1 kΩ 直接接到兩條訊號線。</div>
+    </div>
+    <ul style="margin-top:10px">
+      <li><strong>不要剪原廠線</strong>：把舵機鏈從控制器拔下來，用公杜邦針插進線頭的孔（鬆的話用膠帶固定），或買同規格的 4 pin 端子做一條轉接線。</li>
+      <li><strong>兩條訊號線隨便接到轉換板的兩個通道</strong>：程式掃描時會自動對調 TX／RX 再試一次，對調是在軟體裡改腳位，不用動線。</li>
+      <li>1 kΩ 電阻是保護：萬一兩邊同時輸出，電流最多幾 mA，不會燒腳位。</li>
+      <li>ESP32 要用一般的 <strong>ESP32（WROOM）30 pin 開發板</strong>；WROVER 模組的 GPIO16／17 被 PSRAM 佔用，不能用。</li>
+      <li>電平轉換板就是 4 路 BSS138 那種（LV／HV 各一排）；每個通道都是雙向的，所以哪邊 TX 都可以。</li>
+    </ul>
+  </section>
+
+  <section class="steps">
+    <div class="card">
+      <h3>連接</h3>
+      <p class="hint">USB 線接 ESP32 → 按「連接」→ 選 <code>CP210x</code> 或 <code>USB-SERIAL CH340</code> 那個 COM 埠。Arduino IDE 的序列埠監控視窗開著的話要先關掉。</p>
+      <div class="row">
+        <button class="btn pri" id="bConnect" type="button">連接</button>
+        <button class="btn" id="bDisconnect" type="button" disabled>中斷連接</button>
+        <span class="stat"><span class="pill" id="pConn">未連接</span><span class="pill" id="pFw">韌體：—</span><span class="pill" id="pBus">匯流排：—</span><span class="pill" id="pN">舵機：—</span></span>
+      </div>
+      <div class="err" id="eConn"></div>
+    </div>
+
+    <div class="card off" id="cFlash">
+      <h3>燒錄韌體 <span id="fwVer">0.1</span> 版</h3>
+      <p class="hint">板子上已經是 0.1 版可以跳過。燒錄約 20 秒，會<strong>換掉板子上原本的程式</strong>；要換回車子或無人機的程式，到各自的燒錄頁重燒就好。燒錄時舵機電源可以先關掉。</p>
+      <div class="row">
+        <button class="btn pri" id="bFlash" type="button">燒錄</button>
+        <span class="hint" id="flashMsg"></span>
+      </div>
+      <div class="bar"><div id="flashBar"></div></div>
+    </div>
+
+    <div class="card off" id="cScan">
+      <h3>掃描舵機</h3>
+      <p class="hint">先打開舵機電源。按「快速掃描」：程式用 8 種鮑率 × ID 0～30 送「讀狀態」指令（只讀、不會讓舵機動），找到有回應的就停；沒找到會自動對調 TX／RX 再試。約 1～3 秒。「完整掃描」會全部試完，用來確認沒有舵機設成別的鮑率。掃描中可按「中止」。</p>
+      <div class="row">
+        <button class="btn pri" id="bScan" type="button">快速掃描</button>
+        <button class="btn" id="bScanFull" type="button">完整掃描</button>
+        <button class="btn" id="bScanAbort" type="button" disabled>中止</button>
+        <button class="btn" id="bSaveBus" type="button">儲存匯流排設定</button>
+        <span class="hint" id="scanMsg"></span>
+      </div>
+      <div class="tablewrap"><table class="t" id="scanTbl">
+        <tr><th>接法</th><th>鮑率</th><th>有回應的 ID</th></tr>
+      </table></div>
+      <p class="hint">找到後按「儲存匯流排設定」，下次開機直接用，不用再掃。<strong>都沒找到</strong>：檢查 GND 有沒有共地、舵機電源有沒有開、訊號線有沒有接到轉換板的 HV 側、轉換板 LV 接 3V3、HV 接 5V。</p>
+    </div>
+
+    <div class="card off" id="cServo">
+      <h3>舵機一覽與關節對照</h3>
+      <div class="row">
+        <button class="btn" id="bRelaxAll" type="button">全部放鬆</button>
+        <button class="btn" id="bHoldAll" type="button">全部出力（固定在目前姿勢）</button>
+        <button class="btn red" id="bBrake" type="button">全部煞車</button>
+        <label class="row hint" style="gap:6px">扭力 <select id="torq"><option value="0">0（最大）</option><option value="1">1</option><option value="2">2（中）</option><option value="3">3</option><option value="4">4（最小）</option></select></label>
+        <label class="row hint" style="gap:6px">讀取 <select id="rate"><option value="0">停</option><option value="5">5 次／秒</option><option value="10">10 次／秒</option><option value="20">20 次／秒</option><option value="50">50 次／秒</option><option value="100">最快</option></select></label>
+      </div>
+      <div class="stat" id="sBus"></div>
+      <div class="tablewrap"><table class="t" id="servoTbl">
+        <tr><th>ID</th><th>關節</th><th>位置（0～254）</th><th>角度</th><th>負載</th><th>模式</th><th>操作</th></tr>
+      </table></div>
+      <ul class="hint" style="padding-left:1.2em">
+        <li><strong>找關節</strong>：按「擺動」，那顆舵機會小幅來回動一下（±8 格、約 ±8°），看是哪個關節，在下拉選單選好；會存在瀏覽器裡。選重複會變紅框。</li>
+        <li><strong>角度</strong>＝（位置 − 127）× 1.055°，127 大約是中間；正負方向每顆裝法不同，之後建模擬模型時再定。</li>
+        <li><strong>模式</strong>：<span class="md p">放</span>＝放鬆（可以用手扳）、<span class="md h">出</span>＝出力固定、<span class="md b">煞</span>＝煞車（不耗電的硬撐）、<span class="md q">?</span>＝還沒下過指令。放鬆中的舵機用「放鬆」指令讀位置，才不會讀一讀又出力。</li>
+        <li><strong>負載</strong>是舵機回報的 0～254 相對值（不是 kg·cm），出力撐住姿勢時會變大，可以看哪個關節最吃力。</li>
+      </ul>
+    </div>
+
+    <div class="card off" id="cTest">
+      <h3>連續讀取 60 秒測試</h3>
+      <p class="hint">讀取頻率設成「最快」連續讀 60 秒，記錄<strong>每秒能把全身讀幾輪</strong>和<strong>逾時次數</strong>。115200 鮑率下一顆約 1.2 ms，16 顆一輪約 19 ms，理論上限約 50 輪／秒。這個數字決定之後 RL 控制迴圈最快能跑多快，記下來回報。</p>
+      <div class="row">
+        <button class="btn pri" id="bTest" type="button">開始 60 秒</button>
+        <span class="hint" id="testMsg"></span>
+      </div>
+      <div class="bar"><div id="testBar"></div></div>
+      <div class="tablewrap"><table class="t" id="testTbl">
+        <tr><th>舵機數</th><th>鮑率</th><th>全身讀取（輪／秒）</th><th>單顆往返（平均／最長）</th><th>逾時</th><th>結果</th></tr>
+      </table></div>
+    </div>
+
+    <div class="card off" id="cTeach">
+      <h3>手教動作：記錄姿勢、播放</h3>
+      <ol class="hint" style="padding-left:1.2em">
+        <li>機器人躺平或用手托著，按上面的「全部放鬆」（或只放鬆要擺的那幾顆）。</li>
+        <li>用手把關節擺成第一個姿勢 → 按「記錄目前姿勢」。重複做 3 個以上姿勢（例如：立正 → 舉右手 → 舉雙手）。</li>
+        <li>每個姿勢可以改「移動時間」（從上一個姿勢移過來花幾毫秒），慢一點比較安全，建議 800 以上。</li>
+        <li>按「播放」：舵機會用上面選的扭力、慢起慢停移到每個姿勢。隨時可以按「停止」或「全部放鬆」。</li>
+      </ol>
+      <div class="row">
+        <button class="btn pri" id="bRec" type="button">記錄目前姿勢</button>
+        <button class="btn" id="bPlay" type="button">播放</button>
+        <label class="row hint" style="gap:6px"><input type="checkbox" id="loopPlay"> 循環</label>
+        <button class="btn red" id="bStop" type="button">停止</button>
+        <button class="btn" id="bExport" type="button">下載動作（JSON）</button>
+        <label class="btn" style="display:inline-block">載入動作<input type="file" id="fImport" accept=".json,application/json" hidden></label>
+        <button class="btn red" id="bClear" type="button">清除全部</button>
+      </div>
+      <div class="hint" id="teachMsg"></div>
+      <div class="tablewrap"><table class="t" id="poseTbl">
+        <tr><th>#</th><th>名稱</th><th>移動時間（ms）</th><th>位置（依 ID）</th><th>操作</th></tr>
+      </table></div>
+    </div>
+
+    <div class="card off" id="cCheck">
+      <h3>第 1 階段驗收</h3>
+      <ul class="chk">
+        <li><span class="mk" id="k1">—</span><span>第 0 步量好：4 根針都判斷出來、訊號電壓已選</span></li>
+        <li><span class="mk" id="k2">—</span><span>掃到 <strong>16 顆</strong>舵機（ID 不重複），記下鮑率和接法並儲存</span></li>
+        <li><span class="mk" id="k3">—</span><span>連續讀取 60 秒：<strong>逾時 0</strong>、全身讀取 <strong>≥ 30 輪／秒</strong></span></li>
+        <li><span class="mk" id="k4">—</span><span>16 顆都對好關節名稱、沒有重複</span></li>
+        <li><span class="mk" id="k5">—</span><span>手教 <strong>3 個以上姿勢</strong>並完整播放一次</span></li>
+        <li><span class="mk" id="k6">—</span><span><label><input type="checkbox" id="kHand"> 播放出來的動作跟手擺的一樣、沒有關節亂跳或抖動</label></span></li>
+      </ul>
+      <p class="hint">6 項都打勾就完成第 1 階段，請把「連續讀取」那一列的數字和關節對照表回報給 Claude。下一步（第 2 階段）：加 MPU6050 量身體傾角、建 RQ-HUNO 的模擬模型。回 <a class="lk" href="../">人形機器人規劃頁</a>。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">序列埠訊息</h2>
+    <pre class="log" id="log"></pre>
+  </section>
+
+  <section>
+    <h2 class="sec">程式怎麼做的</h2>
+    <ul>
+      <li><strong>協定</strong>：SAM-3 沿用 Robobuilder wCK 舵機的通訊協定（多點全雙工 UART：控制器 TX 接所有舵機的 RX，所有舵機的 TX 並在一起回到控制器 RX）。指令都是 <code>0xFF</code> 開頭，其他 byte 都 ≤ 254，所以 <code>0xFF</code> 不會跟資料搞混。</li>
+      <li><strong>用到的指令</strong>（以 ID 0 為例）：
+        <div class="tablewrap" style="margin-top:6px"><table class="t">
+          <tr><th>指令</th><th>送出</th><th>舵機回</th><th>用途</th></tr>
+          <tr><td>讀狀態</td><td class="m">FF A0 00 20</td><td class="m">負載, 位置</td><td>掃描、讀角度（不會動）</td></tr>
+          <tr><td>單顆移動</td><td class="m">FF (扭力&lt;&lt;5|ID) 目標 檢查碼</td><td class="m">負載, 位置</td><td>出力固定、擺動</td></tr>
+          <tr><td>同步移動</td><td class="m">FF (扭力&lt;&lt;5|31) 最後ID+1 目標… 檢查碼</td><td class="m">（不回）</td><td>播放動作：一個封包指揮全部</td></tr>
+          <tr><td>放鬆</td><td class="m">FF C0 10 50</td><td class="m">10, 位置</td><td>手教、緊急放鬆</td></tr>
+          <tr><td>煞車</td><td class="m">FF DF 20 7F</td><td class="m">ID, 位置</td><td>全部煞住</td></tr>
+        </table></div>
+        檢查碼＝（Data1 XOR Data2）AND 0x7F；同步移動的檢查碼＝所有目標 XOR 起來 AND 0x7F。扭力 0 最大～4 最小。
+      </li>
+      <li><strong>掃描</strong>：先用上次存的接法，鮑率依 115200（出廠預設）→ 57600 → 38400 → 9600 → 4800 → 230400 → 460800 → 921600 的順序，每個 ID 讀兩次、兩次位置差 ≤ 3 才算找到（避免雜訊誤判）；都沒有就對調 TX／RX 腳位再來一次。</li>
+      <li><strong>連續讀取</strong>一次只讀一顆、讀完一輪印一行 <code>@p</code>；這樣播放動作時，每 20 ms 一次的同步移動封包可以插在中間送，不會被一整輪讀取卡住。</li>
+      <li><strong>播放</strong>：ESP32 先讀一次全身目前位置當起點，用 <code>0.5 − 0.5·cos(πt/T)</code> 慢起慢停內插，每 20 ms（50 Hz）送一個同步移動封包。動作資料只存在瀏覽器（和你下載的 JSON），ESP32 只記鮑率、接法、找到哪些 ID、扭力、讀取頻率。</li>
+      <li><strong>這支程式不會送</strong>：改 ID、改鮑率、改 PID、改速度、改邊界的指令，所以拔掉 ESP32 插回原廠控制器，舵機設定都還在。開機時也不對舵機送任何東西，要你在網頁上按了才動。</li>
+      <li>USB 序列埠 <strong>460800</strong>（換行 NL），Arduino IDE 序列埠監控視窗也能打：<code>@get</code>、<code>@scan</code>／<code>@scan full</code>（掃描中送 <code>!</code> 中止）、<code>@rate N</code>、<code>@relax all|ID</code>、<code>@hold all|ID</code>、<code>@move ID 位置 [扭力]</code>、<code>@wiggle ID</code>、<code>@goto 毫秒 扭力 p0 p1 …</code>（-1＝不動）、<code>@stop</code>、<code>@brake</code>、<code>@torq N</code>、<code>@bus 鮑率 對調</code>、<code>@save</code>、<code>@reboot</code>。原始碼：<a class="lk" href="rqhuno_bus/rqhuno_bus.ino">rqhuno_bus.ino</a>。</li>
+    </ul>
+  </section>
+
+  <footer class="src">
+    參考資料：Robobuilder <a class="lk" href="https://robosavvy.co.uk/RoboSavvyPages/Robobuilder/robobuilder-creator-users-manual.pdf">wCK series User's Manual v1.07</a>（附錄 A-1 通訊協定）；<a class="lk" href="https://cdn.robotshop.com/media/r/rbb/rb-rbb-19/pdf/rq-huno_scratch_brochure_17_03_09-1.pdf">RQ-HUNO 產品手冊</a>（SAM-3：3 kg·cm、80 rpm、TTL UART）；<a class="lk" href="https://forum.robosavvy.com/viewtopic.php@f=15&t=9127.html">RoboSavvy 論壇 SAM-3 討論</a>（與 wCK 同協定、同接頭）；<a class="lk" href="http://rqhuno.blogspot.pt/search/label/With%20Arduino">RQ-HUNO 原廠部落格 Arduino 範例</a>。燒錄用 Espressif <a class="lk" href="https://github.com/espressif/esptool-js">esptool-js</a>（jsDelivr 載入），燒錄檔：<code>firmware/</code> 裡的 bootloader（0x1000）、分割表（0x8000，預設 Default 4MB）、boot_app0（0xE000）、程式（0x10000），esp32 核心 3.2.1 編譯。
+  </footer>
+</main>
+
+<script type="module">
+const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
+const FW_VERSION = "0.1";
+const BAUD = 460800;
+const FILES = [
+  ["firmware/bootloader.bin", 0x1000],
+  ["firmware/partitions.bin", 0x8000],
+  ["firmware/boot_app0.bin", 0xe000],
+  ["firmware/firmware.bin", 0x10000],
+];
+const JOINTS = ["", "頭（轉頭）",
+  "右肩（前後）", "右肩（側舉）", "右手肘", "左肩（前後）", "左肩（側舉）", "左手肘",
+  "右髖（側擺）", "右髖（前後）", "右膝", "右踝（前後）", "右踝（側擺）",
+  "左髖（側擺）", "左髖（前後）", "左膝", "左踝（前後）", "左踝（側擺）", "其他"];
+const LS = { meas: "rqhuno-measure", joints: "rqhuno-joints", poses: "rqhuno-poses", test: "rqhuno-test", play: "rqhuno-played" };
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let port = null, reader = null, readDone = null, connected = false;
+let cfg = null, lastStat = null;
+let queue = Promise.resolve();
+let waiter = null;
+
+if (!("serial" in navigator)) { $("nosupport").hidden = false; $("bConnect").disabled = true; }
+
+// ---------- 第 0 步：量測 ----------
+const meas = load(LS.meas, { pins: [{}, {}, {}, {}], level: "", chains: "" });
+function buildMeas() {
+  const t = $("measTbl");
+  for (let i = 0; i < 4; i++) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>第 ${i + 1} 根</td><td><input type="text" data-k="color" data-i="${i}" placeholder="例如 黑"></td>` +
+      `<td><input type="number" step="0.01" data-k="v" data-i="${i}" placeholder="V"></td><td id="mj${i}" class="m">—</td>`;
+    t.appendChild(tr);
+  }
+  t.querySelectorAll("input").forEach((e) => {
+    const p = meas.pins[+e.dataset.i];
+    if (p[e.dataset.k] !== undefined) e.value = p[e.dataset.k];
+    e.addEventListener("input", () => { meas.pins[+e.dataset.i][e.dataset.k] = e.value; save(LS.meas, meas); judgeMeas(); });
+  });
+  $("mLevel").value = meas.level; $("mChains").value = meas.chains;
+  $("mLevel").addEventListener("change", () => { meas.level = $("mLevel").value; save(LS.meas, meas); judgeMeas(); });
+  $("mChains").addEventListener("input", () => { meas.chains = $("mChains").value; save(LS.meas, meas); });
+  judgeMeas();
+}
+function judgeMeas() {
+  const kinds = meas.pins.map((p) => {
+    const v = parseFloat(p.v);
+    if (isNaN(v)) return null;
+    if (v < 0.5) return "GND";
+    if (v > 8) return "VCC";
+    if (v > 4) return "訊號（5 V）";
+    if (v > 2.5) return "訊號（3.3 V）";
+    return "？（太低，再量一次）";
+  });
+  kinds.forEach((k, i) => { $("mj" + i).textContent = k || "—"; });
+  const g = kinds.filter((k) => k === "GND").length, c = kinds.filter((k) => k === "VCC").length;
+  const s = kinds.filter((k) => k && k.startsWith("訊號")).length;
+  const ok = g === 1 && c === 1 && s === 2;
+  const has5 = kinds.some((k) => k === "訊號（5 V）");
+  let msg = "";
+  if (kinds.every((k) => k)) {
+    msg = ok ? "判斷完成：1 根 GND、1 根 VCC、2 根訊號。" : "判斷不完整：應該是 1 根 GND、1 根 VCC、2 根訊號，請再量一次（舵機要有開電）。";
+    if (ok && meas.level === "") msg += has5 ? " 訊號約 5 V，請在下方選「用電平轉換板」。" : " 訊號約 3.3 V，請在下方選「不用轉換板」。";
+  }
+  $("measMsg").textContent = msg;
+  measOk = ok && meas.level !== "";
+  updateCheck();
+}
+let measOk = false;
+
+// ---------- 訊息 ----------
+function log(s) {
+  const el = $("log");
+  el.textContent += s + "\n";
+  if (el.textContent.length > 40000) el.textContent = el.textContent.slice(-30000);
+  el.scrollTop = el.scrollHeight;
+}
+function pill(id, text, cls) { const e = $(id); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }
+
+// ---------- 序列埠 ----------
+async function openConsole() { await port.open({ baudRate: BAUD, bufferSize: 32768 }); readDone = readLoop(); }
+async function readLoop() {
+  const dec = new TextDecoder();
+  let buf = "";
+  reader = port.readable.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/\r$/, "");
+        buf = buf.slice(i + 1);
+        onLine(line);
+      }
+    }
+  } catch (e) { log("（讀取中斷：" + e.message + "）"); }
+  finally { try { reader.releaseLock(); } catch (e) {} reader = null; }
+}
+async function closeConsole() {
+  if (reader) { try { await reader.cancel(); } catch (e) {} await readDone; }
+  try { await port.close(); } catch (e) {}
+}
+async function writeRaw(s) {
+  const w = port.writable.getWriter();
+  try { await w.write(enc.encode(s)); } finally { w.releaseLock(); }
+}
+function onLine(line) {
+  if (line.startsWith("@p ")) onPos(line.slice(3));
+  else if (line.startsWith("@s ")) { try { onStat(JSON.parse(line.slice(3))); } catch (e) {} }
+  else if (line.startsWith("@cfg ")) { try { showCfg(JSON.parse(line.slice(5))); } catch (e) { log("（設定格式看不懂）" + line); } }
+  else if (line.startsWith("@")) { log("← " + line); onEvent(line); }
+  else if (line.trim()) log(line);
+  if (waiter && waiter.prefixes.some((p) => line.startsWith(p))) { const w = waiter; waiter = null; w.resolve(line); }
+}
+function command(line, prefixes = ["@ok", "@err"], timeout = 3000) {
+  const run = async () => {
+    if (!connected) throw new Error("沒有連接");
+    if (line !== "@get") log("→ " + line);
+    const p = new Promise((resolve) => { waiter = { prefixes, resolve }; });
+    await writeRaw(line + "\n");
+    const r = await Promise.race([p, sleep(timeout).then(() => null)]);
+    if (r === null) waiter = null;
+    return r;
+  };
+  const r = queue.then(run, run);
+  queue = r.catch(() => {});
+  return r;
+}
+
+// 緊急指令：不排隊、直接送（播放中也能馬上放鬆／停止）
+function urgent(line) {
+  if (!connected) return;
+  log("→ " + line + "（立即）");
+  writeRaw(line + "\n").catch((e) => log("（送出失敗：" + e.message + "）"));
+}
+
+// ---------- 連接 ----------
+const CARDS = ["cScan", "cServo", "cTest", "cTeach", "cCheck"];
+$("bConnect").addEventListener("click", async () => {
+  $("eConn").textContent = "";
+  try { port = await navigator.serial.requestPort(); } catch (e) { return; }
+  try { await openConsole(); }
+  catch (e) { $("eConn").textContent = "打不開這個 COM 埠：" + e.message + "（Arduino IDE 的序列埠監控視窗開著的話先關掉）"; return; }
+  connected = true;
+  pill("pConn", "已連接", "ok");
+  $("bConnect").disabled = true; $("bDisconnect").disabled = false;
+  $("cFlash").classList.remove("off");
+  await probe();
+});
+$("bDisconnect").addEventListener("click", disconnect);
+async function disconnect() {
+  connected = false; playing = false;
+  await closeConsole();
+  port = null;
+  pill("pConn", "未連接"); pill("pFw", "韌體：—"); pill("pBus", "匯流排：—"); pill("pN", "舵機：—");
+  $("bConnect").disabled = false; $("bDisconnect").disabled = true;
+  for (const id of ["cFlash", ...CARDS]) $(id).classList.add("off");
+}
+async function probe() {
+  for (let i = 0; i < 4; i++) {
+    const r = await command("@get", ["@cfg"], 1500).catch(() => null);
+    if (r && cfg) return true;
+  }
+  pill("pFw", "韌體：沒有回應（不是本頁的程式）", "bad");
+  $("flashMsg").textContent = "板子上不是 RQ-HUNO 舵機程式：請先燒錄 " + FW_VERSION + " 版。";
+  return false;
+}
+function ids() { return cfg ? cfg.ids : []; }
+function showCfg(c) {
+  if (c.app !== "rqhuno-bus") { log("（這不是 RQ-HUNO 舵機程式的設定）"); cfg = null; return; }
+  const idsChanged = !cfg || cfg.ids.join() !== c.ids.join();
+  cfg = c;
+  pill("pFw", "韌體：" + c.fw, "ok");
+  pill("pBus", "匯流排：" + c.baud + " bps，TX=GPIO" + c.tx + "／RX=GPIO" + c.rx);
+  pill("pN", "舵機：" + c.ids.length + " 顆", c.ids.length === 16 ? "ok" : c.ids.length ? "warn" : "bad");
+  for (const id of CARDS) $(id).classList.remove("off");
+  $("torq").value = c.torq;
+  $("rate").value = [0, 5, 10, 20, 50, 100].includes(c.rate) ? c.rate : 20;
+  if (idsChanged) buildServoTbl();
+  $("flashMsg").textContent = c.fw === FW_VERSION ? "板子上已經是 " + c.fw + " 版。" : "板子上是 " + c.fw + " 版，可以燒錄 " + FW_VERSION + " 版。";
+  updateCheck();
+}
+function onEvent(line) {
+  if (line.startsWith("@boot")) { pill("pFw", "韌體：重新開機中…", "warn"); setTimeout(() => command("@get", ["@cfg"], 1500).catch(() => {}), 300); }
+  if (line.startsWith("@hit ")) {
+    const [, sw, baud, id] = line.split(" ");
+    scanHits.push({ sw, baud, id: +id });
+  }
+  if (line.startsWith("@scanb ")) {
+    const [, sw, baud, n] = line.split(" ");
+    const found = scanHits.filter((h) => h.sw === sw && h.baud === baud).map((h) => h.id);
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + (sw === "1" ? "對調（TX=GPIO16）" : "預設（TX=GPIO17）") + "</td><td class='m'>" + baud + "</td><td class='m'>" +
+      (+n ? found.join(", ") + "（" + n + " 顆）" : "—") + "</td>";
+    $("scanTbl").appendChild(tr);
+  }
+}
+
+// ---------- 燒錄 ----------
+$("bFlash").addEventListener("click", async () => {
+  const btn = $("bFlash"), msg = $("flashMsg"), bar = $("flashBar");
+  btn.disabled = true; $("bDisconnect").disabled = true;
+  bar.style.width = "0";
+  let ok = false;
+  try {
+    msg.textContent = "下載燒錄檔…";
+    const files = [];
+    for (const [url, address] of FILES) {
+      const r = await fetch(url + "?v=" + FW_VERSION, { cache: "no-store" });
+      if (!r.ok) throw new Error("下載 " + url + " 失敗（" + r.status + "）");
+      files.push({ data: new Uint8Array(await r.arrayBuffer()), address });
+    }
+    msg.textContent = "載入燒錄程式…";
+    const { ESPLoader, Transport } = await import(ESPTOOL);
+    connected = false;
+    await closeConsole();
+    const transport = new Transport(port, false);
+    const term = { clean() {}, writeLine: (s) => log(s), write: (s) => log(s) };
+    const loader = new ESPLoader({ transport, baudrate: 460800, terminal: term });
+    try {
+      msg.textContent = "連線中（進入燒錄模式）…";
+      const chip = await loader.main();
+      log("晶片：" + chip);
+      if (!/^ESP32/.test(chip) || /^ESP32-[SCHP]\d/.test(chip)) throw new Error("這塊是 " + chip + "，這個燒錄檔是給經典 ESP32（30 pin 開發板）的");
+      const total = files.reduce((a, f) => a + f.data.length, 0);
+      const before = files.map((f, i) => files.slice(0, i).reduce((a, g) => a + g.data.length, 0));
+      msg.textContent = "燒錄中…";
+      await loader.writeFlash({
+        fileArray: files, flashMode: "keep", flashFreq: "keep", flashSize: "keep",
+        eraseAll: false, compress: true,
+        reportProgress: (i, written, size) => {
+          const pct = Math.round(((before[i] + files[i].data.length * written / size) / total) * 100);
+          bar.style.width = pct + "%"; msg.textContent = "燒錄中… " + pct + "%";
+        },
+      });
+      msg.textContent = "完成，重新開機…";
+      await loader.after("hard_reset");
+      ok = true;
+    } finally { try { await transport.disconnect(); } catch (e) {} }
+  } catch (e) {
+    msg.textContent = "燒錄失敗：" + (e && e.message ? e.message : e);
+    log("燒錄失敗：" + (e && e.stack ? e.stack : e));
+  }
+  try { if (!port.readable) await openConsole(); connected = true; }
+  catch (e) { $("eConn").textContent = "重新打開 COM 埠失敗：" + e.message + "；按「中斷連接」後再「連接」一次。"; }
+  btn.disabled = false; $("bDisconnect").disabled = false;
+  if (connected) {
+    await sleep(1500);
+    if (await probe()) { if (ok) { bar.style.width = "100%"; msg.textContent = "燒錄完成，板子上是 " + cfg.fw + " 版。下一步：掃描舵機。"; } }
+  }
+});
+
+// ---------- 掃描 ----------
+let scanHits = [];
+async function scan(full) {
+  scanHits = [];
+  const t = $("scanTbl");
+  while (t.rows.length > 1) t.deleteRow(1);
+  for (const b of ["bScan", "bScanFull", "bSaveBus"]) $(b).disabled = true;
+  $("bScanAbort").disabled = false;
+  $("scanMsg").textContent = "掃描中…";
+  const r = await command(full ? "@scan full" : "@scan", ["@scan done"], full ? 40000 : 20000);
+  for (const b of ["bScan", "bScanFull", "bSaveBus"]) $(b).disabled = false;
+  $("bScanAbort").disabled = true;
+  if (!r) { $("scanMsg").textContent = "掃描沒有回應。"; return; }
+  const [, , n, sw, baud] = r.split(" ");
+  $("scanMsg").textContent = +n ? "找到 " + n + " 顆，鮑率 " + baud + "，" + (sw === "1" ? "TX／RX 對調（TX=GPIO16）" : "預設接法（TX=GPIO17）") + "。記得按「儲存匯流排設定」。"
+    : "沒找到任何舵機，看下面的檢查清單。";
+  const dup = new Set();
+  for (const h of scanHits) if (h.sw === sw && h.baud === baud) { if (dup.has(h.id)) log("（ID " + h.id + " 重複回應：可能有兩顆舵機同 ID）"); dup.add(h.id); }
+  await command("@rate " + $("rate").value);
+}
+$("bScan").addEventListener("click", () => scan(false));
+$("bScanFull").addEventListener("click", () => scan(true));
+$("bScanAbort").addEventListener("click", () => { if (connected) writeRaw("!"); });
+$("bSaveBus").addEventListener("click", async () => {
+  const r = await command("@save");
+  $("scanMsg").textContent = r && r.startsWith("@ok") ? "已存到 ESP32：下次開機直接用這個鮑率、接法和 ID 清單。" : "儲存失敗：" + (r || "沒有回應");
+});
+
+// ---------- 舵機表 ----------
+const joints = load(LS.joints, {});
+const live = {};       // id → {pos, load, mode, ok}
+function buildServoTbl() {
+  const t = $("servoTbl");
+  while (t.rows.length > 1) t.deleteRow(1);
+  for (const id of ids()) {
+    const tr = document.createElement("tr");
+    const opts = JOINTS.map((j) => `<option value="${j}">${j || "（選關節）"}</option>`).join("");
+    tr.innerHTML = `<td class="m">${id}</td><td id="jc${id}"><select data-id="${id}">${opts}</select></td>` +
+      `<td class="m"><span id="vp${id}">—</span> <span class="pbar"><i id="vb${id}" style="left:50%"></i></span></td>` +
+      `<td class="m" id="va${id}">—</td><td class="m" id="vl${id}">—</td><td id="vm${id}"><span class="md q">?</span></td>` +
+      `<td><button class="btn sm" data-act="wiggle" data-id="${id}">擺動</button> <button class="btn sm" data-act="relax" data-id="${id}">放鬆</button> <button class="btn sm" data-act="hold" data-id="${id}">出力</button></td>`;
+    t.appendChild(tr);
+    const sel = tr.querySelector("select");
+    sel.value = joints[id] || "";
+    sel.addEventListener("change", () => { joints[id] = sel.value; save(LS.joints, joints); markDup(); });
+  }
+  t.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", () => command("@" + b.dataset.act + " " + b.dataset.id, ["@ok " + b.dataset.act, "@err"], 4000)));
+  markDup();
+}
+function markDup() {
+  const cnt = {};
+  for (const id of ids()) { const j = joints[id]; if (j && j !== "其他") cnt[j] = (cnt[j] || 0) + 1; }
+  let filled = 0;
+  for (const id of ids()) {
+    const j = joints[id];
+    if (j) filled++;
+    const c = $("jc" + id);
+    if (c) c.classList.toggle("dup", !!(j && cnt[j] > 1));
+  }
+  jointsOk = ids().length === 16 && filled === 16 && Object.values(cnt).every((n) => n === 1);
+  updateCheck();
+}
+let jointsOk = false;
+let lastDraw = 0;
+const MODE = { p: ["p", "放"], h: ["h", "出"], b: ["b", "煞"], "?": ["q", "?"] };
+function onPos(s) {
+  const parts = s.split(" ");
+  for (const tok of parts.slice(1)) {
+    const [id, pos, ld, md] = tok.split(":");
+    live[id] = { ok: pos !== "x", pos: pos === "x" ? null : +pos, load: +ld, mode: md };
+  }
+  const now = performance.now();
+  if (now - lastDraw < 100) return;
+  lastDraw = now;
+  for (const id of ids()) {
+    const L = live[id];
+    if (!L || !$("vp" + id)) continue;
+    if (!L.ok) { $("vp" + id).textContent = "沒回應"; $("va" + id).textContent = "—"; }
+    else {
+      $("vp" + id).textContent = String(L.pos).padStart(3, " ");
+      $("vb" + id).style.left = (L.pos / 254 * 100) + "%";
+      const a = (L.pos - 127) * 1.055;
+      $("va" + id).textContent = (a >= 0 ? "+" : "") + a.toFixed(1) + "°";
+    }
+    $("vl" + id).textContent = L.mode === "p" ? "—" : L.load;
+    const m = MODE[L.mode] || MODE["?"];
+    $("vm" + id).innerHTML = `<span class="md ${m[0]}">${m[1]}</span>`;
+  }
+}
+function onStat(s) {
+  lastStat = s;
+  const box = $("sBus");
+  box.innerHTML = "";
+  const add = (t, c) => { const e = document.createElement("span"); e.className = "pill" + (c ? " " + c : ""); e.textContent = t; box.appendChild(e); };
+  add("全身讀取 " + s.hz + " 輪／秒");
+  add("逾時 " + s.to + "／秒（累計 " + s.toAll + "）", s.to ? "bad" : "ok");
+  add("單顆往返 " + (s.xavg / 1000).toFixed(2) + "／" + (s.xmax / 1000).toFixed(2) + " ms");
+  if (s.goto) add("播放中", "warn");
+  if (test) testAdd(s);
+}
+$("bRelaxAll").addEventListener("click", () => { playing = false; urgent("@relax all"); });
+$("bHoldAll").addEventListener("click", () => command("@hold all", ["@ok hold", "@err"], 4000));
+$("bBrake").addEventListener("click", () => { playing = false; urgent("@brake"); });
+$("torq").addEventListener("change", () => command("@torq " + $("torq").value));
+$("rate").addEventListener("change", () => command("@rate " + $("rate").value));
+
+// ---------- 60 秒讀取測試 ----------
+let test = null;
+let testRes = load(LS.test, null);
+$("bTest").addEventListener("click", async () => {
+  if (test) { test = null; $("bTest").textContent = "開始 60 秒"; $("testMsg").textContent = "已取消。"; $("testBar").style.width = "0"; await command("@rate " + $("rate").value); return; }
+  if (!ids().length) { $("testMsg").textContent = "還沒掃到舵機。"; return; }
+  await command("@rate 100");
+  test = { rows: [], skip: 2 };
+  $("bTest").textContent = "取消";
+  $("testMsg").textContent = "讀取中，60 秒…（這段時間不要按別的指令）";
+});
+function testAdd(s) {
+  if (test.skip > 0) { test.skip--; return; }
+  test.rows.push(s);
+  $("testBar").style.width = Math.min(100, test.rows.length / 60 * 100) + "%";
+  if (test.rows.length >= 60) testDone();
+}
+async function testDone() {
+  const R = test.rows; test = null;
+  $("bTest").textContent = "開始 60 秒";
+  const hz = R.reduce((a, s) => a + s.hz, 0) / R.length;
+  const to = R.reduce((a, s) => a + s.to, 0);
+  const okReads = R.reduce((a, s) => a + s.reads - s.to, 0);
+  const xavg = R.reduce((a, s) => a + s.xavg * (s.reads - s.to), 0) / Math.max(1, okReads);
+  const xmax = Math.max(...R.map((s) => s.xmax));
+  const pass = to === 0 && hz >= 30 && ids().length === 16;
+  testRes = { n: ids().length, baud: cfg.baud, hz: +hz.toFixed(1), xavg: Math.round(xavg), xmax, to, pass, at: new Date().toISOString() };
+  save(LS.test, testRes);
+  addTestRow(testRes);
+  $("testMsg").textContent = pass ? "通過。" : to ? "有逾時：檢查接頭有沒有鬆、GND、轉換板；鮑率太高也會。" : ids().length !== 16 ? "數字有記下來，但還不是 16 顆全接。" : "讀取頻率低於 30 輪／秒。";
+  await command("@rate " + $("rate").value);
+  updateCheck();
+}
+function addTestRow(r) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td class="m">${r.n}</td><td class="m">${r.baud}</td><td class="m">${r.hz}</td><td class="m">${(r.xavg / 1000).toFixed(2)}／${(r.xmax / 1000).toFixed(2)} ms</td><td class="m">${r.to}</td><td>` +
+    (r.pass ? "<span class='pill ok'>通過</span>" : "<span class='pill bad'>沒過</span>") + "</td>";
+  $("testTbl").appendChild(tr);
+}
+if (testRes) addTestRow(testRes);
+
+// ---------- 手教 ----------
+let poses = load(LS.poses, []);
+let played = load(LS.play, false);
+let playing = false;
+function drawPoses() {
+  const t = $("poseTbl");
+  while (t.rows.length > 1) t.deleteRow(1);
+  poses.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    const posTxt = Object.entries(p.p).map(([id, v]) => id + ":" + v).join(" ");
+    tr.innerHTML = `<td class="m">${i + 1}</td><td><input type="text" value="${p.name.replace(/"/g, "&quot;")}" data-i="${i}" data-k="name"></td>` +
+      `<td><input type="number" min="200" max="20000" step="100" value="${p.ms}" data-i="${i}" data-k="ms"></td>` +
+      `<td class="m" style="font-size:0.78rem;white-space:normal">${posTxt}</td>` +
+      `<td style="white-space:nowrap"><button class="btn sm" data-go="${i}">移過去</button> <button class="btn sm" data-up="${i}">上移</button> <button class="btn sm red" data-del="${i}">刪</button></td>`;
+    t.appendChild(tr);
+  });
+  t.querySelectorAll("input").forEach((e) => e.addEventListener("change", () => {
+    const p = poses[+e.dataset.i];
+    if (e.dataset.k === "ms") p.ms = Math.max(200, Math.min(20000, +e.value || 1000)); else p.name = e.value;
+    save(LS.poses, poses);
+  }));
+  t.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goPose(poses[+b.dataset.go])));
+  t.querySelectorAll("[data-up]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.up; if (i > 0) { [poses[i - 1], poses[i]] = [poses[i], poses[i - 1]]; save(LS.poses, poses); drawPoses(); } }));
+  t.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { poses.splice(+b.dataset.del, 1); save(LS.poses, poses); drawPoses(); }));
+  updateCheck();
+}
+$("bRec").addEventListener("click", () => {
+  const p = {};
+  for (const id of ids()) {
+    const L = live[id];
+    if (!L || !L.ok) { $("teachMsg").textContent = "ID " + id + " 沒有讀到位置：讀取頻率不要設「停」，等每顆都有數字再記錄。"; return; }
+    p[id] = L.pos;
+  }
+  if (!ids().length) { $("teachMsg").textContent = "還沒掃到舵機。"; return; }
+  poses.push({ name: "姿勢 " + (poses.length + 1), ms: 1000, p });
+  save(LS.poses, poses); drawPoses();
+  $("teachMsg").textContent = "已記錄第 " + poses.length + " 個姿勢。";
+});
+function gotoLine(p) {
+  const L = Math.max(...ids());
+  const arr = [];
+  for (let id = 0; id <= L; id++) arr.push(p.p[id] !== undefined && ids().includes(id) ? p.p[id] : -1);
+  return "@goto " + p.ms + " " + $("torq").value + " " + arr.join(" ");
+}
+async function goPose(p) {
+  const r = await command(gotoLine(p), ["@ok goto", "@err goto"], p.ms + 4000);
+  return r && r.startsWith("@ok");
+}
+$("bPlay").addEventListener("click", async () => {
+  if (playing) return;
+  if (!poses.length) { $("teachMsg").textContent = "還沒有姿勢。"; return; }
+  playing = true;
+  $("bPlay").disabled = true;
+  let ok = true, rounds = 0;
+  do {
+    for (let i = 0; i < poses.length && playing; i++) {
+      $("teachMsg").textContent = "播放第 " + (i + 1) + "／" + poses.length + " 個姿勢：" + poses[i].name;
+      if (!(await goPose(poses[i]))) { ok = false; playing = false; break; }
+    }
+    rounds++;
+  } while (playing && $("loopPlay").checked);
+  const finished = ok && playing;
+  playing = false;
+  $("bPlay").disabled = false;
+  $("teachMsg").textContent = finished || (ok && rounds) ? "播放完成。" : "播放中止。";
+  if (ok && poses.length >= 3) { played = true; save(LS.play, true); updateCheck(); }
+});
+$("bStop").addEventListener("click", () => { playing = false; urgent("@stop"); });
+$("bExport").addEventListener("click", () => {
+  const data = { robot: "RQ-HUNO", fw: cfg ? cfg.fw : null, baud: cfg ? cfg.baud : null, joints, poses };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "rqhuno-motion-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "") + ".json";
+  a.click();
+});
+$("fImport").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.poses)) throw new Error("沒有 poses");
+    poses = d.poses.filter((p) => p && typeof p.p === "object").map((p) => ({ name: String(p.name || "姿勢"), ms: Math.max(200, Math.min(20000, +p.ms || 1000)), p: p.p }));
+    save(LS.poses, poses); drawPoses();
+    $("teachMsg").textContent = "載入 " + poses.length + " 個姿勢。";
+  } catch (err) { $("teachMsg").textContent = "檔案看不懂：" + err.message; }
+  e.target.value = "";
+});
+$("bClear").addEventListener("click", () => {
+  if (!confirm("清除全部 " + poses.length + " 個姿勢？（先下載 JSON 可以留備份）")) return;
+  poses = []; save(LS.poses, poses); drawPoses();
+});
+
+// ---------- 驗收 ----------
+function mark(id, v) { const e = $(id); e.textContent = v === null || v === undefined ? "—" : v ? "✔" : "✘"; e.className = "mk" + (v === true ? " ok" : v === false ? " bad" : ""); }
+function updateCheck() {
+  mark("k1", measOk ? true : null);
+  mark("k2", cfg ? cfg.ids.length === 16 : null);
+  mark("k3", testRes ? testRes.pass : null);
+  mark("k4", cfg ? jointsOk : null);
+  mark("k5", played ? true : null);
+  mark("k6", $("kHand").checked ? true : null);
+}
+$("kHand").addEventListener("change", updateCheck);
+
+navigator.serial && navigator.serial.addEventListener("disconnect", (e) => {
+  if (port && e.target === port) { log("（USB 拔掉了）"); disconnect(); }
+});
+buildMeas();
+drawPoses();
+updateCheck();
+</script>
+</body>
+</html>

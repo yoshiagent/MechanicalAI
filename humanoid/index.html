@@ -66,6 +66,14 @@
   </section>
 
   <section>
+    <h2 class="sec">先用手上的 RQ-HUNO 練（不用花錢的前導平台）</h2>
+    <div class="callout">
+      <p style="margin:0 0 8px">手上的 <strong>RQ-HUNO</strong>（19 cm、16 顆 SAM-3 舵機、3 kg·cm、wCK 協定）可以把原廠控制器換成 ESP32、舵機全部留用，先在它身上練「ESP32 控匯流排舵機 → 加 IMU → 建模擬模型 → 量舵機特性 → RL 慢走」整條流程，再決定要不要買 STS3215。扭力小、角度只有 8 位元（約 1°）、齒輪背隙大，練慢走和流程可以，抗推和 RL 起身會吃力。</p>
+      <p style="margin:0"><a class="lk" href="rqhuno/"><strong>RQ-HUNO 第 1 階段：ESP32 接管 16 顆舵機 →</strong></a>（量接頭、自動掃描鮑率／ID、讀角度、關節對照、手教動作；程式完成、尚未實機測試）</p>
+    </div>
+  </section>
+
+  <section>
     <h2 class="sec">硬體規模怎麼選</h2>
     <div class="pick">
       <div class="yes"><b>✔ A. 桌上型 40 cm／匯流排舵機（建議）</b>約 1.7 kg、18 自由度。STS3215 舵機一顆約 NT$ 600～900，摔了頂多換舵機或重印零件；開源專案 Open Duck Mini 已證明<strong>同款舵機＋RL 能在實機走路</strong>。風險和花費都在個人可承擔範圍。</div>
