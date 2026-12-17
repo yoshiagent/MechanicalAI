@@ -49,8 +49,61 @@
   <header class="hero">
     <span class="eyebrow">PS2 Controller → ESP-NOW → Model Car · Project Plan</span>
     <h1>PS2 手把＋ESP-NOW 遙控模型車（規劃）</h1>
-    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段驗收通過（2026-12-17，D1 mini＋MJKDZ 轉接板：16 鍵、8 軸、10 分鐘讀取 29,981 次 0 失敗），見<a class="lk" href="#stage1">第 1 階段</a>；第 2 階段驗收通過（2026-12-17，D1 mini → ESP32：每秒 50 包、掉包 0.29%、手機連熱點時正常、失效保護 300 ms），見<a class="lk" href="#stage2">第 2 階段</a>；下一步第 3 階段車端整合。</strong></p>
+    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段驗收通過（2026-12-17，D1 mini＋MJKDZ 轉接板：16 鍵、8 軸、10 分鐘讀取 29,981 次 0 失敗），見<a class="lk" href="#stage1">第 1 階段</a>；第 2 階段驗收通過（2026-12-17，D1 mini → ESP32：每秒 50 包、掉包 0.29%、手機連熱點時正常、失效保護 300 ms），見<a class="lk" href="#stage2">第 2 階段</a>；下一步第 3 階段車端整合。</strong>怎麼用看<a class="lk" href="#howto">使用步驟</a>。</p>
   </header>
+
+  <section id="howto">
+    <h2 class="sec">使用步驟（快速上手）</h2>
+    <div class="warnbox"><strong>目前做到哪裡</strong>：「PS2 手把 → 手把端 → ESP-NOW → 車端」這條路已經通了（第 1、2 階段驗收通過），但車端現在燒的是<strong>接收測試程式，只收、只印，不會開車</strong>。下面 A、B、D 現在就能照做；C 的「開車」要等第 3 階段車端程式完成，到時會在這裡補 <code>.bin</code> 下載。</div>
+
+    <h3>A. 第一次使用：準備與燒錄（只做一次）</h3>
+    <ol>
+      <li><strong>手把端接線</strong>：D1 mini 或 ESP32 經典款＋MJKDZ PSX 轉接板，6 條杜邦線照接線圖接（<a class="lk" href="#breadboard-d1mini">D1 mini 圖</a>／<a class="lk" href="#breadboard">ESP32 圖</a>）。<strong>轉接板印「5V」的腳一律接 3V3。</strong></li>
+      <li><strong>裝 Arduino 板子套件</strong>：ESP32 用 <code>esp32</code> 3.2.1（選「ESP32 Dev Module」）；D1 mini 用 <code>esp8266</code> 3.1.2（選「LOLIN(WEMOS) D1 R2 &amp; mini」）。PS2X 程式庫已經放在程式資料夾裡，不用另外裝。</li>
+      <li><strong>手把端燒</strong> <a class="lk" href="#stage2"><code>ps2_stage2_handheld</code></a>（3 個檔案放同一個資料夾）。要控制的車名清單在程式開頭的 <code>CARS[]</code>，預設 <code>Car-01</code>、<code>GimBo</code>；名稱要和車子熱點名稱<strong>完全相同</strong>（大小寫也算，最多 8 個字）。</li>
+      <li><strong>車端燒</strong> <a class="lk" href="#stage2"><code>ps2_stage2_car_rx</code></a>（目前是接收測試版）。車子熱點名稱就是它的車名；沒設定過就是 <code>Car-01</code>／<code>12345678</code>。</li>
+      <li>燒錄一直失敗、出現 <code>Wrong boot mode</code> 時：<strong>按住 BOOT → 按一下 EN → 放開 BOOT</strong>，讓板子進入燒錄模式再燒；燒完按一下 EN 開機。</li>
+    </ol>
+
+    <h3>B. 每次開機的順序</h3>
+    <ol>
+      <li><strong>先開車端</strong>（目前只插 USB）。開序列埠（115200）可以看到「熱點：Car-01（頻道 6）」。</li>
+      <li><strong>再開手把端</strong>：插電腦 USB 或行動電源都可以。</li>
+      <li><strong>打開 PS2 手把電源</strong>，等接收器的燈從閃爍變成<strong>恆亮</strong>（配對成功），再按 <strong>MODE</strong> 讓手把燈變<strong>紅</strong>（類比模式，搖桿才有作用）。</li>
+      <li><strong>看兩邊的燈</strong>：手把端 LED 恆亮、車端 LED 恆亮＝連線正常（燈號意思見下表）。</li>
+      <li><strong>按 SELECT 選車</strong>：手把端 LED 閃 1 下＝控制 Car-01、閃 2 下＝GimBo，再按一次換下一台。開機後 1 秒內的 SELECT 不算（防開機雜訊）。</li>
+    </ol>
+
+    <h3>C. 操作（第 3 階段完成後）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>手把</th><th>動作</th></tr>
+      <tr><td>左搖桿上下</td><td>油門：往上推前進、往下拉倒車，放開就停</td></tr>
+      <tr><td>右搖桿左右</td><td>轉向（角度讀車上 NVS 的方向盤校正值）</td></tr>
+      <tr><td>L1／R1</td><td>降檔／升檔（第 3 階段定案）</td></tr>
+      <tr><td>✕</td><td>緊急停車：按住時油門一律 0</td></tr>
+      <tr><td>SELECT</td><td>換控制的車；沒被選到的車 0.3 秒內自動停車</td></tr>
+    </table></div>
+    <p style="margin-top:10px"><strong>安全機制（已驗收）</strong>：車端超過 <strong>0.3 秒</strong>沒收到自己的封包就停車，包括手把端沒電、拔掉、當機、走出範圍、切到別台車。PS2 手把本身關機時，接收器會送「搖桿置中、沒按鍵」，油門也是 0，車一樣停。</p>
+
+    <h3>D. 燈號速查</h3>
+    <div class="tablewrap"><table>
+      <tr><th>哪裡</th><th>燈號</th><th>意思</th></tr>
+      <tr><td>PS2 接收器</td><td>閃爍 → 恆亮</td><td>閃爍＝還沒配對（手把按 START 或重開）；恆亮＝配對成功</td></tr>
+      <tr><td>PS2 手把</td><td>紅燈／綠燈</td><td>紅＝類比模式（要用這個）；綠＝數位模式，搖桿沒作用，按 MODE 切換</td></tr>
+      <tr><td rowspan="3">手把端（D1 mini 藍燈／ESP32 GPIO2）</td><td>恆亮</td><td>讀到手把，正在送封包（每秒 50 包）</td></tr>
+      <tr><td>連續快閃</td><td>讀不到手把（查接線、接收器燈）；封包照送但標「手把沒連上」，車端會停</td></tr>
+      <tr><td>閃 1 下／2 下</td><td>剛按 SELECT：現在控制 Car-01／GimBo</td></tr>
+      <tr><td rowspan="2">車端（ESP32 GPIO2）</td><td>恆亮</td><td>收到自己的封包</td></tr>
+      <tr><td>快閃</td><td>失效保護：0.3 秒沒收到 → 停車；收到後自動恢復</td></tr>
+    </table></div>
+
+    <h3>E. 換回車子原本的程式</h3>
+    <ul>
+      <li>車子要回到 PS4 遙控或避障：手機或電腦連車子熱點，用 <code>/update</code> 網頁上傳原本的 <code>.bin</code>（見 <a class="lk" href="../ota-switch/">OTA 程式切換頁</a>、<a class="lk" href="../bp32-mode/">bp32-mode</a>、<a class="lk" href="../obstacle-car/">避障車</a>）；接收測試版沒有 <code>/update</code>，要接 USB 燒。</li>
+      <li><strong>只插 USB、沒裝電池的車板，開 Wi-Fi 時可能電壓不足一直重開機</strong>（2026-12-17 Car-01 實例，序列埠重開原因 9＝brownout）。換條 USB 線／換孔，或裝回電池（輪子架空）再測。</li>
+      <li>同時開兩片熱點同名（都叫 Car-01）的板子時，手機可能連錯，測試前先關掉不用的那片。</li>
+    </ul>
+  </section>
 
   <section>
     <h2 class="sec">三條路比較</h2>
