@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>RQ-HUNO 第 1 階段：ESP32 接管舵機 · MechanicalAI</title>
+<title>RQ-HUNO 第 1 階段：電腦接管舵機 · MechanicalAI</title>
 <link rel="stylesheet" href="../../assets/site.css?v=20261128">
 <style>
   html { overflow-x: hidden; }
@@ -73,10 +73,23 @@
   <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">人形機器人</a><span>/</span><span>RQ-HUNO 第 1 階段</span></nav>
 
   <header class="hero">
-    <span class="eyebrow">RQ-HUNO · SAM-3 Servo Bus on ESP32 · Web Serial</span>
-    <h1>RQ-HUNO 第 1 階段：ESP32 接管 16 顆舵機</h1>
-    <p class="lead">把 RQ-HUNO 原廠控制器上的舵機線拔下來，改接 ESP32，<strong>16 顆 SAM-3 舵機全部留用</strong>。這一頁用 <strong>Chrome 或 Edge</strong> 接 USB 就能燒錄、<strong>自動掃描舵機（不用先知道鮑率和哪條是 TX）</strong>、即時讀角度、找出每個 ID 是哪個關節，再用<strong>手教</strong>（放鬆→用手擺姿勢→記錄→播放）做出第一個動作。之後要換回原廠控制器，<strong>把線插回去就好</strong>；這支程式<strong>不會</strong>改舵機的 ID、鮑率或增益。韌體 <strong>0.1 版</strong>（2026-12-17）。<strong>狀態：程式完成、尚未實機測試。</strong></p>
+    <span class="eyebrow">RQ-HUNO · SAM-3 Servo Bus · USB Direct Mode / ESP32 · Web Serial</span>
+    <h1>RQ-HUNO 第 1 階段：電腦接管 16 顆舵機</h1>
+    <p class="lead">用電腦直接控制 RQ-HUNO 的 <strong>16 顆 SAM-3 舵機</strong>：用 <strong>Chrome 或 Edge</strong> 接 USB，就能<strong>自動掃描舵機</strong>、即時讀角度、找出每個 ID 是哪個關節，再用<strong>手教</strong>（放鬆→用手擺姿勢→記錄→播放）做出第一個動作。有兩種接法：<strong>① USB 經原廠控制器直連</strong>（不用拆線，原廠 USB 線插控制器的 PC 孔）；<strong>② ESP32 轉接</strong>（舵機線改接 ESP32，之後要離開電腦、加 IMU 時用）。兩種都<strong>不會</strong>改舵機的 ID、鮑率或增益。<strong>狀態：USB 直連 2026-12-17 實測讀到 16 顆（ID 0～15）、讀取穩定；讓舵機動（放鬆／出力／播放）還沒在實機上試過。ESP32 韌體 0.1 程式完成、尚未實機測試。</strong></p>
   </header>
+
+  <section>
+    <h2 class="sec">兩種接法怎麼選</h2>
+    <div class="tablewrap"><table class="t">
+      <tr><th></th><th>① USB 經原廠控制器直連（建議先用）</th><th>② ESP32 轉接</th></tr>
+      <tr><td>要拆線嗎</td><td>不用。原廠 USB 線（電腦上是 <code>Prolific USB-to-Serial</code>）插控制器 PC 孔</td><td>要。舵機鏈從控制器拔下來接 ESP32</td></tr>
+      <tr><td>原理</td><td>網頁先送原廠 RBC 協定的「Direct Mode」封包，控制器就把電腦送的舵機指令直接轉給舵機；中斷連接時再送離開封包，控制器回一般模式</td><td>ESP32 直接當舵機匯流排的主控（本頁韌體）</td></tr>
+      <tr><td>第 0 步量接頭、接線</td><td>不用做</td><td>要做</td></tr>
+      <tr><td>讀取速度</td><td>受 USB 延遲限制，實測約 1～3 ms／顆</td><td>約 1.2 ms／顆（115200）</td></tr>
+      <tr><td>之後</td><td>電腦一定要接著</td><td>可以離開電腦、加 IMU、跑自己的控制程式</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:8px">USB 直連時如果直接關掉網頁、沒按「中斷連接」，控制器會停在 Direct Mode：重開機器人電源就恢復。</p>
+  </section>
 
   <div class="warnbox" id="nosupport" hidden>這個瀏覽器不支援 Web Serial。請用<strong>電腦版 Chrome 或 Edge</strong> 開這一頁（手機、Firefox、Safari 都不行）。</div>
 
@@ -94,7 +107,7 @@
   </section>
 
   <section>
-    <h2 class="sec">第 0 步：用三用電錶量接頭（不用 ESP32）</h2>
+    <h2 class="sec">第 0 步：用三用電錶量接頭（只有 ESP32 接法要做）</h2>
     <p>原廠控制器先<strong>照平常方式開機</strong>（舵機有出力），用三用電錶的<strong>直流電壓檔</strong>，黑棒接電池負極，紅棒從接頭背面（線進去的那一側）輕碰每一根針。量完把結果填在下面，會存在這台電腦的瀏覽器裡。</p>
     <div class="tablewrap"><table class="t" id="measTbl">
       <tr><th>接頭第幾根</th><th>線的顏色</th><th>量到的電壓（V）</th><th>判斷</th></tr>
@@ -113,7 +126,7 @@
   </section>
 
   <section>
-    <h2 class="sec">接線</h2>
+    <h2 class="sec">接線（ESP32 接法）</h2>
     <div class="figure">
       <svg viewBox="0 0 900 300" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13">
         <!-- ESP32 -->
@@ -188,7 +201,11 @@
   <section class="steps">
     <div class="card">
       <h3>連接</h3>
-      <p class="hint">USB 線接 ESP32 → 按「連接」→ 選 <code>CP210x</code> 或 <code>USB-SERIAL CH340</code> 那個 COM 埠。Arduino IDE 的序列埠監控視窗開著的話要先關掉。</p>
+      <div class="row">
+        <label class="row hint" style="gap:6px"><input type="radio" name="conn" value="rq" checked> ① USB 經原廠控制器直連</label>
+        <label class="row hint" style="gap:6px"><input type="radio" name="conn" value="esp"> ② ESP32 轉接</label>
+      </div>
+      <p class="hint" id="connHint"></p>
       <div class="row">
         <button class="btn pri" id="bConnect" type="button">連接</button>
         <button class="btn" id="bDisconnect" type="button" disabled>中斷連接</button>
@@ -209,7 +226,7 @@
 
     <div class="card off" id="cScan">
       <h3>掃描舵機</h3>
-      <p class="hint">先打開舵機電源。按「快速掃描」：程式用 8 種鮑率 × ID 0～30 送「讀狀態」指令（只讀、不會讓舵機動），找到有回應的就停；沒找到會自動對調 TX／RX 再試。約 1～3 秒。「完整掃描」會全部試完，用來確認沒有舵機設成別的鮑率。掃描中可按「中止」。</p>
+      <p class="hint">先打開舵機電源。按「快速掃描」：對 ID 0～30 送「讀狀態」指令（只讀、不會讓舵機動），每個 ID 讀兩次都有回應才算找到。<strong>USB 直連</strong>只掃 ID（鮑率由原廠控制器處理）。<strong>ESP32 接法</strong>會試 8 種鮑率，找到有回應的就停，沒找到會自動對調 TX／RX 再試，約 1～3 秒；「完整掃描」會全部試完，用來確認沒有舵機設成別的鮑率。掃描中可按「中止」。</p>
       <div class="row">
         <button class="btn pri" id="bScan" type="button">快速掃描</button>
         <button class="btn" id="bScanFull" type="button">完整掃描</button>
@@ -246,7 +263,7 @@
 
     <div class="card off" id="cTest">
       <h3>連續讀取 60 秒測試</h3>
-      <p class="hint">讀取頻率設成「最快」連續讀 60 秒，記錄<strong>每秒能把全身讀幾輪</strong>和<strong>逾時次數</strong>。115200 鮑率下一顆約 1.2 ms，16 顆一輪約 19 ms，理論上限約 50 輪／秒。這個數字決定之後 RL 控制迴圈最快能跑多快，記下來回報。</p>
+      <p class="hint">讀取頻率設成「最快」連續讀 60 秒，記錄<strong>每秒能把全身讀幾輪</strong>和<strong>逾時次數</strong>。ESP32 接法在 115200 鮑率下一顆約 1.2 ms，16 顆一輪約 19 ms，理論上限約 50 輪／秒，要 ≥ 30 才算過；USB 直連多了 USB 延遲，≥ 10 輪／秒就算過。這個數字決定之後 RL 控制迴圈最快能跑多快，記下來回報。</p>
       <div class="row">
         <button class="btn pri" id="bTest" type="button">開始 60 秒</button>
         <span class="hint" id="testMsg"></span>
@@ -283,9 +300,9 @@
     <div class="card off" id="cCheck">
       <h3>第 1 階段驗收</h3>
       <ul class="chk">
-        <li><span class="mk" id="k1">—</span><span>第 0 步量好：4 根針都判斷出來、訊號電壓已選</span></li>
-        <li><span class="mk" id="k2">—</span><span>掃到 <strong>16 顆</strong>舵機（ID 不重複），記下鮑率和接法並儲存</span></li>
-        <li><span class="mk" id="k3">—</span><span>連續讀取 60 秒：<strong>逾時 0</strong>、全身讀取 <strong>≥ 30 輪／秒</strong></span></li>
+        <li><span class="mk" id="k1">—</span><span>第 0 步量好：4 根針都判斷出來、訊號電壓已選（USB 直連免做，自動打勾）</span></li>
+        <li><span class="mk" id="k2">—</span><span>掃到 <strong>16 顆</strong>舵機（ID 不重複），按「儲存匯流排設定」</span></li>
+        <li><span class="mk" id="k3">—</span><span>連續讀取 60 秒：<strong>逾時 0</strong>、全身讀取 <strong>≥ 30 輪／秒</strong>（USB 直連 ≥ 10）</span></li>
         <li><span class="mk" id="k4">—</span><span>16 顆都對好關節名稱、沒有重複</span></li>
         <li><span class="mk" id="k5">—</span><span>手教 <strong>3 個以上姿勢</strong>並完整播放一次</span></li>
         <li><span class="mk" id="k6">—</span><span><label><input type="checkbox" id="kHand"> 播放出來的動作跟手擺的一樣、沒有關節亂跳或抖動</label></span></li>
@@ -318,7 +335,8 @@
       <li><strong>連續讀取</strong>一次只讀一顆、讀完一輪印一行 <code>@p</code>；這樣播放動作時，每 20 ms 一次的同步移動封包可以插在中間送，不會被一整輪讀取卡住。</li>
       <li><strong>播放</strong>：ESP32 先讀一次全身目前位置當起點，用 <code>0.5 − 0.5·cos(πt/T)</code> 慢起慢停內插，每 20 ms（50 Hz）送一個同步移動封包。動作資料只存在瀏覽器（和你下載的 JSON），ESP32 只記鮑率、接法、找到哪些 ID、扭力、讀取頻率。</li>
       <li><strong>這支程式不會送</strong>：改 ID、改鮑率、改 PID、改速度、改邊界的指令，所以拔掉 ESP32 插回原廠控制器，舵機設定都還在。開機時也不對舵機送任何東西，要你在網頁上按了才動。</li>
-      <li>USB 序列埠 <strong>460800</strong>（換行 NL），Arduino IDE 序列埠監控視窗也能打：<code>@get</code>、<code>@scan</code>／<code>@scan full</code>（掃描中送 <code>!</code> 中止）、<code>@rate N</code>、<code>@relax all|ID</code>、<code>@hold all|ID</code>、<code>@move ID 位置 [扭力]</code>、<code>@wiggle ID</code>、<code>@goto 毫秒 扭力 p0 p1 …</code>（-1＝不動）、<code>@stop</code>、<code>@brake</code>、<code>@torq N</code>、<code>@bus 鮑率 對調</code>、<code>@save</code>、<code>@reboot</code>。原始碼：<a class="lk" href="rqhuno_bus/rqhuno_bus.ino">rqhuno_bus.ino</a>。</li>
+      <li><strong>USB 直連</strong>：原廠控制器 PC 孔用 Robobuilder 的 <strong>RBC 協定</strong>（115200）：封包＝<code>FF FF AA 55 AA 55 37 BA</code>＋指令＋機型＋長度（4 byte）＋內容＋檢查碼（內容 XOR）。連接時網頁先送「查韌體」<code>…12 01 00 00 00 01 01 01</code> 確認是 RQ 控制器（實測回 機型 0x65、韌體 100.55），再送「Direct Mode」<code>…10 01 00 00 00 01 01 01</code>，之後送的 4 byte 舵機指令控制器會直接轉給舵機；中斷連接時送 <code>FF E0 FB 01 00 1A</code> 離開。上面 ESP32 韌體做的事（掃描、讀取、放鬆／出力、慢起慢停播放）在這個模式改由網頁自己做，用法完全一樣。封包格式參考 <a class="lk" href="https://github.com/devnexen/rbcLib">rbcLib</a>，2026-12-17 實測讀到 16 顆。</li>
+      <li>ESP32 韌體的 USB 序列埠 <strong>460800</strong>（換行 NL），Arduino IDE 序列埠監控視窗也能打：<code>@get</code>、<code>@scan</code>／<code>@scan full</code>（掃描中送 <code>!</code> 中止）、<code>@rate N</code>、<code>@relax all|ID</code>、<code>@hold all|ID</code>、<code>@move ID 位置 [扭力]</code>、<code>@wiggle ID</code>、<code>@goto 毫秒 扭力 p0 p1 …</code>（-1＝不動）、<code>@stop</code>、<code>@brake</code>、<code>@torq N</code>、<code>@bus 鮑率 對調</code>、<code>@save</code>、<code>@reboot</code>。原始碼：<a class="lk" href="rqhuno_bus/rqhuno_bus.ino">rqhuno_bus.ino</a>。</li>
     </ul>
   </section>
 
@@ -410,7 +428,8 @@ function log(s) {
 function pill(id, text, cls) { const e = $(id); e.textContent = text; e.className = "pill" + (cls ? " " + cls : ""); }
 
 // ---------- 序列埠 ----------
-async function openConsole() { await port.open({ baudRate: BAUD, bufferSize: 32768 }); readDone = readLoop(); }
+let connMode = load("rqhuno-conn", "rq");   // "rq"＝USB 經原廠控制器、"esp"＝ESP32 韌體
+async function openConsole() { await port.open({ baudRate: connMode === "rq" ? 115200 : BAUD, bufferSize: 32768 }); readDone = readLoop(); }
 async function readLoop() {
   const dec = new TextDecoder();
   let buf = "";
@@ -419,6 +438,7 @@ async function readLoop() {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
+      if (connMode === "rq") { onBytes(value); continue; }
       buf += dec.decode(value, { stream: true });
       let i;
       while ((i = buf.indexOf("\n")) >= 0) {
@@ -451,7 +471,8 @@ function command(line, prefixes = ["@ok", "@err"], timeout = 3000) {
     if (!connected) throw new Error("沒有連接");
     if (line !== "@get") log("→ " + line);
     const p = new Promise((resolve) => { waiter = { prefixes, resolve }; });
-    await writeRaw(line + "\n");
+    if (connMode === "rq") vHandle(line).catch((e) => emit("@err " + e.message));
+    else await writeRaw(line + "\n");
     const r = await Promise.race([p, sleep(timeout).then(() => null)]);
     if (r === null) waiter = null;
     return r;
@@ -465,8 +486,226 @@ function command(line, prefixes = ["@ok", "@err"], timeout = 3000) {
 function urgent(line) {
   if (!connected) return;
   log("→ " + line + "（立即）");
-  writeRaw(line + "\n").catch((e) => log("（送出失敗：" + e.message + "）"));
+  if (connMode === "rq") vHandle(line).catch((e) => log("（失敗：" + e.message + "）"));
+  else writeRaw(line + "\n").catch((e) => log("（送出失敗：" + e.message + "）"));
 }
+
+// =====================================================================
+// USB 經原廠控制器直連：網頁自己扮演 ESP32 韌體（同樣的 @ 指令與 @p/@s 輸出）
+// RBC 協定進 Direct Mode 後，控制器把 4 byte wCK 指令直接轉給舵機。
+// =====================================================================
+const RBC_HDR = [0xFF, 0xFF, 0xAA, 0x55, 0xAA, 0x55, 0x37, 0xBA];
+const RBC_FW = [...RBC_HDR, 0x12, 0x01, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01];
+const RBC_DIRECT = [...RBC_HDR, 0x10, 0x01, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01];
+const RBC_EXIT = [0xFF, 0xE0, 0xFB, 0x01, 0x00, 0x1A];
+const LS_USB = "rqhuno-usb-cfg";
+const hex = (a) => Array.from(a, (b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+const emit = (line) => onLine(line);
+let rxBytes = [], rxWake = null, usbActive = false, rqErr = "", ctrlFw = "?";
+const vfw = { ids: [], torq: 2, rate: 20, mode: {}, pos: {}, load: {}, gotoS: null, abort: false,
+  st: { sweeps: 0, reads: 0, to: 0, xsum: 0, xmax: 0 }, toAll: 0, lock: Promise.resolve() };
+function onBytes(u8) { for (const b of u8) rxBytes.push(b); if (rxWake) { const w = rxWake; rxWake = null; w(); } }
+async function waitBytes(n, ms) {
+  const t0 = performance.now();
+  while (rxBytes.length < n) {
+    const left = ms - (performance.now() - t0);
+    if (left <= 0) break;
+    await new Promise((r) => { rxWake = r; setTimeout(r, left); });
+  }
+  return rxBytes.length >= n;
+}
+async function writeBytes(arr) { const w = port.writable.getWriter(); try { await w.write(new Uint8Array(arr)); } finally { w.releaseLock(); } }
+function bus(fn) { const r = vfw.lock.then(fn, fn); vfw.lock = r.catch(() => {}); return r; }   // 匯流排一次只做一件事
+async function xfer(pkt, want) {
+  rxBytes = [];
+  const t0 = performance.now();
+  await writeBytes(pkt);
+  if (!want) return [];
+  const ok = await waitBytes(want, 40);
+  const dt = (performance.now() - t0) * 1000;
+  vfw.st.reads++;
+  if (!ok) { vfw.st.to++; vfw.toAll++; return null; }
+  vfw.st.xsum += dt; vfw.st.xmax = Math.max(vfw.st.xmax, dt);
+  return rxBytes.slice(0, want);
+}
+const ck = (a, b) => (a ^ b) & 0x7f;
+async function wStatus(id) { const d1 = 0xA0 | id; const r = await xfer([0xFF, d1, 0x00, ck(d1, 0)], 2); return r && r[0] <= 254 && r[1] <= 254 ? r : null; }
+async function wMove(id, t, pos) { const d1 = (t << 5) | id; const r = await xfer([0xFF, d1, pos, ck(d1, pos)], 2); return r && r[1] <= 254 ? r : null; }
+async function wPassive(id) { const d1 = 0xC0 | id; const r = await xfer([0xFF, d1, 0x10, ck(d1, 0x10)], 2); return r && r[1] <= 254 ? r : null; }
+async function wSync(t, tg) { let x = 0; for (const v of tg) x ^= v; await xfer([0xFF, (t << 5) | 31, tg.length, ...tg, x & 0x7f], 0); }
+async function readOne(id) {   // 放鬆中的用 Passive 指令讀，才不會又出力
+  const p = vfw.mode[id] === "p";
+  const r = p ? await wPassive(id) : await wStatus(id);
+  if (r) { vfw.pos[id] = r[1]; vfw.load[id] = p ? 0 : r[0]; }
+  return !!r;
+}
+function vCfg() {
+  emit("@cfg " + JSON.stringify({ fw: "USB", app: "rqhuno-bus", chip: "RQ 控制器 " + ctrlFw, mac: "-", baud: 115200, swap: 0, tx: 0, rx: 0,
+    ids: vfw.ids, torq: vfw.torq, rate: vfw.rate, usb: 1 }));
+}
+function vStopGoto() { if (vfw.gotoS) { vfw.gotoS = null; emit("@err goto stopped"); } }
+async function vScan() {
+  emit("@scan start quick");
+  const found = [];
+  for (let id = 0; id <= 30; id++) {
+    if (vfw.abort) { emit("@scan abort"); break; }
+    const a = await wStatus(id);
+    const b = a && await wStatus(id);
+    if (a && b && Math.abs(a[1] - b[1]) <= 3) { found.push(id); emit(`@hit 0 115200 ${id} ${b[0]} ${b[1]}`); }
+  }
+  vfw.abort = false;
+  vfw.toAll = 0; vfw.st.to = 0;   // 掃描時不存在的 ID 本來就會逾時，不算
+  emit(`@scanb 0 115200 ${found.length}`);
+  if (found.length) { vfw.ids = found; vfw.mode = {}; }
+  emit(`@scan done ${found.length} 0 115200`);
+  vCfg();
+}
+async function vRelaxHold(relax, arg) {
+  const list = arg === "all" ? vfw.ids : vfw.ids.includes(+arg) && /^\d+$/.test(arg || "") ? [+arg] : [];
+  if (!list.length) return emit(`@err ${relax ? "relax" : "hold"} id`);
+  let ok = 0;
+  for (const id of list) {
+    if (relax) { const r = await wPassive(id); if (r) { vfw.mode[id] = "p"; vfw.pos[id] = r[1]; vfw.load[id] = 0; ok++; } }
+    else {
+      const r = vfw.mode[id] === "p" ? await wPassive(id) : await wStatus(id);
+      const m = r && await wMove(id, vfw.torq, r[1]);
+      if (m) { vfw.mode[id] = "h"; vfw.pos[id] = m[1]; vfw.load[id] = m[0]; ok++; }
+    }
+  }
+  emit(`@ok ${relax ? "relax" : "hold"} ${ok}/${list.length}`);
+}
+async function vWiggle(id) {
+  if (!vfw.ids.includes(id)) return emit("@err wiggle id");
+  const m0 = vfw.mode[id];
+  const r = m0 === "p" ? await wPassive(id) : await wStatus(id);
+  if (!r) return emit("@err wiggle noreply");
+  const ps = r[1], lo = Math.max(0, ps - 8), hi = Math.min(254, ps + 8);
+  await wMove(id, 3, hi); await sleep(250);
+  await wMove(id, 3, lo); await sleep(250);
+  await wMove(id, 3, ps); await sleep(250);
+  if (m0 === "p") { await wPassive(id); vfw.mode[id] = "p"; } else { await wMove(id, vfw.torq, ps); vfw.mode[id] = "h"; }
+  emit("@ok wiggle " + id);
+}
+async function vGoto(v) {
+  if (v.length < 3 || v.some(isNaN)) return emit("@err goto args");
+  if (!vfw.ids.length) return emit("@err goto noservo");
+  const L = Math.max(...vfw.ids), ms = v[0], t = v[1], tg = v.slice(2);
+  if (ms < 0 || ms > 20000 || t < 0 || t > 4 || tg.length > L + 1) return emit("@err goto range");
+  const from = [], to = [];
+  for (let id = 0; id <= L; id++) {
+    if (!vfw.ids.includes(id)) { from.push(127); to.push(127); continue; }
+    if (!(await readOne(id))) return emit("@err goto noreply " + id);
+    from.push(vfw.pos[id]);
+    const x = id < tg.length ? tg[id] : -1;
+    to.push(x < 0 ? vfw.pos[id] : Math.min(254, x));
+  }
+  for (const id of vfw.ids) vfw.mode[id] = "h";
+  vfw.gotoS = { ms: Math.max(20, ms), t, from, to, t0: performance.now(), last: 0 };
+}
+async function vGotoStep() {
+  const g = vfw.gotoS;
+  if (!g) return;
+  const now = performance.now();
+  if (g.last && now - g.last < 20) return;
+  g.last = now;
+  let u = (now - g.t0) / g.ms;
+  const done = u >= 1;
+  if (done) u = 1;
+  const s = 0.5 - 0.5 * Math.cos(Math.PI * u);   // 慢起慢停
+  await wSync(g.t, g.from.map((f, i) => Math.max(0, Math.min(254, Math.round(f + (g.to[i] - f) * s)))));
+  if (done && vfw.gotoS === g) { vfw.gotoS = null; emit("@ok goto"); }
+}
+async function vHandle(line) {
+  const [cmd, ...a] = line.trim().split(/\s+/);
+  const n = a.map(Number);
+  switch (cmd) {
+    case "@get": return vCfg();
+    case "@scan": vStopGoto(); return bus(vScan);
+    case "@rate": if (!(n[0] >= 0 && n[0] <= 100)) return emit("@err rate"); vfw.rate = n[0]; return emit("@ok rate " + n[0]);
+    case "@torq": if (!(n[0] >= 0 && n[0] <= 4)) return emit("@err torq"); vfw.torq = n[0]; return emit("@ok torq " + n[0]);
+    case "@relax": case "@hold": vStopGoto(); return bus(() => vRelaxHold(cmd === "@relax", a[0]));
+    case "@move": {
+      const t = a.length >= 3 ? n[2] : vfw.torq;
+      if (!(n[0] >= 0 && n[0] <= 30 && n[1] >= 0 && n[1] <= 254 && t >= 0 && t <= 4)) return emit("@err move args");
+      vStopGoto();
+      return bus(async () => { const r = await wMove(n[0], t, n[1]); if (r) { vfw.mode[n[0]] = "h"; emit(`@ok move ${n[0]} ${r[0]} ${r[1]}`); } else emit("@err move noreply"); });
+    }
+    case "@wiggle": vStopGoto(); return bus(() => vWiggle(n[0]));
+    case "@goto": vStopGoto(); return bus(() => vGoto(n));
+    case "@stop": { const was = !!vfw.gotoS; vStopGoto(); return emit("@ok stop " + (was ? 1 : 0)); }
+    case "@brake": vStopGoto(); return bus(async () => { await xfer([0xFF, 0xDF, 0x20, ck(0xDF, 0x20)], 2); vfw.ids.forEach((i) => { vfw.mode[i] = "b"; }); emit("@ok brake"); });
+    case "@save": save(LS_USB, { ids: vfw.ids, torq: vfw.torq, rate: vfw.rate }); return emit("@ok save");
+    default: return emit("@err " + cmd.slice(1) + " usb");
+  }
+}
+async function vLoop() {
+  let idx = -1, next = 0, line = "", lastStat = performance.now();
+  while (usbActive) {
+    const now = performance.now();
+    if (vfw.gotoS) await bus(vGotoStep);
+    if (idx < 0 && vfw.rate > 0 && vfw.ids.length && now >= next) { idx = 0; next = now + (vfw.rate >= 100 ? 0 : 1000 / vfw.rate); line = "@p " + Math.round(now); }
+    if (idx >= 0) {
+      if (idx >= vfw.ids.length) { emit(line); vfw.st.sweeps++; idx = -1; }
+      else {
+        const id = vfw.ids[idx++];
+        const ok = await bus(() => readOne(id));
+        const m = vfw.mode[id] || "?";
+        line += " " + id + ":" + (ok ? vfw.pos[id] + ":" + vfw.load[id] + ":" + m : "x:0:" + m);
+      }
+    }
+    if (performance.now() - lastStat >= 1000) {
+      lastStat = performance.now();
+      const s = vfw.st, ok = s.reads - s.to;
+      emit("@s " + JSON.stringify({ hz: s.sweeps, reads: s.reads, to: s.to, toAll: vfw.toAll, xavg: ok ? Math.round(s.xsum / ok) : 0, xmax: Math.round(s.xmax), n: vfw.ids.length, goto: vfw.gotoS ? 1 : 0, up: 0 }));
+      vfw.st = { sweeps: 0, reads: 0, to: 0, xsum: 0, xmax: 0 };
+    }
+    if (idx < 0) await sleep(vfw.gotoS ? 2 : 5);   // 讀取中靠等回應讓出時間；閒置或只在播放時睡一下
+  }
+}
+async function rqStart() {
+  rxBytes = [];
+  await writeBytes(RBC_FW);
+  const ok = await waitBytes(17, 800);
+  const r = rxBytes.slice(0, 17);
+  if (!ok || !RBC_HDR.every((b, i) => r[i] === b) || r[8] !== 0x12) {
+    rqErr = "控制器沒有回應原廠協定（收到 " + rxBytes.length + " bytes）。確認：選的是 Prolific 那個 COM 埠、線插在控制器 PC 孔、機器人有開電。";
+    log("（RBC 查韌體回應：" + (rxBytes.length ? hex(rxBytes) : "無") + "）");
+    return false;
+  }
+  ctrlFw = r[14] + "." + r[15];
+  log("RQ 控制器回應：機型 0x" + r[9].toString(16) + "，韌體 " + ctrlFw);
+  rxBytes = [];
+  await writeBytes(RBC_DIRECT);
+  await sleep(1500);
+  log("進入 Direct Mode，控制器回應：" + (rxBytes.length ? hex(rxBytes) : "無"));
+  rxBytes = [];
+  const sv = load(LS_USB, null);
+  Object.assign(vfw, { ids: sv && Array.isArray(sv.ids) ? sv.ids : [], torq: sv ? sv.torq : 2, rate: sv ? sv.rate : 20, mode: {}, pos: {}, load: {}, gotoS: null, abort: false });
+  usbActive = true;
+  vLoop().catch((e) => { if (usbActive) log("（讀取迴圈停止：" + e.message + "）"); });
+  vCfg();
+  return true;
+}
+async function rqStop() {
+  if (!usbActive) return;
+  usbActive = false;
+  vfw.gotoS = null;
+  await vfw.lock;
+  try { await writeBytes(RBC_EXIT); await sleep(300); log("已送離開 Direct Mode，控制器回一般模式。"); } catch (e) {}
+}
+addEventListener("beforeunload", () => { if (usbActive && port) writeBytes(RBC_EXIT).catch(() => {}); });
+
+// ---------- 連接方式 ----------
+function showConnHint() {
+  $("connHint").innerHTML = connMode === "rq"
+    ? "原廠 USB 線插控制器 <strong>PC 孔</strong>、機器人開電、<strong>躺平</strong> → 按「連接」→ 選 <code>Prolific USB-to-Serial</code> 那個 COM 埠。不用燒錄。"
+    : "USB 線接 ESP32 → 按「連接」→ 選 <code>CP210x</code> 或 <code>USB-SERIAL CH340</code> 那個 COM 埠。Arduino IDE 的序列埠監控視窗開著的話要先關掉。";
+}
+document.querySelectorAll("input[name=conn]").forEach((r) => {
+  r.checked = r.value === connMode;
+  r.addEventListener("change", () => { if (connected) { r.checked = r.value === connMode; return; } connMode = r.value; save("rqhuno-conn", connMode); showConnHint(); });
+});
+showConnHint();
 
 // ---------- 連接 ----------
 const CARDS = ["cScan", "cServo", "cTest", "cTeach", "cCheck"];
@@ -478,12 +717,17 @@ $("bConnect").addEventListener("click", async () => {
   connected = true;
   pill("pConn", "已連接", "ok");
   $("bConnect").disabled = true; $("bDisconnect").disabled = false;
-  $("cFlash").classList.remove("off");
-  await probe();
+  if (connMode === "rq") {
+    if (!(await rqStart())) { await disconnect(); $("eConn").textContent = rqErr; }
+  } else {
+    $("cFlash").classList.remove("off");
+    await probe();
+  }
 });
 $("bDisconnect").addEventListener("click", disconnect);
 async function disconnect() {
   connected = false; playing = false;
+  if (connMode === "rq") await rqStop();
   await closeConsole();
   port = null;
   pill("pConn", "未連接"); pill("pFw", "韌體：—"); pill("pBus", "匯流排：—"); pill("pN", "舵機：—");
@@ -505,7 +749,7 @@ function showCfg(c) {
   const idsChanged = !cfg || cfg.ids.join() !== c.ids.join();
   cfg = c;
   pill("pFw", "韌體：" + c.fw, "ok");
-  pill("pBus", "匯流排：" + c.baud + " bps，TX=GPIO" + c.tx + "／RX=GPIO" + c.rx);
+  pill("pBus", c.usb ? "匯流排：USB 經原廠控制器（Direct Mode）" : "匯流排：" + c.baud + " bps，TX=GPIO" + c.tx + "／RX=GPIO" + c.rx);
   pill("pN", "舵機：" + c.ids.length + " 顆", c.ids.length === 16 ? "ok" : c.ids.length ? "warn" : "bad");
   for (const id of CARDS) $(id).classList.remove("off");
   $("torq").value = c.torq;
@@ -524,7 +768,7 @@ function onEvent(line) {
     const [, sw, baud, n] = line.split(" ");
     const found = scanHits.filter((h) => h.sw === sw && h.baud === baud).map((h) => h.id);
     const tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + (sw === "1" ? "對調（TX=GPIO16）" : "預設（TX=GPIO17）") + "</td><td class='m'>" + baud + "</td><td class='m'>" +
+    tr.innerHTML = "<td>" + (connMode === "rq" ? "USB 經原廠控制器" : sw === "1" ? "對調（TX=GPIO16）" : "預設（TX=GPIO17）") + "</td><td class='m'>" + baud + "</td><td class='m'>" +
       (+n ? found.join(", ") + "（" + n + " 顆）" : "—") + "</td>";
     $("scanTbl").appendChild(tr);
   }
@@ -598,7 +842,7 @@ async function scan(full) {
   $("bScanAbort").disabled = true;
   if (!r) { $("scanMsg").textContent = "掃描沒有回應。"; return; }
   const [, , n, sw, baud] = r.split(" ");
-  $("scanMsg").textContent = +n ? "找到 " + n + " 顆，鮑率 " + baud + "，" + (sw === "1" ? "TX／RX 對調（TX=GPIO16）" : "預設接法（TX=GPIO17）") + "。記得按「儲存匯流排設定」。"
+  $("scanMsg").textContent = +n ? "找到 " + n + " 顆" + (connMode === "rq" ? "（USB 經原廠控制器）" : "，鮑率 " + baud + "，" + (sw === "1" ? "TX／RX 對調（TX=GPIO16）" : "預設接法（TX=GPIO17）")) + "。記得按「儲存匯流排設定」。"
     : "沒找到任何舵機，看下面的檢查清單。";
   const dup = new Set();
   for (const h of scanHits) if (h.sw === sw && h.baud === baud) { if (dup.has(h.id)) log("（ID " + h.id + " 重複回應：可能有兩顆舵機同 ID）"); dup.add(h.id); }
@@ -606,7 +850,7 @@ async function scan(full) {
 }
 $("bScan").addEventListener("click", () => scan(false));
 $("bScanFull").addEventListener("click", () => scan(true));
-$("bScanAbort").addEventListener("click", () => { if (connected) writeRaw("!"); });
+$("bScanAbort").addEventListener("click", () => { if (!connected) return; if (connMode === "rq") vfw.abort = true; else writeRaw("!"); });
 $("bSaveBus").addEventListener("click", async () => {
   const r = await command("@save");
   $("scanMsg").textContent = r && r.startsWith("@ok") ? "已存到 ESP32：下次開機直接用這個鮑率、接法和 ID 清單。" : "儲存失敗：" + (r || "沒有回應");
@@ -715,11 +959,12 @@ async function testDone() {
   const okReads = R.reduce((a, s) => a + s.reads - s.to, 0);
   const xavg = R.reduce((a, s) => a + s.xavg * (s.reads - s.to), 0) / Math.max(1, okReads);
   const xmax = Math.max(...R.map((s) => s.xmax));
-  const pass = to === 0 && hz >= 30 && ids().length === 16;
+  const need = cfg.usb ? 10 : 30;
+  const pass = to === 0 && hz >= need && ids().length === 16;
   testRes = { n: ids().length, baud: cfg.baud, hz: +hz.toFixed(1), xavg: Math.round(xavg), xmax, to, pass, at: new Date().toISOString() };
   save(LS.test, testRes);
   addTestRow(testRes);
-  $("testMsg").textContent = pass ? "通過。" : to ? "有逾時：檢查接頭有沒有鬆、GND、轉換板；鮑率太高也會。" : ids().length !== 16 ? "數字有記下來，但還不是 16 顆全接。" : "讀取頻率低於 30 輪／秒。";
+  $("testMsg").textContent = pass ? "通過。" : to ? "有逾時：檢查接頭有沒有鬆、GND、轉換板；鮑率太高也會。" : ids().length !== 16 ? "數字有記下來，但還不是 16 顆全接。" : "讀取頻率低於 " + need + " 輪／秒。";
   await command("@rate " + $("rate").value);
   updateCheck();
 }
@@ -826,7 +1071,7 @@ $("bClear").addEventListener("click", () => {
 // ---------- 驗收 ----------
 function mark(id, v) { const e = $(id); e.textContent = v === null || v === undefined ? "—" : v ? "✔" : "✘"; e.className = "mk" + (v === true ? " ok" : v === false ? " bad" : ""); }
 function updateCheck() {
-  mark("k1", measOk ? true : null);
+  mark("k1", measOk || (cfg && cfg.usb) ? true : null);
   mark("k2", cfg ? cfg.ids.length === 16 : null);
   mark("k3", testRes ? testRes.pass : null);
   mark("k4", cfg ? jointsOk : null);
