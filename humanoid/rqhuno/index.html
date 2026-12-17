@@ -136,7 +136,7 @@
   </section>
 
   <section>
-    <h2 class="sec">舵機 4 pin 接頭腳位（電壓已實測，腳位順序照手冊）</h2>
+    <h2 class="sec">舵機 4 pin 接頭腳位（2026-12-17 電錶實測確認）</h2>
     <div class="two">
       <div class="figure">
         <svg viewBox="0 0 420 250" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" role="img" aria-label="舵機 4 pin 接頭腳位：從左到右 4 Vcc、3 RXD、2 TXD、1 GND">
@@ -160,15 +160,17 @@
         <div class="photos" style="margin-top:10px">
           <figure><img src="img/servo-vcc-measure.jpg" alt="電錶量舵機接頭 Vcc，讀數 11.37 V" loading="lazy"><figcaption>實測 Vcc：11.37 V（電池電壓）</figcaption></figure>
           <figure><img src="img/servo-vcc-closeup.jpg" alt="舵機接頭特寫：紅線插在最邊上那根針" loading="lazy"><figcaption>特寫：紅線插在接頭最邊上那根針</figcaption></figure>
+          <figure><img src="img/servo-gnd-measure.jpg" alt="電錶量舵機接頭另一端，讀數 0.01 V" loading="lazy"><figcaption>實測 GND：0.01 V</figcaption></figure>
+          <figure><img src="img/servo-gnd-closeup.jpg" alt="舵機接頭特寫：紅線改插另一端最邊上那根針" loading="lazy"><figcaption>特寫：紅線改插另一端那根針</figcaption></figure>
         </div>
       </div>
       <div>
         <ul>
-          <li><strong>根據</strong>：Robobuilder <strong>wCK 使用手冊 v1.07 圖 2-2e</strong>，接頭腳位是 <strong>① GND、② TXD、③ RXD、④ Vcc</strong>，從插座正面看 ① 在一邊、④ 在另一邊依序排列；RoboSavvy 論壇說 SAM-3 跟 wCK 用<strong>同一種接頭、同一套協定</strong>，所以推測 SAM-3 一樣。</li>
+          <li><strong>根據</strong>：Robobuilder <strong>wCK 使用手冊 v1.07 圖 2-2e</strong>，接頭腳位是 <strong>① GND、② TXD、③ RXD、④ Vcc</strong>，從插座正面看 ① 在一邊、④ 在另一邊依序排列；RoboSavvy 論壇說 SAM-3 跟 wCK 用<strong>同一種接頭、同一套協定</strong>；下面的電錶實測證實 SAM-3 確實一樣。</li>
           <li><strong>TXD／RXD 是以舵機為準</strong>：② TXD＝舵機送出、要接到主控的 RX；③ RXD＝舵機接收、接主控的 TX。ESP32 接法不用管這個，掃描會自動對調。</li>
           <li><strong>跟 PC 孔對照</strong>：PC 孔排線只有 GND／TX／RX 三根、沒有電源，跟舵機接頭少掉 ④ Vcc 的樣子一致。</li>
           <li><strong>實測（2026-12-17）</strong>：④ Vcc <strong>11.4 V</strong>（電錶讀 11.37 V）、訊號 <strong>3.3 V</strong>。量 Vcc 的方法見下面照片：在舵機接頭<strong>最邊上那根</strong>針插一條紅線，量到電池電壓，所以 Vcc 確實在接頭的<strong>一端</strong>，跟手冊 ④ 在最邊的排法一致。所以舵機訊號是 <strong>3.3 V 邏輯</strong>，跟 ESP32 一樣，<strong>ESP32 接法不用電平轉換板</strong>，GPIO17／16 各串 1 kΩ 直接接 ② ③ 就好。還沒逐根確認的是「哪一根是 ①、哪一根是 ④」的順序：用電錶黑棒接 GND，量到 0 V 的是 ①、11.4 V 的是 ④。</li>
-          <li>還差一步：電錶黑棒接 GND，紅棒碰<strong>另一端</strong>那根針，量到 <strong>0 V</strong> 就確認它是 ① GND，中間兩根是訊號。</li>
+          <li><strong>GND 也確認了</strong>：紅線改插<strong>另一端</strong>最邊上那根針，電錶讀 <strong>0.01 V</strong>，就是 ① GND。所以腳位跟手冊完全一致：<strong>一端 ④ Vcc 11.4 V、另一端 ① GND、中間兩根 ② ③ 是 3.3 V 訊號</strong>。</li>
           <li>接頭有防呆，只插得進一個方向；<strong>不要硬插</strong>，④ Vcc 是電池電壓，插反碰到訊號腳會燒舵機或控制器。</li>
         </ul>
       </div>
