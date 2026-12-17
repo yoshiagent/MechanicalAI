@@ -146,6 +146,10 @@ void connectPad() {
       return;
     }
     Serial.printf("[設定] 第 %u 次失敗%s，錯誤 %u：%s\n", tries, swapped ? "（DATA／CMD 對調試）" : "", err, errText(err));
+    // 原始回應：正常應為 FF 73 5A（或 FF 41 5A）；全 FF＝DATA 一直高（沒回應），全 00＝DATA 一直低
+    Serial.printf("        接收器回傳：%02X %02X %02X %02X %02X（DATA 腳目前 %s）\n",
+                  ps2x.Analog(0), ps2x.Analog(1), ps2x.Analog(2), ps2x.Analog(3), ps2x.Analog(4),
+                  digitalRead(swapped ? PS2_CMD : PS2_DAT) ? "高" : "低");
     if (err == 1 && ++noPad >= 3) {      // 連續 3 次找不到 → 換成另一種接法再試
       noPad = 0;
       swapped = !swapped;
