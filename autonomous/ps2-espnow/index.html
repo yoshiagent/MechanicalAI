@@ -111,13 +111,13 @@
     <h2 class="sec">手把端接線</h2>
     <h3>ESP32 經典款（建議）</h3>
     <div class="tablewrap"><table>
-      <tr><th>PS2 接收器／插座</th><th>ESP32</th><th>說明</th></tr>
-      <tr><td class="m">VCC</td><td class="m">3V3</td><td><strong>接 3.3 V，不要接 5 V</strong>：接收器吃 3.3 V 時，送回來的 DAT 也是 3.3 V，ESP32 可以直接讀</td></tr>
-      <tr><td class="m">GND</td><td class="m">GND</td><td></td></tr>
-      <tr><td class="m">DAT（DI）</td><td class="m">GPIO19</td><td>接收器 → ESP32；要上拉（程式庫通常開內部上拉，不穩再外加 10 kΩ 接 3.3 V）</td></tr>
-      <tr><td class="m">CMD（DO）</td><td class="m">GPIO23</td><td>ESP32 → 接收器</td></tr>
-      <tr><td class="m">CLK</td><td class="m">GPIO18</td><td>ESP32 → 接收器</td></tr>
-      <tr><td class="m">ATT（CS）</td><td class="m">GPIO27</td><td>片選；<strong>不用 GPIO5</strong>（開機設定腳）</td></tr>
+      <tr><th>PS2 訊號</th><th>PSX 轉接板印字</th><th>ESP32</th><th>說明</th></tr>
+      <tr><td class="m">VCC</td><td class="m">5V</td><td class="m">3V3</td><td><strong>轉接板印「5V」的腳要接 3.3 V，不要接 5 V</strong>：接收器吃 3.3 V 時，送回來的 DAT 也是 3.3 V，ESP32 可以直接讀（PS2 手把原本的電源就是 3.3 V）</td></tr>
+      <tr><td class="m">GND</td><td class="m">GND</td><td class="m">GND</td><td></td></tr>
+      <tr><td class="m">DAT（DI）</td><td class="m">MISO</td><td class="m">GPIO19</td><td>接收器 → ESP32；要上拉（程式已開內部上拉，不穩再外加 10 kΩ 接 3.3 V）</td></tr>
+      <tr><td class="m">CMD（DO）</td><td class="m">MOSI</td><td class="m">GPIO23</td><td>ESP32 → 接收器</td></tr>
+      <tr><td class="m">CLK</td><td class="m">CLK</td><td class="m">GPIO18</td><td>ESP32 → 接收器</td></tr>
+      <tr><td class="m">ATT（CS）</td><td class="m">SS</td><td class="m">GPIO27</td><td>片選；<strong>不用 GPIO5</strong>（開機設定腳）</td></tr>
     </table></div>
     <ul style="margin-top:10px">
       <li>這 4 支腳和 <a class="lk" href="../../rc-transmitter/">ESP32 遙控器專題</a>接 CC2500 的腳位相同（18／19／23／27），<strong>手把盒可以做成同一塊底板</strong>，換插不同模組。</li>
@@ -223,9 +223,31 @@
         <li><strong>編譯</strong>：開發板選「ESP32 Dev Module」，ESP32 套件 3.2.1（和車子程式相同）；2026-12-17 已用 arduino-cli 編譯通過（程式約 304 KB）。</li>
       </ul>
     </div>
+    <h3 id="breadboard">麵包板接線圖（PSX 轉接板）</h3>
+    <figure class="figure" style="margin:0">
+      <a href="stage1-wiring.svg" target="_blank" rel="noopener"><img src="stage1-wiring.svg" alt="第 1 階段麵包板接線圖：ESP32 跨兩塊麵包板，PSX 轉接板 6 條杜邦線接到 D23、D19、D18、D27、GND、3V3" style="display:block;width:100%;height:auto;border-radius:8px"></a>
+      <div class="cap">點圖看大圖。ESP32 擺法和模型車相同（USB 朝下，左排 j16～j30、右排 d16～d30）。</div>
+    </figure>
+    <div class="tablewrap" style="margin-top:10px"><table>
+      <tr><th>轉接板印字</th><th>杜邦線插到</th><th>ESP32 腳</th></tr>
+      <tr><td class="m">MOSI</td><td class="m">右板 e16</td><td class="m">D23</td></tr>
+      <tr><td class="m">MISO</td><td class="m">右板 e21</td><td class="m">D19</td></tr>
+      <tr><td class="m">CLK</td><td class="m">右板 e22</td><td class="m">D18</td></tr>
+      <tr><td class="m">SS</td><td class="m">左板 g25</td><td class="m">D27（ESP32 左排，線從上方繞過去）</td></tr>
+      <tr><td class="m">GND</td><td class="m">右板 e29</td><td class="m">GND</td></tr>
+      <tr><td class="m">5V</td><td class="m">右板 e30</td><td class="m"><strong>3V3</strong></td></tr>
+    </table></div>
+    <div class="warnbox" style="margin-top:10px">
+      <ul>
+        <li><strong>用另一片 ESP32，不要用車上那片</strong>：車上的 D23 接了超音波 Echo，D21／D22 也有東西，會互相干擾。</li>
+        <li><strong>「5V」腳接 3V3</strong>：通電後、插接收器之前，先用三用電表量轉接板 <code>5V</code> 對 <code>GND</code>，應該是 <strong>約 3.3 V</strong>。</li>
+        <li>翻到轉接板正面看一下：如果有一顆<strong>三支腳的小穩壓晶片</strong>（常印 <code>662K</code>、<code>AMS1117</code>），代表板子自己會降壓，「5V」腳就要改接 ESP32 的 <strong>VIN</strong>（左板第 30 排），不然接收器電壓不夠。沒有這顆晶片就照圖接 3V3。不確定的話拍正面照片給我看。</li>
+        <li>轉接板那 6 個孔如果還沒焊排針，要先焊一排 6 pin 排針，或直接把杜邦線焊上去。</li>
+      </ul>
+    </div>
     <h3>操作步驟</h3>
     <ol>
-      <li>照<a class="lk" href="#wiring">接線表</a>接好，接收器 VCC 一定接 <strong>3V3</strong>。燒錄後開序列埠監控視窗，速率 <strong>115200</strong>。</li>
+      <li>照上面的<a class="lk" href="#breadboard">麵包板接線圖</a>接好。燒錄後開序列埠監控視窗，速率 <strong>115200</strong>。</li>
       <li>打開手把電源，等接收器燈從閃爍變<strong>恆亮</strong>（配對成功）；按 <strong>MODE</strong> 讓手把燈變<strong>紅</strong>。</li>
       <li>看到 <code>[設定] 成功</code>、<code>[連線] 手把資料正常</code>，板上藍色 LED 恆亮。連不上時會每 0.5 秒重試，並印出原因。</li>
       <li><strong>16 顆鍵每顆按一次</strong>，序列埠會數「按鍵 n/16」；<strong>4 個搖桿軸各推到兩端</strong>，會數「搖桿 n/8」。每 10 秒會列出還沒測到的項目。</li>

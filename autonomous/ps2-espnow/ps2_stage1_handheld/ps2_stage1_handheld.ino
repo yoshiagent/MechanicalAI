@@ -13,6 +13,9 @@
     CLK             → GPIO18
     ATT（CS）       → GPIO27
     板上 LED        = GPIO2（連線正常恆亮、斷線閃爍）
+  用 PSX 轉接板（印 GND／SS／CLK／MISO／MOSI／5V）時：
+    MOSI→D23、MISO→D19、CLK→D18、SS→D27、GND→GND、「5V」腳→3V3
+    麵包板接線圖：autonomous/ps2-espnow/stage1-wiring.svg
 
   程式庫：同資料夾的 PS2X_lib.h／PS2X_lib.cpp（PS2X v1.8 的 ESP32 移植版，
           和應用電子學課程頁附的 PS2X_ESP32.zip 相同），不用另外安裝。
