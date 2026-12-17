@@ -65,6 +65,15 @@
   .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
   .figure svg { display: block; width: 100%; height: auto; }
   .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .photos figure { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-width: 0; }
+  .photos figure.wide { grid-column: 1 / -1; }
+  .photos img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .photos figure:not(.wide) img { max-height: 520px; object-fit: contain; }
+  .photos figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  @media (max-width: 600px) { .photos { grid-template-columns: minmax(0, 1fr); } }
   footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
 </style>
 </head>
@@ -89,6 +98,59 @@
       <tr><td>之後</td><td>電腦一定要接著</td><td>可以離開電腦、加 IMU、跑自己的控制程式</td></tr>
     </table></div>
     <p class="hint" style="margin-top:8px">USB 直連時如果直接關掉網頁、沒按「中斷連接」，控制器會停在 Direct Mode：重開機器人電源就恢復。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">① 實測用的 USB 轉接板（自製 PL2303 板 → RQ 控制器 PC 孔）</h2>
+    <p>2026-12-17 讀到 16 顆舵機用的就是這塊自製 USB 板：板上是 Prolific PL2303 USB 轉 TTL（電腦上顯示 <code>Prolific USB-to-Serial Comm Port</code>，COM5），排針標 <code>5V</code>、<code>GND</code>、<code>DTRC</code>、<code>TXD</code>、<code>RXD</code>。用麵包板和 3 條綠色跳線接到 RQ 控制器 PC 孔那條 <strong>3 pin 白色排線</strong>。</p>
+    <div class="photos">
+      <figure><img src="img/usb-board-front.jpg" alt="自製 PL2303 USB 板與 RQ 控制器 PC 孔排線，正面" loading="lazy"><figcaption>正面：3 條綠線從排線頭（上）接到板子的 RXD、TXD、GND（下）</figcaption></figure>
+      <figure><img src="img/usb-board-side.jpg" alt="自製 PL2303 USB 板與排線，另一側" loading="lazy"><figcaption>另一側：排線頭有藍點的那一格接 GND</figcaption></figure>
+      <figure class="wide"><img src="img/usb-board-pins.jpg" alt="USB 板排針特寫：5V、GND、DTRC、TXD、RXD" loading="lazy"><figcaption>排針特寫：只接 GND、TXD、RXD 三根；5V、DTRC 沒接</figcaption></figure>
+    </div>
+    <div class="tablewrap" style="margin-top:10px"><table class="t">
+      <tr><th>USB 板排針</th><th>接到 RQ 控制器 PC 孔排線</th><th>說明</th></tr>
+      <tr><td class="m">GND</td><td>有藍點的那一格</td><td>共地（從照片看綠線走向判斷）</td></tr>
+      <tr><td class="m">TXD</td><td rowspan="2">另外兩格（交叉接：板子 TXD → 控制器收、控制器送 → 板子 RXD）</td><td>電腦送給控制器</td></tr>
+      <tr><td class="m">RXD</td><td>控制器回給電腦</td></tr>
+      <tr><td class="m">5V、DTRC</td><td>不接</td><td>PC 孔排線只有 3 pin，<strong>沒有電源腳</strong>；控制器用自己的電池</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:6px">兩條訊號線哪條接哪格，照片上綠線有交叉、看不準；反正這樣接已經實測通了，照現在接法用就好。PL2303 板的訊號電位跟控制器 PC 孔相容（實測收發正常）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">舵機 4 pin 接頭腳位（推測，待電錶確認）</h2>
+    <div class="two">
+      <div class="figure">
+        <svg viewBox="0 0 420 250" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" role="img" aria-label="舵機 4 pin 接頭腳位：從左到右 4 Vcc、3 RXD、2 TXD、1 GND">
+          <text x="210" y="22" fill="#94a3b8" text-anchor="middle" font-size="13">正對舵機側面的插座看（照 wCK 手冊圖 2-2e 的方向）</text>
+          <rect x="70" y="40" width="280" height="110" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <rect x="85" y="55" width="250" height="80" rx="4" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+          <g stroke-width="2">
+            <rect x="108" y="70" width="16" height="55" rx="3" fill="#f87171"/>
+            <rect x="168" y="70" width="16" height="55" rx="3" fill="#fde047"/>
+            <rect x="236" y="70" width="16" height="55" rx="3" fill="#38bdf8"/>
+            <rect x="296" y="70" width="16" height="55" rx="3" fill="#94a3b8"/>
+          </g>
+          <g font-size="16" font-weight="700" text-anchor="middle">
+            <text x="116" y="178" fill="#f87171">④</text><text x="116" y="200" fill="#f87171">Vcc</text><text x="116" y="220" fill="#fca5a5" font-size="12" font-weight="400">電池約 11 V</text>
+            <text x="176" y="178" fill="#fde047">③</text><text x="176" y="200" fill="#fde047">RXD</text><text x="176" y="220" fill="#fde68a" font-size="12" font-weight="400">舵機收</text>
+            <text x="244" y="178" fill="#38bdf8">②</text><text x="244" y="200" fill="#38bdf8">TXD</text><text x="244" y="220" fill="#7dd3fc" font-size="12" font-weight="400">舵機送</text>
+            <text x="304" y="178" fill="#cbd5e1">①</text><text x="304" y="200" fill="#e2e8f0">GND</text><text x="304" y="220" fill="#94a3b8" font-size="12" font-weight="400">0 V</text>
+          </g>
+          <text x="210" y="244" fill="#94a3b8" text-anchor="middle" font-size="12">舵機兩側各一個插座，兩個是並聯的</text>
+        </svg>
+      </div>
+      <div>
+        <ul>
+          <li><strong>根據</strong>：Robobuilder <strong>wCK 使用手冊 v1.07 圖 2-2e</strong>，接頭腳位是 <strong>① GND、② TXD、③ RXD、④ Vcc</strong>，從插座正面看 ① 在一邊、④ 在另一邊依序排列；RoboSavvy 論壇說 SAM-3 跟 wCK 用<strong>同一種接頭、同一套協定</strong>，所以推測 SAM-3 一樣。</li>
+          <li><strong>TXD／RXD 是以舵機為準</strong>：② TXD＝舵機送出、要接到主控的 RX；③ RXD＝舵機接收、接主控的 TX。ESP32 接法不用管這個，掃描會自動對調。</li>
+          <li><strong>跟 PC 孔對照</strong>：PC 孔排線只有 GND／TX／RX 三根、沒有電源，跟舵機接頭少掉 ④ Vcc 的樣子一致。</li>
+          <li><strong>怎麼確認</strong>（機器人開電、接頭插著，從背面碰針）：① 量到 <strong>0 V</strong>、④ 量到<strong>跟電池一樣（約 11 V）</strong>、② ③ 平常是<strong>高電位</strong>（5 V 或 3.3 V）。量到的數字請填進下面第 0 步的表，網頁會自動判斷。</li>
+          <li>接頭有防呆，只插得進一個方向；<strong>不要硬插</strong>，④ Vcc 是電池電壓，插反碰到訊號腳會燒舵機或控制器。</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <div class="warnbox" id="nosupport" hidden>這個瀏覽器不支援 Web Serial。請用<strong>電腦版 Chrome 或 Edge</strong> 開這一頁（手機、Firefox、Safari 都不行）。</div>
