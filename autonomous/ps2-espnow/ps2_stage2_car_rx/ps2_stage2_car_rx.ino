@@ -1,6 +1,6 @@
 /*
   PS2 手把＋ESP-NOW 遙控模型車：第 2 階段 車端「接收測試」程式（只收、只印，不開車）
-  版本 0.1（2026-12-17）：ESP32 專用（車上的板子），ESP32 套件 3.2.1。
+  版本 0.2（2026-12-17）：修正失效保護誤判（時間相減溢位）；ESP32 專用（車上的板子），ESP32 套件 3.2.1。
 
   做什麼：開 Wi-Fi 熱點（頻道 6，名稱讀 NVS「car」設定，沒有就用 Car-01）＋同時收 ESP-NOW。
           只收「車名＝自己熱點名稱」的封包，序列埠每秒印：收到幾包、掉包率、訊號強度、
@@ -19,7 +19,7 @@
 #include <esp_wifi.h>
 #include <Preferences.h>
 
-const char *FW_VER = "0.1";
+const char *FW_VER = "0.2";
 
 // ===== 設定（和 bp32-mode 等車子程式相同）=====
 const char    *DEF_SSID    = "Car-01";
@@ -199,6 +199,7 @@ void setup() {
   Serial.begin(115200);
   delay(300);
   loadName();
+  last.lx = last.ly = last.rx = last.ry = 128;   // 還沒收到封包前顯示中立值
 
   WiFi.mode(WIFI_AP_STA);                         // 熱點＋ESP-NOW 同時開（之後的車端程式也是這樣）
   WiFi.softAP(apSsid, apPass, AP_CHANNEL);
@@ -225,16 +226,19 @@ void loop() {
   stations = WiFi.softAPgetStationNum();
 
   // 失效保護：超過 300 ms 沒收到本車的合法封包
+  // 注意：封包可能在讀 now 之後才到，lastRxMs 會比 now 新 → 用有號數算，負的當 0
   uint32_t lastMs;
   portENTER_CRITICAL(&mux);
   lastMs = lastRxMs;
   portEXIT_CRITICAL(&mux);
-  bool fresh = nOk > 0 && (now - lastMs) < FAILSAFE_MS;
+  int32_t age = (int32_t)(millis() - lastMs);
+  if (age < 0) age = 0;
+  bool fresh = nOk > 0 && age < (int32_t)FAILSAFE_MS;
   if (linkOk && !fresh) {
     linkOk = false;
     nFailsafe++;
-    Serial.printf("[失效保護] %lu ms 沒收到封包 → 停車（第 %lu 次）\n",
-                  (unsigned long)(now - lastMs), (unsigned long)nFailsafe);
+    Serial.printf("[失效保護] %ld ms 沒收到封包 → 停車（第 %lu 次）\n",
+                  (long)age, (unsigned long)nFailsafe);
   } else if (!linkOk && fresh) {
     linkOk = true;
     if (nFailsafe > 0) {
