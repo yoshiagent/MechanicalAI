@@ -337,11 +337,27 @@
         <label class="row hint" style="gap:6px">讀取 <select id="rate"><option value="0">停</option><option value="5">5 次／秒</option><option value="10">10 次／秒</option><option value="20">20 次／秒</option><option value="50">50 次／秒</option><option value="100">最快</option></select></label>
       </div>
       <div class="stat" id="sBus"></div>
+      <div class="two" style="margin:10px 0">
+        <div class="photos" style="grid-template-columns:minmax(0,1fr)">
+          <figure><img src="img/rqhuno-id-map.jpg" alt="RQ-HUNO 16 顆舵機 ID 位置圖：左腳 ID 0～4、右腳 ID 5～9、左手臂 ID 10～12、右手臂 ID 13～15" loading="lazy"><figcaption>RQ-HUNO 原廠 ID 位置圖（使用者提供）</figcaption></figure>
+        </div>
+        <div>
+          <table class="t">
+            <tr><th>部位</th><th>從胸口往外</th></tr>
+            <tr><td>左腳</td><td class="m">0 → 1 → 2 → 3 → 4（腳掌）</td></tr>
+            <tr><td>右腳</td><td class="m">5 → 6 → 7 → 8 → 9（腳掌）</td></tr>
+            <tr><td>左手臂</td><td class="m">10（肩）→ 11 → 12（末端）</td></tr>
+            <tr><td>右手臂</td><td class="m">13（肩）→ 14 → 15（末端）</td></tr>
+          </table>
+          <p class="hint" style="margin-top:8px">按「套用原廠 ID 對照」會照這張圖把 16 顆填好。圖只標出每顆在哪一節，沒標轉動方向（例如髖是側擺還是前後擺），所以下拉選單用「第幾節」命名；之後可以逐顆按「擺動」確認。</p>
+          <button class="btn" id="bJointDefault" type="button">套用原廠 ID 對照</button>
+        </div>
+      </div>
       <div class="tablewrap"><table class="t" id="servoTbl">
         <tr><th>ID</th><th>關節</th><th>位置（0～254）</th><th>角度</th><th>負載</th><th>模式</th><th>操作</th></tr>
       </table></div>
       <ul class="hint" style="padding-left:1.2em">
-        <li><strong>找關節</strong>：按「擺動」，那顆舵機會小幅來回動一下（±8 格、約 ±8°），看是哪個關節，在下拉選單選好；會存在瀏覽器裡。選重複會變紅框。</li>
+        <li><strong>找關節</strong>：最快是按上面「套用原廠 ID 對照」；要自己確認就按「擺動」，那顆舵機會小幅來回動一下（±8 格、約 ±8°），看是哪個關節，在下拉選單選好；會存在瀏覽器裡。選重複會變紅框。</li>
         <li><strong>角度</strong>＝（位置 − 127）× 1.055°，127 大約是中間；正負方向每顆裝法不同，之後建模擬模型時再定。</li>
         <li><strong>模式</strong>：<span class="md p">放</span>＝放鬆（可以用手扳）、<span class="md h">出</span>＝出力固定、<span class="md b">煞</span>＝煞車（不耗電的硬撐）、<span class="md q">?</span>＝還沒下過指令。放鬆中的舵機用「放鬆」指令讀位置，才不會讀一讀又出力。</li>
         <li><strong>負載</strong>是舵機回報的 0～254 相對值（不是 kg·cm），出力撐住姿勢時會變大，可以看哪個關節最吃力。</li>
@@ -442,10 +458,14 @@ const FILES = [
   ["firmware/boot_app0.bin", 0xe000],
   ["firmware/firmware.bin", 0x10000],
 ];
-const JOINTS = ["", "頭（轉頭）",
-  "右肩（前後）", "右肩（側舉）", "右手肘", "左肩（前後）", "左肩（側舉）", "左手肘",
-  "右髖（側擺）", "右髖（前後）", "右膝", "右踝（前後）", "右踝（側擺）",
-  "左髖（側擺）", "左髖（前後）", "左膝", "左踝（前後）", "左踝（側擺）", "其他"];
+// RQ-HUNO 原廠 ID 位置圖：左腳 0～4、右腳 5～9、左手臂 10～12、右手臂 13～15（由胸口往外）
+const JOINT_DEFAULT = {
+  0: "左腳①（接胸口）", 1: "左腳②", 2: "左腳③", 3: "左腳④", 4: "左腳⑤（腳掌）",
+  5: "右腳①（接胸口）", 6: "右腳②", 7: "右腳③", 8: "右腳④", 9: "右腳⑤（腳掌）",
+  10: "左手①（肩）", 11: "左手②", 12: "左手③（末端）",
+  13: "右手①（肩）", 14: "右手②", 15: "右手③（末端）",
+};
+const JOINTS = ["", ...Object.values(JOINT_DEFAULT), "其他"];
 const LS = { meas: "rqhuno-measure", joints: "rqhuno-joints", poses: "rqhuno-poses", test: "rqhuno-test", play: "rqhuno-played" };
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
@@ -970,6 +990,11 @@ function buildServoTbl() {
   t.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", () => command("@" + b.dataset.act + " " + b.dataset.id, ["@ok " + b.dataset.act, "@err"], 4000)));
   markDup();
 }
+$("bJointDefault").addEventListener("click", () => {
+  for (const [id, j] of Object.entries(JOINT_DEFAULT)) joints[id] = j;
+  save(LS.joints, joints);
+  buildServoTbl();
+});
 function markDup() {
   const cnt = {};
   for (const id of ids()) { const j = joints[id]; if (j && j !== "其他") cnt[j] = (cnt[j] || 0) + 1; }
