@@ -1,7 +1,10 @@
 /*
   PS2 手把＋ESP-NOW 遙控模型車：第 1 階段 手把端讀 PS2（自我測試版）
-  版本 0.2（2026-12-17）：同一支程式支援 ESP32 與 ESP8266（D1 mini），
-                          編譯時依開發板自動選腳位。
+  版本 0.3（2026-12-17）：同一支程式支援 ESP32 與 ESP8266（D1 mini），
+                          編譯時依開發板自動選腳位；DATA／CMD 接反時自動偵測、換腳。
+  MJKDZ「PSX 轉接板」正面有 662K（3.3 V 穩壓）＋4 路準位轉換＋10kΩ 上拉：
+  印「5V」的腳接開發板 3V3 → 接收器約 3.2 V、送回開發板的訊號 ≤ 3.3 V（安全）；
+  接 5V 的話，送回來的 DATA 可能是 5 V，會傷 ESP32／ESP8266。
 
   目的：確認 ESP32／ESP8266 不經轉換板、直接讀 PS2 手把（接收器吃 3.3 V）是否穩定。
   只插 USB，不接電池、不接車子。序列埠 115200。
@@ -60,7 +63,8 @@ const char   *PIN_TXT = "DAT=GPIO19 CMD=GPIO23 CLK=GPIO18 ATT=GPIO27 LED=GPIO2";
 #error "只支援 ESP32 或 ESP8266"
 #endif
 
-const char *FW_VER = "0.2";
+const char *FW_VER = "0.3";
+bool swapped = false;   // true＝DATA／CMD 兩條線接反，程式自動對調腳位
 
 void ledSet(bool on) { digitalWrite(LED_PIN, on ? LED_ON : !LED_ON); }
 
@@ -121,12 +125,19 @@ void connectPad() {
   Serial.println();
   Serial.println("[設定] 嘗試連接 PS2 手把…（手把要開機；無線版接收器燈恆亮＝已配對）");
   uint32_t t0 = millis();
-  uint8_t tries = 0;
+  uint8_t tries = 0, noPad = 0;
   while (true) {
-    byte err = ps2x.config_gamepad(PS2_CLK, PS2_CMD, PS2_ATT, PS2_DAT, false, false);
+    // DATA／CMD 接反自動偵測：兩條線都經轉接板，接反不會損壞，只會「找不到手把」
+    uint8_t dat = swapped ? PS2_CMD : PS2_DAT;
+    uint8_t cmd = swapped ? PS2_DAT : PS2_CMD;
+    byte err = ps2x.config_gamepad(PS2_CLK, cmd, PS2_ATT, dat, false, false);
     tries++;
     if (err == 0) {
       Serial.printf("[設定] 成功（第 %u 次，%lu ms）\n", tries, (unsigned long)(millis() - t0));
+      if (swapped) {
+        Serial.println("[設定] ⚠ 偵測到 DATA／CMD 兩條線接反（轉接板 MISO、MOSI 對調了）。");
+        Serial.println("        程式已自動換腳，可以照常測試；之後寫第 2 階段前，請把這兩條杜邦線對調回來。");
+      }
       byte type = ps2x.readType();   // 函式庫自己會印 Controller_type
       Serial.printf("[設定] 手把類型 %u：%s\n", type,
         type == 1 ? "DualShock" :
@@ -134,7 +145,12 @@ void connectPad() {
         type == 2 ? "GuitarHero" : "未知（副廠常見，不影響使用）");
       return;
     }
-    Serial.printf("[設定] 第 %u 次失敗，錯誤 %u：%s\n", tries, err, errText(err));
+    Serial.printf("[設定] 第 %u 次失敗%s，錯誤 %u：%s\n", tries, swapped ? "（DATA／CMD 對調試）" : "", err, errText(err));
+    if (err == 1 && ++noPad >= 3) {      // 連續 3 次找不到 → 換成另一種接法再試
+      noPad = 0;
+      swapped = !swapped;
+      Serial.printf("[設定] 改試 DATA／CMD %s\n", swapped ? "對調（懷疑 MISO、MOSI 接反）" : "照原接法");
+    }
     // 等待期間 LED 快閃，0.5 秒後再試
     for (int i = 0; i < 5; i++) {
       digitalWrite(LED_PIN, !digitalRead(LED_PIN));

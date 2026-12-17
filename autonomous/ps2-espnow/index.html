@@ -216,7 +216,7 @@
     <div class="tablewrap"><table>
       <tr><th>風險</th><th>對策</th></tr>
       <tr><td>原版 PS2X 程式庫在 ESP32 上編譯失敗或時序不對</td><td>改用 ESP32 版（課程頁附的 <code>PS2X_ESP32.zip</code>，或 PsxLib）；讀不到時加大時脈延遲</td></tr>
-      <tr><td>副廠接收器在 3.3 V 下配對不穩</td><td>改吃 5 V，<strong>只在 DAT 這一條</strong>加分壓（1 kΩ／2 kΩ）或用轉換板的一路，其他 3 條仍直接接</td></tr>
+      <tr><td>副廠接收器在 3.3 V 下配對不穩</td><td>沒有轉接板、接收器直接接線時：改吃 5 V，<strong>只在 DAT 這一條</strong>加分壓（1 kΩ／2 kΩ）或用轉換板的一路，其他 3 條仍直接接。<strong>用 MJKDZ PSX 轉接板時不適用</strong>（它的「5V」腳一律接 3V3，見第 1 階段）</td></tr>
       <tr><td>ESP-NOW 收不到</td><td>先查兩邊頻道是否都是 6；車端熱點改頻道時，手把端要跟著改</td></tr>
       <tr><td>兩台車互相干擾</td><td>封包帶車名，車端只認自己；兩台車熱點仍在同一頻道，流量很小不影響</td></tr>
       <tr><td>手把端電池電壓太低，ESP32 重開機</td><td>低壓差 LDO＋10 µF 電容；3.4 V 警示；車端失效保護兜底</td></tr>
@@ -224,7 +224,7 @@
   </section>
 
   <section id="stage1">
-    <h2 class="sec">第 1 階段：手把端讀 PS2（自我測試程式 v0.2，ESP32／D1 mini 通用）</h2>
+    <h2 class="sec">第 1 階段：手把端讀 PS2（自我測試程式 v0.3，ESP32／D1 mini 通用）</h2>
     <div class="callout">
       <ul>
         <li><strong>要準備</strong>：ESP32 30 pin 開發板<strong>或 D1 mini（ESP8266）</strong>、無線 PS2 手把套組（或有線手把＋母座轉接板）、杜邦線 6 條；手把裝 2 顆 AAA。<strong>只插 USB，不接車子。</strong></li>
@@ -249,8 +249,14 @@
     <div class="warnbox" style="margin-top:10px">
       <ul>
         <li><strong>用另一片 ESP32，不要用車上那片</strong>：車上的 D23 接了超音波 Echo，D21／D22 也有東西，會互相干擾。</li>
-        <li><strong>「5V」腳接 3V3</strong>：通電後、插接收器之前，先用三用電表量轉接板 <code>5V</code> 對 <code>GND</code>，應該是 <strong>約 3.3 V</strong>。</li>
-        <li>翻到轉接板正面看一下：如果有一顆<strong>三支腳的小穩壓晶片</strong>（常印 <code>662K</code>、<code>AMS1117</code>），代表板子自己會降壓，「5V」腳就要改接 ESP32 的 <strong>VIN</strong>（左板第 30 排）或 D1 mini 的 <strong>5V</strong>，不然接收器電壓不夠。沒有這顆晶片就照圖接 3V3。不確定的話拍正面照片給我看。</li>
+        <li><strong>「5V」腳一律接 3V3</strong>：通電後、插接收器之前，先用三用電表量轉接板 <code>5V</code> 對 <code>GND</code>，應該是 <strong>約 3.3 V</strong>。</li>
+        <li><strong>MJKDZ PSX 轉接板正面（2026-12-17 照片確認）</strong>：有一顆 <code>662K</code>（3.3 V 穩壓晶片）、4 顆小元件 <code>D1～D4</code> 加兩排 <code>10K</code> 排阻，看起來是 <strong>4 路準位轉換＋上拉</strong>。這種板子<strong>送回開發板的訊號電壓會跟著「5V」腳的電壓走</strong>：
+          <ul>
+            <li>接 <strong>3V3</strong>：穩壓晶片輸出約 3.2 V 給接收器，送回開發板的 DATA ≤ 3.3 V，<strong>安全</strong>。</li>
+            <li>接 <strong>5V</strong>：接收器一樣吃 3.3 V，但送回開發板的 DATA 可能被拉到 <strong>5 V</strong>，會傷 ESP32／ESP8266。<strong>不要接 5V。</strong></li>
+          </ul>
+          板上已經有 10 kΩ 上拉，DATA 不用再外加電阻。</li>
+        <li><strong>DATA／CMD 接反會自動偵測</strong>：轉接板背面印 <code>MISO／MOSI</code>、正面印 <code>DATA／CMD</code>，兩面的位置看起來對不上。程式 v0.3 連續 3 次「找不到手把」就會自動把這兩支腳對調再試；成功時會印出「偵測到 DATA／CMD 兩條線接反」。兩條線都經過轉接板，接反不會燒壞。</li>
         <li>轉接板那 6 個孔如果還沒焊排針，要先焊一排 6 pin 排針，或直接把杜邦線焊上去。</li>
       </ul>
     </div>
@@ -298,7 +304,9 @@
       <tr><td><code>錯誤 1：找不到手把</code></td><td>接線或電源：VCC 是否接 3V3、GND 是否共地、DAT／CMD 有沒有接反；無線版看接收器燈是否恆亮（還在閃＝沒配對，手把按 START 或重開）</td></tr>
       <tr><td><code>錯誤 2：不接受指令</code></td><td>時序或副廠相容性。程式會一直重試；一直不過就在 DAT 外加 10 kΩ 上拉到 3.3 V，或把杜邦線剪短</td></tr>
       <tr><td><code>模式 0x41（數位模式）</code></td><td>手把在綠燈模式，按 MODE 換紅燈。程式也會主動切回類比模式</td></tr>
-      <tr><td>失敗次數一直增加、常常斷線</td><td>副廠接收器在 3.3 V 下不穩：改吃 5 V，<strong>只在 DAT 加分壓</strong>（1 kΩ 串聯、2 kΩ 接地）；其他 3 條仍直接接</td></tr>
+      <tr><td>失敗次數一直增加、常常斷線</td><td>先把杜邦線剪短、確認 GND 接牢；用 MJKDZ PSX 轉接板時<strong>不要改接 5V</strong>（送回的 DATA 會變 5 V）。沒有轉接板、接收器直接接線時，才可以改吃 5 V 並<strong>只在 DAT 加分壓</strong>（1 kΩ 串聯、2 kΩ 接地）</td></tr>
+      <tr><td><code>改試 DATA／CMD 對調</code>、之後成功</td><td>轉接板的 MISO、MOSI 兩條線接反了，程式已自動換腳，可以照常測。之後把這兩條杜邦線對調回來</td></tr>
+      <tr><td>對調前後都一直 <code>錯誤 1</code></td><td>不是 DATA／CMD 的問題：檢查 CLK、SS、GND、3V3 四條線，以及接收器燈是否恆亮</td></tr>
       <tr><td>搖桿數值不動、停在 128 或 255</td><td>還在數位模式，或手把電池沒電</td></tr>
     </table></div>
   </section>
