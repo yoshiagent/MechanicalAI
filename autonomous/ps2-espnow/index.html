@@ -49,7 +49,7 @@
   <header class="hero">
     <span class="eyebrow">PS2 Controller → ESP-NOW → Model Car · Project Plan</span>
     <h1>PS2 手把＋ESP-NOW 遙控模型車（規劃）</h1>
-    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段驗收通過（2026-12-17，D1 mini＋MJKDZ 轉接板：16 鍵、8 軸、10 分鐘讀取 29,981 次 0 失敗），見<a class="lk" href="#stage1">第 1 階段</a>；下一步第 2 階段 ESP-NOW。</strong></p>
+    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段驗收通過（2026-12-17，D1 mini＋MJKDZ 轉接板：16 鍵、8 軸、10 分鐘讀取 29,981 次 0 失敗），見<a class="lk" href="#stage1">第 1 階段</a>；第 2 階段程式完成（手把端已在 D1 mini 實測每秒送 50 包），待車端實機驗收，見<a class="lk" href="#stage2">第 2 階段</a>。</strong></p>
   </header>
 
   <section>
@@ -205,7 +205,7 @@
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
       <tr><td><strong>1. 手把端讀 PS2</strong></td><td>接收器接 3.3 V、4 條線直接接 ESP32；ESP32 版 PS2X 程式庫；序列埠印出按鍵和搖桿（只插 USB）。<a class="lk" href="#stage1">程式與步驟</a></td><td>16 顆按鍵按下／放開都正確；4 個搖桿軸中間約 128、推到底 0／255；<strong>連續 10 分鐘</strong>不掉線；接收器在 3.3 V 下配對正常</td><td><span class="st done">通過（2026-12-17）</span></td></tr>
-      <tr><td><strong>2. ESP-NOW 傳輸測試</strong></td><td>手把端每 20 ms 廣播一包；車端先燒測試程式，熱點開在頻道 6，序列埠印收到的流水號</td><td>10 m 內<strong>掉包率 &lt; 1%</strong>；熱點開著、手機連著時一樣收得到；車名不符的封包會被丟掉</td><td><span class="st">未開始</span></td></tr>
+      <tr><td><strong>2. ESP-NOW 傳輸測試</strong></td><td>手把端每 20 ms 廣播一包；車端先燒測試程式，熱點開在頻道 6，序列埠印收到的流水號。<a class="lk" href="#stage2">程式與步驟</a></td><td>10 m 內<strong>掉包率 &lt; 1%</strong>；熱點開著、手機連著時一樣收得到；車名不符的封包會被丟掉</td><td><span class="st next">程式完成，待實機驗收</span></td></tr>
       <tr><td><strong>3. 車端整合</strong></td><td>車端程式：讀 NVS 設定、收封包 → 油門／轉向／檔位、失效保護、OLED、OTA</td><td>前進、倒車、轉向方向正確；<strong>手把端拔電 0.3 秒內停車</strong>；手機仍能連熱點做 OTA；Car-01、GimBo 同時開機時，<strong>只有選到的那台會動</strong></td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 手把端電池化＋外殼</strong></td><td>1S 鋰電池＋TP4056＋低壓差 LDO；電池電壓量測；3D 列印盒子</td><td>充飽後<strong>連續使用 ≥ 2 小時</strong>；電壓低於 3.4 V 時 LED 警示；盒子可以夾在手把上或掛在手把線上</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>5. 加值（選用）</strong></td><td>車端回傳（雙向 ESP-NOW：車子電壓、超音波距離）；D1 mini 版手把端</td><td>手把端 LED 顯示車子低電壓；D1 mini 版與 ESP32 版功能相同</td><td><span class="st">未開始</span></td></tr>
@@ -310,6 +310,52 @@
       <tr><td><code>改試 DATA／CMD 對調</code>、之後成功</td><td>MISO、MOSI 兩條線和接線圖相反，程式已自動換腳，可以照常測；有空再照接線圖對調</td></tr>
       <tr><td>對調前後都一直 <code>錯誤 1</code>，<code>接收器回傳</code>全是 <code>FF</code></td><td>接收器收不到指令：有一條線沒接通。2026-12-17 實例＝D1 mini 的 D7 排針接觸不良（換線也沒用、重新壓緊後就好）。逐條檢查 CLK、SS、MOSI、MISO、GND、3V3，以及接收器燈是否恆亮</td></tr>
       <tr><td>搖桿數值不動、停在 128 或 255</td><td>還在數位模式，或手把電池沒電</td></tr>
+    </table></div>
+  </section>
+
+  <section id="stage2">
+    <h2 class="sec">第 2 階段：ESP-NOW 傳輸測試（手把端 v0.1＋車端接收測試 v0.1）</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>手把端</strong>：資料夾 <a class="lk" href="https://github.com/yoshiagent/MechanicalAI/tree/main/autonomous/ps2-espnow/ps2_stage2_handheld"><code>ps2_stage2_handheld/</code></a>，3 個檔案放同一個資料夾：<a class="lk" href="ps2_stage2_handheld/ps2_stage2_handheld.ino" download><code>ps2_stage2_handheld.ino</code></a>、<a class="lk" href="ps2_stage2_handheld/PS2X_lib.h" download><code>PS2X_lib.h</code></a>、<a class="lk" href="ps2_stage2_handheld/PS2X_lib.cpp" download><code>PS2X_lib.cpp</code></a>。<strong>接線和第 1 階段完全相同</strong>，ESP32／D1 mini 都能用。每 20 ms 讀一次手把、打包成 21 bytes，用 ESP-NOW 廣播到頻道 6。</li>
+        <li><strong>車端接收測試</strong>：資料夾 <a class="lk" href="https://github.com/yoshiagent/MechanicalAI/tree/main/autonomous/ps2-espnow/ps2_stage2_car_rx"><code>ps2_stage2_car_rx/</code></a>，只有 1 個檔案：<a class="lk" href="ps2_stage2_car_rx/ps2_stage2_car_rx.ino" download><code>ps2_stage2_car_rx.ino</code></a>（ESP32 專用，選「ESP32 Dev Module」，套件 3.2.1）。開熱點（頻道 6）、收封包、序列埠印統計，<strong>不開車</strong>：馬達 PWM 腳開機就拉低。</li>
+        <li>熱點名稱讀車上 NVS 的 <code>car</code> 設定（和 bp32-mode 相同），沒存過就是 <code>Car-01</code>／密碼 <code>12345678</code>。<strong>熱點名稱就是要比對的車名</strong>，只收車名相同的封包。</li>
+        <li>2026-12-17 三種組合都用 arduino-cli 編譯通過（手把端 ESP32 約 905 KB、D1 mini 約 244 KB；車端約 902 KB），手把端已在 D1 mini 上實測：每秒送 50 包、送出失敗 0。</li>
+      </ul>
+    </div>
+    <h3>要準備</h3>
+    <ul>
+      <li>手把端：第 1 階段接好的那組（D1 mini 或 ESP32＋轉接板＋手把），插電腦或行動電源都可以。</li>
+      <li>車端：<strong>一片 ESP32</strong>。用空的 ESP32 最方便；也可以直接燒在車上，但<strong>先拔掉車子電池、只插 USB</strong>，測完再燒回原本的車子程式（bp32-mode 或避障車）。</li>
+      <li>一支手機（測「手機連著熱點時也收得到」）。</li>
+    </ul>
+    <h3>操作步驟</h3>
+    <ol>
+      <li>手把端燒 <code>ps2_stage2_handheld</code>，序列埠會每秒印「送給 Car-01、50 包/秒」。LED：恆亮＝手把有讀到。</li>
+      <li>車端 ESP32 燒 <code>ps2_stage2_car_rx</code>，開序列埠（115200）。看到 <code>[連線] 開始收到封包</code>、每秒約 50 包、板上 LED 恆亮。</li>
+      <li><strong>推搖桿、按幾顆鍵</strong>：車端的 <code>LY</code>、<code>RX</code>、油門、轉向跟著變，按鍵會印 <code>[按鍵] △</code> 之類。</li>
+      <li><strong>手機連車端熱點</strong>（Car-01／12345678），序列埠的「手機 1 台」出現後繼續收。</li>
+      <li><strong>手把按 SELECT</strong>：手把端 LED 閃 2 下＝改控制 GimBo；車端（Car-01）收到的變成「別台車」而且進入失效保護（不會被 GimBo 的封包帶著跑）。再按一次 SELECT 切回 Car-01（閃 1 下），車端恢復。</li>
+      <li><strong>拔手把端 USB</strong>（或按 reset）：車端 0.3 秒內印 <code>[失效保護] … → 停車</code>，LED 快閃；接回去後印 <code>[恢復]</code>。</li>
+      <li>放著跑滿 1 分鐘以上（≥ 3000 包）。全部達成會印 <code>★ 第 2 階段驗收通過</code>；沒達成的項目每 10 秒列一次。</li>
+      <li>有空再拿手把端走遠到 <strong>10 m</strong>（隔一道牆也試試），看掉包率和 RSSI（訊號強度，-30 很強、-80 很弱）。</li>
+    </ol>
+    <h3>車端序列埠範例</h3>
+    <pre><code>PS2 車端 第 2 階段 ESP-NOW 接收測試 v0.1
+熱點：Car-01（頻道 6）；只收車名「Car-01」的封包；本機熱點 MAC …
+[ESP-NOW] 初始化完成，Wi-Fi 頻道 6
+[連線] 開始收到封包
+[00:05] 收到中  50 包/秒  累計 251、掉包 0（0.00%）、別台車 0、壞包 0、RSSI -42 dBm、最長間隔 24 ms、失效保護 0 次 | 手機 0 台 | 手把（類比）  LY=128 RX=128  鍵=0x0000  油門  +0 轉向  +0
+[失效保護] 312 ms 沒收到封包 → 停車（第 1 次）
+[恢復] 又收到封包（第 1 次恢復）</code></pre>
+    <h3>常見狀況</h3>
+    <div class="tablewrap"><table>
+      <tr><th>序列埠看到</th><th>可能原因與處理</th></tr>
+      <tr><td>車端一直 0 包/秒</td><td>頻道不同（兩邊開機訊息都要印「頻道 6」）；手把端清單裡的車名和車端熱點名稱不一樣（看「別台車」有沒有在增加）；兩片板子太近（貼在一起反而可能收不好，隔 30 cm 以上）</td></tr>
+      <tr><td>「別台車」一直增加、本車 0 包</td><td>手把端選到另一台車：按 SELECT 切換，或改手把端程式的 <code>CARS[]</code> 清單，名稱要和車子熱點名稱完全相同（大小寫也要一樣，最多 8 個字）</td></tr>
+      <tr><td>「壞包」增加</td><td>兩邊程式的封包定義不一樣（版本不同），兩邊都燒同一版</td></tr>
+      <tr><td>手機連上熱點後掉包變多</td><td>記下掉包率給我；第 3 階段車端可以調整天線時間分配</td></tr>
+      <tr><td>手把端「手把 斷線」、車端顯示「手把端讀不到」</td><td>手把端讀不到 PS2 手把（照第 1 階段排除）；這時封包仍會送，但旗標是 0，第 3 階段車端會當成停車</td></tr>
     </table></div>
   </section>
 
