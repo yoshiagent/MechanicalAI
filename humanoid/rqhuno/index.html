@@ -139,6 +139,28 @@
   </section>
 
   <section>
+    <h2 class="sec">自動省電模式（建議設成「不省電」）</h2>
+    <p>RQ-HUNO 一段時間<strong>沒有輸入、也沒有動作</strong>，就會自動進入省電模式，這時 PC 孔也不再回應。用電腦或網頁控制時，控制器可能剛好在你擺姿勢、讀說明的空檔睡著，所以<strong>建議設成「不省電（持續）」</strong>。進入省電的時間可以照下面步驟設定（整理自 RQ-HUNO 說明書 8.1 節）：</p>
+    <ol class="doc">
+      <li>控制器<strong>關電</strong>。</li>
+      <li>先按住<strong>按鈕 3</strong>，再同時按<strong>按鈕 P</strong> → LED3 亮起<strong>綠、藍、紅</strong>三色，表示進入設定。</li>
+      <li>選進入省電的時間，LED2 的顏色會跟著變：
+        <div class="tablewrap" style="margin-top:6px"><table class="t">
+          <tr><th>按</th><th>設定</th><th>LED2</th></tr>
+          <tr><td class="m">按鈕 3</td><td>閒置 <strong>2 分鐘</strong>後省電</td><td>紅</td></tr>
+          <tr><td class="m">按鈕 2</td><td>閒置 <strong>5 分鐘</strong>後省電</td><td>藍</td></tr>
+          <tr><td class="m">按鈕 1</td><td><strong>不省電（持續）</strong>← 建議</td><td>綠</td></tr>
+        </table></div>
+      </li>
+      <li>按<strong>按鈕 P</strong> 存檔。</li>
+    </ol>
+    <div class="photos" style="grid-template-columns:minmax(0,1fr);margin-top:10px">
+      <figure class="wide"><img src="img/power-saving-buttons.jpg" alt="控制器按鈕 P、按鈕 1～3 與 LED1～3 的位置，以及三種省電設定時的 LED 顏色" loading="lazy"><figcaption>按鈕與 LED 位置、三種設定的 LED 顏色（取自 RQ-HUNO 說明書 8.1 節）</figcaption></figure>
+    </div>
+    <p class="hint" style="margin-top:8px">網頁 USB 直連時讀取設「停」會每 3 秒讀一顆舵機保持通訊，但說明書寫的是「沒有輸入或動作」，PC 孔的通訊算不算數還不確定；設成不省電最保險。萬一還是睡著了，網頁下方會跳紅色提示。</p>
+  </section>
+
+  <section>
     <h2 class="sec">舵機 4 pin 接頭腳位（2026-12-17 電錶實測確認）</h2>
     <div class="two">
       <div class="figure">
@@ -302,7 +324,7 @@
         <span class="stat"><span class="pill" id="pConn">未連接</span><span class="pill" id="pFw">韌體：—</span><span class="pill" id="pBus">匯流排：—</span><span class="pill" id="pN">舵機：—</span></span>
       </div>
       <div class="err" id="eConn"></div>
-      <div id="lostBanner" role="alert" hidden><strong>控制器沒有回應了。</strong>RQ-HUNO 閒置一陣子會自動進入<strong>省電模式</strong>（auto power-saving），也可能是線鬆了。請按「中斷連接」→ 機器人<strong>關電再開</strong>、確認 PC 孔排線插好 → 再按「連接」。恢復回應時這個提示會自己消失。</div>
+      <div id="lostBanner" role="alert" hidden><strong>控制器沒有回應了。</strong>RQ-HUNO 閒置一陣子會自動進入<strong>省電模式</strong>（auto power-saving），也可能是線鬆了。請按「中斷連接」→ 機器人<strong>關電再開</strong>、確認 PC 孔排線插好 → 再按「連接」。恢復回應時這個提示會自己消失。要避免再發生，可以把控制器設成「不省電」（見「自動省電模式」那一段）。</div>
     </div>
 
     <div class="card off" id="cFlash">
