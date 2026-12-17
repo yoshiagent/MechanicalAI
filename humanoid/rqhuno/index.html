@@ -33,6 +33,9 @@
   .steps > .card > h3::before { counter-increment: st; content: counter(st); display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 8px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.85rem; }
   .hint { font-size: 0.86rem; color: var(--muted); margin: 0; line-height: 1.7; }
   .err { font-size: 0.86rem; color: #fca5a5; min-height: 1em; }
+  #lostBanner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; width: min(640px, calc(100% - 24px));
+    background: #450a0a; border: 1px solid #f87171; color: #fee2e2; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  #lostBanner[hidden] { display: none; }
   .stat { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--deep); color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
   .pill.ok { color: #86efac; border-color: rgba(34,197,94,.5); }
@@ -299,6 +302,7 @@
         <span class="stat"><span class="pill" id="pConn">未連接</span><span class="pill" id="pFw">韌體：—</span><span class="pill" id="pBus">匯流排：—</span><span class="pill" id="pN">舵機：—</span></span>
       </div>
       <div class="err" id="eConn"></div>
+      <div id="lostBanner" role="alert" hidden><strong>控制器沒有回應了。</strong>RQ-HUNO 閒置一陣子會自動進入<strong>省電模式</strong>（auto power-saving），也可能是線鬆了。請按「中斷連接」→ 機器人<strong>關電再開</strong>、確認 PC 孔排線插好 → 再按「連接」。恢復回應時這個提示會自己消失。</div>
     </div>
 
     <div class="card off" id="cFlash">
@@ -610,7 +614,18 @@ const hex = (a) => Array.from(a, (b) => b.toString(16).toUpperCase().padStart(2,
 const emit = (line) => onLine(line);
 let rxBytes = [], rxWake = null, usbActive = false, rqErr = "", ctrlFw = "?";
 const vfw = { ids: [], torq: 2, rate: 20, mode: {}, pos: {}, load: {}, gotoS: null, abort: false,
-  st: { sweeps: 0, reads: 0, to: 0, xsum: 0, xmax: 0 }, toAll: 0, lock: Promise.resolve() };
+  st: { sweeps: 0, reads: 0, to: 0, xsum: 0, xmax: 0 }, toAll: 0, lock: Promise.resolve(), fail: 0, lost: false, lastIo: 0, kaIdx: 0 };
+// 失聯偵測：連續一整輪（至少 6 次）讀不到任何舵機 → 多半是控制器進了省電模式（auto power-saving）或線鬆了
+function noteIo(ok) {
+  vfw.lastIo = performance.now();
+  if (ok) { vfw.fail = 0; if (vfw.lost) { vfw.lost = false; showLost(false); log("控制器恢復回應。"); } return; }
+  vfw.fail++;
+  if (!vfw.lost && vfw.fail >= Math.max(6, vfw.ids.length)) {
+    vfw.lost = true; showLost(true);
+    log("（連續 " + vfw.fail + " 次讀不到舵機：控制器可能進了省電模式，或線鬆了）");
+  }
+}
+function showLost(on) { const b = $("lostBanner"); if (b) b.hidden = !on; }
 function onBytes(u8) { for (const b of u8) rxBytes.push(b); if (rxWake) { const w = rxWake; rxWake = null; w(); } }
 async function waitBytes(n, ms) {
   const t0 = performance.now();
@@ -644,6 +659,7 @@ async function readOne(id) {   // 放鬆中的用 Passive 指令讀，才不會�
   const p = vfw.mode[id] === "p";
   const r = p ? await wPassive(id) : await wStatus(id);
   if (r) { vfw.pos[id] = r[1]; vfw.load[id] = p ? 0 : r[0]; }
+  noteIo(!!r);
   return !!r;
 }
 function vCfg() {
@@ -725,6 +741,7 @@ async function vGotoStep() {
     const f = g.from[id], x = Math.max(0, Math.min(254, Math.round(f + (g.to[id] - f) * s)));
     const r = await wMove(id, g.t, x);
     if (r) { vfw.pos[id] = r[1]; vfw.load[id] = r[0]; }
+    noteIo(!!r);
   }
   if (done && vfw.gotoS === g) { vfw.gotoS = null; emit("@ok goto"); }
 }
@@ -766,6 +783,11 @@ async function vLoop() {
         line += " " + id + ":" + (ok ? vfw.pos[id] + ":" + vfw.load[id] + ":" + m : "x:0:" + m);
       }
     }
+    // 保持連線：讀取設「停」又沒在播放時，每 3 秒讀一顆（輪流），讓控制器一直有通訊；也順便偵測失聯
+    if (idx < 0 && !vfw.gotoS && vfw.ids.length && performance.now() - vfw.lastIo >= 3000) {
+      const id = vfw.ids[vfw.kaIdx++ % vfw.ids.length];
+      await bus(() => readOne(id));
+    }
     if (performance.now() - lastStat >= 1000) {
       lastStat = performance.now();
       const s = vfw.st, ok = s.reads - s.to;
@@ -793,7 +815,8 @@ async function rqStart() {
   log("進入 Direct Mode，控制器回應：" + (rxBytes.length ? hex(rxBytes) : "無"));
   rxBytes = [];
   const sv = load(LS_USB, null);
-  Object.assign(vfw, { ids: sv && Array.isArray(sv.ids) ? sv.ids : [], torq: sv ? sv.torq : 2, rate: sv ? sv.rate : 20, mode: {}, pos: {}, load: {}, gotoS: null, abort: false });
+  Object.assign(vfw, { ids: sv && Array.isArray(sv.ids) ? sv.ids : [], torq: sv ? sv.torq : 2, rate: sv ? sv.rate : 20, mode: {}, pos: {}, load: {}, gotoS: null, abort: false, fail: 0, lost: false, lastIo: performance.now(), kaIdx: 0 });
+  showLost(false);
   usbActive = true;
   vLoop().catch((e) => { if (usbActive) log("（讀取迴圈停止：" + e.message + "）"); });
   vCfg();
@@ -803,6 +826,7 @@ async function rqStop() {
   if (!usbActive) return;
   usbActive = false;
   vfw.gotoS = null;
+  showLost(false);
   await vfw.lock;
   try { await writeBytes(RBC_EXIT); await sleep(300); log("已送離開 Direct Mode，控制器回一般模式。"); } catch (e) {}
 }
