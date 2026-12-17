@@ -48,7 +48,7 @@
   <header class="hero">
     <span class="eyebrow">PS2 Controller → ESP-NOW → Model Car · Project Plan</span>
     <h1>PS2 手把＋ESP-NOW 遙控模型車（規劃）</h1>
-    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：規劃中（2026-12-17），下一步＝第 1 階段，手把端讀 PS2。</strong></p>
+    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段程式完成（2026-12-17），待實機驗收，見<a class="lk" href="#stage1">第 1 階段</a>。</strong></p>
   </header>
 
   <section>
@@ -107,7 +107,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="wiring">
     <h2 class="sec">手把端接線</h2>
     <h3>ESP32 經典款（建議）</h3>
     <div class="tablewrap"><table>
@@ -194,7 +194,7 @@
     <h2 class="sec">分階段實作</h2>
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
-      <tr><td><strong>1. 手把端讀 PS2</strong></td><td>接收器接 3.3 V、4 條線直接接 ESP32；ESP32 版 PS2X 程式庫；序列埠印出按鍵和搖桿（只插 USB）</td><td>16 顆按鍵按下／放開都正確；4 個搖桿軸中間約 128、推到底 0／255；<strong>連續 10 分鐘</strong>不掉線；接收器在 3.3 V 下配對正常</td><td><span class="st next">下一步</span></td></tr>
+      <tr><td><strong>1. 手把端讀 PS2</strong></td><td>接收器接 3.3 V、4 條線直接接 ESP32；ESP32 版 PS2X 程式庫；序列埠印出按鍵和搖桿（只插 USB）。<a class="lk" href="#stage1">程式與步驟</a></td><td>16 顆按鍵按下／放開都正確；4 個搖桿軸中間約 128、推到底 0／255；<strong>連續 10 分鐘</strong>不掉線；接收器在 3.3 V 下配對正常</td><td><span class="st next">程式完成，待實機驗收</span></td></tr>
       <tr><td><strong>2. ESP-NOW 傳輸測試</strong></td><td>手把端每 20 ms 廣播一包；車端先燒測試程式，熱點開在頻道 6，序列埠印收到的流水號</td><td>10 m 內<strong>掉包率 &lt; 1%</strong>；熱點開著、手機連著時一樣收得到；車名不符的封包會被丟掉</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. 車端整合</strong></td><td>車端程式：讀 NVS 設定、收封包 → 油門／轉向／檔位、失效保護、OLED、OTA</td><td>前進、倒車、轉向方向正確；<strong>手把端拔電 0.3 秒內停車</strong>；手機仍能連熱點做 OTA；Car-01、GimBo 同時開機時，<strong>只有選到的那台會動</strong></td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 手把端電池化＋外殼</strong></td><td>1S 鋰電池＋TP4056＋低壓差 LDO；電池電壓量測；3D 列印盒子</td><td>充飽後<strong>連續使用 ≥ 2 小時</strong>；電壓低於 3.4 V 時 LED 警示；盒子可以夾在手把上或掛在手把線上</td><td><span class="st">未開始</span></td></tr>
@@ -214,15 +214,43 @@
     </table></div>
   </section>
 
-  <section>
-    <h2 class="sec">第 1 階段要準備</h2>
+  <section id="stage1">
+    <h2 class="sec">第 1 階段：手把端讀 PS2（自我測試程式 v0.1）</h2>
     <div class="callout">
       <ul>
-        <li>ESP32 30 pin 開發板、無線 PS2 手把套組（或有線手把＋母座轉接板）、杜邦線 6 條（3V3、GND、DAT→19、CMD→23、CLK→18、ATT→27）。</li>
-        <li>手把裝 2 顆 AAA 電池；接好後按 MODE 讓燈變紅。</li>
-        <li>材料都有了就可以開始：我寫第 1 階段測試程式，燒進去看序列埠輸出就能驗收。</li>
+        <li><strong>要準備</strong>：ESP32 30 pin 開發板、無線 PS2 手把套組（或有線手把＋母座轉接板）、杜邦線 6 條（3V3、GND、DAT→19、CMD→23、CLK→18、ATT→27）；手把裝 2 顆 AAA。<strong>只插 USB，不接車子。</strong></li>
+        <li><strong>程式</strong>：資料夾 <a class="lk" href="https://github.com/yoshiagent/MechanicalAI/tree/main/autonomous/ps2-espnow/ps2_stage1_handheld"><code>ps2_stage1_handheld/</code></a>，3 個檔案放同一個資料夾：<a class="lk" href="ps2_stage1_handheld/ps2_stage1_handheld.ino" download><code>ps2_stage1_handheld.ino</code></a>、<a class="lk" href="ps2_stage1_handheld/PS2X_lib.h" download><code>PS2X_lib.h</code></a>、<a class="lk" href="ps2_stage1_handheld/PS2X_lib.cpp" download><code>PS2X_lib.cpp</code></a>。程式庫已經放在資料夾裡（PS2X v1.8 的 ESP32 移植版，和課程頁附的 <code>PS2X_ESP32.zip</code> 相同），<strong>不用另外安裝</strong>。</li>
+        <li><strong>編譯</strong>：開發板選「ESP32 Dev Module」，ESP32 套件 3.2.1（和車子程式相同）；2026-12-17 已用 arduino-cli 編譯通過（程式約 304 KB）。</li>
       </ul>
     </div>
+    <h3>操作步驟</h3>
+    <ol>
+      <li>照<a class="lk" href="#wiring">接線表</a>接好，接收器 VCC 一定接 <strong>3V3</strong>。燒錄後開序列埠監控視窗，速率 <strong>115200</strong>。</li>
+      <li>打開手把電源，等接收器燈從閃爍變<strong>恆亮</strong>（配對成功）；按 <strong>MODE</strong> 讓手把燈變<strong>紅</strong>。</li>
+      <li>看到 <code>[設定] 成功</code>、<code>[連線] 手把資料正常</code>，板上藍色 LED 恆亮。連不上時會每 0.5 秒重試，並印出原因。</li>
+      <li><strong>16 顆鍵每顆按一次</strong>，序列埠會數「按鍵 n/16」；<strong>4 個搖桿軸各推到兩端</strong>，會數「搖桿 n/8」。每 10 秒會列出還沒測到的項目。</li>
+      <li>放著不動<strong>等滿 10 分鐘</strong>（可以中途繼續按）。三項都過會印出 <code>★ 第 1 階段驗收通過</code>。</li>
+      <li><strong>順便測斷線</strong>：關掉手把電源，看序列埠印出什麼（<code>[回應]</code>、<code>[斷線]</code>），再開機看能不能自己恢復。<strong>這一段請把序列埠輸出貼給我</strong>：副廠接收器在手把關機時回傳的內容各家不同，第 2、3 階段的失效保護要靠這個判斷。測完按 <code>r</code> 重設統計。</li>
+    </ol>
+    <p style="margin-top:10px">序列埠指令：<code>h</code> 說明、<code>s</code> 立即印狀態、<code>r</code> 重設統計（10 分鐘重新計時）、<code>c</code> 重新設定手把。</p>
+    <h3>正常輸出範例（每秒一行）</h3>
+    <pre><code>[設定] 成功（第 1 次，42 ms）
+[設定] 手把類型 3：2.4G 無線 DualShock
+[回應] 模式 0x73（類比模式（紅燈））、確認碼 0x5A
+[連線] 手把資料正常
+[00:05] 連線  LX=128 LY=127 RX=128 RY=128  鍵=0x0000  油門  +1 轉向  +0 | 按鍵 0/16  搖桿 0/8  讀取 250 次、失敗 0（0.00%）、斷線 0 次、最長中斷 20 ms
+[按鍵] ✕ 按下（第一次）→ 按鍵 1/16
+[搖桿] LY 推到 0（≤10）→ 搖桿 1/8</code></pre>
+    <p style="margin-top:10px">「油門」「轉向」是第 3 階段車子會用的換算（油門＝128 − LY，轉向＝RX − 128），先在這裡確認方向：左搖桿往上推油門是正、右搖桿往右推轉向是正。</p>
+    <h3>常見狀況</h3>
+    <div class="tablewrap"><table>
+      <tr><th>序列埠訊息</th><th>原因與處理</th></tr>
+      <tr><td><code>錯誤 1：找不到手把</code></td><td>接線或電源：VCC 是否接 3V3、GND 是否共地、DAT／CMD 有沒有接反；無線版看接收器燈是否恆亮（還在閃＝沒配對，手把按 START 或重開）</td></tr>
+      <tr><td><code>錯誤 2：不接受指令</code></td><td>時序或副廠相容性。程式會一直重試；一直不過就在 DAT 外加 10 kΩ 上拉到 3.3 V，或把杜邦線剪短</td></tr>
+      <tr><td><code>模式 0x41（數位模式）</code></td><td>手把在綠燈模式，按 MODE 換紅燈。程式也會主動切回類比模式</td></tr>
+      <tr><td>失敗次數一直增加、常常斷線</td><td>副廠接收器在 3.3 V 下不穩：改吃 5 V，<strong>只在 DAT 加分壓</strong>（1 kΩ 串聯、2 kΩ 接地）；其他 3 條仍直接接</td></tr>
+      <tr><td>搖桿數值不動、停在 128 或 255</td><td>還在數位模式，或手把電池沒電</td></tr>
+    </table></div>
   </section>
 
   <footer class="src">
