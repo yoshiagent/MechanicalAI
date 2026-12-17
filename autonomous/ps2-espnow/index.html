@@ -280,7 +280,7 @@
       <li><strong>D1 mini 若焊的是母座排針</strong>（不能插麵包板），就不用麵包板：杜邦線公頭直接插 D1 mini 母座，腳位對應相同。</li>
       <li>D1 mini 的 3V3 由板上穩壓晶片供電，供應接收器（約 10～20 mA）綽綽有餘。</li>
     </ul>
-    <div class="callout" style="margin-top:12px"><strong>✅ 2026-12-17 實機驗收通過</strong>（D1 mini＋MJKDZ PSX 轉接板＋無線 PS2 手把，程式 v0.4）：16 鍵、4 軸兩端都測到；10 分鐘讀取 29,981 次、<strong>失敗 0 次</strong>、斷線 0 次、最長中斷 36 ms。除錯過程：回傳全 FF＝D7 排針接觸不良（壓緊後好）；轉接板背面 MOSI＝DATA。<br><strong>待確認</strong>：手把關機時，接收器可能仍回傳「中立值」的正常資料（燈恆亮、搖桿置中、無按鍵），手把端分不出「關機」和「放手」。中立值＝油門 0，車會停，所以仍安全；第 2 階段車端另有 300 ms 失效保護。</div>
+    <div class="callout" style="margin-top:12px"><strong>✅ 2026-12-17 實機驗收通過</strong>（D1 mini＋MJKDZ PSX 轉接板＋無線 PS2 手把，程式 v0.4）：16 鍵、4 軸兩端都測到；10 分鐘讀取 29,981 次、<strong>失敗 0 次</strong>、斷線 0 次、最長中斷 36 ms。除錯過程：回傳全 FF＝D7 排針接觸不良（壓緊後好）；轉接板背面 MOSI＝DATA。<br><strong>手把關機測試（已確認）</strong>：手把關機再開機，13 分鐘累計讀取 39,546 次仍是<strong>失敗 0、斷線 0</strong>。這組無線接收器在手把關機時<strong>照樣回傳格式正確的「中立值」</strong>（搖桿置中、無按鍵），手把端分不出「手把關了」和「手放開」。中立值＝油門 0，車會停，所以安全。第 2 階段的失效保護因此只管兩件事：<strong>手把端 ESP32 本身斷電／當機</strong>、<strong>ESP-NOW 收不到</strong>，車端 300 ms 沒收到封包就停車。</div>
     <h3>操作步驟</h3>
     <ol>
       <li>照上面的接線圖接好（<a class="lk" href="#breadboard">ESP32</a>／<a class="lk" href="#breadboard-d1mini">D1 mini</a>）。燒錄後開序列埠監控視窗，速率 <strong>115200</strong>。</li>
