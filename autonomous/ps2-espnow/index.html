@@ -31,6 +31,7 @@
   .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
   .st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
   .st.next { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .st.done { color: #86efac; border-color: rgba(34,197,94,.5); }
   .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } }
   .pick div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.93rem; line-height: 1.6; }
@@ -48,7 +49,7 @@
   <header class="hero">
     <span class="eyebrow">PS2 Controller → ESP-NOW → Model Car · Project Plan</span>
     <h1>PS2 手把＋ESP-NOW 遙控模型車（規劃）</h1>
-    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段程式完成（2026-12-17），待實機驗收，見<a class="lk" href="#stage1">第 1 階段</a>。</strong></p>
+    <p class="lead">PS2 手把<strong>沒有藍牙</strong>，車上的 ESP32 不能直接連。做法是<strong>不拆手把</strong>，另外做一個<strong>手把端小盒子</strong>：裡面的 ESP32 用課程教過的 <strong>PS2X 程式庫</strong>讀手把，再用 <strong>ESP-NOW</strong>（ESP32 之間直接傳資料，不用連熱點）把搖桿和按鍵送到車上的 ESP32。車子這邊保留 <strong>Wi-Fi 熱點＋OTA 無線更新</strong>。分 <strong>5 個階段</strong>，前 3 個階段只用 USB 供電。<strong>狀態：第 1 階段驗收通過（2026-12-17，D1 mini＋MJKDZ 轉接板：16 鍵、8 軸、10 分鐘讀取 29,981 次 0 失敗），見<a class="lk" href="#stage1">第 1 階段</a>；下一步第 2 階段 ESP-NOW。</strong></p>
   </header>
 
   <section>
@@ -203,7 +204,7 @@
     <h2 class="sec">分階段實作</h2>
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
-      <tr><td><strong>1. 手把端讀 PS2</strong></td><td>接收器接 3.3 V、4 條線直接接 ESP32；ESP32 版 PS2X 程式庫；序列埠印出按鍵和搖桿（只插 USB）。<a class="lk" href="#stage1">程式與步驟</a></td><td>16 顆按鍵按下／放開都正確；4 個搖桿軸中間約 128、推到底 0／255；<strong>連續 10 分鐘</strong>不掉線；接收器在 3.3 V 下配對正常</td><td><span class="st next">程式完成，待實機驗收</span></td></tr>
+      <tr><td><strong>1. 手把端讀 PS2</strong></td><td>接收器接 3.3 V、4 條線直接接 ESP32；ESP32 版 PS2X 程式庫；序列埠印出按鍵和搖桿（只插 USB）。<a class="lk" href="#stage1">程式與步驟</a></td><td>16 顆按鍵按下／放開都正確；4 個搖桿軸中間約 128、推到底 0／255；<strong>連續 10 分鐘</strong>不掉線；接收器在 3.3 V 下配對正常</td><td><span class="st done">通過（2026-12-17）</span></td></tr>
       <tr><td><strong>2. ESP-NOW 傳輸測試</strong></td><td>手把端每 20 ms 廣播一包；車端先燒測試程式，熱點開在頻道 6，序列埠印收到的流水號</td><td>10 m 內<strong>掉包率 &lt; 1%</strong>；熱點開著、手機連著時一樣收得到；車名不符的封包會被丟掉</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. 車端整合</strong></td><td>車端程式：讀 NVS 設定、收封包 → 油門／轉向／檔位、失效保護、OLED、OTA</td><td>前進、倒車、轉向方向正確；<strong>手把端拔電 0.3 秒內停車</strong>；手機仍能連熱點做 OTA；Car-01、GimBo 同時開機時，<strong>只有選到的那台會動</strong></td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 手把端電池化＋外殼</strong></td><td>1S 鋰電池＋TP4056＋低壓差 LDO；電池電壓量測；3D 列印盒子</td><td>充飽後<strong>連續使用 ≥ 2 小時</strong>；電壓低於 3.4 V 時 LED 警示；盒子可以夾在手把上或掛在手把線上</td><td><span class="st">未開始</span></td></tr>
@@ -279,6 +280,7 @@
       <li><strong>D1 mini 若焊的是母座排針</strong>（不能插麵包板），就不用麵包板：杜邦線公頭直接插 D1 mini 母座，腳位對應相同。</li>
       <li>D1 mini 的 3V3 由板上穩壓晶片供電，供應接收器（約 10～20 mA）綽綽有餘。</li>
     </ul>
+    <div class="callout" style="margin-top:12px"><strong>✅ 2026-12-17 實機驗收通過</strong>（D1 mini＋MJKDZ PSX 轉接板＋無線 PS2 手把，程式 v0.4）：16 鍵、4 軸兩端都測到；10 分鐘讀取 29,981 次、<strong>失敗 0 次</strong>、斷線 0 次、最長中斷 36 ms。除錯過程：回傳全 FF＝D7 排針接觸不良（壓緊後好）；轉接板背面 MOSI＝DATA。<br><strong>待確認</strong>：手把關機時，接收器可能仍回傳「中立值」的正常資料（燈恆亮、搖桿置中、無按鍵），手把端分不出「關機」和「放手」。中立值＝油門 0，車會停，所以仍安全；第 2 階段車端另有 300 ms 失效保護。</div>
     <h3>操作步驟</h3>
     <ol>
       <li>照上面的接線圖接好（<a class="lk" href="#breadboard">ESP32</a>／<a class="lk" href="#breadboard-d1mini">D1 mini</a>）。燒錄後開序列埠監控視窗，速率 <strong>115200</strong>。</li>
