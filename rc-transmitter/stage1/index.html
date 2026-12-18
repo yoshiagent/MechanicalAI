@@ -76,10 +76,16 @@
   <section>
     <h2 class="sec">你的模組（2026-12-18 照片判讀）</h2>
     <div class="modrow">
+      <div style="display:grid;gap:10px">
       <figure class="photo">
         <a href="../img/cc2500-module-top.jpg" target="_blank" rel="noopener"><img src="../img/cc2500-module-top.jpg" alt="CC2500 模組正面：上方蛇形 PCB 天線、中間 QFN-20 晶片、右邊 26.000 MHz 晶振、下方 2×4 排針孔" loading="lazy"></a>
         <figcaption>正面：PCB 天線、QFN 晶片、26 MHz 晶振、2×4 排針孔（左上方形焊墊＝第 1 腳）</figcaption>
       </figure>
+      <figure class="photo">
+        <a href="../img/cc2500-module-back.jpg" target="_blank" rel="noopener"><img src="../img/cc2500-module-back.jpg" alt="CC2500 模組背面：絲印 CC2500 951-2500-1B、W21/10，中間 5 個導通孔，下方 2×4 排針" loading="lazy"></a>
+        <figcaption>背面：只有型號「951-2500-1B」與日期碼「W21/10」，<strong>沒有腳名</strong>；中間 5 個導通孔＝晶片底部接地墊（量 GND 的參考點）</figcaption>
+      </figure>
+      </div>
       <div class="tablewrap"><table class="t">
         <tr><th>看到的</th><th>判讀</th></tr>
         <tr><td>上方蛇形銅箔</td><td><strong>PCB 天線</strong>（印在板子上的 2.4 GHz 天線），不用另接天線</td></tr>
@@ -88,6 +94,7 @@
         <tr><td>沒有第二顆晶片、沒有 SMA 天線座</td><td><strong>無 PA／LNA 版 ✓</strong>（約 +1 dBm），就是規劃建議的版本；室內飛微型四軸夠用，對 ESP32 藍牙的干擾也小</td></tr>
         <tr><td>下方 2×4 排針孔</td><td>照片用晶片尺寸推算孔距約 <strong>2.0 mm</strong>（不是麵包板的 2.54 mm）。用尺量：同一排 4 個孔頭尾中心距 <strong>6 mm＝2.0 mm</strong>、<strong>7.6 mm＝2.54 mm</strong>。2.0 mm 就要用 2.0 mm 杜邦線、轉接板，或直接焊線</td></tr>
         <tr><td>板子正面沒有腳位名稱</td><td><strong>腳位還沒確認</strong>，見下方「腳位怎麼確認」，確認前不要通電</td></tr>
+        <tr><td>背面（2026-12-18）「CC2500 951-2500-1B」「W21/10」</td><td><strong>背面也沒有腳名</strong>；W21/10 像是 2010 年第 21 週的日期碼，可能是舊庫存或原本裝在別的產品裡的 OEM 模組，網路上查不到這個型號的腳位圖。中間 5 個導通孔是 CC2500 底部接地墊，<strong>用電表找 GND 時拿它當參考點</strong></td></tr>
       </table></div>
     </div>
   </section>
@@ -107,9 +114,9 @@
     </table></div>
     <h3 style="margin-top:14px">腳位怎麼確認（2×4 排針沒有印腳名）</h3>
     <ol>
-      <li><strong>看模組背面</strong>：很多這種模組背面有印 <code>GND VCC CSN SCK MOSI MISO GDO0 GDO2</code>，拍背面給 Claude 看最快。</li>
-      <li><strong>看賣場的腳位圖</strong>：商品頁通常有一張腳位圖或線路圖，截圖給 Claude。</li>
-      <li><strong>電表找 GND</strong>（不通電、蜂鳴檔）：和晶振旁邊的大片銅箔、或板子邊緣一圈銅箔導通的那一腳就是 GND。</li>
+      <li><s>看模組背面</s>：這片背面沒有腳名（已確認）。</li>
+      <li><strong>看賣場的腳位圖</strong>（最可靠）：商品頁通常有一張腳位圖或線路圖，截圖或貼連結給 Claude。</li>
+      <li><strong>電表找 GND</strong>（不通電、蜂鳴檔）：一支探棒放<strong>背面中間 5 個導通孔</strong>（晶片接地墊），另一支逐一碰 8 個排針，會嗶的就是 GND。</li>
       <li>常見的 2×4 CC2500 模組照 nRF24L01 的排法：<code>1 GND、2 VCC、3 GDO0、4 CSN、5 SCK、6 MOSI、7 MISO、8 GDO2</code>（第 1 腳＝方形焊墊）。<strong>這只是常見排法，一定要和背面絲印或賣場圖對過才接</strong>；VCC 和 GND 接反可能燒掉模組。</li>
       <li>訊號線接錯不會燒壞（都是 3.3 V），只是自我測試會失敗；<strong>VCC、GND 一定要對</strong>。</li>
     </ol>
