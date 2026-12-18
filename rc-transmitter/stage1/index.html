@@ -116,7 +116,8 @@
     <ol>
       <li><s>看模組背面</s>：這片背面沒有腳名（已確認）。</li>
       <li><strong>看賣場的腳位圖</strong>（最可靠）：商品頁通常有一張腳位圖或線路圖，截圖或貼連結給 Claude。</li>
-      <li><strong>電表找 GND</strong>（不通電、蜂鳴檔）：一支探棒放<strong>背面中間 5 個導通孔</strong>（晶片接地墊），另一支逐一碰 8 個排針，會嗶的就是 GND。</li>
+      <li><strong>電表找 GND</strong>（不通電、蜂鳴檔）：一支探棒放<strong>背面中間 5 個導通孔</strong>（晶片接地墊），另一支逐一碰 8 個排針，會嗶的就是 GND。<strong>2026-12-18 已量到：GND＝8 號</strong>（編號以正面朝上、排針在下：上排左→右 1（方形）～4，下排左→右 5～8）。</li>
+      <li><strong>電表找 VCC</strong>（不通電、二極體檔）：紅棒放 8 號 GND，黑棒逐一碰 1～7 號記讀數；訊號腳讀數相近（約 0.5～0.7 V），VCC 通常不一樣或會慢慢跳。讀數回報給 Claude 對照走線判讀（進行中）。</li>
       <li>常見的 2×4 CC2500 模組照 nRF24L01 的排法：<code>1 GND、2 VCC、3 GDO0、4 CSN、5 SCK、6 MOSI、7 MISO、8 GDO2</code>（第 1 腳＝方形焊墊）。<strong>這只是常見排法，一定要和背面絲印或賣場圖對過才接</strong>；VCC 和 GND 接反可能燒掉模組。</li>
       <li>訊號線接錯不會燒壞（都是 3.3 V），只是自我測試會失敗；<strong>VCC、GND 一定要對</strong>。</li>
     </ol>
