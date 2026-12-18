@@ -344,7 +344,7 @@
     </div>
 
     <div class="card off" id="cFlash">
-      <h3>燒錄韌體 <span id="fwVer">0.1</span> 版</h3>
+      <h3>燒錄韌體 <span id="fwVer">0.2</span> 版</h3>
       <p class="hint">板子上已經是 0.1 版可以跳過。燒錄約 20 秒，會<strong>換掉板子上原本的程式</strong>；要換回車子或無人機的程式，到各自的燒錄頁重燒就好。燒錄時舵機電源可以先關掉。</p>
       <div class="row">
         <button class="btn pri" id="bFlash" type="button">燒錄</button>
@@ -492,7 +492,7 @@
 
 <script type="module">
 const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
-const FW_VERSION = "0.1";
+const FW_VERSION = "0.2";
 const BAUD = 460800;
 const FILES = [
   ["firmware/bootloader.bin", 0x1000],

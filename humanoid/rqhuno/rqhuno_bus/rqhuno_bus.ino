@@ -9,6 +9,7 @@
 // 協定（Robobuilder wCK 使用手冊 v1.07 附錄 A-1；SAM-3 沿用）：
 //   Position Move     FF, (扭力<<5)|ID, 目標 0~254, (D1^D2)&7F        → 回 負載, 位置
 //   Sync Position     FF, (扭力<<5)|31, 最後ID+1, 目標0..目標N, XOR(目標)&7F → 不回
+//                     ↑ 2026-12-18 實測 SAM-3 不理這個指令（ESP32 直接接也一樣），@goto 改逐顆送 Position Move
 //   Status Read       FF, (5<<5)|ID, 00, (D1^D2)&7F                   → 回 負載, 位置
 //   Passive（放鬆）    FF, (6<<5)|ID, 0x10, (D1^D2)&7F                 → 回 0x10, 位置
 //   Break（全部煞車）   FF, 0xDF, 0x20, 0x7F                             → 回 ID, 位置
@@ -42,7 +43,7 @@
 #error "請用 esp32 核心 3.x 以上"
 #endif
 
-#define FW_VERSION "0.1"
+#define FW_VERSION "0.2"   // 0.2（2026-12-18）：@goto 改逐顆 Position Move（SAM-3 不吃 Sync）
 
 const int PIN_A = 17;          // 預設 TX
 const int PIN_B = 16;          // 預設 RX
@@ -334,12 +335,13 @@ void gotoStep() {
   bool done = u >= 1.0f;
   if (done) u = 1.0f;
   float s = 0.5f - 0.5f * cosf(PI * u);          // 慢起慢停
-  uint8_t tg[MAXID + 1];
+  // 2026-12-18 實測：SAM-3 不吃 Sync Position（直接接也一樣），改成逐顆 Position Move（每顆約 0.7 ms，16 顆約 11 ms）
   for (int i = 0; i < gotoN; i++) {
+    if (!(known & (1UL << i))) continue;
     float p = gotoFrom[i] + (gotoTo[i] - gotoFrom[i]) * s;
-    tg[i] = (uint8_t)constrain((int)lroundf(p), 0, 254);
+    uint8_t ld, ps;
+    if (posMove(i, gotoTorq, (uint8_t)constrain((int)lroundf(p), 0, 254), ld, ps)) { sPos[i] = ps; sLoad[i] = ld; sOk[i] = true; }
   }
-  syncMove(gotoTorq, tg, gotoN);
   if (done) { gotoOn = false; Serial.println("@ok goto"); }
 }
 
