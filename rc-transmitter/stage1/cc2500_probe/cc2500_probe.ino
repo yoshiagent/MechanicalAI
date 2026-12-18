@@ -1,5 +1,7 @@
 /*
- * ESP32 FrSky D8 transmitter - Stage 1: CC2500 SPI self test   v0.1 (2026-12-18)
+ * ESP32 FrSky D8 transmitter - Stage 1: CC2500 SPI self test   v0.2 (2026-12-18)
+ * 0.2: @scan finds which module pin is SCLK/SI/SO/CSn/GDO0/GDO2 (module 951-2500-1B has no pin labels)
+ *      and stores the mapping in NVS; tests then use those pins.
  * MechanicalAI rc-transmitter  https://hwangp.asuscomm.com/MechanicalAI/rc-transmitter/stage1/
  *
  * Only reads/writes registers and the TX FIFO. It NEVER issues STX, so the
@@ -19,16 +21,34 @@
  *   @get           -> @cfg {...}
  *   @test          -> run all tests; one "@t {...}" per item, "@info {...}", "@done {...}"
  *   @spi <hz>      -> SPI clock, 100000..6500000 (default 4000000)
+ *   @scan          -> pin scan on GPIO 18/23/19/27/4/16 (see below), "@scanres {...}", then @test
+ *   @forget        -> forget the scanned mapping (back to the default wiring above)
  *   @reboot
- * The tests also run once automatically 1.5 s after boot (readable in the Arduino IDE serial monitor).
+ *
+ * Pin scan wiring (module holes numbered with the chip side up, header at the bottom:
+ * top row 1(square)..4, bottom row 5..8):  hole 1 VCC -> 3V3, hole 8 GND -> GND,
+ * hole 2 -> GPIO18, 3 -> GPIO23, 4 -> GPIO19, 5 -> GPIO27, 6 -> GPIO4, 7 -> GPIO16.
+ * Scan step A only listens (all inputs): after power-up the CC2500 drives GDO0 with a
+ * 26 MHz/192 clock and GDO2 with CHIP_RDYn (low); SCLK/SI/CSn are inputs and SO is
+ * high impedance, so they just follow the ESP32 pull-up/pull-down. Step B tries the 24
+ * ways to assign CSn/SCLK/SI/SO to the remaining 4 pins (bit-banged, weakest drive
+ * strength, <1 ms each) until PARTNUM/VERSION read 0x80/0x03.
+ * The tests run automatically after boot only when a mapping is saved.
  */
 #include <Arduino.h>
 #include <SPI.h>
+#include <Preferences.h>
 #include "driver/gpio.h"
 
-static const char *FW_VERSION = "0.1";
-static const int PIN_SCK = 18, PIN_MISO = 19, PIN_MOSI = 23, PIN_CSN = 27, PIN_GDO0 = 4;
+static const char *FW_VERSION = "0.2";
+static const int DEF_SCK = 18, DEF_MISO = 19, DEF_MOSI = 23, DEF_CSN = 27, DEF_GDO0 = 4;
+static int PIN_SCK = DEF_SCK, PIN_MISO = DEF_MISO, PIN_MOSI = DEF_MOSI, PIN_CSN = DEF_CSN, PIN_GDO0 = DEF_GDO0, PIN_GDO2 = -1;
+static bool pinsSaved = false, spiOn = false;
+static const int SCAN_GPIO[6] = {18, 23, 19, 27, 4, 16};
+static const int SCAN_HOLE[6] = {2, 3, 4, 5, 6, 7};
 static uint32_t spiHz = 4000000;
+Preferences prefs;
+static void runTests();
 
 // ---- CC2500 header bits, strobes, registers ----
 #define CC_READ_SINGLE 0x80
@@ -206,8 +226,175 @@ static String macStr() {
   return String(b);
 }
 static void printCfg() {
-  Serial.printf("@cfg {\"fw\":\"%s\",\"app\":\"cc2500_probe\",\"mac\":\"%s\",\"spi\":%lu,\"pins\":\"SCK18 MOSI23 MISO19 CSN27 GDO0_4\"}\n",
-                FW_VERSION, macStr().c_str(), (unsigned long)spiHz);
+  Serial.printf("@cfg {\"fw\":\"%s\",\"app\":\"cc2500_probe\",\"mac\":\"%s\",\"spi\":%lu,\"saved\":%s,"
+                "\"pins\":{\"sck\":%d,\"mosi\":%d,\"miso\":%d,\"csn\":%d,\"gdo0\":%d,\"gdo2\":%d}}\n",
+                FW_VERSION, macStr().c_str(), (unsigned long)spiHz, pinsSaved ? "true" : "false",
+                PIN_SCK, PIN_MOSI, PIN_MISO, PIN_CSN, PIN_GDO0, PIN_GDO2);
+}
+
+// ---- pins: apply / save / load ----
+static void releaseScanPins() {
+  if (spiOn) { SPI.end(); spiOn = false; }
+  for (int i = 0; i < 6; i++) pinMode(SCAN_GPIO[i], INPUT);
+}
+static void applyPins() {
+  releaseScanPins();
+  pinMode(PIN_CSN, OUTPUT);
+  digitalWrite(PIN_CSN, HIGH);
+  if (PIN_GDO0 >= 0) pinMode(PIN_GDO0, INPUT_PULLDOWN);
+  if (PIN_GDO2 >= 0) pinMode(PIN_GDO2, INPUT_PULLDOWN);
+  SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI, -1);
+  gpio_pullup_en((gpio_num_t)PIN_MISO);   // unwired MISO reads 0xFF instead of noise
+  spiOn = true;
+}
+static void loadPins() {
+  prefs.begin("cc2500", true);
+  pinsSaved = prefs.getBool("ok", false);
+  if (pinsSaved) {
+    PIN_SCK = prefs.getInt("sck", DEF_SCK); PIN_MOSI = prefs.getInt("mosi", DEF_MOSI);
+    PIN_MISO = prefs.getInt("miso", DEF_MISO); PIN_CSN = prefs.getInt("csn", DEF_CSN);
+    PIN_GDO0 = prefs.getInt("gdo0", -1); PIN_GDO2 = prefs.getInt("gdo2", -1);
+  }
+  prefs.end();
+}
+static void savePins() {
+  prefs.begin("cc2500", false);
+  prefs.putInt("sck", PIN_SCK); prefs.putInt("mosi", PIN_MOSI); prefs.putInt("miso", PIN_MISO);
+  prefs.putInt("csn", PIN_CSN); prefs.putInt("gdo0", PIN_GDO0); prefs.putInt("gdo2", PIN_GDO2);
+  prefs.putBool("ok", true);
+  prefs.end();
+  pinsSaved = true;
+}
+static void forgetPins() {
+  prefs.begin("cc2500", false); prefs.clear(); prefs.end();
+  pinsSaved = false;
+  PIN_SCK = DEF_SCK; PIN_MOSI = DEF_MOSI; PIN_MISO = DEF_MISO; PIN_CSN = DEF_CSN; PIN_GDO0 = DEF_GDO0; PIN_GDO2 = -1;
+}
+static int holeOf(int gpio) {
+  for (int i = 0; i < 6; i++) if (SCAN_GPIO[i] == gpio) return SCAN_HOLE[i];
+  return 0;
+}
+
+// ---- pin scan ----
+static int bbSck, bbSi, bbSo;
+static uint8_t bbByte(uint8_t out) {
+  uint8_t in = 0;
+  for (int i = 7; i >= 0; i--) {
+    gpio_set_level((gpio_num_t)bbSi, (out >> i) & 1);
+    delayMicroseconds(3);
+    gpio_set_level((gpio_num_t)bbSck, 1);
+    delayMicroseconds(2);
+    in = (in << 1) | (gpio_get_level((gpio_num_t)bbSo) ? 1 : 0);
+    delayMicroseconds(1);
+    gpio_set_level((gpio_num_t)bbSck, 0);
+  }
+  return in;
+}
+static void weakOut(int pin, int level) {
+  pinMode(pin, OUTPUT);
+  gpio_set_drive_capability((gpio_num_t)pin, GPIO_DRIVE_CAP_0);
+  digitalWrite(pin, level);
+}
+// one bit-banged status read with this assignment; returns false if SO never went low
+static bool bbStatus(int cs, uint8_t reg, uint8_t &val) {
+  gpio_set_level((gpio_num_t)cs, 0);
+  uint32_t t0 = micros();
+  while (gpio_get_level((gpio_num_t)bbSo)) {
+    if (micros() - t0 > 300) { gpio_set_level((gpio_num_t)cs, 1); return false; }
+  }
+  bbByte(CC_READ_BURST | reg);
+  val = bbByte(0);
+  gpio_set_level((gpio_num_t)cs, 1);
+  delayMicroseconds(5);
+  return true;
+}
+static void runScan() {
+  Serial.println("\n=== pin scan: hole 1 = VCC, hole 8 = GND, holes 2..7 -> GPIO 18/23/19/27/4/16 ===");
+  releaseScanPins();
+  const int N = 3000;
+  int onesUp[6] = {0}, togUp[6] = {0}, onesDn[6] = {0}, togDn[6] = {0};
+  for (int pass = 0; pass < 2; pass++) {
+    for (int i = 0; i < 6; i++) pinMode(SCAN_GPIO[i], pass == 0 ? INPUT_PULLUP : INPUT_PULLDOWN);
+    delay(5);
+    int last[6];
+    for (int i = 0; i < 6; i++) last[i] = gpio_get_level((gpio_num_t)SCAN_GPIO[i]);
+    for (int k = 0; k < N; k++) {
+      for (int i = 0; i < 6; i++) {
+        int v = gpio_get_level((gpio_num_t)SCAN_GPIO[i]);
+        if (pass == 0) { onesUp[i] += v; if (v != last[i]) togUp[i]++; }
+        else { onesDn[i] += v; if (v != last[i]) togDn[i]++; }
+        last[i] = v;
+      }
+    }
+  }
+  int clk = -1, low = -1, nClk = 0, nLow = 0, hiz[6], nHiz = 0;
+  String cls;
+  for (int i = 0; i < 6; i++) {
+    const char *c;
+    if (togUp[i] > 20 && togDn[i] > 20) { c = "clock"; clk = i; nClk++; }
+    else if (onesUp[i] == 0 && onesDn[i] == 0) { c = "low"; low = i; nLow++; }
+    else if (onesUp[i] == N && onesDn[i] == 0) { c = "follows-pull"; hiz[nHiz++] = i; }
+    else if (onesUp[i] == N && onesDn[i] == N) c = "high";
+    else c = "unstable";
+    Serial.printf("  hole %d (GPIO%d): pull-up ones %d/%d toggles %d, pull-down ones %d/%d toggles %d -> %s\n",
+                  SCAN_HOLE[i], SCAN_GPIO[i], onesUp[i], N, togUp[i], onesDn[i], N, togDn[i], c);
+    if (cls.length()) cls += ",";
+    cls += String("\"") + SCAN_HOLE[i] + "\":\"" + c + "\"";
+  }
+  if (nClk != 1 || nHiz < 4) {
+    String why = nClk == 0 ? "no pin shows the GDO0 clock: chip not powered (check hole 1 = 3V3, hole 8 = GND) or holes not wired as listed"
+                           : "unexpected pin pattern: check wiring";
+    for (int i = 0; i < 6; i++) pinMode(SCAN_GPIO[i], INPUT);
+    Serial.printf("[FAIL] scan: %s\n", why.c_str());
+    Serial.printf("@scanres {\"ok\":false,\"cls\":{%s},\"msg\":\"%s\"}\n", cls.c_str(), why.c_str());
+    return;
+  }
+  // step B: try every assignment of CSn / SCLK / SI / SO on the pins that follow the pull
+  static const uint8_t P[24][4] = {
+    {0,1,2,3},{0,1,3,2},{0,2,1,3},{0,2,3,1},{0,3,1,2},{0,3,2,1},{1,0,2,3},{1,0,3,2},{1,2,0,3},{1,2,3,0},{1,3,0,2},{1,3,2,0},
+    {2,0,1,3},{2,0,3,1},{2,1,0,3},{2,1,3,0},{2,3,0,1},{2,3,1,0},{3,0,1,2},{3,0,2,1},{3,1,0,2},{3,1,2,0},{3,2,0,1},{3,2,1,0}};
+  bool found = false;
+  int fCs = -1, fSck = -1, fSi = -1, fSo = -1, tries = 0;
+  for (int c = 0; c < nHiz && !found; c++) {            // if more than 4 follow the pull, try each 4-subset via rotation
+    for (int p = 0; p < 24 && !found; p++) {
+      int cs = SCAN_GPIO[hiz[(P[p][0] + c) % nHiz]], sck = SCAN_GPIO[hiz[(P[p][1] + c) % nHiz]];
+      int si = SCAN_GPIO[hiz[(P[p][2] + c) % nHiz]], so = SCAN_GPIO[hiz[(P[p][3] + c) % nHiz]];
+      for (int i = 0; i < nHiz; i++) pinMode(SCAN_GPIO[hiz[i]], INPUT_PULLUP);
+      weakOut(cs, 1); weakOut(sck, 0); weakOut(si, 0);
+      pinMode(so, INPUT_PULLUP);
+      bbSck = sck; bbSi = si; bbSo = so;
+      delayMicroseconds(20);
+      uint8_t part = 0, ver = 0;
+      tries++;
+      bool r1 = bbStatus(cs, CC_PARTNUM, part);
+      bool r2 = r1 && bbStatus(cs, CC_VERSION, ver);
+      for (int i = 0; i < nHiz; i++) pinMode(SCAN_GPIO[hiz[i]], INPUT_PULLUP);
+      if (r2 && part == 0x80 && ver == 0x03) { found = true; fCs = cs; fSck = sck; fSi = si; fSo = so; }
+      delayMicroseconds(200);
+    }
+    if (nHiz == 4) break;
+  }
+  for (int i = 0; i < 6; i++) pinMode(SCAN_GPIO[i], INPUT);
+  if (!found) {
+    String why = String("GDO0 clock found on hole ") + SCAN_HOLE[clk] + " but no assignment read PARTNUM 0x80 / VERSION 0x03 (" + tries + " tries): check wires, try again";
+    Serial.printf("[FAIL] scan: %s\n", why.c_str());
+    Serial.printf("@scanres {\"ok\":false,\"cls\":{%s},\"msg\":\"%s\"}\n", cls.c_str(), why.c_str());
+    return;
+  }
+  PIN_CSN = fCs; PIN_SCK = fSck; PIN_MOSI = fSi; PIN_MISO = fSo;
+  PIN_GDO0 = SCAN_GPIO[clk];
+  PIN_GDO2 = (nLow == 1) ? SCAN_GPIO[low] : -1;
+  savePins();
+  Serial.printf("[PASS] scan: SCLK=hole %d (GPIO%d), SI=hole %d (GPIO%d), SO=hole %d (GPIO%d), CSn=hole %d (GPIO%d), GDO0=hole %d (GPIO%d), GDO2=hole %d (GPIO%d); saved\n",
+                holeOf(PIN_SCK), PIN_SCK, holeOf(PIN_MOSI), PIN_MOSI, holeOf(PIN_MISO), PIN_MISO, holeOf(PIN_CSN), PIN_CSN,
+                holeOf(PIN_GDO0), PIN_GDO0, PIN_GDO2 >= 0 ? holeOf(PIN_GDO2) : 0, PIN_GDO2);
+  Serial.printf("@scanres {\"ok\":true,\"cls\":{%s},\"tries\":%d,\"holes\":{\"sclk\":%d,\"si\":%d,\"so\":%d,\"csn\":%d,\"gdo0\":%d,\"gdo2\":%d},"
+                "\"gpio\":{\"sclk\":%d,\"si\":%d,\"so\":%d,\"csn\":%d,\"gdo0\":%d,\"gdo2\":%d}}\n",
+                cls.c_str(), tries, holeOf(PIN_SCK), holeOf(PIN_MOSI), holeOf(PIN_MISO), holeOf(PIN_CSN), holeOf(PIN_GDO0),
+                PIN_GDO2 >= 0 ? holeOf(PIN_GDO2) : 0, PIN_SCK, PIN_MOSI, PIN_MISO, PIN_CSN, PIN_GDO0, PIN_GDO2);
+  applyPins();
+  printCfg();
+  runTests();
 }
 
 // ---- the tests ----
@@ -301,16 +488,23 @@ static void runTests() {
   result("fifo", fok, false, String("TXBYTES after write=") + (tb1 & 0x7F) + (tb1 & 0x80 ? " UNDERFLOW" : "") +
                                  " (expect 18), after SFTX=" + tb2 + " (expect 0), state " + hex2(ms2) + " (IDLE, nothing sent)");
 
-  // 7. GDO0 wiring (optional): drive it low then high and read GPIO4
-  ccWrite(CC_IOCFG0, 0x2F);          // hardwired 0
-  delayMicroseconds(50);
-  int g0 = digitalRead(PIN_GDO0);
-  ccWrite(CC_IOCFG0, 0x6F);          // inverted -> 1
-  delayMicroseconds(50);
-  int g1 = digitalRead(PIN_GDO0);
-  bool gok = (g0 == 0 && g1 == 1);
-  result("gdo0", gok, true, gok ? String("GDO0 -> GPIO4 follows the chip (low/high)")
-                                : String("GPIO4 read ") + g0 + "/" + g1 + " (expect 0/1): not wired (optional, OK for now)");
+  // 7./8. GDO0 / GDO2 wiring (optional): drive each low then high and read the GPIO
+  for (int k = 0; k < 2; k++) {
+    int pin = k == 0 ? PIN_GDO0 : PIN_GDO2;
+    uint8_t reg = k == 0 ? CC_IOCFG0 : CC_IOCFG2;
+    const char *id = k == 0 ? "gdo0" : "gdo2";
+    if (pin < 0) { result(id, false, true, "no GPIO assigned (optional)"); continue; }
+    pinMode(pin, INPUT_PULLDOWN);
+    ccWrite(reg, 0x2F);              // hardwired 0
+    delayMicroseconds(50);
+    int g0 = digitalRead(pin);
+    ccWrite(reg, 0x6F);              // inverted -> 1
+    delayMicroseconds(50);
+    int g1 = digitalRead(pin);
+    bool gok = (g0 == 0 && g1 == 1);
+    result(id, gok, true, gok ? String(id) + " -> GPIO" + pin + " follows the chip (low/high)"
+                              : String("GPIO") + pin + " read " + g0 + "/" + g1 + " (expect 0/1): not wired (optional, OK for now)");
+  }
 
   // info computed from the registers read back
   ccReadBurst(0x00, all, sizeof all);
@@ -339,27 +533,31 @@ static void runTests() {
 static String line;
 static void handle(const String &s) {
   if (s == "@get") printCfg();
-  else if (s == "@test") runTests();
+  else if (s == "@test") { if (!spiOn) applyPins(); runTests(); }
+  else if (s == "@scan") runScan();
+  else if (s == "@forget") { forgetPins(); releaseScanPins(); Serial.println("@ok forget"); printCfg(); }
   else if (s.startsWith("@spi ")) {
     long hz = s.substring(5).toInt();
     if (hz >= 100000 && hz <= 6500000) { spiHz = hz; Serial.printf("@ok spi %lu\n", (unsigned long)spiHz); }
     else Serial.println("@err spi range 100000..6500000");
   } else if (s == "@reboot") { Serial.println("@ok reboot"); Serial.flush(); delay(50); ESP.restart(); }
-  else if (s.length()) Serial.println("@err unknown command (use @get, @test, @spi <hz>, @reboot)");
+  else if (s.length()) Serial.println("@err unknown command (use @get, @test, @scan, @forget, @spi <hz>, @reboot)");
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(PIN_CSN, OUTPUT);
-  digitalWrite(PIN_CSN, HIGH);
-  pinMode(PIN_GDO0, INPUT_PULLDOWN);
-  SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI, -1);
-  gpio_pullup_en((gpio_num_t)PIN_MISO);   // unwired MISO reads 0xFF instead of noise
+  for (int i = 0; i < 6; i++) pinMode(SCAN_GPIO[i], INPUT);   // nothing driven until we know the pins
+  loadPins();
   delay(300);
   Serial.printf("\n@boot cc2500_probe %s\n", FW_VERSION);
   printCfg();
-  delay(1200);
-  runTests();
+  if (pinsSaved) {
+    applyPins();
+    delay(1200);
+    runTests();
+  } else {
+    Serial.println("No pin mapping saved: wire the module for the pin scan and send @scan (or @test for the default wiring).");
+  }
 }
 
 void loop() {

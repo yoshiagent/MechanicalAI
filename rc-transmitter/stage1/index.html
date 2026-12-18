@@ -68,7 +68,7 @@
   <header class="hero">
     <span class="eyebrow">Stage 1 · CC2500 SPI Self Test · Web Serial</span>
     <h1>第 1 階段：CC2500 讀晶片 ID＋暫存器自我測試</h1>
-    <p class="lead">確認 ESP32 和 CC2500 之間的 SPI 接線、供電和晶片本身都沒問題：讀晶片 ID 100 次、寫入 FrSky D8 的 36 個暫存器再讀回、測試發射緩衝區（FIFO）。<strong>這一階段完全不發射無線電</strong>（程式從不下發射指令 <code>STX</code>），不用接天線、也不用 TINY6。用 <strong>Chrome 或 Edge</strong> 接 USB，就能在這一頁燒錄和測試。韌體 <strong>0.1 版</strong>（2026-12-18，已編譯驗證）。<strong>狀態：模組已到，等接線後實機驗收。</strong></p>
+    <p class="lead">確認 ESP32 和 CC2500 之間的 SPI 接線、供電和晶片本身都沒問題：讀晶片 ID 100 次、寫入 FrSky D8 的 36 個暫存器再讀回、測試發射緩衝區（FIFO）。<strong>這一階段完全不發射無線電</strong>（程式從不下發射指令 <code>STX</code>），不用接天線、也不用 TINY6。用 <strong>Chrome 或 Edge</strong> 接 USB，就能在這一頁燒錄和測試。韌體 <strong>0.2 版</strong>（2026-12-18，已編譯驗證；0.2 加了<strong>自動辨識腳位</strong>，因為這片模組沒有印腳名）。<strong>狀態：GND＝8 號、VCC＝1 號已用電表量出；等接線、掃描腳位後實機驗收。</strong></p>
   </header>
 
   <div class="warnbox" id="nosupport" hidden>這個瀏覽器不支援 Web Serial。請用<strong>電腦版 Chrome 或 Edge</strong> 開這一頁（手機、Firefox、Safari 都不行）。</div>
@@ -100,7 +100,22 @@
   </section>
 
   <section>
-    <h2 class="sec">接線</h2>
+    <h2 class="sec">接線（這片模組：先接成「掃描接線」）</h2>
+    <p>孔位編號：<strong>正面朝上</strong>（看得到晶片和天線那面）、排針在下方，上排左→右 <strong>1（方形）、2、3、4</strong>，下排左→右 <strong>5、6、7、8</strong>。電表已量出 <strong>8 號＝GND</strong>（和晶片接地墊導通）、<strong>1 號＝VCC</strong>（二極體檔讀數 1.0 V，其他 6 孔都是 1.5～1.7 V，供電腳的典型特徵）。其餘 6 孔是 SCLK、SI、SO、CSn、GDO0、GDO2，順序由韌體自動找出來。</p>
+    <div class="tablewrap"><table class="t">
+      <tr><th>模組孔位</th><th>ESP32</th><th>說明</th></tr>
+      <tr><td class="m">1 號（方形，VCC）</td><td class="m">3V3</td><td><strong>只能接 3.3 V</strong>；手邊有 <strong>220～330 Ω 電阻</strong>的話，第一次通電先串在中間（萬一 1 號不是 VCC 也能限流；晶片待機電流很小，串電阻不影響掃描和測試），掃描通過後再改直接接</td></tr>
+      <tr><td class="m">8 號（GND）</td><td class="m">GND</td><td>共地</td></tr>
+      <tr><td class="m">2 號</td><td class="m">GPIO18</td><td rowspan="6">這 6 條照表接就好，不用管它們是什麼功能；按「掃描腳位」後韌體會找出來、存在 ESP32 裡，測試就用找到的腳位。孔距約 2.0 mm，用 2.0 mm 杜邦線或焊線，線長 10 cm 以內</td></tr>
+      <tr><td class="m">3 號</td><td class="m">GPIO23</td></tr>
+      <tr><td class="m">4 號</td><td class="m">GPIO19</td></tr>
+      <tr><td class="m">5 號</td><td class="m">GPIO27</td></tr>
+      <tr><td class="m">6 號</td><td class="m">GPIO4</td></tr>
+      <tr><td class="m">7 號</td><td class="m">GPIO16</td></tr>
+    </table></div>
+    <p style="margin-top:10px"><strong>掃描怎麼找腳位</strong>：① 先只「聽」不輸出：CC2500 一通電，GDO0 預設會輸出 26 MHz÷192（約 135 kHz）的時脈、GDO2 輸出「晶片準備好」（低電位）；SCLK、SI、CSn 是輸入腳、SO 在沒選取時是高阻抗，所以只會跟著 ESP32 的上拉／下拉走。這樣就分出 GDO0、GDO2 和另外 4 支。② 再把那 4 支輪流當 CSn／SCLK／SI／SO（共 24 種），用最弱的輸出驅動、每種不到 1 ms，讀到 <code>PARTNUM 0x80</code>、<code>VERSION 0x03</code> 就是對的。</p>
+
+    <h3 style="margin-top:14px">標準接線（給一般有印腳名的 CC2500 模組）</h3>
     <div class="tablewrap"><table class="t">
       <tr><th>CC2500 腳位</th><th>ESP32</th><th>說明</th></tr>
       <tr><td class="m">VCC</td><td class="m">3V3</td><td><strong>只能接 3.3 V，接 5V／VIN 會燒掉</strong>；模組旁邊加 10 µF＋100 nF 電容更穩</td></tr>
@@ -117,7 +132,7 @@
       <li><s>看模組背面</s>：這片背面沒有腳名（已確認）。</li>
       <li><strong>看賣場的腳位圖</strong>（最可靠）：商品頁通常有一張腳位圖或線路圖，截圖或貼連結給 Claude。</li>
       <li><strong>電表找 GND</strong>（不通電、蜂鳴檔）：一支探棒放<strong>背面中間 5 個導通孔</strong>（晶片接地墊），另一支逐一碰 8 個排針，會嗶的就是 GND。<strong>2026-12-18 已量到：GND＝8 號</strong>（編號以正面朝上、排針在下：上排左→右 1（方形）～4，下排左→右 5～8）。</li>
-      <li><strong>電表找 VCC</strong>（不通電、二極體檔）：紅棒放 8 號 GND，黑棒逐一碰 1～7 號記讀數；訊號腳讀數相近（約 0.5～0.7 V），VCC 通常不一樣或會慢慢跳。讀數回報給 Claude 對照走線判讀（進行中）。</li>
+      <li><strong>電表找 VCC</strong>（不通電、二極體檔）：紅棒放 8 號 GND，黑棒逐一碰 1～7 號記讀數；訊號腳讀數相近（約 0.5～0.7 V），VCC 通常不一樣或會慢慢跳。<strong>2026-12-18 已量到：1 號 1.0 V，2～7 號 1.5～1.7 V → 1 號＝VCC</strong>。其餘 6 孔交給韌體「掃描腳位」自動辨識。</li>
       <li>常見的 2×4 CC2500 模組照 nRF24L01 的排法：<code>1 GND、2 VCC、3 GDO0、4 CSN、5 SCK、6 MOSI、7 MISO、8 GDO2</code>（第 1 腳＝方形焊墊）。<strong>這只是常見排法，一定要和背面絲印或賣場圖對過才接</strong>；VCC 和 GND 接反可能燒掉模組。</li>
       <li>訊號線接錯不會燒壞（都是 3.3 V），只是自我測試會失敗；<strong>VCC、GND 一定要對</strong>。</li>
     </ol>
@@ -136,8 +151,8 @@
     </div>
 
     <div class="card off" id="cFlash">
-      <h3>燒錄韌體 <span id="fwVer">0.1</span> 版</h3>
-      <p class="hint">板子上已經是 0.1 版可以跳過。燒錄約 15 秒，會<strong>換掉板子上原本的程式</strong>（例如模型車程式）；要換回車子程式，到 <a class="lk" href="../../autonomous/bp32-setup/">客製化燒錄</a> 一鍵燒回。建議用一片<strong>專門給遙控器用</strong>的 ESP32。</p>
+      <h3>燒錄韌體 <span id="fwVer">0.2</span> 版</h3>
+      <p class="hint">板子上已經是 0.2 版可以跳過。燒錄約 15 秒，會<strong>換掉板子上原本的程式</strong>（例如模型車程式）；要換回車子程式，到 <a class="lk" href="../../autonomous/bp32-setup/">客製化燒錄</a> 一鍵燒回。建議用一片<strong>專門給遙控器用</strong>的 ESP32。</p>
       <div class="row">
         <button class="btn pri" id="bFlash" type="button">燒錄</button>
         <span class="hint" id="flashMsg"></span>
@@ -145,9 +160,29 @@
       <div class="bar"><div id="flashBar"></div></div>
     </div>
 
+    <div class="card off" id="cScan">
+      <h3>掃描腳位</h3>
+      <p class="hint">照上面「掃描接線」接好再按（約 1 秒）。找到後會存進 ESP32，接著自動跑一次自我測試；以後開機也會用這組腳位自動測試。換模組或改接線，按「清除腳位」再重新掃描。</p>
+      <div class="row">
+        <button class="btn pri" id="bScan" type="button">掃描腳位</button>
+        <button class="btn" id="bForget" type="button">清除腳位</button>
+        <span class="stat"><span class="pill" id="pScan">腳位：—</span></span>
+      </div>
+      <div class="tablewrap"><table class="t">
+        <tr><th>孔位</th><th>ESP32</th><th>聽到的狀態</th><th>功能</th></tr>
+        <tr><td class="m">2 號</td><td class="m">GPIO18</td><td id="sc2">—</td><td id="sf2">—</td></tr>
+        <tr><td class="m">3 號</td><td class="m">GPIO23</td><td id="sc3">—</td><td id="sf3">—</td></tr>
+        <tr><td class="m">4 號</td><td class="m">GPIO19</td><td id="sc4">—</td><td id="sf4">—</td></tr>
+        <tr><td class="m">5 號</td><td class="m">GPIO27</td><td id="sc5">—</td><td id="sf5">—</td></tr>
+        <tr><td class="m">6 號</td><td class="m">GPIO4</td><td id="sc6">—</td><td id="sf6">—</td></tr>
+        <tr><td class="m">7 號</td><td class="m">GPIO16</td><td id="sc7">—</td><td id="sf7">—</td></tr>
+      </table></div>
+      <div class="hint" id="scanMsg"></div>
+    </div>
+
     <div class="card off" id="cTest">
       <h3>自我測試</h3>
-      <p class="hint">接好 CC2500 再按「執行測試」（約 1 秒）。開機時也會自動跑一次。全部通過就是第 1 階段驗收完成；失敗的項目下面會寫原因。</p>
+      <p class="hint">按「執行測試」約 1 秒。還沒掃描過腳位時會用「標準接線」測。全部通過就是第 1 階段驗收完成；失敗的項目下面會寫原因。</p>
       <div class="row">
         <button class="btn pri" id="bTest" type="button">執行測試</button>
         <span class="hint">SPI 速度：</span>
@@ -162,7 +197,8 @@
         <li><span class="mk" id="k_regs">—</span><span><strong>暫存器讀回</strong>：照 DIY Multiprotocol 的 FrSky D8 初始化流程寫入 36 個暫存器，單筆和連續讀回都一致<small id="m_regs"></small></span></li>
         <li><span class="mk" id="k_patable">—</span><span><strong>發射功率表</strong>：<code>PATABLE</code> 寫 0xFF、0x50 都讀得回來<small id="m_patable"></small></span></li>
         <li><span class="mk" id="k_fifo">—</span><span><strong>發射緩衝區</strong>：寫入一個 18 bytes 的 D8 綁定封包，<code>TXBYTES = 18</code>，清空後 0（沒有發射）<small id="m_fifo"></small></span></li>
-        <li><span class="mk" id="k_gdo0">—</span><span><strong>GDO0 接線（選用）</strong>：CC2500 把 GDO0 拉低再拉高，GPIO4 讀得到<small id="m_gdo0"></small></span></li>
+        <li><span class="mk" id="k_gdo0">—</span><span><strong>GDO0 接線（選用）</strong>：CC2500 把 GDO0 拉低再拉高，ESP32 讀得到<small id="m_gdo0"></small></span></li>
+        <li><span class="mk" id="k_gdo2">—</span><span><strong>GDO2 接線（選用）</strong>：同上，測 GDO2<small id="m_gdo2"></small></span></li>
       </ul>
       <div class="tablewrap"><table class="t">
         <tr><th>從讀回的暫存器算出來</th><th>數值</th><th>規劃值</th></tr>
@@ -185,7 +221,9 @@
       <tr><td>ID 讀到 <code>0x00</code></td><td>SCLK 或 MOSI 沒送到晶片（接錯、接反）</td></tr>
       <tr><td>ID 有時對有時錯</td><td>杜邦線太長或接觸不良：改用 1 MHz 再測；線縮短到 10 cm 以內；2.0 mm 孔插 2.54 mm 杜邦線會鬆，用焊的</td></tr>
       <tr><td>ID 對、暫存器讀回錯</td><td>連續讀寫（burst）時序不穩：先改 1 MHz；還是錯就換備用模組比較</td></tr>
-      <tr><td>第 7 項 SKIP</td><td>GDO0 沒接，正常；之後要用「封包送完」中斷再接</td></tr>
+      <tr><td>第 7、8 項 SKIP</td><td>GDO0／GDO2 沒接，正常；之後要用「封包送完」中斷再接</td></tr>
+      <tr><td>掃描：沒有一支腳有時脈</td><td>晶片沒電：1 號沒接到 3V3、8 號沒接到 GND，或 1 號其實不是 VCC（串了電阻的話不會燒）；也可能 6 條線沒照表接</td></tr>
+      <tr><td>掃描：有時脈但 24 種都讀不到 ID</td><td>某條訊號線接觸不良（2.0 mm 孔插 2.54 mm 杜邦線會鬆）；重插或焊好再掃</td></tr>
     </table></div>
   </section>
 
@@ -201,7 +239,7 @@
       <li><strong>讀寫規則</strong>：設定暫存器（0x00～0x2E）用位址＋<code>0x80</code> 讀；狀態暫存器（0x30～0x3D，例如 <code>PARTNUM</code>、<code>TXBYTES</code>）<strong>一定要加 burst 位元</strong>（<code>0xC0</code>）才讀得到，否則會被當成指令（strobe）。</li>
       <li><strong>初始化流程</strong>和 DIY Multiprotocol 的 <code>FRSKYD_RF_init()</code>（綁定模式）一樣：19＋17 筆暫存器 → <code>IOCFG2=0x2F／IOCFG0=0x6F</code> → <code>PATABLE 0x50</code>（綁定低功率）→ <code>AGCCTRL2=0x43、ADDR=0x03、PKTCTRL1=0x05</code> → <code>CHANNR=0</code>、<code>FSCAL3=0x89</code>、<code>SFRX</code>。第 2 階段直接沿用。</li>
       <li><strong>不發射</strong>：FIFO 測試只寫入再清掉（<code>SFTX</code>），全程沒有 <code>STX</code>；結束時 GDO 輸出設成低、晶片停在 IDLE。</li>
-      <li>序列埠指令（115200、換行 NL，Arduino IDE 序列埠監控視窗也能打）：<code>@get</code>、<code>@test</code>、<code>@spi 1000000</code>（100 kHz～6.5 MHz）、<code>@reboot</code>。沒有這一頁也能用：打開序列埠監控視窗、按 ESP32 的 EN 重開機，就會看到 <code>[PASS]</code>／<code>[FAIL]</code> 結果。原始碼：<a class="lk" href="cc2500_probe/cc2500_probe.ino">cc2500_probe.ino</a>（GPL-3.0，暫存器值取自 DIY Multiprotocol）。</li>
+      <li>序列埠指令（115200、換行 NL，Arduino IDE 序列埠監控視窗也能打）：<code>@get</code>、<code>@scan</code>、<code>@forget</code>、<code>@test</code>、<code>@spi 1000000</code>（100 kHz～6.5 MHz）、<code>@reboot</code>。沒有這一頁也能用：打開序列埠監控視窗打 <code>@scan</code>，就會看到每個孔位的判讀和 <code>[PASS]</code>／<code>[FAIL]</code> 結果。<strong>還沒存腳位時開機不會輸出任何訊號</strong>（6 支腳都設成輸入），避免接錯時互搶。原始碼：<a class="lk" href="cc2500_probe/cc2500_probe.ino">cc2500_probe.ino</a>（GPL-3.0，暫存器值取自 DIY Multiprotocol）。</li>
     </ul>
   </section>
 
@@ -212,14 +250,16 @@
 
 <script type="module">
 const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
-const FW_VERSION = "0.1";
+const FW_VERSION = "0.2";
 const FILES = [
   ["firmware/bootloader.bin", 0x1000],
   ["firmware/partitions.bin", 0x8000],
   ["firmware/boot_app0.bin", 0xe000],
   ["firmware/firmware.bin", 0x10000],
 ];
-const TESTS = ["rdy", "reset", "id", "regs", "patable", "fifo", "gdo0"];
+const TESTS = ["rdy", "reset", "id", "regs", "patable", "fifo", "gdo0", "gdo2"];
+const FN = { sclk: "SCLK（時脈）", si: "SI（MOSI）", so: "SO（MISO）", csn: "CSn（片選）", gdo0: "GDO0", gdo2: "GDO2" };
+const CLS = { "clock": "有時脈（GDO0）", "low": "一直是低（GDO2）", "follows-pull": "跟著上拉／下拉（輸入或高阻抗）", "high": "一直是高", "unstable": "不穩定" };
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
 let port = null, reader = null, readDone = null, connected = false, cfg = null;
@@ -267,7 +307,8 @@ async function writeLine(s) {
   try { await w.write(enc.encode(s + "\n")); } finally { w.releaseLock(); }
 }
 function onLine(line) {
-  if (line.startsWith("@t ")) { try { onTest(JSON.parse(line.slice(3))); } catch (e) {} }
+  if (line.startsWith("@scanres ")) { log("← " + line); try { onScan(JSON.parse(line.slice(9))); } catch (e) {} }
+  else if (line.startsWith("@t ")) { try { onTest(JSON.parse(line.slice(3))); } catch (e) {} }
   else if (line.startsWith("@info ")) { try { onInfo(JSON.parse(line.slice(6))); } catch (e) {} }
   else if (line.startsWith("@done ")) { try { onDone(JSON.parse(line.slice(6))); } catch (e) {} }
   else if (line.startsWith("@cfg ")) { try { showCfg(JSON.parse(line.slice(5))); } catch (e) { log("（設定格式看不懂）" + line); } }
@@ -316,8 +357,20 @@ function onDone(d) {
   else pill("pRes", "通過 " + d.pass + "/" + d.total + "：看下面失敗原因", "bad");
 }
 
+function onScan(r) {
+  for (let h = 2; h <= 7; h++) { $("sc" + h).textContent = r.cls && r.cls[h] ? (CLS[r.cls[h]] || r.cls[h]) : "—"; $("sf" + h).textContent = "—"; }
+  if (r.ok) {
+    for (const [k, h] of Object.entries(r.holes)) if (h) $("sf" + h).innerHTML = "<strong>" + FN[k] + "</strong>";
+    pill("pScan", "腳位：已找到並存好", "ok");
+    $("scanMsg").textContent = "找到了（試了 " + r.tries + " 種）。接著自動跑自我測試。結果請回報給 Claude，會把這片模組的腳位寫進規劃頁。";
+  } else {
+    pill("pScan", "腳位：沒找到", "bad");
+    $("scanMsg").textContent = "沒找到：" + r.msg;
+  }
+}
+
 // ---------- 連接 ----------
-const CARDS = ["cTest"];
+const CARDS = ["cScan", "cTest"];
 $("bConnect").addEventListener("click", async () => {
   $("eConn").textContent = "";
   try { port = await navigator.serial.requestPort(); } catch (e) { return; }
@@ -354,8 +407,24 @@ function showCfg(c) {
   pill("pMac", "MAC：" + c.mac);
   for (const id of CARDS) $(id).classList.remove("off");
   for (const b of document.querySelectorAll("[data-spi]")) b.classList.toggle("on", Number(b.dataset.spi) === c.spi);
+  if (c.saved) pill("pScan", "腳位：已存（SCLK GPIO" + c.pins.sck + "、SI " + c.pins.mosi + "、SO " + c.pins.miso + "、CSn " + c.pins.csn + "）", "ok");
+  else pill("pScan", "腳位：還沒掃描（測試會用標準接線）", "warn");
   $("flashMsg").textContent = c.fw === FW_VERSION ? "板子上已經是 " + c.fw + " 版。" : "板子上是 " + c.fw + " 版，可以燒錄 " + FW_VERSION + " 版。";
 }
+
+// ---------- 掃描 ----------
+$("bScan").addEventListener("click", async () => {
+  $("bScan").disabled = true;
+  $("scanMsg").textContent = "掃描中…";
+  const r = await command("@scan", ["@scanres"], 8000).catch(() => null);
+  if (!r) { pill("pScan", "腳位：沒有回應", "bad"); $("scanMsg").textContent = "板子沒有回應：確認是 0.2 版，或重新連接再試。"; }
+  $("bScan").disabled = false;
+});
+$("bForget").addEventListener("click", async () => {
+  await command("@forget", ["@ok", "@err"]).catch(() => null);
+  for (let h = 2; h <= 7; h++) { $("sc" + h).textContent = "—"; $("sf" + h).textContent = "—"; }
+  $("scanMsg").textContent = "已清除，現在用標準接線。";
+});
 
 // ---------- 測試 ----------
 $("bTest").addEventListener("click", async () => {
