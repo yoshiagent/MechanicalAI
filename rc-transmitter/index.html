@@ -55,7 +55,7 @@
   <header class="hero">
     <span class="eyebrow">ESP32 FrSky D8 Transmitter · Project Plan</span>
     <h1>ESP32 遙控器專題規劃</h1>
-    <p class="lead">用 <strong>ESP32＋CC2500 2.4 GHz 模組</strong>自己做一支 <strong>FrSky D8 相容的遙控發射端（Transmitter，TX）</strong>，拿來飛手上那台舊的 <strong>TINY6 有刷微型四軸</strong>（65 mm 軸距；飛控是 BETAFPV F3，內建 FrSky 接收機），另一台 <strong>TINY7</strong> 修好馬達後也可能用得上（見<a class="lk" href="#airframe">目標機規格</a>）。操作端先用已經熟悉的 <strong>PS4 手把（Bluepad32）</strong>，備案是 ESP32 自己接搖桿。通訊協定參考開源的 <strong>DIY Multiprotocol</strong> 發射模組，移植到 ESP32。分 <strong>6 個階段</strong>，前 5 個階段都<strong>只接 USB、不接電池、不裝槳</strong>，用 Betaflight 的 MSP 讀回通道值驗收。<strong>狀態：規劃中（2026-12-15），下一步＝買 CC2500 模組，做第 1 階段。</strong></p>
+    <p class="lead">用 <strong>ESP32＋CC2500 2.4 GHz 模組</strong>自己做一支 <strong>FrSky D8 相容的遙控發射端（Transmitter，TX）</strong>，拿來飛手上那台舊的 <strong>TINY6 有刷微型四軸</strong>（65 mm 軸距；飛控是 BETAFPV F3，內建 FrSky 接收機），另一台 <strong>TINY7</strong> 修好馬達後也可能用得上（見<a class="lk" href="#airframe">目標機規格</a>）。操作端先用已經熟悉的 <strong>PS4 手把（Bluepad32）</strong>，備案是 ESP32 自己接搖桿。通訊協定參考開源的 <strong>DIY Multiprotocol</strong> 發射模組，移植到 ESP32。分 <strong>6 個階段</strong>，前 5 個階段都<strong>只接 USB、不接電池、不裝槳</strong>，用 Betaflight 的 MSP 讀回通道值驗收。<strong>狀態：第 1 階段進行中（2026-12-18 CC2500 模組已到，韌體 0.1 與燒錄測試頁已完成，等接線實測）→ <a class="lk" href="stage1/">第 1 階段：CC2500 SPI 自我測試</a>。</strong></p>
   </header>
 
   <section>
@@ -326,6 +326,7 @@
         <li><strong>確認晶振是 26 MHz</strong>：FrSky 的頻率設定是照 26 MHz 算的，用錯晶振的模組（極少數是 27 MHz）頻率會整個偏掉、永遠綁不上。商品頁或晶振上的字看不清楚就問賣家。</li>
         <li><strong>確認排針間距</strong>：很多 CC2500 小模組是 <strong>2.0 mm</strong> 間距，插不進麵包板，要另買 2.0→2.54 mm 轉接板或直接焊杜邦線。</li>
         <li><strong>PA 版一定要接天線才能發射</strong>，沒接天線發射可能燒壞 PA。</li>
+        <li><strong>2026-12-18 買到的模組</strong>：無 PA 版、PCB 天線、26.000 MHz 晶振 ✓、2×4 排針（照片推算約 2.0 mm 孔距、腳位未印，待確認）。照片與判讀見<a class="lk" href="stage1/">第 1 階段頁</a>。</li>
         <li>每片 CC2500 晶振都有小誤差，FrSky 接收機頻寬窄，<strong>通常要做頻率微調</strong>（<code>FSCTRL0</code>，DIY Multiprotocol 的「option」值）；第 2 階段會做掃描。</li>
       </ul>
     </div>
@@ -518,7 +519,7 @@
     <h2 class="sec">分階段實作</h2>
     <div class="tablewrap"><table>
       <tr><th>階段</th><th>內容</th><th>驗收標準</th><th>狀態</th></tr>
-      <tr><td><strong>1. CC2500 讀晶片 ID</strong></td><td>接線、SPI 初始化、<code>SRES</code> 重置、等 CHIP_RDYn；讀狀態暫存器；寫入 D8 初始化暫存器表再讀回</td><td><code>PARTNUM = 0x80</code>、<code>VERSION = 0x03</code>，連讀 100 次全對；36 個初始化暫存器寫入後讀回全部一致；寫 FIFO 後 <code>TXBYTES</code> 數量正確</td><td><span class="st next">下一步（等模組）</span></td></tr>
+      <tr><td><strong>1. CC2500 讀晶片 ID</strong></td><td>接線、SPI 初始化、<code>SRES</code> 重置、等 CHIP_RDYn；讀狀態暫存器；寫入 D8 初始化暫存器表再讀回</td><td><code>PARTNUM = 0x80</code>、<code>VERSION = 0x03</code>，連讀 100 次全對；36 個初始化暫存器寫入後讀回全部一致；寫 FIFO 後 <code>TXBYTES</code> 數量正確</td><td><span class="st next">進行中</span><br><a class="lk" href="stage1/">測試頁＋韌體 0.1</a>（2026-12-18 模組已到，等接線）</td></tr>
       <tr><td><strong>2. 綁定成功</strong></td><td>發綁定封包（頻道 0、每 9 ms、低功率）→ 接收機按住 BIND 鍵<strong>只插 USB 上電</strong> → 改發資料封包；頻率微調掃描</td><td>接收機 LED 從閃爍變<strong>恆亮</strong>（綁定成功）；拔掉 USB 重插，<strong>不必重綁 1 秒內恢復連線</strong>；記下可綁上的 option 範圍、取中間值存 NVS</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>3. Betaflight 收到通道值</strong></td><td>發射端送固定測試值（CH1～8 = 1000、1250、1500、1750、2000、1100、1900、1500 µs）；<code>msp.ps1</code> 加 <code>-Mode rc</code> 讀 <code>MSP_RC</code>（指令 105）</td><td>8 個通道讀回值與送出值<strong>相差 ≤ 5 µs</strong>，順序符合 <code>map</code>；連續 10 分鐘沒有 RXLOSS；每包間隔抖動 ≤ ±100 µs（邏輯分析儀或 <code>esp_timer</code> 時間戳）</td><td><span class="st">未開始</span></td></tr>
       <tr><td><strong>4. 手把控制</strong></td><td>Bluepad32 讀 PS4 → 通道對應、死區、解鎖組合鍵；Wi-Fi 關閉；天線擺放</td><td>MSP 讀回的四個搖桿通道跟著手把動、方向正確；解鎖／上鎖在 <code>MSP_STATUS</code> 的 ARM 旗標看得到（只插 USB）；CC2500 持續發射下<strong>手把 10 分鐘不斷線</strong></td><td><span class="st">未開始</span></td></tr>
@@ -571,9 +572,9 @@
     <h2 class="sec">第 1 階段要準備</h2>
     <div class="callout">
       <ul>
-        <li><strong>CC2500 模組（無 PA、26 MHz 晶振）2 片</strong>，若是 2.0 mm 排針再加轉接板；10 µF＋100 nF 電容。</li>
-        <li>手邊的 ESP32 30 pin 開發板、杜邦線 6 條（3V3、GND、SCK→18、MOSI→23、MISO→19、CSn→27）。</li>
-        <li>材料到了之後：我寫第 1 階段韌體（讀 ID＋暫存器讀回自我測試），燒進去看序列埠輸出就能驗收。</li>
+        <li>✔ <strong>CC2500 模組已到</strong>（2026-12-18，無 PA、26 MHz 晶振）；10 µF＋100 nF 電容（選用）。</li>
+        <li>✔ <strong>第 1 階段韌體 0.1 已寫好並編譯通過</strong>，<a class="lk" href="stage1/">測試頁</a>可以直接用 Chrome／Edge 燒錄、按一下跑 7 項自我測試（全程不發射）。</li>
+        <li><strong>還要做</strong>：① 確認模組腳位（拍<strong>模組背面</strong>或賣場腳位圖給 Claude）；② 量孔距，2.0 mm 就準備 2.0 mm 杜邦線或直接焊線；③ 接 6 條線到一片專用的經典 ESP32（3V3、GND、SCK→18、MOSI→23、MISO→19、CSn→27，GDO0→4 選用）；④ 開測試頁燒錄、執行測試，把結果回報。</li>
       </ul>
     </div>
   </section>
