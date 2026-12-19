@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$File,                 # poses\*.json（rbm2json.py 產生）
   [string]$Port = "COM7",
   [double]$Slow = 1,             # 時間乘數：4 ＝ 放慢 4 倍
