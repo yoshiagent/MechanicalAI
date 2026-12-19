@@ -4,7 +4,8 @@
   [double]$Slow = 1,             # 時間乘數：4 ＝ 放慢 4 倍
   [int]$From = 0, [int]$To = 999,
   [int]$MinMs = 40,              # 每段最短時間（ESP32 每輪逐顆送約 11 ms）
-  [int]$Torq = -1                # -1 ＝ 用檔案裡的扭力
+  [int]$Torq = -1,               # -1 ＝ 用檔案裡的扭力
+  [int]$Repeat = 1               # From..To 重複幾輪（走路：-From 2 -To 7 -Repeat 4）
 )
 # 逐段送 @goto 給 ESP32（rqhuno_bus 0.2），每段等 @ok goto 再送下一段；任何 @err 立刻停
 $j = Get-Content -Raw -Encoding UTF8 $File | ConvertFrom-Json
@@ -13,7 +14,8 @@ $p.DtrEnable = $false; $p.RtsEnable = $false
 try { $p.Open() } catch { "@err port " + $_.Exception.Message; exit 1 }
 $null = $p.ReadExisting()
 $last = [Math]::Min($To, $j.keys.Count - 1)
-for ($i = $From; $i -le $last; $i++) {
+$seq = for ($r = 0; $r -lt $Repeat; $r++) { $From..$last }
+foreach ($i in $seq) {
   $k = $j.keys[$i]
   $ms = [int][Math]::Max($MinMs, $k.ms * $Slow)
   $tq = if ($Torq -ge 0) { $Torq } else { $k.torq }
