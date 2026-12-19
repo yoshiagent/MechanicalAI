@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>AI-701 串聯馬達：實測與網頁控制 · MechanicalAI</title>
+<link rel="stylesheet" href="../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 1040px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  pre.code { margin: 0; background: var(--deep); border: 1px solid rgba(59,130,246,.35); border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; color: #7dd3fc; overflow-x: auto; }
+  .callout { background: var(--callout-bg); border: 1px solid var(--callout-line); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 16px; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .btn.red { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 3px 9px; font-size: 0.85rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+  .card h3 { margin: 0; font-size: 1.05rem; }
+  .hint { font-size: 0.86rem; color: var(--muted); margin: 0; line-height: 1.7; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .kpi b { display: block; font-size: 1.35rem; color: var(--fg); }
+  .kpi span { font-size: 0.82rem; color: var(--muted); }
+  .kpi.ok b { color: #4ade80; } .kpi.warn b { color: #fdba74; }
+  .pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--deep); color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+  .pill.ok { color: #86efac; border-color: rgba(34,197,94,.5); }
+  .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,.5); }
+  .pill.warn { color: #fdba74; border-color: rgba(251,146,60,.5); }
+  .bar { height: 10px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--blue); transition: width .15s; }
+  pre.log { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; height: 220px; overflow: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table.t { border-collapse: collapse; width: 100%; font-size: 0.9rem; line-height: 1.6; }
+  table.t th, table.t td { padding: 6px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+  table.t th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  table.t tr:last-child td { border-bottom: 0; }
+  td.m { font-family: var(--mono); white-space: nowrap; }
+  td.good { color: #86efac; } td.bad { color: #fdba74; }
+  select, input[type=number] { font: inherit; font-size: 0.9rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  input[type=range] { width: 160px; vertical-align: middle; accent-color: #3b82f6; }
+  .pbar { width: 120px; height: 8px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; position: relative; display: inline-block; vertical-align: middle; }
+  .pbar > i { position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: #60a5fa; margin-left: -2px; }
+  .pbar > u { position: absolute; top: -3px; width: 2px; height: 12px; background: #fb923c; margin-left: -1px; text-decoration: none; }
+  label.arm { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; color: #fdba74; }
+  label.arm input { margin-top: 5px; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+  footer.src ul { padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><span>AI-701 串聯馬達</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">AI-701 · AI-Motor Bus Servo · 9600 bps · Web Serial</span>
+    <h1>AI-701 舊款串聯馬達：還能不能用？</h1>
+    <p class="lead">手上這批 AI-701 是舊款「AI ROBOT 機器狗」用的<strong>串聯（菊鍊）匯流排馬達</strong>（Daisy-chain Bus Servo）。原廠只留下動作編輯程式和簡易手冊，<strong>沒有寫馬達通訊協定</strong>。2026-12-19 用 USB 轉 TTL 直接接馬達實測：<strong>找到鮑率 9600、3 顆（ID 7、8、9）全部能讀能轉</strong>，其中 ID 7 摩擦比較大。下方另有<strong>網頁控制工具</strong>，用 Chrome／Edge 接 USB 就能掃描、讀角度、轉動馬達。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">結論</h2>
+    <div class="kpis">
+      <div class="kpi ok"><b>可用</b><span>3 顆都能讀、能轉</span></div>
+      <div class="kpi"><b>9600 bps</b><span>鮑率（Baud Rate），試了 13 種只有它回應</span></div>
+      <div class="kpi ok"><b>0 逾時</b><span>每顆連讀 50＋10 次（Timeout）</span></div>
+      <div class="kpi warn"><b>ID 7</b><span>摩擦大：速度 ≤2 才準</span></div>
+    </div>
+    <ul style="margin-top:12px">
+      <li><strong>通訊</strong>：封包格式和 Robobuilder wCK／RQ-HUNO 的 SAM-3 是同一家族（推測 AI-701＝Megarobotics AI-Motor 系列，wCK 的前一代），只是<strong>預設鮑率是 9600</strong>（SAM-3 是 115200）。</li>
+      <li><strong>ID 8、ID 9</strong>：轉 10 格約 0.3 秒到位，誤差 1 格，正常。</li>
+      <li><strong>ID 7</strong>：用最慢速 4 時，往位置增加的方向固定少走約 4 格；改用速度 2 測 6 次全部到位、誤差 ≤1 → <strong>可用，但不要用最慢速</strong>。有空可以拆開清潔、補潤滑。</li>
+      <li>測試全程<strong>只送「讀位置」和「移動到位置」兩種指令</strong>，沒有改過 ID、鮑率或任何參數。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">原廠資料裡有什麼</h2>
+    <ul>
+      <li><strong>AI3_DOG</strong>：icci.com.tw「AI ROBOT」機器狗的 VB6 動作編輯程式（用 <code>MSComm</code> 開 COM 埠）、《AI馬達機器人動作編輯程式簡易說明書》。</li>
+      <li>手冊只講<strong>經原廠控制板</strong>的用法：短路 2A-3A、2B-3B＝電腦連線編輯；短路 3A-4A、3B-4B＝下載動作（0～33 號，控制板旋轉開關選 0～F）。</li>
+      <li><strong>動作檔 .rob</strong>（純文字）：每行 19 個數字，前面是各軸位置（數值約 70～210），程式裡有「速度_0到4」字樣，最後 2 欄推測是速度和延遲（未驗證）。</li>
+      <li>沒有馬達協定 → 用「wCK 同家族」的假設直接對匯流排送查詢，逐一試鮑率才找出 9600。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">通訊協定（實測可用的兩種指令）</h2>
+    <div class="tablewrap"><table class="t">
+      <tr><th>項目</th><th>內容</th></tr>
+      <tr><td>序列格式</td><td class="m">9600 bps · 8N1 · TTL 全雙工（TX／RX 分開）</td></tr>
+      <tr><td>ID 範圍</td><td>0～30（31 是廣播，不要拿來讀）</td></tr>
+      <tr><td>位置範圍</td><td>0～254（8 位元）；讀到 255＝超出量測範圍</td></tr>
+      <tr><td>檢查碼（Checksum）</td><td class="m">(Data1 XOR Data2) AND 0x7F</td></tr>
+    </table></div>
+    <pre class="code" style="margin-top:10px">讀狀態 Status Read（不會動）
+  送：FF  A0|ID  00  ck          例：ID 8 → FF A8 00 28
+  回：負載  位置                  例：00 CC  → 負載 0、位置 204
+
+移動 Position Move（會動）
+  送：FF  (速度&lt;&lt;5)|ID  位置  ck  速度 0＝最快最有力 … 4＝最慢最弱
+  回：負載  位置（送出當下的位置）  例：ID 9 速度 2 到 131 → FF 49 83 4A</pre>
+    <p class="hint" style="margin-top:8px">只用過這兩種。wCK 系列還有放鬆（Passive）、改 ID、改鮑率等指令，但在 AI-701 上沒驗證過，網頁工具也<strong>不會送</strong>。要讓馬達放鬆：直接斷電。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">怎麼接</h2>
+    <div class="figure">
+      <svg viewBox="0 0 760 210" font-family="system-ui, sans-serif" font-size="13">
+        <rect x="10" y="60" width="150" height="90" rx="10" fill="#131f2e" stroke="#3b82f6"/>
+        <text x="85" y="92" fill="#e2e8f0" text-anchor="middle" font-weight="600">電腦 USB</text>
+        <text x="85" y="114" fill="#94a3b8" text-anchor="middle">USB 轉 TTL</text>
+        <text x="85" y="132" fill="#94a3b8" text-anchor="middle">（PL2303，COM5）</text>
+        <g stroke-width="3" fill="none">
+          <path d="M160 80 H250" stroke="#60a5fa"/><text x="168" y="72" fill="#93c5fd">TX</text><text x="222" y="72" fill="#93c5fd">→ RX</text>
+          <path d="M160 105 H250" stroke="#4ade80"/><text x="168" y="99" fill="#86efac">RX</text><text x="222" y="99" fill="#86efac">← TX</text>
+          <path d="M160 130 H250" stroke="#94a3b8"/><text x="168" y="124" fill="#cbd5e1">GND</text>
+        </g>
+        <rect x="250" y="40" width="470" height="130" rx="10" fill="none" stroke="#2d3f55" stroke-dasharray="6 5"/>
+        <text x="485" y="32" fill="#94a3b8" text-anchor="middle">AI-701 菊鍊匯流排（每顆 2 個接頭，線並聯串下去）</text>
+        <g>
+          <rect x="280" y="70" width="110" height="70" rx="8" fill="#3b82f6"/><text x="335" y="103" fill="#fff" text-anchor="middle" font-weight="700">ID 7</text><text x="335" y="122" fill="#dbeafe" text-anchor="middle" font-size="11">位置 45</text>
+          <rect x="430" y="70" width="110" height="70" rx="8" fill="#3b82f6"/><text x="485" y="103" fill="#fff" text-anchor="middle" font-weight="700">ID 8</text><text x="485" y="122" fill="#dbeafe" text-anchor="middle" font-size="11">位置 204</text>
+          <rect x="580" y="70" width="110" height="70" rx="8" fill="#3b82f6"/><text x="635" y="103" fill="#fff" text-anchor="middle" font-weight="700">ID 9</text><text x="635" y="122" fill="#dbeafe" text-anchor="middle" font-size="11">位置 121</text>
+          <path d="M390 105 H430 M540 105 H580" stroke="#94a3b8" stroke-width="4"/>
+          <path d="M250 105 H280" stroke="#94a3b8" stroke-width="4"/>
+        </g>
+        <rect x="300" y="178" width="380" height="26" rx="6" fill="rgba(251,146,60,.12)" stroke="#fb923c"/>
+        <text x="490" y="196" fill="#fdba74" text-anchor="middle">馬達電源（Vcc＋GND）用外部電池／電源，不要接 USB 的 5V</text>
+        <path d="M490 178 V140" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 4"/>
+      </svg>
+      <div class="cap">USB 轉 TTL 直接接馬達匯流排：TX/RX 交叉、GND 共地，馬達用自己的電源</div>
+    </div>
+    <ul style="margin-top:10px">
+      <li><strong>USB 線一定要是 TTL 電位</strong>（3.3 V／5 V）。帶 DB9 接頭的 RS-232 線是 ±12 V，可能燒掉馬達的收訊腳。</li>
+      <li><strong>交叉接</strong>：USB 的 TX → 馬達 RX、USB 的 RX ← 馬達 TX；<strong>GND 一定要共地</strong>。</li>
+      <li>馬達接頭的腳位順序和電源電壓這次<strong>沒有記錄</strong>（待補）。wCK 系列是 ① GND ② TXD ③ RXD ④ Vcc，AI-701 是否相同請先用電錶確認。</li>
+      <li>第一次上電掃描曾經全部逾時，重新處理接線後才穩定 → <strong>讀不到時先檢查接觸</strong>，不要急著改設定。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">實測紀錄（2026-12-19）</h2>
+    <h3 style="margin:0 0 8px;font-size:1rem">① 掃描與穩定度（只讀）</h3>
+    <div class="tablewrap"><table class="t">
+      <tr><th>ID</th><th>位置</th><th>負載</th><th>連讀 50 次</th><th>再 10 輪</th><th>讀值跳動</th></tr>
+      <tr><td class="m">7</td><td class="m">45</td><td class="m">0</td><td class="good">50/50</td><td class="good">10/10</td><td>無（45～45）</td></tr>
+      <tr><td class="m">8</td><td class="m">204</td><td class="m">0</td><td class="good">50/50</td><td class="good">10/10</td><td>無（204～204）</td></tr>
+      <tr><td class="m">9</td><td class="m">121</td><td class="m">0</td><td class="good">50/50</td><td class="good">10/10</td><td>無（121～121）</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:6px">試過的鮑率：2400、4800、9600、14400、19200、28800、38400、57600、76800、115200、153600、230400、460800 → 只有 9600 有回應。匯流排閒置時完全沒有雜訊。</p>
+
+    <h3 style="margin:16px 0 8px;font-size:1rem">② 小幅轉動（速度 4，轉 10 格再轉回）</h3>
+    <div class="tablewrap"><table class="t">
+      <tr><th>ID</th><th>起點 → 目標</th><th>軌跡（每 60 ms 讀一次）</th><th>結果</th></tr>
+      <tr><td class="m">8</td><td class="m">204 → 194 → 204</td><td class="m">204,201,198,196,195 → 195,198,201,203</td><td class="good">約 0.3 s 到位，差 1</td></tr>
+      <tr><td class="m">9</td><td class="m">121 → 131 → 121</td><td class="m">121,124,128,130 → 129,126,122,121</td><td class="good">約 0.3 s 到位，差 ≤1</td></tr>
+      <tr><td class="m">7</td><td class="m">45 → 55</td><td class="m">45,45,45,…（負載 5～7）</td><td class="bad">推不動或只走到 51</td></tr>
+    </table></div>
+
+    <h3 style="margin:16px 0 8px;font-size:1rem">③ ID 7 重測（使用者斷電手轉檢查後；加堵轉保護：推不動超過 1 秒就停）</h3>
+    <div class="tablewrap"><table class="t">
+      <tr><th>速度</th><th>方向</th><th>次數</th><th>結果</th></tr>
+      <tr><td class="m">4（最慢）</td><td>位置減少（−10、−20、回 45）</td><td class="m">8</td><td class="good">全部到位，差 ≤1，0.13～0.32 s</td></tr>
+      <tr><td class="m">4（最慢）</td><td>位置增加（+10、+20）</td><td class="m">4</td><td class="bad">固定少約 4 格（55→51、65→61），1 次觸發堵轉保護</td></tr>
+      <tr><td class="m">2</td><td>兩個方向（±10、+20）</td><td class="m">6</td><td class="good">全部到位，差 ≤1，0.13～0.23 s</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:6px">判讀：ID 7 通訊正常、會出力，但齒輪／機構摩擦比 ID 8、9 大，最慢速時出力不夠克服單方向阻力。堵轉會持續吃電流發熱，所以網頁工具的移動都帶堵轉保護。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">網頁控制工具（Web Serial）</h2>
+    <div class="callout">用 <strong>Chrome 或 Edge（電腦版）</strong>開這頁 → 按「連接 USB」選 USB 轉 TTL 的 COM 埠。沒有硬體也可以按「模擬」先試操作（模擬 3 顆，數值照實測設定）。<strong>COM 埠同一時間只能給一個程式用</strong>：PowerShell 腳本在跑時這裡會連不上，反之亦然。</div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>1　連接與掃描</h3>
+      <div class="row">
+        <label>鮑率 <select id="baud"></select></label>
+        <button class="btn pri" id="bConnect">連接 USB</button>
+        <button class="btn" id="bSim">模擬（不接硬體）</button>
+        <button class="btn" id="bDisc" disabled>中斷連接</button>
+        <span class="pill" id="connState">未連接</span>
+      </div>
+      <div class="row">
+        <button class="btn" id="bScan" disabled>掃描 ID 0～30</button>
+        <button class="btn" id="bAuto" disabled>自動找鮑率</button>
+        <button class="btn" id="bStab" disabled>穩定度測試（每顆 50 次）</button>
+        <span class="hint" id="scanInfo"></span>
+      </div>
+      <div class="bar"><div id="prog"></div></div>
+      <p class="hint">掃描、讀取都只送「讀狀態」，馬達不會動。</p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>2　即時讀取與轉動</h3>
+      <div class="row">
+        <button class="btn" id="bLive" disabled>開始連續讀取</button>
+        <span class="pill" id="rate">— 輪/秒</span>
+        <label>速度 <select id="spd"><option value="0">0（最快）</option><option value="1">1</option><option value="2" selected>2（建議）</option><option value="3">3</option><option value="4">4（最慢）</option></select></label>
+        <button class="btn red" id="bHold" disabled>全部停在目前位置</button>
+      </div>
+      <label class="arm"><input type="checkbox" id="arm"> <span>我已確認：馬達固定好、電源接好、轉動範圍內沒有東西會被夾到或撞到（勾選後才能轉動）</span></label>
+      <div class="tablewrap"><table class="t" id="tbl">
+        <thead><tr><th>ID</th><th>位置</th><th>負載</th><th>讀取 成功/逾時</th><th>目標（放開滑桿才送出）</th><th>測試</th><th>最近結果</th></tr></thead>
+        <tbody id="tbody"><tr><td colspan="7" class="hint">尚未掃描</td></tr></tbody>
+      </table></div>
+      <p class="hint">每次移動都會盯著讀回位置：到位（差 ≤1）就結束；推不動超過 1 秒且負載 ≥3 就改命令「停在目前位置」，避免堵轉發熱。橘色刻線＝目標。</p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>紀錄</h3>
+      <pre class="log" id="log"></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">下一步建議</h2>
+    <ul>
+      <li>補記錄：馬達接頭腳位（電錶量 Vcc／GND 在哪一端）、使用的電源電壓。</li>
+      <li>手上如果還有其他 AI-701，<strong>一次只接一顆</strong>用「掃描」確認 ID 和狀況，避免兩顆同 ID 互相干擾。</li>
+      <li>ID 7 斷電後可拆開清潔、補潤滑，再用「±10 測試」在速度 4 重測。</li>
+      <li>要離開電腦：可沿用 <a class="lk" href="../humanoid/rqhuno/">RQ-HUNO 的 ESP32 匯流排韌體</a>（同協定，改成 9600 bps）。</li>
+    </ul>
+  </section>
+
+  <footer class="src">
+    資料來源與工具：
+    <ul>
+      <li>原廠資料：AI3_DOG 動作編輯程式、《AI馬達機器人動作編輯程式簡易說明書》、.rob 動作檔（icci.com.tw AI ROBOT）</li>
+      <li>協定格式參考：Robobuilder wCK 使用手冊（同家族協定，AI-701 上只驗證過讀狀態與移動兩種指令）</li>
+      <li>實測：2026-12-19，Windows 11、Prolific PL2303 USB 轉 TTL（COM5）直接接馬達匯流排</li>
+      <li>PowerShell 測試腳本：<a class="lk" href="tools/ai701_scan.ps1">ai701_scan.ps1</a>（全鮑率掃描＋穩定度）、<a class="lk" href="tools/ai701_probe.ps1">ai701_probe.ps1</a>（逐位元組計時）、<a class="lk" href="tools/ai701_jog.ps1">ai701_jog.ps1</a>（每顆 ±10）、<a class="lk" href="tools/ai701_retest.ps1">ai701_retest.ps1</a>（單顆重複測試＋堵轉保護）</li>
+    </ul>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const BAUDS = [9600, 115200, 57600, 38400, 19200, 4800, 2400, 230400];
+  const ck = (a, b) => (a ^ b) & 0x7f;
+  const hex = a => Array.from(a, x => x.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+  const logEl = $('#log');
+  function log(s) {
+    const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+    logEl.textContent += `[${t}] ${s}\n`;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // ---------- 匯流排：實體 Web Serial ----------
+  class RealBus {
+    constructor(port) { this.port = port; this.buf = []; this.waiter = null; this.baud = 0; this.loop = null; }
+    async open(baud) {
+      await this.port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', bufferSize: 4096 });
+      this.baud = baud; this.buf = [];
+      this.writer = this.port.writable.getWriter();
+      this.reader = this.port.readable.getReader();
+      this.loop = (async () => {
+        try {
+          while (true) {
+            const { value, done } = await this.reader.read();
+            if (done) break;
+            if (value) { for (const b of value) this.buf.push(b); if (this.waiter) this.waiter(); }
+          }
+        } catch (e) { if (!this.closing) log('讀取中斷：' + e.message); }
+        finally { try { this.reader.releaseLock(); } catch (e) {} }
+      })();
+    }
+    async close() {
+      this.closing = true;
+      try { await this.reader.cancel(); } catch (e) {}
+      try { await this.loop; } catch (e) {}
+      try { this.writer.releaseLock(); } catch (e) {}
+      try { await this.port.close(); } catch (e) {}
+      this.closing = false;
+    }
+    async reopen(baud) { await this.close(); await this.open(baud); }
+    async xfer(pkt, need, timeout) {
+      this.buf.length = 0;
+      await this.writer.write(new Uint8Array(pkt));
+      const t0 = performance.now();
+      while (true) {
+        let b = this.buf;
+        if (b.length >= 4 && b[0] === pkt[0] && b[1] === pkt[1] && b[2] === pkt[2] && b[3] === pkt[3]) b = b.slice(4); // 半雙工回聲
+        if (b.length >= need) return b.slice(0, need);
+        const left = timeout - (performance.now() - t0);
+        if (left <= 0) return null;
+        await new Promise(r => {
+          const to = setTimeout(() => { this.waiter = null; r(); }, Math.min(left, 20));
+          this.waiter = () => { clearTimeout(to); this.waiter = null; r(); };
+        });
+      }
+    }
+  }
+
+  // ---------- 匯流排：模擬（照實測：ID 7/8/9，9600，ID 7 慢速正向少走 4 格） ----------
+  class SimBus {
+    constructor() {
+      this.baud = 9600; this.last = performance.now();
+      this.m = { 7: { p: 45, e: 45, s: 2, sticky: true }, 8: { p: 204, e: 204, s: 2 }, 9: { p: 121, e: 121, s: 2 } };
+    }
+    async open(b) { this.baud = b; } async close() {} async reopen(b) { this.baud = b; }
+    step() {
+      const now = performance.now(), dt = (now - this.last) / 1000; this.last = now;
+      for (const k in this.m) {
+        const o = this.m[k], rate = [150, 110, 75, 50, 33][o.s], d = o.e - o.p;
+        o.moving = Math.abs(d) > 0.5;
+        o.p = Math.abs(d) <= rate * dt ? o.e : o.p + Math.sign(d) * rate * dt;
+        o.load = o.moving ? 1 + (4 - o.s) * 2 : (o.short ? 6 : 0);
+      }
+    }
+    async xfer(pkt, need, timeout) {
+      await sleep(6);
+      if (this.baud !== 9600) { await sleep(Math.min(timeout, 8)); return null; }
+      this.step();
+      const id = pkt[1] & 31, cmd = pkt[1] >> 5, o = this.m[id];
+      if (!o || pkt[0] !== 0xFF || pkt[3] !== ck(pkt[1], pkt[2])) { await sleep(Math.min(timeout, 8)); return null; }
+      const reply = [o.load | 0, Math.round(o.p)];
+      if (cmd <= 4) {
+        const tgt = pkt[2];
+        o.s = cmd; o.short = !!(o.sticky && cmd >= 3 && tgt > o.p + 1);
+        o.e = o.short ? tgt - 4 : tgt;
+      }
+      return reply;
+    }
+  }
+
+  // ---------- 指令（只有讀狀態、移動兩種） ----------
+  let bus = null, chain = Promise.resolve();
+  const tmo = () => 50 + Math.ceil(60000 / (bus ? bus.baud : 9600));
+  function tx(pkt, need = 2) {
+    const p = chain.then(() => bus ? bus.xfer(pkt, need, tmo()) : null);
+    chain = p.catch(() => {});
+    return p;
+  }
+  async function readStatus(id) {
+    const d1 = 0xA0 | id, r = await tx([0xFF, d1, 0, ck(d1, 0)]);
+    return r ? { load: r[0], pos: r[1] } : null;
+  }
+  async function posMove(id, pos, spd) {
+    if (id < 0 || id > 30) return null;
+    pos = Math.max(0, Math.min(254, pos | 0)); spd = Math.max(0, Math.min(4, spd | 0));
+    const d1 = (spd << 5) | id, r = await tx([0xFF, d1, pos, ck(d1, pos)]);
+    return r ? { load: r[0], pos: r[1] } : null;
+  }
+
+  // ---------- 狀態與 UI ----------
+  const S = { found: [], stat: {}, live: false, busy: new Set(), sim: false };
+  const baudSel = $('#baud');
+  BAUDS.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; baudSel.appendChild(o); });
+  const armed = () => $('#arm').checked && !!bus;
+  function setConn(on, label) {
+    $('#connState').textContent = label; $('#connState').className = 'pill ' + (on ? 'ok' : '');
+    ['#bScan', '#bAuto', '#bStab', '#bLive', '#bDisc'].forEach(s => $(s).disabled = !on);
+    $('#bConnect').disabled = on; $('#bSim').disabled = on;
+    refreshArm();
+  }
+  function refreshArm() {
+    const ok = armed();
+    document.querySelectorAll('[data-move]').forEach(e => e.disabled = !ok);
+    $('#bHold').disabled = !ok || !S.found.length;
+  }
+  $('#arm').addEventListener('change', refreshArm);
+  const prog = f => $('#prog').style.width = Math.round(f * 100) + '%';
+
+  function buildTable() {
+    const tb = $('#tbody'); tb.innerHTML = '';
+    if (!S.found.length) { tb.innerHTML = '<tr><td colspan="7" class="hint">沒有找到馬達</td></tr>'; refreshArm(); return; }
+    for (const id of S.found) {
+      const st = S.stat[id];
+      const tr = document.createElement('tr'); tr.id = 'r' + id;
+      tr.innerHTML = `<td class="m">${id}</td>
+        <td class="m"><span class="pv">—</span> <span class="pbar"><i></i><u></u></span></td>
+        <td class="m ld">—</td><td class="m okc">0 / 0</td>
+        <td><input type="range" min="0" max="254" value="${st.pos ?? 127}" data-move> <span class="m tv">${st.pos ?? 127}</span></td>
+        <td class="row" style="gap:6px"><button class="btn sm" data-move data-d="-10">−10</button><button class="btn sm" data-move data-d="10">+10</button><button class="btn sm" data-move data-t="1">±10 測試</button></td>
+        <td class="res hint">—</td>`;
+      const rg = tr.querySelector('input[type=range]'), tv = tr.querySelector('.tv');
+      rg.addEventListener('input', () => { tv.textContent = rg.value; mark(id, +rg.value); });
+      rg.addEventListener('change', () => moveWatch(id, +rg.value));
+      tr.querySelectorAll('button[data-d]').forEach(b => b.addEventListener('click', () => {
+        const cur = S.stat[id].pos; if (cur == null) return; const t = Math.max(0, Math.min(254, cur + (+b.dataset.d)));
+        rg.value = t; tv.textContent = t; moveWatch(id, t);
+      }));
+      tr.querySelector('button[data-t]').addEventListener('click', () => jogTest(id));
+      tb.appendChild(tr);
+      updRow(id);
+    }
+    refreshArm();
+  }
+  function mark(id, t) { const u = document.querySelector(`#r${id} .pbar u`); if (u) u.style.left = (t / 254 * 100) + '%'; }
+  function updRow(id) {
+    const tr = document.getElementById('r' + id); if (!tr) return;
+    const st = S.stat[id];
+    tr.querySelector('.pv').textContent = st.pos == null ? '—' : (st.pos > 254 ? st.pos + '（超出範圍）' : st.pos);
+    if (st.pos != null) tr.querySelector('.pbar i').style.left = (Math.min(254, st.pos) / 254 * 100) + '%';
+    tr.querySelector('.ld').textContent = st.load ?? '—';
+    tr.querySelector('.okc').textContent = `${st.ok} / ${st.to}`;
+    tr.querySelector('.okc').style.color = st.to ? '#fdba74' : '';
+  }
+  function setRes(id, txt, cls) { const e = document.querySelector(`#r${id} .res`); if (e) { e.textContent = txt; e.className = 'res ' + (cls || 'hint'); } }
+  function record(id, r) {
+    const st = S.stat[id] || (S.stat[id] = { ok: 0, to: 0 });
+    if (r) { st.ok++; st.pos = r.pos; st.load = r.load; } else st.to++;
+    updRow(id);
+  }
+
+  // ---------- 連接 ----------
+  $('#bConnect').addEventListener('click', async () => {
+    if (!('serial' in navigator)) { log('這個瀏覽器不支援 Web Serial：請用電腦版 Chrome 或 Edge。'); return; }
+    try {
+      const port = await navigator.serial.requestPort();
+      const b = new RealBus(port); await b.open(+baudSel.value);
+      bus = b; S.sim = false; setConn(true, `已連接 ${b.baud} bps`); log(`已連接，${b.baud} bps`);
+    } catch (e) { log('連接失敗：' + e.message + (/open/i.test(e.message) ? '（COM 埠可能被其他程式佔用）' : '')); }
+  });
+  $('#bSim').addEventListener('click', async () => {
+    bus = new SimBus(); await bus.open(+baudSel.value); S.sim = true;
+    setConn(true, `模擬 ${bus.baud} bps`); log(`模擬模式：3 顆虛擬馬達（ID 7/8/9，只在 9600 回應）`);
+  });
+  $('#bDisc').addEventListener('click', async () => {
+    S.live = false; $('#bLive').textContent = '開始連續讀取';
+    await chain; if (bus) await bus.close(); bus = null; setConn(false, '未連接'); log('已中斷連接（馬達仍維持最後的出力狀態，斷電即放鬆）');
+  });
+  baudSel.addEventListener('change', async () => {
+    if (!bus) return; await chain; await bus.reopen(+baudSel.value);
+    setConn(true, `${S.sim ? '模擬' : '已連接'} ${bus.baud} bps`); log(`鮑率改為 ${bus.baud}`);
+  });
+
+  // ---------- 掃描 ----------
+  async function scanIds(quiet) {
+    const hits = [];
+    for (let id = 0; id <= 30; id++) {
+      const r = await readStatus(id); prog((id + 1) / 31);
+      if (r) { hits.push({ id, ...r }); if (!quiet) log(`  ID ${id} → 負載 ${r.load}、位置 ${r.pos}`); }
+    }
+    return hits;
+  }
+  function acceptHits(hits) {
+    if (hits.length > 20 && hits.every(h => h.pos === hits[0].pos && h.load === hits[0].load)) {
+      log(`⚠ ${hits.length} 個 ID 回一樣的值（${hits[0].load}/${hits[0].pos}）＝疑似假回應（RX 被拉低或接觸不良），不採用`);
+      hits = [];
+    }
+    S.found = hits.map(h => h.id); S.stat = {};
+    hits.forEach(h => S.stat[h.id] = { ok: 1, to: 0, pos: h.pos, load: h.load });
+    buildTable();
+    $('#scanInfo').textContent = hits.length ? `${bus.baud} bps 找到 ${hits.length} 顆：ID ${S.found.join('、')}` : `${bus.baud} bps 沒有回應`;
+  }
+  async function guard(fn) {
+    const wasLive = S.live; S.live = false; ['#bScan', '#bAuto', '#bStab'].forEach(s => $(s).disabled = true);
+    try { await fn(); } catch (e) { log('錯誤：' + e.message); }
+    finally { ['#bScan', '#bAuto', '#bStab'].forEach(s => $(s).disabled = !bus); if (wasLive) startLive(); }
+  }
+  $('#bScan').addEventListener('click', () => guard(async () => {
+    log(`掃描 ID 0～30（${bus.baud} bps，只讀）`);
+    const hits = await scanIds(false); acceptHits(hits); log(`掃描完成：${hits.length} 顆`);
+  }));
+  $('#bAuto').addEventListener('click', () => guard(async () => {
+    log('自動找鮑率：每種鮑率掃 ID 0～30（只讀）');
+    for (const b of BAUDS) {
+      await chain; await bus.reopen(b); baudSel.value = b; setConn(true, `${S.sim ? '模擬' : '已連接'} ${b} bps`);
+      const hits = await scanIds(true); log(`  ${b} bps：${hits.length} 個回應`);
+      if (hits.length) { acceptHits(hits); log(`→ 用 ${b} bps`); return; }
+    }
+    acceptHits([]); log('所有鮑率都沒有回應：檢查馬達電源、TX/RX 是否交叉、GND 是否共地');
+  }));
+  $('#bStab').addEventListener('click', () => guard(async () => {
+    if (!S.found.length) { log('先掃描'); return; }
+    log('穩定度測試：每顆連讀 50 次');
+    let n = 0; const tot = S.found.length * 50;
+    for (const id of S.found) {
+      let ok = 0, to = 0, mn = 999, mx = -1;
+      for (let i = 0; i < 50; i++) {
+        const r = await readStatus(id); record(id, r); prog(++n / tot);
+        if (r) { ok++; mn = Math.min(mn, r.pos); mx = Math.max(mx, r.pos); } else to++;
+      }
+      log(`  ID ${id}：成功 ${ok}/50、逾時 ${to}、位置 ${ok ? mn + '～' + mx : '—'}`);
+      setRes(id, `穩定度 ${ok}/50`, to ? 'bad' : 'good');
+    }
+  }));
+
+  // ---------- 連續讀取 ----------
+  async function startLive() {
+    if (S.live || !bus) return;
+    S.live = true; $('#bLive').textContent = '停止連續讀取';
+    let rounds = 0, t0 = performance.now();
+    while (S.live && bus) {
+      if (!S.found.length) { await sleep(200); continue; }
+      for (const id of S.found) { if (!S.live) break; if (S.busy.has(id)) continue; record(id, await readStatus(id)); }
+      rounds++; await sleep(20);
+      const dt = (performance.now() - t0) / 1000;
+      if (dt > 1) { $('#rate').textContent = (rounds / dt).toFixed(1) + ' 輪/秒'; rounds = 0; t0 = performance.now(); }
+    }
+    $('#rate').textContent = '— 輪/秒';
+  }
+  $('#bLive').addEventListener('click', () => {
+    if (S.live) { S.live = false; $('#bLive').textContent = '開始連續讀取'; } else startLive();
+  });
+
+  // ---------- 移動（帶堵轉保護） ----------
+  async function moveWatch(id, tgt) {
+    if (!armed()) { log('請先勾選確認後再轉動'); return null; }
+    if (S.busy.has(id)) return null;
+    S.busy.add(id); mark(id, tgt);
+    const spd = +$('#spd').value;
+    try {
+      const a = await posMove(id, tgt, spd);
+      if (!a) { log(`ID ${id} 移動指令沒有回應`); setRes(id, '沒有回應', 'bad'); return null; }
+      const t0 = performance.now(); let last = -1, lastMove = t0, reach = null, maxLoad = 0, p = a.pos, stalled = false;
+      const tr = [a.pos];
+      while (performance.now() - t0 < 2500) {
+        const r = await readStatus(id); record(id, r); const now = performance.now();
+        if (r) {
+          p = r.pos; maxLoad = Math.max(maxLoad, r.load); tr.push(p);
+          if (p !== last) { last = p; lastMove = now; }
+          if (reach === null && Math.abs(p - tgt) <= 1) reach = now - t0;
+          if (reach !== null && now - t0 - reach > 300) break;
+          if (now - lastMove > 1000 && r.load >= 3 && Math.abs(p - tgt) > 1) { await posMove(id, p, spd); stalled = true; break; }
+        }
+        await sleep(40);
+      }
+      const res = reach !== null ? `到位 ${Math.round(reach)} ms` : stalled ? '堵轉→已停在目前位置' : '沒到位';
+      const err = p - tgt;
+      log(`ID ${id}：速度 ${spd}，${a.pos} → 目標 ${tgt}，最後 ${p}（差 ${err > 0 ? '+' : ''}${err}），最大負載 ${maxLoad}，${res}  [${tr.slice(0, 12).join(',')}]`);
+      setRes(id, `${tgt}：最後 ${p}（差 ${err}）${reach !== null ? '' : '・' + res}`, reach !== null ? 'good' : 'bad');
+      return { reach, stalled, p, err };
+    } finally { S.busy.delete(id); }
+  }
+  async function jogTest(id) {
+    const cur = S.stat[id].pos; if (cur == null || cur > 254) { log(`ID ${id} 沒有有效位置，先讀取`); return; }
+    const t = cur > 127 ? cur - 10 : cur + 10;
+    log(`ID ${id} ±10 測試：${cur} → ${t} → ${cur}`);
+    const a = await moveWatch(id, t); if (!a) return;
+    await sleep(200);
+    const b = await moveWatch(id, cur); if (!b) return;
+    const ok = a.reach !== null && b.reach !== null;
+    setRes(id, ok ? `±10 測試通過（差 ${a.err}／${b.err}）` : `±10 測試未通過（差 ${a.err}／${b.err}）`, ok ? 'good' : 'bad');
+  }
+  $('#bHold').addEventListener('click', async () => {
+    if (!armed()) return;
+    const spd = +$('#spd').value;
+    for (const id of S.found) {
+      const r = await readStatus(id); record(id, r);
+      if (r && r.pos <= 254) { await posMove(id, r.pos, spd); mark(id, r.pos); }
+    }
+    log('全部馬達已命令停在目前位置');
+  });
+
+  setConn(false, '未連接');
+  log('準備好了：按「連接 USB」或「模擬」。');
+})();
+</script>
+</body>
+</html>
