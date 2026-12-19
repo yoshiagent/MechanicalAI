@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bioloid 人形機器人（AX-12+）：原廠光碟整理與網頁控制 · MechanicalAI</title>
+<link rel="stylesheet" href="../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 1080px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.7; }
+  .doc li::marker { color: var(--blue); }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  pre.code { margin: 0; background: var(--deep); border: 1px solid rgba(59,130,246,.35); border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; color: #7dd3fc; overflow-x: auto; }
+  .callout { background: var(--callout-bg); border: 1px solid var(--callout-line); color: #93c5fd; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .warnbox { background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; line-height: 1.7; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 16px; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .btn.red { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 3px 9px; font-size: 0.85rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+  .card h3 { margin: 0; font-size: 1.05rem; }
+  .card.off { display: none; }
+  h3.sub { margin: 16px 0 8px; font-size: 1rem; }
+  .hint { font-size: 0.86rem; color: var(--muted); margin: 0; line-height: 1.7; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .kpi b { display: block; font-size: 1.3rem; color: var(--fg); }
+  .kpi span { font-size: 0.82rem; color: var(--muted); }
+  .kpi.ok b { color: #4ade80; } .kpi.warn b { color: #fdba74; }
+  .pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--deep); color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+  .pill.ok { color: #86efac; border-color: rgba(34,197,94,.5); }
+  .bar { height: 10px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--blue); transition: width .15s; }
+  pre.log { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; height: 220px; overflow: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table.t { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.9rem; line-height: 1.6; }
+  table.t th, table.t td { padding: 6px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+  table.t th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  table.t tr:last-child td { border-bottom: 0; }
+  td.m { font-family: var(--mono); white-space: nowrap; }
+  td.good, span.good { color: #86efac; } td.bad, span.bad { color: #fdba74; } td.mut { color: var(--muted); }
+  select, input[type=number], input[type=text] { font: inherit; font-size: 0.9rem; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  input[type=range] { width: 150px; vertical-align: middle; accent-color: #3b82f6; }
+  .pbar { width: 110px; height: 8px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; position: relative; display: inline-block; vertical-align: middle; }
+  .pbar > i { position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: #60a5fa; margin-left: -2px; }
+  .pbar > u { position: absolute; top: -3px; width: 2px; height: 12px; background: #fb923c; margin-left: -1px; }
+  label.arm { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; color: #fdba74; }
+  label.arm input { margin-top: 5px; }
+  .figure { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .cap { color: var(--muted); font-size: 0.85rem; margin-top: 6px; text-align: center; }
+  .two { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs label { border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; cursor: pointer; font-size: 0.92rem; background: var(--deep); }
+  .tabs input { display: none; }
+  .tabs input:checked + span { color: #fff; }
+  .tabs label:has(input:checked) { background: var(--blue); border-color: var(--blue); }
+  footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
+  footer.src ul { padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><span>Bioloid 人形機器人</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">ROBOTIS Bioloid · Dynamixel AX-12+ · CM-5 · Web Serial</span>
+    <h1>Bioloid 人形機器人：原廠光碟有什麼可以用？</h1>
+    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：資料已整理；還沒接上實機測試。</strong></p>
+  </header>
+
+  <section>
+    <h2 class="sec">結論</h2>
+    <div class="kpis">
+      <div class="kpi ok"><b>很有用</b><span>協定、ID、動作、韌體都在</span></div>
+      <div class="kpi"><b>167 檔</b><span>從安裝包解出，MD5 全部正確</span></div>
+      <div class="kpi"><b>ID 1～18</b><span>18 顆 AX-12+；ID 100＝頭部 AX-S1</span></div>
+      <div class="kpi warn"><b>1 Mbps</b><span>舵機匯流排；電腦↔CM-5 是 57600</span></div>
+    </div>
+    <ul style="margin-top:12px">
+      <li><strong>最有價值</strong>：<code>AX-12(english).pdf</code>（Dynamixel 協定 1.0＋控制表 Control Table，自己寫程式控制就靠它）、<code>DemoExample(Humanoid).mtn</code>（原廠人形 40 多個動作：起身、走路、轉彎、跳舞、攻擊）、Quick Start 的人形 ID 對照圖。</li>
+      <li><strong>原廠軟體</strong>（Behavior Control Programmer、Motion Editor、Robot Terminal）是 2007 年 Windows XP 時代的程式，Motion Editor 需要 DirectX 9；<strong>在 Windows 11 能不能跑還沒試</strong>。這頁的網頁工具可以取代 Robot Terminal 的基本功能。</li>
+      <li>原廠資料是 ROBOTIS 的著作，<strong>只放在本機</strong>（<code>C:\CludeHome\projects\bioloid-ax12\cd1_extracted\</code>），這頁只整理重點、不轉載檔案。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">CD1 內容整理</h2>
+    <div class="tablewrap"><table class="t">
+      <tr><th>類別</th><th>檔案</th><th>用途</th><th>有用程度</th></tr>
+      <tr><td>舵機手冊</td><td><code>AX-12(english).pdf</code>（38 頁）</td><td>規格、接腳、<strong>通訊協定、控制表、指令範例</strong></td><td class="good">★★★ 必讀</td></tr>
+      <tr><td>使用手冊</td><td><code>BioloidUsersGuide(English).PDF</code>（128 頁）</td><td>CM-5 三種模式、Robot Terminal 指令（SCAN、READ、WRITE…）、動作編輯、行為程式</td><td class="good">★★★</td></tr>
+      <tr><td>組裝手冊</td><td><code>QuickStart(English).pdf</code>（215 頁）</td><td>26 種機器人組裝圖；人形在第 193 頁起：<strong>ID 對照、組裝檢查、關節零點（Offset）調整</strong></td><td class="good">★★★</td></tr>
+      <tr><td>人形動作</td><td><code>DemoExample(Humanoid).mtn</code>＋<code>Motion list[…].txt</code></td><td>原廠動作資料（128 頁×512 位元組），下載到 CM-5 用</td><td class="good">★★★</td></tr>
+      <tr><td>人形程式</td><td><code>DemoExample(Humanoid).bpg</code>、<code>CheckAssembly(Humanoid).bpg</code></td><td>示範行為程式、組裝檢查程式（Behavior Control Programmer 格式）</td><td class="good">★★</td></tr>
+      <tr><td>示範影片</td><td><code>DemoExample(Humanoid).wmv</code>（16 MB）等 26 支</td><td>對照實機動作是否正確</td><td class="good">★★</td></tr>
+      <tr><td>CM-5 韌體</td><td><code>Bioloid_Ver115.hex</code></td><td>CM-5 韌體 1.15（控制器壞掉或要重燒時用）</td><td>★★</td></tr>
+      <tr><td>教學影片</td><td><code>ID changing.wmv</code>、<code>Charging CM-5.wmv</code>、<code>Exchanging Fuse.wmv</code>、<code>Inserting nuts for AX-12.wmv</code></td><td>改 ID、充電、換保險絲、裝螺帽</td><td>★★</td></tr>
+      <tr><td>範例程式</td><td>AX-12／AX-S1／CM-5／無線 共 28 個 <code>.bpg</code></td><td>單一功能範例（無限旋轉、讀位置、蜂鳴器、紅外線…）</td><td>★</td></tr>
+      <tr><td>其他機器人</td><td>25 種的 <code>.bpg</code>／<code>.mtn</code>／<code>.wmv</code>、3D 模型 <code>.X</code>、機器人設定 <code>.rbt</code></td><td>小狗、恐龍、蜘蛛、烏龜…（同一套零件可改組）</td><td>★</td></tr>
+      <tr><td>軟體</td><td><code>MotionEditor.exe</code>、<code>BehaviorControlProgrammer.exe</code>、<code>RobotTerminal.exe</code></td><td>原廠工具（未在 Windows 11 試過）</td><td class="mut">待測</td></tr>
+      <tr><td>不需要</td><td>DirectX 9.0c 安裝檔、安裝程式本身</td><td>沒有解出</td><td class="mut">—</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">你的機器人：18 顆 AX-12+ 的 ID 對照</h2>
+    <div class="two">
+      <div class="figure">
+        <svg viewBox="0 0 300 380" font-family="system-ui, sans-serif" font-size="11">
+          <rect x="125" y="8" width="50" height="34" rx="8" fill="#334155"/><text x="150" y="29" fill="#e2e8f0" text-anchor="middle">100</text>
+          <rect x="105" y="48" width="90" height="70" rx="10" fill="#1e3a5f" stroke="#3b82f6"/><text x="150" y="88" fill="#93c5fd" text-anchor="middle">CM-5</text>
+          <g stroke="#94a3b8" stroke-width="6" stroke-linecap="round" fill="none">
+            <path d="M105 60 L72 60 L60 110 L56 160"/><path d="M195 60 L228 60 L240 110 L244 160"/>
+            <path d="M128 135 L124 200 L122 270 L120 335"/><path d="M172 135 L176 200 L178 270 L180 335"/>
+          </g>
+          <path d="M100 345 H140 M160 345 H200" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <g font-weight="700" text-anchor="middle">
+            <g fill="#3b82f6"><circle cx="88" cy="60" r="13"/><circle cx="64" cy="92" r="13"/><circle cx="58" cy="135" r="13"/>
+              <circle cx="128" cy="130" r="12"/><circle cx="114" cy="150" r="11"/><circle cx="125" cy="172" r="12"/>
+              <circle cx="123" cy="232" r="13"/><circle cx="121" cy="300" r="13"/><circle cx="110" cy="325" r="11"/></g>
+            <g fill="#fb923c"><circle cx="212" cy="60" r="13"/><circle cx="236" cy="92" r="13"/><circle cx="242" cy="135" r="13"/>
+              <circle cx="172" cy="130" r="12"/><circle cx="186" cy="150" r="11"/><circle cx="175" cy="172" r="12"/>
+              <circle cx="177" cy="232" r="13"/><circle cx="179" cy="300" r="13"/><circle cx="190" cy="325" r="11"/></g>
+            <g fill="#fff"><text x="88" y="64">1</text><text x="64" y="96">3</text><text x="58" y="139">5</text>
+              <text x="128" y="134">7</text><text x="114" y="154">9</text><text x="125" y="176">11</text>
+              <text x="123" y="236">13</text><text x="121" y="304">15</text><text x="110" y="329">17</text>
+              <text x="212" y="64">2</text><text x="236" y="96">4</text><text x="242" y="139">6</text>
+              <text x="172" y="134">8</text><text x="186" y="154">10</text><text x="175" y="176">12</text>
+              <text x="177" y="236">14</text><text x="179" y="300">16</text><text x="190" y="329">18</text></g>
+          </g>
+          <text x="40" y="372" fill="#93c5fd">機器人右側（奇數）</text><text x="178" y="372" fill="#fdba74">左側（偶數）</text>
+        </svg>
+        <div class="cap">正面看（示意圖，自繪）：藍＝右側奇數 ID、橘＝左側偶數 ID</div>
+      </div>
+      <div>
+        <div class="tablewrap"><table class="t">
+          <tr><th>部位</th><th>右</th><th>左</th><th>Init 預備姿勢（右／左）</th></tr>
+          <tr><td>肩（前後擺）</td><td class="m">1</td><td class="m">2</td><td class="m">206 ／ 818</td></tr>
+          <tr><td>肩（側舉）</td><td class="m">3</td><td class="m">4</td><td class="m">252 ／ 772</td></tr>
+          <tr><td>手肘</td><td class="m">5</td><td class="m">6</td><td class="m">512 ／ 512</td></tr>
+          <tr><td>髖（旋轉）</td><td class="m">7</td><td class="m">8</td><td class="m">512 ／ 512</td></tr>
+          <tr><td>髖（側擺）</td><td class="m">9</td><td class="m">10</td><td class="m">512 ／ 512</td></tr>
+          <tr><td>髖（前後）</td><td class="m">11</td><td class="m">12</td><td class="m">464 ／ 560</td></tr>
+          <tr><td>膝</td><td class="m">13</td><td class="m">14</td><td class="m">436 ／ 588</td></tr>
+          <tr><td>腳踝（前後）</td><td class="m">15</td><td class="m">16</td><td class="m">554 ／ 470</td></tr>
+          <tr><td>腳踝（側擺）</td><td class="m">17</td><td class="m">18</td><td class="m">512 ／ 512</td></tr>
+          <tr><td>頭部感測器 AX-S1</td><td class="m" colspan="2">100</td><td class="mut">距離／光／聲音／蜂鳴器</td></tr>
+        </table></div>
+        <p class="hint" style="margin-top:6px">ID 位置取自 Quick Start 第 203 頁組裝檢查圖；各 ID 的關節功能是依圖上位置＋標準 Bioloid 人形配置判讀。Init 數值取自原廠 <code>DemoExample(Humanoid).mtn</code> 第 1 頁，左右剛好鏡像（右＋左≈1023）。原廠開機訊息：<code>PC:57142 BPS, Dynamixel:1000000 BPS</code>、找到 19 顆（18 顆舵機＋ID 100）。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">AX-12+ 規格與接線</h2>
+    <ul>
+      <li><strong>電壓 7～10 V（建議 9.6 V）</strong>，最大電流 900 mA；7 V 時扭力 12 kgf·cm、10 V 時 16.5 kgf·cm；速度 0.196 秒／60°（10 V）。</li>
+      <li>角度：<strong>0～1023 對應 0°～300°</strong>（每格約 0.29°），512＝中間 150°；也可設成無限旋轉（Endless Turn）。</li>
+      <li>回授：位置、速度、負載、輸入電壓、溫度都讀得到；過熱、過載會自動斷力（Alarm Shutdown）。</li>
+      <li><strong>3 pin 接頭：① GND ② VDD（電源） ③ Data</strong>。兩個接頭並聯，可菊鍊串下去。</li>
+      <li><strong>半雙工（Half Duplex）</strong>：TX、RX 共用一條 Data 線（TTL 5 V），跟 AI-701／RQ-HUNO 的 TX、RX 分開不同。CM-5 內部用 74HC126／74HC04 切換方向。</li>
+      <li>上電時每顆舵機 LED 會<strong>閃兩下</strong>＝接線正常；待機電流每顆應 ≤ 50 mA。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">通訊協定（Dynamixel Protocol 1.0）</h2>
+    <pre class="code">指令封包 Instruction：FF FF  ID  LEN  INST  參數…  CK
+回應封包 Status     ：FF FF  ID  LEN  ERR   參數…  CK
+LEN ＝ 參數個數 ＋ 2；CK ＝ ~(ID＋LEN＋INST/ERR＋所有參數) 取低 8 位元
+ID 0～253；254（0xFE）＝廣播（不回應）
+
+PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
+讀位置   ID 1 位址 36 讀 2 → FF FF 01 04 02 24 02 D2  回 …02 00 位置L 位置H CK
+寫目標   ID 1 位址 30 寫 位置512、速度100 → FF FF 01 07 03 1E 00 02 64 00 70</pre>
+    <div class="tablewrap" style="margin-top:10px"><table class="t">
+      <tr><th>指令</th><th>值</th><th>說明</th></tr>
+      <tr><td>PING</td><td class="m">0x01</td><td>確認舵機存在（本頁掃描用）</td></tr>
+      <tr><td>READ DATA</td><td class="m">0x02</td><td>讀控制表（本頁讀取用）</td></tr>
+      <tr><td>WRITE DATA</td><td class="m">0x03</td><td>寫控制表（本頁只寫 RAM 區：出力、LED、目標位置、速度）</td></tr>
+      <tr><td>REG WRITE／ACTION</td><td class="m">0x04／0x05</td><td>先登記、再一起動</td></tr>
+      <tr><td>RESET</td><td class="m">0x06</td><td>回出廠值（<strong>ID 會變回 1、鮑率回 1 Mbps</strong>，本頁不會送）</td></tr>
+      <tr><td>SYNC WRITE</td><td class="m">0x83</td><td>一包控制多顆（廣播）</td></tr>
+    </table></div>
+    <h3 class="sub">常用控制表位址</h3>
+    <div class="tablewrap"><table class="t">
+      <tr><th>位址</th><th>項目</th><th>區域</th><th>說明</th></tr>
+      <tr><td class="m">3</td><td>ID</td><td>EEPROM</td><td>出廠 1（本頁不寫）</td></tr>
+      <tr><td class="m">4</td><td>Baud Rate</td><td>EEPROM</td><td>bps＝2000000／(值＋1)；1＝1 Mbps、34＝57600、207＝9600（本頁不寫）</td></tr>
+      <tr><td class="m">6～9</td><td>CW／CCW 角度限制</td><td>EEPROM</td><td>兩個都設 0＝無限旋轉</td></tr>
+      <tr><td class="m">24</td><td>Torque Enable</td><td>RAM</td><td>1＝出力、0＝放鬆（開機預設 0）</td></tr>
+      <tr><td class="m">25</td><td>LED</td><td>RAM</td><td>1 亮／0 滅</td></tr>
+      <tr><td class="m">30～31</td><td>Goal Position</td><td>RAM</td><td>目標位置 0～1023（寫入時自動出力）</td></tr>
+      <tr><td class="m">32～33</td><td>Moving Speed</td><td>RAM</td><td>1～1023（1023≈114 rpm）；<strong>0＝不限速、最快</strong>，要小心</td></tr>
+      <tr><td class="m">36～37</td><td>Present Position</td><td>RAM（唯讀）</td><td>目前位置</td></tr>
+      <tr><td class="m">40～41</td><td>Present Load</td><td>RAM（唯讀）</td><td>0～1023，第 10 位元＝方向</td></tr>
+      <tr><td class="m">42</td><td>Present Voltage</td><td>RAM（唯讀）</td><td>電壓×10（96＝9.6 V）</td></tr>
+      <tr><td class="m">43</td><td>Present Temperature</td><td>RAM（唯讀）</td><td>°C（出廠上限 85 °C）</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">怎麼讓電腦接上（兩種方法）</h2>
+    <div class="tablewrap"><table class="t">
+      <tr><th></th><th>A. 經 CM-5 控制器（建議先用）</th><th>B. USB 轉接直接接舵機匯流排</th></tr>
+      <tr><td>要準備</td><td>CM-5 原廠序列線（3.5 mm 插頭→DB9）＋<strong>USB 轉 RS-232</strong> 轉接線</td><td>USB2Dynamixel／U2D2 之類的轉接器；或 USB 轉 TTL＋半雙工小電路</td></tr>
+      <tr><td>鮑率</td><td class="m">57600</td><td class="m">1000000（舵機出廠值）</td></tr>
+      <tr><td>操作</td><td>CM-5 按 MODE 選「Manage」→ 按 START → 打文字指令（<code>scan</code>、<code>cid</code>、<code>rd</code>、<code>wr</code>、<code>go</code>…）</td><td>網頁直接送 Dynamixel 封包（PING、READ、WRITE）</td></tr>
+      <tr><td>優點</td><td>不用拆線、CM-5 供電、照原廠手冊</td><td>速度快、可以自己寫走路程式，之後可換 ESP32</td></tr>
+      <tr><td>注意</td><td>CM-5 的序列孔是 RS-232 電位，<strong>不能接 USB 轉 TTL 板</strong></td><td>舵機要另外供 9～10 V；TX/RX 要合成一條 Data 線；PL2303 能不能跑 1 Mbps 要實測</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">原廠人形動作（DemoExample(Humanoid).mtn）</h2>
+    <div class="tablewrap"><table class="t">
+      <tr><th>頁</th><th>名稱</th><th>動作</th><th>頁</th><th>名稱</th><th>動作</th></tr>
+      <tr><td class="m">1</td><td>Init</td><td>預備姿勢</td><td class="m">27～36</td><td>Pump…DancingEnd</td><td>跳舞一連串</td></tr>
+      <tr><td class="m">2</td><td>InitSlow</td><td>慢慢回預備姿勢</td><td class="m">40～44</td><td>Attack…</td><td>攻擊預備／前／右／左／結束</td></tr>
+      <tr><td class="m">10</td><td>SitdownUp</td><td>坐下再站起</td><td class="m">60～67</td><td>Forward walk</td><td>往前走</td></tr>
+      <tr><td class="m">11／13</td><td>Getup…</td><td>仰躺／趴著起身</td><td class="m">69～76</td><td>Backward walk</td><td>往後走</td></tr>
+      <tr><td class="m">12／14</td><td>Lie…</td><td>躺下／趴下</td><td class="m">78～86</td><td>Standstill</td><td>原地踏步</td></tr>
+      <tr><td class="m">15／16</td><td>SitDown／StandUp</td><td>坐下／站起</td><td class="m">87～95</td><td>Turn right</td><td>右轉</td></tr>
+      <tr><td class="m">20～26</td><td>Clap、Bow、Hello、LookAround、Wow</td><td>拍手、鞠躬、打招呼、張望、驚訝</td><td class="m">96～104</td><td>Turn left</td><td>左轉</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:6px">檔案格式（解析確認）：65536 位元組＝128 頁×512；每頁前 64 位元組是表頭（名稱 14 字元、步數、速度、下一頁／結束頁），之後每步 64 位元組＝32 個 16 位元位置（ID 1～18 有值，沒用到的關節填 0x4000）。之後可以把這些動作轉成網頁或 ESP32 能播放的格式。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">網頁控制工具（Web Serial）</h2>
+    <div class="callout">用 <strong>Chrome 或 Edge（電腦版）</strong>開這頁。先選連線方法，再按「連接 USB」。沒有硬體可以按「模擬」先試操作（模擬 18 顆＋ID 100，起始在 Init 姿勢）。<strong>工具還沒在實機上測過</strong>；COM 埠同一時間只能給一個程式用。</div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>1　連線</h3>
+      <div class="tabs" role="radiogroup" aria-label="連線方法">
+        <label><input type="radio" name="mode" value="dxl" checked><span>B. 直接接舵機（Dynamixel 封包）</span></label>
+        <label><input type="radio" name="mode" value="cm5"><span>A. 經 CM-5（Manage 模式文字指令）</span></label>
+      </div>
+      <div class="row">
+        <label>鮑率 <select id="baud"></select></label>
+        <button class="btn pri" id="bConnect">連接 USB</button>
+        <button class="btn" id="bSim">模擬（不接硬體）</button>
+        <button class="btn" id="bDisc" disabled>中斷連接</button>
+        <span class="pill" id="connState">未連接</span>
+      </div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+
+    <div class="card off" id="cm5Card" style="margin-top:12px">
+      <h3>2　CM-5 終端機（Manage 模式）</h3>
+      <p class="hint">CM-5 先按 MODE 讓「Manage」燈閃、再按 START。指令照《Bioloid User's Guide》5-2-1：<code>scan 20</code> 找舵機、<code>cid 3</code> 選要控制的 ID、<code>rd 36 2</code> 讀位置、<code>dump</code> 看控制表、<code>wr 25 1</code> 開 LED。<strong>不要用 <code>id</code>、<code>baud</code>、<code>reset</code></strong>（會改舵機設定）。</p>
+      <div class="row">
+        <button class="btn sm" data-cmd="scan 20">scan 20</button>
+        <button class="btn sm" data-cmd="dump">dump</button>
+        <button class="btn sm" data-cmd="rd 36 2">rd 36 2（讀位置）</button>
+        <button class="btn sm" data-cmd="rd 42 2">rd 42 2（電壓／溫度）</button>
+        <button class="btn sm" data-cmd="wr 25 1">LED 亮</button>
+        <button class="btn sm" data-cmd="wr 25 0">LED 滅</button>
+      </div>
+      <div class="row"><input type="text" id="cmdIn" placeholder="輸入指令，例如 cid 3" style="flex:1;min-width:200px"><button class="btn" id="bSend">送出</button></div>
+      <pre class="log" id="term"></pre>
+    </div>
+
+    <div id="dxlArea">
+      <div class="card" style="margin-top:12px">
+        <h3>2　掃描（只讀）</h3>
+        <div class="row">
+          <button class="btn" id="bScan" disabled>掃描 ID 1～30＋100</button>
+          <button class="btn" id="bScanAll" disabled>全範圍 0～253</button>
+          <button class="btn" id="bAuto" disabled>自動找鮑率</button>
+          <span class="hint" id="scanInfo"></span>
+        </div>
+        <div class="bar"><div id="prog"></div></div>
+        <p class="hint">掃描用 PING、讀取用 READ DATA，舵機不會動。</p>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>3　讀取與轉動</h3>
+        <div class="row">
+          <button class="btn" id="bLive" disabled>開始連續讀取</button>
+          <span class="pill" id="rate">— 輪/秒</span>
+          <label>速度 <select id="spd"><option value="40">40（很慢）</option><option value="100" selected>100（建議）</option><option value="200">200</option><option value="400">400</option></select></label>
+        </div>
+        <label class="arm"><input type="checkbox" id="arm"> <span>我已確認：機器人放穩或吊好、電源 9～10 V 接好、手腳轉動範圍內沒有東西會被夾到（勾選後才能出力／轉動）</span></label>
+        <div class="row">
+          <button class="btn" id="bInit" disabled>慢慢擺到 Init 預備姿勢</button>
+          <button class="btn red" id="bRelax" disabled>全部放鬆（Torque Off）</button>
+          <button class="btn red" id="bHold" disabled>全部停在目前位置</button>
+        </div>
+        <p class="hint">「全部放鬆」會讓站著的機器人<strong>直接癱倒</strong>，先扶好或讓它躺著再按。每次轉動都會盯著回讀位置：到位（差 ≤3）就結束；推不動超過 1 秒且負載 &gt;60% 就改成停在目前位置。</p>
+        <div class="tablewrap"><table class="t">
+          <thead><tr><th>ID</th><th>關節</th><th>位置</th><th>負載</th><th>電壓</th><th>溫度</th><th>出力</th><th>目標（放開才送出）</th><th>測試</th><th>最近結果</th></tr></thead>
+          <tbody id="tbody"><tr><td colspan="10" class="hint">尚未掃描</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>紀錄</h3>
+      <pre class="log" id="log"></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">下一步建議</h2>
+    <ul>
+      <li>先確認手邊有哪條線：CM-5 原廠序列線＋USB 轉 RS-232（方法 A），或 USB2Dynamixel／U2D2（方法 B）。</li>
+      <li>電池：原廠是 9.6 V 鎳氫電池（裝在 CM-5 裡）；放很久的話多半要換，測試時可用 9～10 V 限流電源。</li>
+      <li>接上後先「掃描」確認 18＋1 顆都在，再看各顆電壓、溫度是否正常；有缺的 ID 先查那條串線。</li>
+      <li>之後可以把原廠 .mtn 動作轉成網頁播放，或改用 ESP32 當控制器（跟 <a class="lk" href="../humanoid/rqhuno/">RQ-HUNO</a> 同一條路線）。</li>
+    </ul>
+  </section>
+
+  <footer class="src">
+    資料來源：
+    <ul>
+      <li>ROBOTIS Bioloid CD1（Version 1.10，2007-01）：<code>AX-12(english).pdf</code>（User's Manual 2006-06-14）、<code>BioloidUsersGuide(English).PDF</code>、<code>QuickStart(English).pdf</code>、<code>DemoExample(Humanoid).mtn</code>、<code>Motion list[DemoExample(Humanoid)].txt</code></li>
+      <li>解包：自寫 InstallShield 解包程式（只讀，不執行光碟內程式），167 檔 MD5 全部核對正確；動作檔表頭與位置格式為自行解析</li>
+      <li>網頁工具還沒在實機上驗證，只在模擬模式跑過</li>
+    </ul>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const DXL_BAUDS = [1000000, 57600, 115200, 500000, 400000, 250000, 200000, 19200, 9600];
+  const CM5_BAUDS = [57600];
+  const JOINT = { 1: '右肩前後', 2: '左肩前後', 3: '右肩側舉', 4: '左肩側舉', 5: '右手肘', 6: '左手肘', 7: '右髖旋轉', 8: '左髖旋轉', 9: '右髖側擺', 10: '左髖側擺',
+    11: '右髖前後', 12: '左髖前後', 13: '右膝', 14: '左膝', 15: '右踝前後', 16: '左踝前後', 17: '右踝側擺', 18: '左踝側擺', 100: '頭部 AX-S1' };
+  const INIT = [206, 818, 252, 772, 512, 512, 512, 512, 512, 512, 464, 560, 436, 588, 554, 470, 512, 512];
+  const logEl = $('#log'), termEl = $('#term');
+  function log(s) {
+    const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+    logEl.textContent += `[${t}] ${s}\n`; logEl.scrollTop = logEl.scrollHeight;
+  }
+  const hex = a => Array.from(a, x => x.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+
+  // ---------- 封包 ----------
+  function pkt(id, inst, params = []) {
+    let s = id + params.length + 2 + inst; params.forEach(p => s += p);
+    return [0xFF, 0xFF, id, params.length + 2, inst, ...params, (~s) & 0xFF];
+  }
+  function parseStatus(buf, id) { // 回傳 {err, params, used} 或 null（還不完整）或 {bad}
+    for (let i = 0; i + 1 < buf.length; i++) {
+      if (buf[i] !== 0xFF || buf[i + 1] !== 0xFF) continue;
+      if (i + 4 > buf.length) return null;
+      const pid = buf[i + 2], len = buf[i + 3];
+      if (pid === 0xFF) continue;
+      if (i + 4 + len > buf.length) return null;
+      const body = buf.slice(i + 2, i + 4 + len - 1);
+      const ck = (~body.reduce((a, b) => a + b, 0)) & 0xFF;
+      if (ck !== buf[i + 3 + len] || pid !== id) return { bad: true };
+      return { err: buf[i + 4], params: buf.slice(i + 5, i + 3 + len) };
+    }
+    return null;
+  }
+
+  // ---------- 實體序列埠 ----------
+  class RealPort {
+    constructor(port) { this.port = port; this.buf = []; this.waiter = null; this.onText = null; }
+    async open(baud) {
+      await this.port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', bufferSize: 8192 });
+      this.baud = baud; this.buf = [];
+      this.writer = this.port.writable.getWriter(); this.reader = this.port.readable.getReader();
+      this.loop = (async () => {
+        try {
+          while (true) {
+            const { value, done } = await this.reader.read(); if (done) break;
+            if (value) { if (this.onText) this.onText(value); for (const b of value) this.buf.push(b); if (this.waiter) this.waiter(); }
+          }
+        } catch (e) { if (!this.closing) log('讀取中斷：' + e.message); }
+        finally { try { this.reader.releaseLock(); } catch (e) {} }
+      })();
+    }
+    async close() {
+      this.closing = true;
+      try { await this.reader.cancel(); } catch (e) {} try { await this.loop; } catch (e) {}
+      try { this.writer.releaseLock(); } catch (e) {} try { await this.port.close(); } catch (e) {}
+      this.closing = false;
+    }
+    async reopen(b) { await this.close(); await this.open(b); }
+    async write(bytes) { await this.writer.write(new Uint8Array(bytes)); }
+    async xfer(p, id, timeout) { // 送 Dynamixel 封包、等回應
+      this.buf.length = 0; await this.write(p);
+      if (id === 0xFE) return null;
+      const t0 = performance.now();
+      while (true) {
+        let b = this.buf;
+        if (b.length >= p.length && p.every((x, i) => b[i] === x)) b = b.slice(p.length); // 半雙工回聲
+        const r = parseStatus(b, id);
+        if (r && !r.bad) return r;
+        if (r && r.bad) return null;
+        const left = timeout - (performance.now() - t0); if (left <= 0) return null;
+        await new Promise(res => { const to = setTimeout(() => { this.waiter = null; res(); }, Math.min(left, 15)); this.waiter = () => { clearTimeout(to); this.waiter = null; res(); }; });
+      }
+    }
+  }
+
+  // ---------- 模擬 ----------
+  class SimPort {
+    constructor() {
+      this.baud = 1000000; this.last = performance.now(); this.onText = null; this.cid = 1;
+      this.m = {};
+      INIT.forEach((p, i) => this.m[i + 1] = { p, g: p, spd: 0, tq: 0, led: 0, v: 96, t: 31 + (i % 4) });
+      this.m[100] = { p: 0, g: 0, spd: 0, tq: 0, led: 0, v: 96, t: 30, sensor: true };
+    }
+    async open(b) { this.baud = b; } async close() {} async reopen(b) { this.baud = b; }
+    step() {
+      const now = performance.now(), dt = (now - this.last) / 1000; this.last = now;
+      for (const k in this.m) {
+        const o = this.m[k]; if (o.sensor || !o.tq) { o.load = 0; continue; }
+        const rate = (o.spd || 1023) * 0.111 * 6 * 1023 / 300; // 單位/秒
+        const d = o.g - o.p; o.moving = Math.abs(d) > 0.5;
+        o.p = Math.abs(d) <= rate * dt ? o.g : o.p + Math.sign(d) * rate * dt;
+        o.load = o.moving ? 120 : 20;
+      }
+    }
+    mem(o, a) {
+      const p = Math.round(o.p), l = o.load | 0;
+      const tbl = { 0: 12, 1: 0, 2: 24, 3: 0, 4: 1, 24: o.tq, 25: o.led, 30: o.g & 255, 31: o.g >> 8, 32: o.spd & 255, 33: o.spd >> 8,
+        36: p & 255, 37: p >> 8, 38: 0, 39: 0, 40: l & 255, 41: l >> 8, 42: o.v, 43: o.t, 46: o.moving ? 1 : 0 };
+      return tbl[a] ?? 0;
+    }
+    async xfer(p, id, timeout) {
+      await sleep(3);
+      if (this.baud !== 1000000) { await sleep(Math.min(timeout, 6)); return null; }
+      this.step();
+      const inst = p[4], params = p.slice(5, p.length - 1);
+      const targets = id === 0xFE ? Object.keys(this.m).map(Number) : [id];
+      let reply = null;
+      for (const tid of targets) {
+        const o = this.m[tid]; if (!o) continue;
+        if (inst === 2) { const [a, n] = params; reply = { err: 0, params: Array.from({ length: n }, (_, i) => this.mem(o, a + i)) }; }
+        else if (inst === 3) {
+          const a = params[0], d = params.slice(1);
+          d.forEach((v, i) => {
+            const ad = a + i;
+            if (ad === 24) o.tq = v; if (ad === 25) o.led = v;
+            if (ad === 30) o.g = (o.g & 0xFF00) | v; if (ad === 31) { o.g = (o.g & 0xFF) | (v << 8); o.tq = 1; }
+            if (ad === 32) o.spd = (o.spd & 0xFF00) | v; if (ad === 33) o.spd = (o.spd & 0xFF) | (v << 8);
+          });
+          reply = { err: 0, params: [] };
+        } else reply = { err: 0, params: [] };
+      }
+      return id === 0xFE ? null : reply;
+    }
+    async write(bytes) { // CM-5 文字模式模擬
+      const s = String.fromCharCode(...bytes).trim().toLowerCase();
+      const out = t => this.onText && this.onText(new TextEncoder().encode(t));
+      await sleep(30);
+      if (s.startsWith('scan')) out('\r\nID:001 002 003 004 005 006 007 008 009 010 011 012 013 014 015 016 017 018 100\r\n019(0X13) Dynamixels Found.\r\n[CID:' + String(this.cid).padStart(3, '0') + '(0x' + this.cid.toString(16).padStart(2, '0') + ')] ');
+      else if (s.startsWith('cid')) { this.cid = parseInt(s.split(/\s+/)[1]) || 1; out('\r\n[CID:' + String(this.cid).padStart(3, '0') + '] '); }
+      else if (s.startsWith('rd')) out('\r\n(模擬) ' + s + ' → ' + JSON.stringify(this.m[this.cid] ? Math.round(this.m[this.cid].p) : '-') + '\r\n> ');
+      else out('\r\n(模擬) 收到：' + s + '\r\n> ');
+    }
+  }
+
+  // ---------- 狀態 ----------
+  let port = null, chain = Promise.resolve(), mode = 'dxl';
+  const S = { found: [], st: {}, live: false, busy: new Set() };
+  const tmo = () => port && port.baud >= 500000 ? 30 : 30 + Math.ceil(200000 / (port ? port.baud : 57600));
+  function tx(p, id) { const q = chain.then(() => port ? port.xfer(p, id, tmo()) : null); chain = q.catch(() => {}); return q; }
+  const ping = id => tx(pkt(id, 1), id);
+  async function readState(id) {
+    const r = await tx(pkt(id, 2, [36, 8]), id); // 36..43：位置、速度、負載、電壓、溫度
+    if (!r || r.params.length < 8) return null;
+    const q = r.params;
+    return { pos: q[0] | (q[1] << 8), load: (q[4] | (q[5] << 8)) & 1023, loadDir: (q[5] >> 2) & 1, volt: q[6] / 10, temp: q[7], err: r.err };
+  }
+  async function readTorque(id) { const r = await tx(pkt(id, 2, [24, 1]), id); return r ? r.params[0] : null; }
+  const writeRam = (id, addr, data) => { if (addr < 24) throw new Error('不寫 EEPROM 區'); return tx(pkt(id, 3, [addr, ...data]), id); };
+  const goal = (id, pos, spd) => writeRam(id, 30, [pos & 255, pos >> 8, spd & 255, spd >> 8]);
+
+  // ---------- UI 共用 ----------
+  const baudSel = $('#baud');
+  function fillBauds() {
+    baudSel.innerHTML = '';
+    (mode === 'cm5' ? CM5_BAUDS : DXL_BAUDS).forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; baudSel.appendChild(o); });
+    $('#modeHint').innerHTML = mode === 'cm5'
+      ? 'CM-5 序列孔是 RS-232：要用 <strong>USB 轉 RS-232</strong> 線＋原廠 3.5 mm 序列線，鮑率固定 57600。'
+      : '直接接 3 pin 匯流排（半雙工 Data 線），舵機出廠 1 Mbps。舵機要另外供 9～10 V。';
+    $('#cm5Card').classList.toggle('off', mode !== 'cm5');
+    $('#dxlArea').style.display = mode === 'cm5' ? 'none' : '';
+  }
+  document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => {
+    if (port) { log('請先中斷連接再切換方法'); document.querySelector(`input[name=mode][value=${mode}]`).checked = true; return; }
+    mode = r.value; fillBauds();
+  }));
+  const armed = () => $('#arm').checked && !!port && mode === 'dxl';
+  function refresh() {
+    const on = !!port;
+    ['#bScan', '#bScanAll', '#bAuto', '#bLive'].forEach(s => $(s).disabled = !on || mode !== 'dxl');
+    $('#bDisc').disabled = !on; $('#bConnect').disabled = on; $('#bSim').disabled = on;
+    const ok = armed();
+    document.querySelectorAll('[data-move]').forEach(e => e.disabled = !ok);
+    $('#bRelax').disabled = !ok || !S.found.length; $('#bHold').disabled = !ok || !S.found.length;
+    $('#bInit').disabled = !ok || !INIT.every((_, i) => S.found.includes(i + 1));
+  }
+  $('#arm').addEventListener('change', refresh);
+  function setConn(label) { $('#connState').textContent = label; $('#connState').className = 'pill ' + (port ? 'ok' : ''); refresh(); }
+  const prog = f => $('#prog').style.width = Math.round(f * 100) + '%';
+
+  // CM-5 終端機
+  const dec = new TextDecoder();
+  function attachText() { port.onText = mode === 'cm5' ? (v => { termEl.textContent += dec.decode(v, { stream: true }).replace(/\r\n?/g, '\n'); termEl.scrollTop = termEl.scrollHeight; }) : null; }
+  const DANGER = /^\s*(id|baud|reset)\b/i;
+  async function sendCmd(c) {
+    if (!port) { log('尚未連接'); return; }
+    if (DANGER.test(c)) { log(`「${c}」會改舵機設定，這個工具不送；真的要改請用原廠 Robot Terminal 並一次只接一顆。`); return; }
+    termEl.textContent += `\n» ${c}\n`; await port.write(Array.from(new TextEncoder().encode(c + '\r')));
+  }
+  document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => sendCmd(b.dataset.cmd)));
+  $('#bSend').addEventListener('click', () => { sendCmd($('#cmdIn').value); $('#cmdIn').value = ''; });
+  $('#cmdIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bSend').click(); });
+
+  // ---------- 連接 ----------
+  $('#bConnect').addEventListener('click', async () => {
+    if (!('serial' in navigator)) { log('這個瀏覽器不支援 Web Serial：請用電腦版 Chrome 或 Edge。'); return; }
+    try {
+      const p = new RealPort(await navigator.serial.requestPort()); await p.open(+baudSel.value);
+      port = p; attachText(); setConn(`已連接 ${p.baud} bps`); log(`已連接（${mode === 'cm5' ? 'CM-5 文字模式' : 'Dynamixel 直連'}，${p.baud} bps）`);
+    } catch (e) { log('連接失敗：' + e.message + (/open/i.test(e.message) ? '（COM 埠可能被其他程式佔用；或這個鮑率轉接器不支援）' : '')); }
+  });
+  $('#bSim').addEventListener('click', async () => {
+    port = new SimPort(); await port.open(+baudSel.value); attachText();
+    setConn(`模擬 ${port.baud} bps`); log(`模擬模式：18 顆 AX-12+（ID 1～18，Init 姿勢、出力關）＋ID 100，只在 1 Mbps 回應`);
+  });
+  $('#bDisc').addEventListener('click', async () => {
+    S.live = false; $('#bLive').textContent = '開始連續讀取'; await chain;
+    if (port) await port.close(); port = null; setConn('未連接'); log('已中斷連接（舵機維持最後狀態；放鬆請按「全部放鬆」或斷電）');
+  });
+  baudSel.addEventListener('change', async () => { if (!port) return; await chain; await port.reopen(+baudSel.value); setConn(`${port instanceof SimPort ? '模擬' : '已連接'} ${port.baud} bps`); log(`鮑率改為 ${port.baud}`); });
+
+  // ---------- 掃描 ----------
+  async function scan(ids, quiet) {
+    const hits = [];
+    for (let i = 0; i < ids.length; i++) {
+      const r = await ping(ids[i]); prog((i + 1) / ids.length);
+      if (r) { hits.push(ids[i]); if (!quiet) log(`  ID ${ids[i]}（${JOINT[ids[i]] || '?'}）回應${r.err ? '，錯誤碼 0x' + r.err.toString(16) : ''}`); }
+    }
+    return hits;
+  }
+  async function accept(hits) {
+    S.found = hits; S.st = {};
+    for (const id of hits) { S.st[id] = { ok: 0, to: 0 }; record(id, await readState(id)); S.st[id].tq = await readTorque(id); }
+    buildTable();
+    const miss = INIT.map((_, i) => i + 1).filter(i => !hits.includes(i));
+    $('#scanInfo').textContent = hits.length ? `${port.baud} bps 找到 ${hits.length} 顆${miss.length && hits.length ? '；人形缺 ID ' + miss.join('、') : ''}` : `${port.baud} bps 沒有回應`;
+  }
+  async function guard(fn) {
+    const was = S.live; S.live = false; ['#bScan', '#bScanAll', '#bAuto'].forEach(s => $(s).disabled = true);
+    try { await fn(); } catch (e) { log('錯誤：' + e.message); } finally { refresh(); if (was) startLive(); }
+  }
+  const STD_IDS = [...Array.from({ length: 30 }, (_, i) => i + 1), 100];
+  $('#bScan').addEventListener('click', () => guard(async () => { log(`掃描 ID 1～30＋100（${port.baud} bps，PING）`); const h = await scan(STD_IDS); await accept(h); log(`掃描完成：${h.length} 顆`); }));
+  $('#bScanAll').addEventListener('click', () => guard(async () => { log('掃描 ID 0～253'); const h = await scan(Array.from({ length: 254 }, (_, i) => i)); await accept(h); log(`掃描完成：${h.length} 顆`); }));
+  $('#bAuto').addEventListener('click', () => guard(async () => {
+    log('自動找鮑率：每種鮑率 PING ID 1～30＋100');
+    for (const b of DXL_BAUDS) {
+      await chain; await port.reopen(b); baudSel.value = b; setConn(`${port instanceof SimPort ? '模擬' : '已連接'} ${b} bps`);
+      const h = await scan(STD_IDS, true); log(`  ${b} bps：${h.length} 顆`);
+      if (h.length) { await accept(h); log(`→ 用 ${b} bps`); return; }
+    }
+    await accept([]); log('所有鮑率都沒有回應：檢查舵機電源（LED 上電有沒有閃兩下）、Data 線、GND 共地、轉接器是否半雙工');
+  }));
+
+  // ---------- 表格 ----------
+  function buildTable() {
+    const tb = $('#tbody'); tb.innerHTML = '';
+    if (!S.found.length) { tb.innerHTML = '<tr><td colspan="10" class="hint">沒有找到舵機</td></tr>'; refresh(); return; }
+    for (const id of S.found) {
+      const st = S.st[id], tr = document.createElement('tr'); tr.id = 'r' + id;
+      const servo = id !== 100;
+      tr.innerHTML = `<td class="m">${id}</td><td>${JOINT[id] || '—'}</td>
+        <td class="m"><span class="pv">—</span> <span class="pbar"><i></i><u></u></span></td>
+        <td class="m ld">—</td><td class="m vt">—</td><td class="m tp">—</td><td class="m tq">—</td>
+        <td>${servo ? `<input type="range" min="0" max="1023" value="${st.pos ?? 512}" data-move> <span class="m tv">${st.pos ?? 512}</span>` : '<span class="hint">感測模組</span>'}</td>
+        <td>${servo ? '<span class="row" style="gap:6px"><button class="btn sm" data-move data-d="-20">−20</button><button class="btn sm" data-move data-d="20">+20</button><button class="btn sm" data-move data-t="1">±20 測試</button></span>' : ''}</td>
+        <td class="res hint">—</td>`;
+      if (servo) {
+        const rg = tr.querySelector('input[type=range]'), tv = tr.querySelector('.tv');
+        rg.addEventListener('input', () => { tv.textContent = rg.value; mark(id, +rg.value); });
+        rg.addEventListener('change', () => moveWatch(id, +rg.value));
+        tr.querySelectorAll('button[data-d]').forEach(b => b.addEventListener('click', () => {
+          const c = S.st[id].pos; if (c == null) return; const t = Math.max(0, Math.min(1023, c + (+b.dataset.d))); rg.value = t; tv.textContent = t; moveWatch(id, t);
+        }));
+        tr.querySelector('button[data-t]').addEventListener('click', () => jog(id));
+      }
+      tb.appendChild(tr); updRow(id);
+    }
+    refresh();
+  }
+  function mark(id, t) { const u = document.querySelector(`#r${id} .pbar u`); if (u) u.style.left = (t / 1023 * 100) + '%'; }
+  function updRow(id) {
+    const tr = document.getElementById('r' + id); if (!tr) return; const st = S.st[id];
+    if (st.pos != null) {
+      tr.querySelector('.pv').textContent = `${st.pos}（${(st.pos * 300 / 1023).toFixed(0)}°）`;
+      tr.querySelector('.pbar i').style.left = (st.pos / 1023 * 100) + '%';
+      tr.querySelector('.ld').textContent = Math.round(st.load / 10.23) + '%';
+      tr.querySelector('.vt').textContent = st.volt.toFixed(1) + ' V';
+      tr.querySelector('.tp').textContent = st.temp + ' °C';
+      tr.querySelector('.vt').style.color = st.volt < 8 || st.volt > 11 ? '#fdba74' : '';
+      tr.querySelector('.tp').style.color = st.temp >= 60 ? '#f87171' : '';
+    }
+    tr.querySelector('.tq').textContent = id === 100 || st.tq == null ? '—' : st.tq ? '出力' : '放鬆';
+  }
+  function record(id, r) {
+    const st = S.st[id] || (S.st[id] = { ok: 0, to: 0 });
+    if (r) { st.ok++; Object.assign(st, r); if (r.err) setRes(id, '錯誤碼 0x' + r.err.toString(16) + errText(r.err), 'bad'); } else st.to++;
+    updRow(id);
+  }
+  const ERRS = ['電壓', '角度限制', '過熱', '範圍', '檢查碼', '過載', '指令'];
+  const errText = e => '（' + ERRS.filter((_, i) => e & (1 << i)).join('、') + '）';
+  function setRes(id, t, c) { const e = document.querySelector(`#r${id} .res`); if (e) { e.textContent = t; e.className = 'res ' + (c || 'hint'); } }
+
+  // ---------- 連續讀取 ----------
+  async function startLive() {
+    if (S.live || !port) return; S.live = true; $('#bLive').textContent = '停止連續讀取';
+    let n = 0, t0 = performance.now();
+    while (S.live && port) {
+      if (!S.found.length) { await sleep(200); continue; }
+      for (const id of S.found) { if (!S.live) break; if (S.busy.has(id)) continue; record(id, await readState(id)); }
+      n++; await sleep(20);
+      const dt = (performance.now() - t0) / 1000; if (dt > 1) { $('#rate').textContent = (n / dt).toFixed(1) + ' 輪/秒'; n = 0; t0 = performance.now(); }
+    }
+    $('#rate').textContent = '— 輪/秒';
+  }
+  $('#bLive').addEventListener('click', () => { if (S.live) { S.live = false; $('#bLive').textContent = '開始連續讀取'; } else startLive(); });
+
+  // ---------- 轉動（堵轉保護） ----------
+  async function moveWatch(id, tgt) {
+    if (!armed()) { log('請先勾選確認後再轉動'); return null; }
+    if (S.busy.has(id) || id === 100) return null;
+    S.busy.add(id); mark(id, tgt);
+    const spd = +$('#spd').value;
+    try {
+      const a = await goal(id, tgt, spd); if (!a) { log(`ID ${id} 沒有回應寫入`); setRes(id, '沒有回應', 'bad'); return null; }
+      if (a.err) log(`ID ${id} 回錯誤碼 0x${a.err.toString(16)}${errText(a.err)}`);
+      S.st[id].tq = 1;
+      const t0 = performance.now(); let last = -1, lastMove = t0, reach = null, maxLoad = 0, p = null, stalled = false; const tr = [];
+      while (performance.now() - t0 < 4000) {
+        const r = await readState(id); record(id, r); const now = performance.now();
+        if (r) {
+          p = r.pos; maxLoad = Math.max(maxLoad, r.load); tr.push(p);
+          if (Math.abs(p - last) > 1) { last = p; lastMove = now; }
+          if (reach === null && Math.abs(p - tgt) <= 3) reach = now - t0;
+          if (reach !== null && now - t0 - reach > 250) break;
+          if (now - lastMove > 1000 && r.load > 614 && Math.abs(p - tgt) > 3) { await goal(id, p, spd); stalled = true; break; }
+        }
+        await sleep(30);
+      }
+      const err = p == null ? null : p - tgt;
+      const res = reach !== null ? `到位 ${Math.round(reach)} ms` : stalled ? '堵轉→已停在目前位置' : '沒到位';
+      log(`ID ${id}（${JOINT[id] || ''}）速度 ${spd} → 目標 ${tgt}，最後 ${p}（差 ${err}），最大負載 ${Math.round(maxLoad / 10.23)}%，${res}  [${tr.slice(0, 10).join(',')}]`);
+      setRes(id, `${tgt}：最後 ${p}（差 ${err}）${reach !== null ? '' : '・' + res}`, reach !== null ? 'good' : 'bad');
+      updRow(id);
+      return { reach, err };
+    } finally { S.busy.delete(id); }
+  }
+  async function jog(id) {
+    const c = S.st[id].pos; if (c == null) return;
+    const t = c > 512 ? c - 20 : c + 20; log(`ID ${id} ±20 測試：${c} → ${t} → ${c}`);
+    const a = await moveWatch(id, t); if (!a) return; await sleep(200);
+    const b = await moveWatch(id, c); if (!b) return;
+    const ok = a.reach !== null && b.reach !== null;
+    setRes(id, `±20 測試${ok ? '通過' : '未通過'}（差 ${a.err}／${b.err}）`, ok ? 'good' : 'bad');
+  }
+  $('#bInit').addEventListener('click', async () => {
+    if (!armed()) return;
+    if (!confirm('18 顆舵機會同時以「速度 40」慢慢轉到原廠 Init 預備姿勢。機器人要先扶好或吊好。確定？')) return;
+    for (let i = 0; i < 18; i++) { await goal(i + 1, INIT[i], 40); S.st[i + 1].tq = 1; mark(i + 1, INIT[i]); }
+    log('已送出 Init 預備姿勢（速度 40）');
+    if (!S.live) startLive();
+  });
+  $('#bRelax').addEventListener('click', async () => {
+    if (!armed()) return;
+    if (!confirm('全部舵機放鬆（Torque Off）：站著的機器人會直接倒下。確定？')) return;
+    for (const id of S.found) { if (id === 100) continue; await writeRam(id, 24, [0]); S.st[id].tq = 0; updRow(id); }
+    log('全部舵機已放鬆');
+  });
+  $('#bHold').addEventListener('click', async () => {
+    if (!armed()) return;
+    for (const id of S.found) { if (id === 100) continue; const r = await readState(id); record(id, r); if (r) { await goal(id, r.pos, +$('#spd').value); S.st[id].tq = 1; mark(id, r.pos); } }
+    log('全部舵機已命令停在目前位置');
+  });
+
+  fillBauds(); setConn('未連接');
+  log('準備好了：選連線方法，按「連接 USB」或「模擬」。');
+})();
+</script>
+</body>
+</html>
