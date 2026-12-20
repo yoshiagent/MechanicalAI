@@ -87,7 +87,7 @@
       <div class="kpi warn"><b>1 Mbps</b><span>舵機匯流排；電腦↔CM-5 是 57600</span></div>
     </div>
     <ul style="margin-top:12px">
-      <li><strong>最有價值</strong>：<code>AX-12(english).pdf</code>（Dynamixel 協定 1.0＋控制表 Control Table，自己寫程式控制就靠它）、<code>DemoExample(Humanoid).mtn</code>（原廠人形 40 多個動作：起身、走路、轉彎、跳舞、攻擊）、Quick Start 的人形 ID 對照圖。</li>
+      <li><strong>最有價值</strong>：<code>AX-12(english).pdf</code>（<a href="https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/" target="_blank" rel="noopener">官方線上版 ↗</a>；Dynamixel 協定 1.0＋控制表 Control Table，自己寫程式控制就靠它）、<code>DemoExample(Humanoid).mtn</code>（原廠人形 40 多個動作：起身、走路、轉彎、跳舞、攻擊）、Quick Start 的人形 ID 對照圖。</li>
       <li><strong>原廠軟體</strong>（Behavior Control Programmer、Motion Editor、Robot Terminal）是 2007 年 Windows XP 時代的程式，Motion Editor 需要 DirectX 9；<strong>在 Windows 11 能不能跑還沒試</strong>。這頁的網頁工具可以取代 Robot Terminal 的基本功能。</li>
       <li>原廠資料是 ROBOTIS 的著作，<strong>只放在本機</strong>（<code>C:\CludeHome\projects\bioloid-ax12\cd1_extracted\</code>），這頁只整理重點、不轉載檔案。</li>
     </ul>
@@ -97,7 +97,7 @@
     <h2 class="sec">CD1 內容整理</h2>
     <div class="tablewrap"><table class="t">
       <tr><th>類別</th><th>檔案</th><th>用途</th><th>有用程度</th></tr>
-      <tr><td>舵機手冊</td><td><code>AX-12(english).pdf</code>（38 頁）</td><td>規格、接腳、<strong>通訊協定、控制表、指令範例</strong></td><td class="good">★★★ 必讀</td></tr>
+      <tr><td>舵機手冊</td><td><code>AX-12(english).pdf</code>（38 頁）<br><a href="https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/" target="_blank" rel="noopener">線上版：ROBOTIS 官方 e-Manual（AX-12/12+/12A 共用）↗</a></td><td>規格、接腳、<strong>通訊協定、控制表、指令範例</strong></td><td class="good">★★★ 必讀</td></tr>
       <tr><td>使用手冊</td><td><code>BioloidUsersGuide(English).PDF</code>（128 頁）</td><td>CM-5 三種模式、Robot Terminal 指令（SCAN、READ、WRITE…）、動作編輯、行為程式</td><td class="good">★★★</td></tr>
       <tr><td>組裝手冊</td><td><code>QuickStart(English).pdf</code>（215 頁）</td><td>26 種機器人組裝圖；人形在第 193 頁起：<strong>ID 對照、組裝檢查、關節零點（Offset）調整</strong></td><td class="good">★★★</td></tr>
       <tr><td>人形動作</td><td><code>DemoExample(Humanoid).mtn</code>＋<code>Motion list[…].txt</code></td><td>原廠動作資料（128 頁×512 位元組），下載到 CM-5 用</td><td class="good">★★★</td></tr>
@@ -324,6 +324,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
   <footer class="src">
     資料來源：
     <ul>
+      <li>ROBOTIS e-Manual 官方線上手冊：<a href="https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/" target="_blank" rel="noopener">AX-12A（AX-12/12+ 控制表相同）</a>、<a href="https://emanual.robotis.com/docs/en/dxl/protocol1/" target="_blank" rel="noopener">DYNAMIXEL Protocol 1.0</a>。原始 PDF 屬 ROBOTIS 著作，只存在本機 <code>C:\CludeHome\projects\bioloid-ax12\cd1_extracted\</code>，不上傳。</li>
       <li>ROBOTIS Bioloid CD1（Version 1.10，2007-01）：<code>AX-12(english).pdf</code>（User's Manual 2006-06-14）、<code>BioloidUsersGuide(English).PDF</code>、<code>QuickStart(English).pdf</code>、<code>DemoExample(Humanoid).mtn</code>、<code>Motion list[DemoExample(Humanoid)].txt</code></li>
       <li>解包：自寫 InstallShield 解包程式（只讀，不執行光碟內程式），167 檔 MD5 全部核對正確；動作檔表頭與位置格式為自行解析</li>
       <li>網頁工具還沒在實機上驗證，只在模擬模式跑過</li>
