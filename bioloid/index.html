@@ -80,7 +80,7 @@
   <header class="hero">
     <span class="eyebrow">ROBOTIS Bioloid · Dynamixel AX-12+ · CM-5 · Web Serial</span>
     <h1>Bioloid 人形機器人：原廠光碟有什麼可以用？</h1>
-    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：資料已整理；已用 USB 轉 TTL＋1kΩ 直接接上單顆舵機，ID 2、ID 15 讀取正常，ID 15 轉動測試通過；18 顆整串還沒測。</strong></p>
+    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：資料已整理；已用 USB 轉 TTL＋1kΩ 直接接上單顆舵機，ID 2、ID 15 讀取正常，ID 15 轉動測試通過；改用自製 USB 板＋二極體也實測通過；18 顆整串還沒測。</strong></p>
   </header>
 
   <section>
@@ -222,7 +222,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <tr><td>鮑率</td><td class="m">57600</td><td class="m">1000000（舵機出廠值）</td></tr>
       <tr><td>操作</td><td>CM-5 按 MODE 選「Manage」→ 按 START → 打文字指令（<code>scan</code>、<code>cid</code>、<code>rd</code>、<code>wr</code>、<code>go</code>…）</td><td>網頁直接送 Dynamixel 封包（PING、READ、WRITE）</td></tr>
       <tr><td>優點</td><td>不用拆線、CM-5 供電、照原廠手冊</td><td>速度快、可以自己寫走路程式，之後可換 ESP32</td></tr>
-      <tr><td>注意</td><td>CM-5 的序列孔是 RS-232 電位，<strong>不能接 USB 轉 TTL 板</strong></td><td>舵機要另外供 9～10 V；TX/RX 要合成一條 Data 線（實測：FTDI 板＋1kΩ 可跑 1 Mbps，見下一節）</td></tr>
+      <tr><td>注意</td><td>CM-5 的序列孔是 RS-232 電位，<strong>不能接 USB 轉 TTL 板</strong></td><td>舵機要另外供 9～10 V；TX/RX 要合成一條 Data 線（實測：FTDI 板＋1kΩ、自製 PL2303 板＋二極體，兩種都能跑 1 Mbps，見下一節）</td></tr>
     </table></div>
   </section>
 
@@ -254,6 +254,17 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
           <text x="210" y="20" fill="#93c5fd" text-anchor="middle" font-size="11">TXD 經 1kΩ、RXD 直接，兩條在 Data 會合（半雙工）</text>
         </svg>
         <div class="cap">接線示意圖（自繪）：所有 GND 共地；電池正極只接舵機 VDD，不接 USB 板</div>
+        <svg viewBox="0 0 420 90" font-family="system-ui, sans-serif" font-size="12" style="margin-top:10px">
+          <text x="10" y="12" fill="#93c5fd" font-size="11">另一種接法：1kΩ 換成二極體（自製 PL2303 板用這個）</text>
+          <g fill="#cbd5e1"><text x="10" y="49">TXD</text><text x="10" y="79">RXD</text></g>
+          <g stroke="#60a5fa" stroke-width="2.5" fill="none"><path d="M42 45 H150"/><path d="M190 45 H250 V75"/><path d="M42 75 H330"/></g>
+          <polygon points="190,33 190,57 160,45" fill="#fbbf24"/><path d="M158 31 V59" stroke="#fbbf24" stroke-width="3"/>
+          <text x="175" y="26" fill="#fde68a" text-anchor="middle" font-size="10">蕭特基二極體</text>
+          <text x="95" y="66" fill="#94a3b8" text-anchor="middle" font-size="10">陰極（有線那端）→ TXD</text>
+          <circle cx="250" cy="75" r="4.5" fill="#60a5fa"/>
+          <text x="335" y="79" fill="#cbd5e1">③ Data</text>
+        </svg>
+        <div class="cap">TXD 送 0 時經二極體把 Data 拉低；送 1 時二極體不導通，Data 由舵機內部拉高。不像電阻會被 RXD 上的 LED 拖住電位</div>
       </div>
       <div>
         <div class="figure">
@@ -272,12 +283,17 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
         </div>
         <div class="tablewrap" style="margin-top:12px"><table class="t">
           <tr><th>測試</th><th>結果</th></tr>
+          <tr><td colspan="2" class="mut">FTDI FT232R 板（COM11）＋1kΩ</td></tr>
           <tr><td>回音（TXD─1kΩ─RXD，未接舵機）</td><td class="good">9600～1 Mbps 全部 640/640</td></tr>
           <tr><td>ID 2 唯讀＋手轉</td><td class="good">讀 30/30；手轉 0→1023 連續 440 次零逾時，位置感測正常</td></tr>
           <tr><td>ID 15 唯讀</td><td class="good">1 Mbps、位置 692（約 203°）、10 V、29 °C、無錯誤</td></tr>
           <tr><td>ID 15 轉動 ±15°</td><td class="good">慢速、出力上限 50%；到位誤差 ≤ 2 格（約 0.6°）、最大負載 312、無錯誤，結束放鬆</td></tr>
+          <tr><td colspan="2" class="mut">自製 USB 板（PL2303，COM5）＋二極體</td></tr>
+          <tr><td>回音（未接舵機）</td><td class="good">9600～1 Mbps 全部 640/640，內容全對</td></tr>
+          <tr><td>ID 15 唯讀</td><td class="good">1 Mbps、讀 30/30、位置 691、10 V、27 °C、無錯誤</td></tr>
+          <tr><td>ID 15 轉動 ±15°</td><td class="good">同樣條件；到位誤差 ≤ 2 格、最大負載 264、無錯誤，結束放鬆</td></tr>
         </table></div>
-        <p class="hint" style="margin-top:6px">踩過的坑：接上舵機後連回音都沒有＝Data 被舵機那側拉低（沒電、沒共地或接頭沒插好）；先拔掉舵機再測回音，就能分出是板子還是舵機那邊的問題。有 LED 掛在 RXD 上的 PL2303 板，串電阻拉不動，不能用這個接法。</p>
+        <p class="hint" style="margin-top:6px">踩過的坑：接上舵機後連回音都沒有＝Data 被舵機那側拉低（沒電、沒共地或接頭沒插好）；先拔掉舵機再測回音，就能分出是板子還是舵機那邊的問題。有 LED 掛在 RXD 上的 PL2303 板，串電阻拉不動；改用二極體就可以（自製板實測通過）。</p>
       </div>
     </div>
     <div class="photos" style="margin-top:14px">
