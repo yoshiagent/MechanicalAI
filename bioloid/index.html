@@ -64,6 +64,11 @@
   .tabs input { display: none; }
   .tabs input:checked + span { color: #fff; }
   .tabs label:has(input:checked) { background: var(--blue); border-color: var(--blue); }
+  .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .photos { grid-template-columns: minmax(0, 1fr); } }
+  .photos figure { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  .photos img { display: block; width: 100%; height: 340px; object-fit: cover; border-radius: 8px; }
+  .photos a { display: block; }
   footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
   footer.src ul { padding-left: 1.2em; }
 </style>
@@ -75,7 +80,7 @@
   <header class="hero">
     <span class="eyebrow">ROBOTIS Bioloid · Dynamixel AX-12+ · CM-5 · Web Serial</span>
     <h1>Bioloid 人形機器人：原廠光碟有什麼可以用？</h1>
-    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：資料已整理；還沒接上實機測試。</strong></p>
+    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：資料已整理；已用 USB 轉 TTL＋1kΩ 直接接上單顆舵機，ID 2、ID 15 讀取正常，ID 15 轉動測試通過；18 顆整串還沒測。</strong></p>
   </header>
 
   <section>
@@ -217,8 +222,69 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <tr><td>鮑率</td><td class="m">57600</td><td class="m">1000000（舵機出廠值）</td></tr>
       <tr><td>操作</td><td>CM-5 按 MODE 選「Manage」→ 按 START → 打文字指令（<code>scan</code>、<code>cid</code>、<code>rd</code>、<code>wr</code>、<code>go</code>…）</td><td>網頁直接送 Dynamixel 封包（PING、READ、WRITE）</td></tr>
       <tr><td>優點</td><td>不用拆線、CM-5 供電、照原廠手冊</td><td>速度快、可以自己寫走路程式，之後可換 ESP32</td></tr>
-      <tr><td>注意</td><td>CM-5 的序列孔是 RS-232 電位，<strong>不能接 USB 轉 TTL 板</strong></td><td>舵機要另外供 9～10 V；TX/RX 要合成一條 Data 線；PL2303 能不能跑 1 Mbps 要實測</td></tr>
+      <tr><td>注意</td><td>CM-5 的序列孔是 RS-232 電位，<strong>不能接 USB 轉 TTL 板</strong></td><td>舵機要另外供 9～10 V；TX/RX 要合成一條 Data 線（實測：FTDI 板＋1kΩ 可跑 1 Mbps，見下一節）</td></tr>
     </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">實機接線與測試（方法 B：USB 轉 TTL 直接接舵機）</h2>
+    <div class="two">
+      <div class="figure">
+        <svg viewBox="0 0 420 250" font-family="system-ui, sans-serif" font-size="12">
+          <rect x="10" y="30" width="120" height="150" rx="10" fill="#1e293b" stroke="#475569"/>
+          <text x="70" y="52" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 轉 TTL</text>
+          <text x="70" y="68" fill="#94a3b8" text-anchor="middle" font-size="10">FTDI FT232R（COM11）</text>
+          <g fill="#cbd5e1"><text x="120" y="98" text-anchor="end">TXD</text><text x="120" y="133" text-anchor="end">RXD</text><text x="120" y="168" text-anchor="end">GND</text></g>
+          <g stroke="#60a5fa" stroke-width="2.5" fill="none">
+            <path d="M130 94 H160"/><path d="M220 94 H250 V129"/><path d="M130 129 H300"/>
+          </g>
+          <rect x="160" y="84" width="60" height="20" rx="4" fill="#78350f" stroke="#fbbf24"/><text x="190" y="98" fill="#fde68a" text-anchor="middle">1 kΩ</text>
+          <circle cx="250" cy="129" r="4.5" fill="#60a5fa"/>
+          <text x="190" y="122" fill="#86efac" text-anchor="middle" font-size="10">直接接（綠色跳線）</text>
+          <path d="M130 164 H300" stroke="#94a3b8" stroke-width="2.5"/>
+          <rect x="300" y="100" width="110" height="100" rx="10" fill="#1e293b" stroke="#475569"/>
+          <text x="355" y="118" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+          <g fill="#cbd5e1"><text x="310" y="133">③ Data</text><text x="310" y="168">① GND</text><text x="310" y="192">② VDD</text></g>
+          <path d="M300 188 H270 V226 H250" stroke="#f87171" stroke-width="2.5" fill="none"/>
+          <circle cx="150" cy="164" r="4.5" fill="#94a3b8"/>
+          <rect x="170" y="212" width="80" height="28" rx="6" fill="#3f3f1a" stroke="#facc15"/>
+          <text x="210" y="231" fill="#fde047" text-anchor="middle">電池組 ＋</text>
+          <path d="M170 226 H150 V164" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+          <text x="145" y="208" fill="#94a3b8" text-anchor="end" font-size="10">電池 −</text>
+          <text x="210" y="20" fill="#93c5fd" text-anchor="middle" font-size="11">TXD 經 1kΩ、RXD 直接，兩條在 Data 會合（半雙工）</text>
+        </svg>
+        <div class="cap">接線示意圖（自繪）：所有 GND 共地；電池正極只接舵機 VDD，不接 USB 板</div>
+      </div>
+      <div>
+        <div class="figure">
+          <svg viewBox="0 0 300 150" font-family="system-ui, sans-serif" font-size="12">
+            <rect x="10" y="10" width="140" height="130" rx="14" fill="#1e293b" stroke="#475569"/>
+            <circle cx="55" cy="75" r="20" fill="#0f172a" stroke="#64748b"/><circle cx="55" cy="75" r="6" fill="#64748b"/>
+            <rect x="95" y="25" width="30" height="45" rx="3" fill="#e2e8f0"/><rect x="95" y="80" width="30" height="45" rx="3" fill="#e2e8f0"/>
+            <g fill="#0f172a"><circle cx="110" cy="35" r="3"/><circle cx="110" cy="47" r="3"/><circle cx="110" cy="59" r="3"/>
+              <circle cx="110" cy="90" r="3"/><circle cx="110" cy="102" r="3"/><circle cx="110" cy="114" r="3"/></g>
+            <g stroke="#3b82f6" stroke-width="1.5"><path d="M113 35 H190"/><path d="M113 47 H190"/><path d="M113 59 H190"/>
+              <path d="M113 90 H190"/><path d="M113 102 H190"/><path d="M113 114 H190"/></g>
+            <g fill="#cbd5e1"><text x="195" y="39">① GND</text><text x="195" y="51">② VDD</text><text x="195" y="63">③ Data</text>
+              <text x="195" y="94">① GND</text><text x="195" y="106">② VDD</text><text x="195" y="118">③ Data</text></g>
+          </svg>
+          <div class="cap">AX-12+ 背面兩個接頭並聯（自繪，依 ROBOTIS 手冊接腳）：① GND ② VDD ③ Data</div>
+        </div>
+        <div class="tablewrap" style="margin-top:12px"><table class="t">
+          <tr><th>測試</th><th>結果</th></tr>
+          <tr><td>回音（TXD─1kΩ─RXD，未接舵機）</td><td class="good">9600～1 Mbps 全部 640/640</td></tr>
+          <tr><td>ID 2 唯讀＋手轉</td><td class="good">讀 30/30；手轉 0→1023 連續 440 次零逾時，位置感測正常</td></tr>
+          <tr><td>ID 15 唯讀</td><td class="good">1 Mbps、位置 692（約 203°）、10 V、29 °C、無錯誤</td></tr>
+          <tr><td>ID 15 轉動 ±15°</td><td class="good">慢速、出力上限 50%；到位誤差 ≤ 2 格（約 0.6°）、最大負載 312、無錯誤，結束放鬆</td></tr>
+        </table></div>
+        <p class="hint" style="margin-top:6px">踩過的坑：接上舵機後連回音都沒有＝Data 被舵機那側拉低（沒電、沒共地或接頭沒插好）；先拔掉舵機再測回音，就能分出是板子還是舵機那邊的問題。有 LED 掛在 RXD 上的 PL2303 板，串電阻拉不動，不能用這個接法。</p>
+      </div>
+    </div>
+    <div class="photos" style="margin-top:14px">
+      <figure><a href="img/id15-test-setup.jpg" target="_blank"><img src="img/id15-test-setup.jpg" alt="USB 轉 TTL 板插在麵包板上，接到 ID 15 舵機，旁邊是黃色電池組" loading="lazy"></a><div class="cap">實測全貌：USB 轉 TTL → 麵包板 → ID 15 舵機，黃色電池組供電</div></figure>
+      <figure><a href="img/wiring-breadboard.jpg" target="_blank"><img src="img/wiring-breadboard.jpg" alt="麵包板上的 USB 轉 TTL 板、1kΩ 電阻、綠色跳線、舵機與電池接頭" loading="lazy"></a><div class="cap">麵包板：1kΩ 電阻（棕黑紅）＋綠色跳線會合到舵機 Data</div></figure>
+      <figure><a href="img/wiring-closeup.jpg" target="_blank"><img src="img/wiring-closeup.jpg" alt="電阻、跳線與舵機三線接頭的近照，下方電池接頭標紅黑色" loading="lazy"></a><div class="cap">近照：上方白色 3 pin 是舵機線，下方紅黑標記是電池接頭</div></figure>
+    </div>
   </section>
 
   <section>
