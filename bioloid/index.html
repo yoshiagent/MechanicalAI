@@ -64,7 +64,8 @@
   .tabs input { display: none; }
   .tabs input:checked + span { color: #fff; }
   .tabs label:has(input:checked) { background: var(--blue); border-color: var(--blue); }
-  .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1000px) { .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) { .photos { grid-template-columns: minmax(0, 1fr); } }
   .photos figure { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
   .photos img { display: block; width: 100%; height: 340px; object-fit: cover; border-radius: 8px; }
@@ -259,7 +260,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
           <g fill="#cbd5e1"><text x="10" y="49">TXD</text><text x="10" y="79">RXD</text></g>
           <g stroke="#60a5fa" stroke-width="2.5" fill="none"><path d="M42 45 H150"/><path d="M190 45 H250 V75"/><path d="M42 75 H330"/></g>
           <polygon points="190,33 190,57 160,45" fill="#fbbf24"/><path d="M158 31 V59" stroke="#fbbf24" stroke-width="3"/>
-          <text x="175" y="26" fill="#fde68a" text-anchor="middle" font-size="10">蕭特基二極體</text>
+          <text x="175" y="26" fill="#fde68a" text-anchor="middle" font-size="10">二極體</text>
           <text x="95" y="66" fill="#94a3b8" text-anchor="middle" font-size="10">陰極（有線那端）→ TXD</text>
           <circle cx="250" cy="75" r="4.5" fill="#60a5fa"/>
           <text x="335" y="79" fill="#cbd5e1">③ Data</text>
@@ -300,6 +301,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <figure><a href="img/id15-test-setup.jpg" target="_blank"><img src="img/id15-test-setup.jpg" alt="USB 轉 TTL 板插在麵包板上，接到 ID 15 舵機，旁邊是黃色電池組" loading="lazy"></a><div class="cap">實測全貌：USB 轉 TTL → 麵包板 → ID 15 舵機，黃色電池組供電</div></figure>
       <figure><a href="img/wiring-breadboard.jpg" target="_blank"><img src="img/wiring-breadboard.jpg" alt="麵包板上的 USB 轉 TTL 板、1kΩ 電阻、綠色跳線、舵機與電池接頭" loading="lazy"></a><div class="cap">麵包板：1kΩ 電阻（棕黑紅）＋綠色跳線會合到舵機 Data</div></figure>
       <figure><a href="img/wiring-closeup.jpg" target="_blank"><img src="img/wiring-closeup.jpg" alt="電阻、跳線與舵機三線接頭的近照，下方電池接頭標紅黑色" loading="lazy"></a><div class="cap">近照：上方白色 3 pin 是舵機線，下方紅黑標記是電池接頭</div></figure>
+      <figure><a href="img/diode-board.jpg" target="_blank"><img src="img/diode-board.jpg" alt="自製 PL2303 USB 板插在麵包板上，TXD 接二極體，藍色跳線接到舵機與電池接頭" loading="lazy"></a><div class="cap">自製 USB 板（PL2303，COM5）＋二極體：黑色環（陰極）朝 TXD，另一端接 RXD／Data</div></figure>
     </div>
   </section>
 
