@@ -52,7 +52,7 @@
   <header class="hero">
     <span class="eyebrow">Bioloid · AX-12+ · ESP32 · 3S 18650 · 自製 PCB（KiCad）· 疊板</span>
     <h1>CM-5 故障後：ESP32 主控＋3S 18650 電池座底板（疊板式）</h1>
-    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>。電源改成<strong>三個 18650 電池座直接焊在 PCB 背面</strong>，板子分成<strong>「電池座底板」＋「主控板」兩層，用 2×10 排針往上疊</strong>，之後要加 I2C 感測器或第二顆微控制器，就再疊一層擴充板。目標：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 2 階段電路圖改版完成，底板＋主控板兩張，ERC 都 0 錯誤、疊加排針兩邊腳位逐腳比對一致；同日再改：3S 保護電路直接畫在底板上（不買模組）。下一步：第 3 步 PCB 佈局。</strong></p>
+    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>。電源改成<strong>三個 18650 電池座直接焊在 PCB 背面</strong>，板子分成<strong>「電池座底板」＋「主控板」兩層，用 2×10 排針往上疊</strong>，之後要加 I2C 感測器或第二顆微控制器，就再疊一層擴充板。目標：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 2 階段電路圖改版完成，底板＋主控板兩張，ERC 都 0 錯誤、疊加排針兩邊腳位逐腳比對一致；同日再改：3S 保護電路直接畫在底板上（不買模組）；再加 4 個 RQ-HUNO 舵機座（wCK），同一塊控制器也能控 HUNO。下一步：第 3 步 PCB 佈局。</strong></p>
   </header>
 
   <section>
@@ -60,15 +60,16 @@
     <div class="kpis">
       <div class="kpi"><b>9～12.6 V</b><span>3S 鋰電（標稱 11.1 V）</span></div>
       <div class="kpi ok"><b>4 個 AX 3P</b><span>Molex 2.5 mm，原舵機線直插</span></div>
+      <div class="kpi ok"><b>4 個 wCK 4P</b><span>2.54 mm，RQ-HUNO 舵機線</span></div>
       <div class="kpi"><b>2 層疊板</b><span>2×10 排針＋M3 銅柱，可再加擴充層</span></div>
       <div class="kpi warn"><b>約 36 Wh</b><span>NCR18650B×3，持續放電約 5 A</span></div>
     </div>
     <ul style="margin-top:12px">
       <li><strong>電池座全上 PCB</strong>（2026-12-21 改版）：三個單顆 18650 SMD 電池座焊在底板背面，電池串聯和平衡線都走 PCB 銅箔。原本的電池盒、平衡線、電池 DC 插孔（J1、J4）全部拿掉，<strong>也就不會再有「電池插錯孔、繞過保護板」的風險</strong>。</li>
       <li><strong>保護電路也上 PCB</strong>（2026-12-21 再改）：不買現成保護板模組，改在底板上畫 <strong>S-8254A 3 串保護 IC＋2 顆 P 通道 MOSFET＋3 顆 HY2213 平衡 IC</strong>，詳見下面「板上保護電路」。</li>
-      <li><strong>底板</strong>：電池座、板上 3S 保護與平衡電路、15 A 電池保險絲、充電孔、原 12V 變壓器孔、主開關與變壓器優先、10 A 保險絲、4 個舵機座、5 V 和 3.3 V 兩顆降壓、半雙工收發 IC。</li>
+      <li><strong>底板</strong>：電池座、板上 3S 保護與平衡電路、15 A 電池保險絲、充電孔、原 12V 變壓器孔、主開關與變壓器優先、10 A 保險絲、4 個舵機座、4 個 RQ-HUNO 舵機座、5 V 和 3.3 V 兩顆降壓、半雙工收發 IC。</li>
       <li><strong>主控板</strong>：ESP32 DOIT 30 腳（插座）、蜂鳴器、狀態 LED、按鈕、I2C 4P 座。放最上層，USB 燒錄插得到。</li>
-      <li><strong>疊加排針 J10（2×10）</strong>：電源（GND／5 V／3.3 V／VM）、I2C、舵機收發 3 條、電池電壓、給第二顆微控制器用的 UART、中斷線、2 支備用 GPIO。舵機大電流只在底板走，不經排針。</li>
+      <li><strong>疊加排針 J10（2×10）</strong>：電源（GND／5 V／3.3 V／VM）、I2C、舵機收發 3 條、電池電壓、RQ-HUNO 舵機用的 UART、中斷線、2 支備用 GPIO。舵機大電流只在底板走，不經排針。</li>
       <li><strong>充電</strong>：現成 <strong>12.6 V 鋰電充電器（CC/CV，1 A）</strong>，插專用充電孔（<strong>5.5×2.5 mm</strong>，原 12V 變壓器 5.5×2.1 插不進去）。</li>
       <li><strong>外殼</strong>：不沿用 CM-5 外殼，PCB 定案後匯出 3D 模型，自己畫 3D 列印外殼（蓋子要壓住電池）。</li>
     </ul>
@@ -125,8 +126,8 @@
     <div class="tablewrap" style="margin-top:12px"><table class="t">
       <tr><th>層</th><th>放什麼</th><th>為什麼這樣分</th></tr>
       <tr><td>主控板（最上）</td><td>ESP32 DOIT（母排針插座）、蜂鳴器、狀態 LED、按鈕、INT 上拉、I2C 4P 座、J10 公排針（朝下）</td><td>USB 燒錄插得到；以後換 ESP32-S3、RP2040 只要重畫這一塊</td></tr>
-      <tr><td>擴充板（中間，之後）</td><td>兩面都有排針（長腳疊加排針），上面放感測器或第二顆微控制器</td><td>I2C、UART、INT、備用 GPIO 都在排針上，每層都接得到</td></tr>
-      <tr><td>電池座底板（最下）</td><td>背面 3 個電池座；正面板上保護與平衡電路、充電、變壓器孔、主開關、保險絲、4 個舵機座、5 V／3.3 V 降壓、半雙工收發 IC、J10 母座</td><td>大電流和舵機訊號都留在這層；收發 IC 放舵機座旁邊，排針上只走 3.3 V 的 TX／RX／DIR，換主控不用改舵機那邊</td></tr>
+      <tr><td>擴充板（中間，之後）</td><td>兩面都有排針（長腳疊加排針），上面放感測器或第二顆微控制器</td><td>I2C、INT、備用 GPIO 都在排針上，每層都接得到（AUX UART 已給 RQ-HUNO 舵機，第二顆微控制器改走 I2C）</td></tr>
+      <tr><td>電池座底板（最下）</td><td>背面 3 個電池座；正面板上保護與平衡電路、充電、變壓器孔、主開關、保險絲、4 個舵機座、4 個 RQ-HUNO 舵機座、5 V／3.3 V 降壓、半雙工收發 IC、J10 母座</td><td>大電流和舵機訊號都留在這層；收發 IC 放舵機座旁邊，排針上只走 3.3 V 的 TX／RX／DIR，換主控不用改舵機那邊</td></tr>
     </table></div>
     <h3 class="sub">J10 疊加排針腳位（2×10，2.54 mm，每層都一樣）</h3>
     <div class="tablewrap"><table class="t">
@@ -138,7 +139,7 @@
       <tr><td class="m">9</td><td class="m">SDA</td><td class="m">10</td><td class="m">SCL</td><td>I2C，4.7 kΩ 上拉只在底板放一組</td></tr>
       <tr><td class="m">11</td><td class="m">DXL_TX</td><td class="m">12</td><td class="m">DXL_RX</td><td>舵機收發的 3.3 V 端（ESP32 GPIO17／GPIO16）</td></tr>
       <tr><td class="m">13</td><td class="m">DXL_DIR</td><td class="m">14</td><td class="m">VBAT_ADC</td><td>DIR 高＝送出（GPIO4）；電池電壓分壓（GPIO34）</td></tr>
-      <tr><td class="m">15</td><td class="m">AUX_TX</td><td class="m">16</td><td class="m">AUX_RX</td><td>給第二顆微控制器的 UART（GPIO32／GPIO33）</td></tr>
+      <tr><td class="m">15</td><td class="m">AUX_TX</td><td class="m">16</td><td class="m">AUX_RX</td><td>RQ-HUNO 舵機匯流排（UART1，GPIO32 送／GPIO33 收），接到底板 J11–J14</td></tr>
       <tr><td class="m">17</td><td class="m">INT</td><td class="m">18</td><td class="m">EXT1</td><td>INT：開汲極共用中斷（GPIO35，10 kΩ 上拉在主控板）；EXT1＝GPIO18</td></tr>
       <tr><td class="m">19</td><td class="m">EXT2</td><td class="m">20</td><td class="m">GND</td><td>EXT2＝GPIO19</td></tr>
     </table></div>
@@ -262,7 +263,7 @@
         <text x="430" y="443" fill="#94a3b8" text-anchor="middle" font-size="10">Wi-Fi／藍牙（PS4 手把）</text>
         <rect x="580" y="398" width="290" height="46" rx="8" fill="#1e293b" stroke="#475569"/>
         <text x="725" y="417" fill="#e2e8f0" text-anchor="middle" font-size="11">蜂鳴器 25 · LED 26 · 按鈕 27 · I2C 21/22</text>
-        <text x="725" y="434" fill="#94a3b8" text-anchor="middle" font-size="10">AUX UART 32/33 · INT 35 · EXT 18/19</text>
+        <text x="725" y="434" fill="#94a3b8" text-anchor="middle" font-size="10">HUNO UART 32/33 · INT 35 · EXT 18/19</text>
         <path d="M670 351 V380" stroke="#facc15" stroke-width="2.5" marker-end="url(#pa)"/>
       </svg>
       <div class="cap">自繪方塊圖：藍＝主電源 VM、黃＝充電路徑與疊加排針、綠＝電池平衡與舵機資料線；上面虛線框是電池座底板，下面是主控板，兩塊用 J10 疊在一起</div>
@@ -271,10 +272,10 @@
 
   <section>
     <h2 class="sec">電路圖（第 2 階段改版，2026-12-21）</h2>
-    <p>拆成兩張 KiCad 電路圖：<strong>底板 106 個零件（A2，含板上保護電路）</strong>、<strong>主控板 14 個零件（A4）</strong>。兩張的 <strong>ERC（電氣規則檢查）都是 0 錯誤、0 警告</strong>；另外用程式把每一支腳讀回來跟設計表比對 <strong>0 筆不符</strong>，兩塊板 J10 的每一腳也都對照同一份腳位表檢查過。點圖看大圖。</p>
-    <h3 class="sub">底板（<a href="sch/bioloid_base_bms.pdf" target="_blank" rel="noopener">PDF</a>）— 保護電路在右邊 H 區</h3>
+    <p>拆成兩張 KiCad 電路圖：<strong>底板 113 個零件（A2，含板上保護電路、RQ-HUNO 舵機座）</strong>、<strong>主控板 14 個零件（A4）</strong>。兩張的 <strong>ERC（電氣規則檢查）都是 0 錯誤、0 警告</strong>；另外用程式把每一支腳讀回來跟設計表比對 <strong>0 筆不符</strong>，兩塊板 J10 的每一腳也都對照同一份腳位表檢查過。點圖看大圖。</p>
+    <h3 class="sub">底板（<a href="sch/bioloid_base_wck.pdf" target="_blank" rel="noopener">PDF</a>）— 保護電路在右邊 H 區，RQ-HUNO 舵機座在中下 I 區</h3>
     <div class="figure" style="background:#f5f4ef">
-      <a href="sch/bioloid_base_bms_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_base_bms_sch.png" alt="Bioloid 電池座底板電路圖（板上保護電路版）" style="max-width:100%"></a>
+      <a href="sch/bioloid_base_wck_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_base_wck_sch.png" alt="Bioloid 電池座底板電路圖（板上保護電路＋RQ-HUNO 舵機座）" style="max-width:100%"></a>
     </div>
     <h3 class="sub">主控板（<a href="sch/bioloid_main.pdf" target="_blank" rel="noopener">PDF</a>）</h3>
     <div class="figure" style="background:#f5f4ef">
@@ -288,6 +289,7 @@
       <tr><td>底板 C</td><td>J2 變壓器孔、R1／R2 偵測、D1 BAT54C</td><td>R1／R2 把 12 V 降成約 4.9 V 告訴開關電路「變壓器插著」；D1 從電池或變壓器取一點電給主開關用</td></tr>
       <tr><td>底板 D</td><td>Q1–Q4 AO4407A（兩組背對背）、Q6–Q9 2N7002、SW1</td><td>開關 ON＋沒插變壓器 → 開電池那組；開關 ON＋插變壓器 → 開變壓器那組、關電池；SW1 OFF 時兩組都關</td></tr>
       <tr><td>底板 E</td><td>F1 10 A 保險絲、D2 突波吸收、C1 470 µF、J5–J8 舵機座</td><td>4 個 3P 座三支腳全部並聯（1 GND、2 電源、3 Data），原舵機線直接插</td></tr>
+      <tr><td>底板 I（中下）</td><td>J11–J14 wCK 4P 座（2.54 mm）、R49／R50 1 kΩ、R51 10 kΩ</td><td>給 RQ-HUNO 的 SAM-3 舵機：四個座全部並聯（1 GND、2 送往舵機、3 舵機回傳、4 電源）；訊號是 3.3 V，所以只串 1 kΩ 保護，不用轉換 IC；R51 讓沒接舵機時收線不會浮動</td></tr>
       <tr><td>底板 F／F2</td><td>U1 AP63205（5 V 2 A）、U5 AP63203（3.3 V 2 A）</td><td>5 V：4.7 µH、輸入 10 µF、輸出 2×22 µF（規格書典型電路）；3.3 V：6.8 µH（原廠評估板用值）、其餘相同</td></tr>
       <tr><td>底板 G</td><td>U3 送（5 V）、U4 收（3.3 V）、VBAT 分壓、I2C 上拉、J10 母座</td><td>DIR 高電位時 U3 推 Data、U4 關掉，所以不會收到自己送出的回音；DIR 有 10 kΩ 拉低，主控板沒插或開機時不會亂送</td></tr>
       <tr><td>主控板</td><td>A1 ESP32（插座）、蜂鳴器、LED、按鈕、INT 上拉、I2C 4P、J10 公排針</td><td>ESP32 由 VIN 吃 5 V、用自己板上的穩壓；它的 3V3 腳<strong>不接</strong>排針的 3.3 V，避免兩顆穩壓器互搶</td></tr>
@@ -302,7 +304,7 @@
       <li><strong>只插 USB 燒錄時</strong>：DOIT 板的 USB 5V 可能從 VIN 倒送到底板的 5 V 線路。畫 PCB 前先確認你那塊板子 USB 到 VIN 之間有沒有二極體；在那之前，燒錄時建議把舵機線拔掉。</li>
       <li><strong>ESP32 腳位</strong>：用到 GPIO4、16、17、18、19、21、22、25、26、27、32、33、34、35；剩 GPIO2、5、12、13、14、15、23 空著（其中 2、5、12、15 是開機設定腳，要用的話小心）。</li>
     </ul>
-    <p class="hint">ESP32 插座的封裝要等量好實物再畫（第 3 步）。用現成保護板模組的底板版本留作備案：<a href="sch/bioloid_base_sch.png" target="_blank" rel="noopener">圖</a>、<a href="sch/bioloid_base.pdf" target="_blank" rel="noopener">PDF</a>。上一版「單板＋外接電池盒」的電路圖留作紀錄：<a href="sch/esp32_power_sch.png" target="_blank" rel="noopener">圖</a>、<a href="sch/esp32_power.pdf" target="_blank" rel="noopener">PDF</a>（已不採用）。</p>
+    <p class="hint">ESP32 插座的封裝要等量好實物再畫（第 3 步）。沒有 RQ-HUNO 舵機座的上一版（板上保護電路）留作紀錄：<a href="sch/bioloid_base_bms_sch.png" target="_blank" rel="noopener">圖</a>、<a href="sch/bioloid_base_bms.pdf" target="_blank" rel="noopener">PDF</a>。用現成保護板模組的底板版本留作備案：<a href="sch/bioloid_base_sch.png" target="_blank" rel="noopener">圖</a>、<a href="sch/bioloid_base.pdf" target="_blank" rel="noopener">PDF</a>。上一版「單板＋外接電池盒」的電路圖留作紀錄：<a href="sch/esp32_power_sch.png" target="_blank" rel="noopener">圖</a>、<a href="sch/esp32_power.pdf" target="_blank" rel="noopener">PDF</a>（已不採用）。</p>
   </section>
 
   <section>
@@ -326,6 +328,24 @@
   </section>
 
   <section>
+    <h2 class="sec">跟 RQ-HUNO 共用（I 區，2026-12-21）</h2>
+    <p>同一塊控制器也能控 <a href="../../humanoid/rqhuno/">RQ-HUNO</a>（16 顆 SAM-3 舵機）。兩種舵機的通訊方式不同，所以各走各的接頭和 UART，<strong>軟體選要控哪一台</strong>。</p>
+    <div class="tablewrap"><table class="t">
+      <tr><th>項目</th><th>Bioloid（AX-12+）</th><th>RQ-HUNO（SAM-3）</th></tr>
+      <tr><td>接頭</td><td>J5–J8，3P Molex 2.5 mm</td><td>J11–J14，4P 2.54 mm（你量的），四個並聯，原本四條舵機線直接插</td></tr>
+      <tr><td>通訊</td><td>單線半雙工、1 Mbps、5 V，要經過 U3／U4 緩衝器</td><td>TX／RX 分開的全雙工、115200、3.3 V（2026-12-17 量的），只串 1 kΩ</td></tr>
+      <tr><td>ESP32</td><td>UART2：GPIO17 送、16 收、4 方向</td><td>UART1：GPIO32 送、33 收（J10 第 15／16 腳）</td></tr>
+      <tr><td>舵機電源</td><td colspan="2">都用 VSERVO（3S，滿電 12.6 V；HUNO 原本也是 3S 鋰電），同一顆 10 A 保險絲</td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li><strong>接頭腳位</strong>：① GND ② 送往舵機 ③ 舵機回傳 ④ 電源。②③ 的方向照 2026-12-18 ESP32 直接接 HUNO 的實測（ESP32 送出接 ② 就通）。萬一接反，韌體可以直接對調兩支腳，不用改板子。</li>
+      <li><strong>整塊板不裝到 HUNO 身上</strong>：HUNO 只有 19 cm、620 g，這塊板加 3 顆 18650 太大、太重。用法是<strong>桌上拉線測試</strong>，或<strong>把主控板上的 ESP32 拔下來</strong>，插回 HUNO 現在用的接法。</li>
+      <li><strong>代價</strong>：ESP32 的三組 UART 全用完（USB、HUNO、AX-12）。以後要加第二顆微控制器，改走 I2C。</li>
+      <li>兩台的舵機線最好不要同時插著。電路上互不影響，但兩台會一起吃電池。</li>
+    </ul>
+  </section>
+
+  <section>
     <h2 class="sec">各區塊設計</h2>
     <div class="tablewrap"><table class="t">
       <tr><th>區塊</th><th>做法</th><th>為什麼</th></tr>
@@ -342,7 +362,7 @@
       <tr><td>半雙工收發</td><td>送：<strong>74AHCT1G126</strong>（5 V 供電，3.3 V 輸入也認得）推 Data；收：<strong>74LVC1G125</strong>（3.3 V 供電，輸入可耐 5 V）；Data 上拉 10 kΩ 到 5 V；都在底板舵機座旁</td><td>AX-12 的 Data 是 5 V 邏輯，ESP32 是 3.3 V；方向由 DIR（GPIO4）控制，ESP-IDF 的 UART RS485 半雙工模式會自動切換</td></tr>
       <tr><td>ESP32</td><td>主控板上的母排針插座：你原本的 <strong>30 腳 DOIT ESP32 DevKit V1</strong>；5 V 接 VIN 腳</td><td>可拔下來燒錄、換板。兩排中心距照片推估約 25.4 mm，畫 PCB 前請用尺確認</td></tr>
       <tr><td>監測</td><td>電池總電壓分壓（1 M／220 k）→ J10 第 14 腳 → GPIO34；程式另外讀每顆舵機的電壓（位址 42）、溫度（43）</td><td>低電量提醒、過放前先讓機器人坐下；看哪顆舵機過熱</td></tr>
-      <tr><td>擴充</td><td>J10 往上疊擴充板；主控板另有 I2C 4P 座（之後接 IMU）、蜂鳴器、狀態 LED、按鈕</td><td>跌倒偵測、低電量警示、開機選動作；要加第二顆微控制器就用 AUX UART</td></tr>
+      <tr><td>擴充</td><td>J10 往上疊擴充板；主控板另有 I2C 4P 座（之後接 IMU）、蜂鳴器、狀態 LED、按鈕</td><td>跌倒偵測、低電量警示、開機選動作；要加第二顆微控制器改走 I2C（AUX UART 已給 RQ-HUNO 舵機）</td></tr>
     </table></div>
   </section>
 
