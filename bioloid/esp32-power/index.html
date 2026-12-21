@@ -52,7 +52,7 @@
   <header class="hero">
     <span class="eyebrow">Bioloid · AX-12+ · ESP32 · 3S 18650 · 自製 PCB（KiCad）· 疊板</span>
     <h1>CM-5 故障後：ESP32 主控＋3S 18650 電池座底板（疊板式）</h1>
-    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>。電源改成<strong>三個 18650 電池座直接焊在 PCB 背面</strong>，板子分成<strong>「電池座底板」＋「主控板」兩層，用 2×10 排針往上疊</strong>，之後要加 I2C 感測器或第二顆微控制器，就再疊一層擴充板。目標：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 2 階段電路圖改版完成，底板＋主控板兩張，ERC 都 0 錯誤、疊加排針兩邊腳位逐腳比對一致；同日再改：3S 保護電路直接畫在底板上（不買模組）；再加 4 個 RQ-HUNO 舵機座（wCK），同一塊控制器也能控 HUNO。同日完成第 3 步 PCB 佈局：底板 95×100、主控板 95×80，兩塊都走線完成、DRC（設計規則檢查）0 錯誤。同日完成 3D 預覽：兩板疊起來間距 11.13 mm、零件不干涉，並抓到 DC 孔裝反已修正。ESP32 開發板 52×29 mm、天線端到第 1 腳 6 mm 已量，主控板天線不鋪銅區隨之延長。下一步：畫外殼。</strong></p>
+    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>。電源改成<strong>三個 18650 電池座直接焊在 PCB 背面</strong>，板子分成<strong>「電池座底板」＋「主控板」兩層，用 2×10 排針往上疊</strong>，之後要加 I2C 感測器或第二顆微控制器，就再疊一層擴充板。目標：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 2 階段電路圖改版完成，底板＋主控板兩張，ERC 都 0 錯誤、疊加排針兩邊腳位逐腳比對一致；同日再改：3S 保護電路直接畫在底板上（不買模組）；再加 4 個 RQ-HUNO 舵機座（wCK），同一塊控制器也能控 HUNO。同日完成第 3 步 PCB 佈局：底板 95×100、主控板 95×80，兩塊都走線完成、DRC（設計規則檢查）0 錯誤。同日完成 3D 預覽：兩板疊起來間距 11.13 mm、零件不干涉，並抓到 DC 孔裝反已修正。ESP32 開發板 52×29 mm、天線端到第 1 腳 6 mm 已量，主控板天線不鋪銅區隨之延長。同日畫好 3D 列印外殼 v1（底座＋上蓋）。下一步：確認電池凸出量與固定到機器人的方式。</strong></p>
   </header>
 
   <section>
@@ -381,6 +381,46 @@
   </section>
 
   <section>
+    <h2 class="sec">3D 列印外殼 v1（第 4 步，2026-12-21）</h2>
+    <p>兩件：<strong>底座</strong>包住電池座、托住底板；<strong>上蓋</strong>罩住兩塊板。兩件在底板上表面那一層接合，用螺絲穿過四角銅柱把底座、兩塊板、上蓋一起鎖緊。上蓋只蓋主控板那一段，<strong>下方 20 mm 的接頭區上面是開的</strong>，AX／wCK 插頭和 USB 線從上面插拔、拉出去。材料 PLA，0.2 mm 層高、0.4 mm 噴嘴（Bambu Lab X2D）。點圖看大圖。</p>
+    <div class="kpis">
+      <div class="kpi"><b>100×105×54 mm</b><span>外殼外形（長×寬×高）</span></div>
+      <div class="kpi ok"><b>0 干涉</b><span>外殼和兩塊板、所有零件兩兩比對</span></div>
+      <div class="kpi ok"><b>列印檢查 0 警告</b><span>兩件都免支撐，牆厚 ≥ 1 mm</span></div>
+      <div class="kpi"><b>2 mm</b><span>電池座底到底座地板的預留空間（暫定）</span></div>
+    </div>
+    <div class="two">
+      <div class="figure" style="background:#fff"><a href="pcb/enc_fit.png" target="_blank" rel="noopener"><img src="pcb/enc_fit.png" alt="外殼裝上兩塊板的樣子（上蓋半透明）：右前是 J2 DC 孔開口，前方是 SW1 開關槽，接頭區上面開放" style="max-width:100%"></a></div>
+      <div class="figure" style="background:#fff"><a href="pcb/enc_fit_left.png" target="_blank" rel="noopener"><img src="pcb/enc_fit_left.png" alt="從後方看：上蓋四根螺絲柱往下壓住主控板" style="max-width:100%"></a></div>
+    </div>
+    <div class="two">
+      <div class="figure" style="background:#fff"><a href="pcb/enc_tray.png" target="_blank" rel="noopener"><img src="pcb/enc_tray.png" alt="底座（列印方向，地板朝下）：六根柱子對準底板六個固定孔" style="max-width:100%"></a></div>
+      <div class="figure" style="background:#fff"><a href="pcb/enc_cover.png" target="_blank" rel="noopener"><img src="pcb/enc_cover.png" alt="上蓋（列印方向，頂板朝下）：牆上缺口是兩個 DC 孔和開關槽" style="max-width:100%"></a></div>
+    </div>
+    <div class="cap">自繪 3D 模型（text-to-cad／build123d）。上排：裝在電路板外面；下排：底座、上蓋各自的列印擺法。</div>
+    <div class="tablewrap" style="margin-top:12px"><table class="t">
+      <tr><th>部位</th><th>做法</th></tr>
+      <tr><td>底座</td><td>地板在電池座底下 2 mm；牆高到底板上表面；六根柱子頂住底板六個固定孔，柱腳加粗包住地板下面的螺絲頭沉孔（深 3.2 mm，螺絲頭不凸出底面）。</td></tr>
+      <tr><td>上蓋</td><td>牆從底板上表面往上；頂板只蓋主控板（到 y 80.5 mm），頂板內面離 ESP32 模組頂 1.5 mm；四根柱子往下頂住主控板四角，並和側牆連在一起。</td></tr>
+      <tr><td>開口</td><td>左右牆：兩個 DC 孔（9.6×11.3 mm，照 Würth 規格書，開口從上蓋下緣開始，上蓋直接蓋下去就對到）；下牆：SW1 撥桿槽；頂板：SW2 按鈕孔 Ø6（用筆尖按）、LED 孔 Ø3、I2C 排針 J9 開窗 6×13.6 mm、蜂鳴器 7 個 Ø2 出聲孔。</td></tr>
+      <tr><td>列印</td><td>底座地板朝下印；上蓋翻過來頂板朝下印。兩件的牆都從列印平台直接長上去，DC 孔、開關槽都是開口朝上的缺口，不用支撐也不用搭橋。</td></tr>
+    </table></div>
+    <h3 class="sub">要買的螺絲（全部 M3）</h3>
+    <div class="tablewrap"><table class="t">
+      <tr><th>零件</th><th>數量</th><th>用在哪</th></tr>
+      <tr><td>M3×11 mm 母母銅柱</td><td>4</td><td>底板和主控板之間（四角）</td></tr>
+      <tr><td>M3×25 mm 內六角螺絲</td><td>6</td><td>從底座下面往上鎖：四角鎖進銅柱下端（吃牙約 6.3 mm）；下緣兩孔穿過底板，上面加螺帽</td></tr>
+      <tr><td>M3×20 mm 內六角螺絲</td><td>4</td><td>從上蓋往下，穿過主控板鎖進銅柱上端（吃牙 4 mm）；兩支螺絲在銅柱裡還隔 0.8 mm，不會頂到</td></tr>
+      <tr><td>M3 螺帽</td><td>2</td><td>底板下緣兩孔</td></tr>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li><strong>檔案</strong>：<a href="pcb/enclosure_tray.stl">底座 STL</a>、<a href="pcb/enclosure_cover.stl">上蓋 STL</a>（已是列印擺法，直接丟進 Bambu Studio）。</li>
+      <li><strong>還沒定、裝之前要確認</strong>：①電池放進電池座後會比座子底部凸出多少，現在預留 2 mm，要等電池座到貨量過再改；②<strong>怎麼固定在機器人身上</strong>，底座還沒有安裝孔，要照原 CM-5 的固定方式補；③ESP32 模組是否貼齊開發板天線端、Micro-USB 的確切位置（目前 USB 線從接頭區上方拉出，不需要另外開孔）。</li>
+      <li>列印檢查是一般 FDM 原則（牆厚、懸空角度、縫隙），不是 Bambu 原廠的規格；建議先印底座試裝電池座和底板，再印上蓋。</li>
+    </ul>
+  </section>
+
+  <section>
     <h2 class="sec">板上保護電路（H 區，2026-12-21）</h2>
     <p>接法和零件值照 <strong>ABLIC S-8254A 規格書的 3 串標準接法（Figure 11）與建議值（Table 7）</strong>畫，不是憑印象。電路圖上 SEL 接 VSS＝3 串模式，CTL 接 VSS＝正常工作（MOSFET 打開）。</p>
     <div class="tablewrap"><table class="t">
@@ -455,7 +495,7 @@
       <li><strong>規格確認</strong> ✅ 2026-12-21 完成；同日改成電池座全上 PCB＋疊板。</li>
       <li><strong>KiCad 電路圖</strong> ✅ 2026-12-21 改版完成：底板＋主控板兩張，ERC 0 錯誤，接線與疊加排針逐腳比對 0 不符。</li>
       <li><strong>PCB 佈局</strong> ✅ 2026-12-21 完成：底板 95×100、主控板 95×80，4 個固定孔位置相同；大電流走 2 mm 銅箔；兩塊 DRC 0 錯誤（見上面「PCB 佈局」）。3D 預覽 ✅ 完成：兩板間距 11.13 mm（M3×11 銅柱），零件不干涉，DC 孔方向已修正（見「3D 預覽」）。</li>
-      <li><strong>3D 列印外殼</strong>：<strong>← 下一步</strong>（ESP32 開發板尺寸已量齊；電池座實物待量）。PCB 定案後匯出 3D 模型，畫外殼（壓住電池、DC 孔、開關、4 個 3P 座、USB 開孔），裝回機器人原 CM-5 的位置。</li>
+      <li><strong>3D 列印外殼</strong>：v1 ✅ 2026-12-21 畫好（底座＋上蓋，0 干涉、列印檢查 0 警告，見「3D 列印外殼 v1」）。<strong>← 待確認</strong>：電池凸出量（電池座到貨量）、固定到機器人的方式，再出 v2。</li>
       <li><strong>打樣報價</strong>：產生 Gerber／料表，查 JLCPCB 價格（兩款板子）→ <strong>要付費，先給你看報價再決定</strong>。</li>
       <li><strong>焊接與上電測試</strong>：先不接舵機，量各路電壓、測變壓器優先切換、電池座壓降。<strong>保護電路先用假電池測，不放真電池</strong>：可調電源經三顆相同電阻分壓接到三個電池座，慢慢調高到每顆約 4.3 V（總 12.9 V）看充電路徑會不會切、調低到每顆約 2.4 V（總 7.2 V）看輸出會不會斷；都正常才裝 NCR18650B，充飽後再量三顆電壓差看平衡有沒有作用。</li>
       <li><strong>接舵機＋ESP32 韌體</strong>：1 Mbps 掃描 18 顆＋ID 100 → 播原廠 .mtn 動作 → 手把遙控。</li>
