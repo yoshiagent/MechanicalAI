@@ -70,6 +70,8 @@
   .photos figure { margin: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
   .photos img { display: block; width: 100%; height: 340px; object-fit: cover; border-radius: 8px; }
   .photos a { display: block; }
+  .flow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .flow3 { grid-template-columns: minmax(0, 1fr); } }
   footer.src { color: var(--muted); font-size: 0.85rem; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
   footer.src ul { padding-left: 1.2em; }
 </style>
@@ -338,6 +340,217 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <tr><td>本頁實測</td><td class="mut">未試</td><td class="good">FTDI 板 COM11 通過</td><td class="good">自製 PL2303 板 COM5 通過</td><td class="mut">CM-5 不通電，待查</td></tr>
     </table></div>
     <p class="hint" style="margin-top:6px">回音：因為 RXD 直接接在 Data 上，電腦送出的每個位元組也會從 RXD 收回來；本頁掃描程式會先比對、去掉這段回音，再解析舵機的回應封包。反過來說，<strong>回音正常＝TXD 到 RXD 這段通路沒問題</strong>，所以排查時先測回音。</p>
+
+    <h3 class="sub">訊號怎麼走：不傳送、PC → 舵機、舵機 → PC</h3>
+    <p>UART 規定<strong>不送資料時線上是 High（1）</strong>，送資料時才在 0／1 之間跳。TXD 和 RXD 最後都接到同一條 Data 線，差別只在 TXD 中間隔了電阻或二極體。圖例：<span style="color:#60a5fa">藍線＝停在 High</span>、<span style="color:#4ade80">綠線＝正在傳資料（箭頭＝方向，虛線＝回音）</span>、<span style="color:#fb923c">橘色＝電流</span>、灰色二極體＝不導通。</p>
+    <p style="margin:12px 0 6px"><strong>方法一：1kΩ 電阻</strong></p>
+    <div class="flow3">
+      <div class="figure">
+          <svg viewBox="0 0 320 186" font-family="system-ui, sans-serif" font-size="12">
+            <text x="160" y="16" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="13">① 不傳送</text>
+            <rect x="8" y="26" width="70" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="43" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+            <g fill="#cbd5e1" font-size="11"><text x="72" y="72" text-anchor="end">TXD</text><text x="72" y="142" text-anchor="end">RXD</text></g>
+            <text x="43" y="168" fill="#94a3b8" text-anchor="middle" font-size="10">閒置</text>
+            <rect x="240" y="26" width="72" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="276" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+            <text x="276" y="170" fill="#94a3b8" text-anchor="middle" font-size="10">等指令</text>
+            <text x="246" y="153" fill="#94a3b8" font-size="9">Data</text>
+            <path d="M78 68 H120" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M160 68 H200 V138" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M78 138 H200" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M200 138 H276" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <circle cx="200" cy="138" r="4" fill="#60a5fa"/>
+            <text x="276" y="62" fill="#fca5a5" text-anchor="middle" font-size="9">VDD</text>
+            <path d="M276 65 V78 M276 100 V138" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="271" y="78" width="10" height="22" rx="2" fill="#334155" stroke="#94a3b8"/>
+            <text x="285" y="93" fill="#94a3b8" font-size="9">上拉</text>
+            <rect x="120" y="60" width="40" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/>
+            <text x="140" y="72" fill="#fde68a" text-anchor="middle" font-size="10">1kΩ</text>
+            
+            <text x="80" y="37" fill="#60a5fa" font-size="10">停在 1（5 V）</text>
+            
+            
+            <text x="150" y="156" fill="#60a5fa" text-anchor="middle" font-size="10">Data＝5 V（1）</text>
+            <text x="140" y="94" fill="#94a3b8" text-anchor="middle" font-size="9">兩端都 5 V，0 電流</text>
+          </svg>
+        <div class="cap" style="text-align:left">UART 不送資料時＝High。TXD 經 1kΩ 把 Data 頂在 5 V，舵機那邊也是 High，電阻兩端同電位、沒有電流。</div>
+      </div>
+      <div class="figure">
+          <svg viewBox="0 0 320 186" font-family="system-ui, sans-serif" font-size="12">
+            <text x="160" y="16" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="13">② PC → 舵機</text>
+            <rect x="8" y="26" width="70" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="43" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+            <g fill="#cbd5e1" font-size="11"><text x="72" y="72" text-anchor="end">TXD</text><text x="72" y="142" text-anchor="end">RXD</text></g>
+            <text x="43" y="168" fill="#94a3b8" text-anchor="middle" font-size="10">送出</text>
+            <rect x="240" y="26" width="72" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="276" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+            <text x="276" y="170" fill="#94a3b8" text-anchor="middle" font-size="10">收到指令</text>
+            <text x="246" y="153" fill="#94a3b8" font-size="9">Data</text>
+            <path d="M78 68 H120" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M160 68 H200 V138" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M78 138 H200" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+            <path d="M200 138 H276" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <circle cx="200" cy="138" r="4" fill="#4ade80"/>
+            <text x="276" y="62" fill="#fca5a5" text-anchor="middle" font-size="9">VDD</text>
+            <path d="M276 65 V78 M276 100 V138" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="271" y="78" width="10" height="22" rx="2" fill="#334155" stroke="#94a3b8"/>
+            <text x="285" y="93" fill="#94a3b8" font-size="9">上拉</text>
+            <rect x="120" y="60" width="40" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/>
+            <text x="140" y="72" fill="#fde68a" text-anchor="middle" font-size="10">1kΩ</text>
+            <path d="M84 46 H84 H89 V56 H94 V46 H100 V56 H105 V46 H112 V56 H118" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <text x="80" y="37" fill="#4ade80" font-size="10">送出 0／1</text>
+            <path d="M204 116 H204 H209 V126 H214 V116 H220 V126 H225 V116 H232 V126 H238" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <path d="M84 116 H84 H89 V126 H94 V116 H100 V126 H105 V116 H112 V126 H118" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <text x="150" y="156" fill="#4ade80" text-anchor="middle" font-size="10">回音（程式丟掉）</text>
+            <polygon points="97,63 97,73 106,68" fill="#4ade80"/>
+            <polygon points="195,101 205,101 200,110" fill="#4ade80"/>
+            <polygon points="221,133 221,143 230,138" fill="#4ade80"/>
+            <polygon points="145,133 145,143 136,138" fill="#4ade80"/>
+          </svg>
+        <div class="cap" style="text-align:left">TXD 送出 0／1；舵機輸入是高阻抗，1kΩ 上幾乎沒壓降，波形原樣到舵機。RXD 也接在 Data 上，會收到一模一樣的資料（回音）。</div>
+      </div>
+      <div class="figure">
+          <svg viewBox="0 0 320 186" font-family="system-ui, sans-serif" font-size="12">
+            <text x="160" y="16" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="13">③ 舵機 → PC</text>
+            <rect x="8" y="26" width="70" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="43" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+            <g fill="#cbd5e1" font-size="11"><text x="72" y="72" text-anchor="end">TXD</text><text x="72" y="142" text-anchor="end">RXD</text></g>
+            <text x="43" y="168" fill="#94a3b8" text-anchor="middle" font-size="10">接收</text>
+            <rect x="240" y="26" width="72" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="276" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+            <text x="276" y="170" fill="#94a3b8" text-anchor="middle" font-size="10">送出回應</text>
+            <text x="246" y="153" fill="#94a3b8" font-size="9">Data</text>
+            <path d="M78 68 H120" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M160 68 H200 V138" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M78 138 H200" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M200 138 H276" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <circle cx="200" cy="138" r="4" fill="#4ade80"/>
+            <text x="276" y="62" fill="#fca5a5" text-anchor="middle" font-size="9">VDD</text>
+            <path d="M276 65 V78 M276 100 V138" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="271" y="78" width="10" height="22" rx="2" fill="#334155" stroke="#94a3b8"/>
+            <text x="285" y="93" fill="#94a3b8" font-size="9">上拉</text>
+            <rect x="120" y="60" width="40" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/>
+            <text x="140" y="72" fill="#fde68a" text-anchor="middle" font-size="10">1kΩ</text>
+            
+            <text x="80" y="37" fill="#60a5fa" font-size="10">停在 1（5 V）</text>
+            <path d="M204 116 H204 H209 V126 H214 V116 H220 V126 H225 V116 H232 V126 H238" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <path d="M84 116 H84 H89 V126 H94 V116 H100 V126 H105 V116 H112 V126 H118" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <text x="150" y="156" fill="#4ade80" text-anchor="middle" font-size="10">回應送回電腦</text>
+            <polygon points="231,133 231,143 222,138" fill="#4ade80"/>
+            <polygon points="145,133 145,143 136,138" fill="#4ade80"/>
+            <path d="M124 90 H152" stroke="#fb923c" stroke-width="2"/>
+            <polygon points="151,85 151,95 160,90" fill="#fb923c"/>
+            <text x="140" y="104" fill="#fb923c" text-anchor="middle" font-size="9">送 0 時約 5 mA</text>
+          </svg>
+        <div class="cap" style="text-align:left">TXD 閒置停在 5 V。舵機送 0 時把 Data 拉到 0 V，5 V 壓差全落在 1kΩ 上、只流約 5 mA，不會對撞；RXD 收到舵機的回應。</div>
+      </div>
+    </div>
+    <p style="margin:12px 0 6px"><strong>方法二：二極體（陰極朝 TXD）</strong></p>
+    <div class="flow3">
+      <div class="figure">
+          <svg viewBox="0 0 320 186" font-family="system-ui, sans-serif" font-size="12">
+            <text x="160" y="16" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="13">① 不傳送</text>
+            <rect x="8" y="26" width="70" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="43" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+            <g fill="#cbd5e1" font-size="11"><text x="72" y="72" text-anchor="end">TXD</text><text x="72" y="142" text-anchor="end">RXD</text></g>
+            <text x="43" y="168" fill="#94a3b8" text-anchor="middle" font-size="10">閒置</text>
+            <rect x="240" y="26" width="72" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="276" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+            <text x="276" y="170" fill="#94a3b8" text-anchor="middle" font-size="10">等指令</text>
+            <text x="246" y="153" fill="#94a3b8" font-size="9">Data</text>
+            <path d="M78 68 H120" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M160 68 H200 V138" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M78 138 H200" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M200 138 H276" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <circle cx="200" cy="138" r="4" fill="#60a5fa"/>
+            <text x="276" y="62" fill="#fca5a5" text-anchor="middle" font-size="9">VDD</text>
+            <path d="M276 65 V78 M276 100 V138" stroke="#4ade80" stroke-width="1.5"/>
+            <rect x="271" y="78" width="10" height="22" rx="2" fill="#14532d" stroke="#4ade80"/>
+            <text x="285" y="93" fill="#4ade80" font-size="9">上拉</text>
+            <polygon points="158,57 158,79 126,68" fill="#64748b"/>
+            <path d="M124 55 V81" stroke="#64748b" stroke-width="3"/>
+            <path d="M120 68 H124 M158 68 H160" stroke="#64748b" stroke-width="2.5"/>
+            <text x="141" y="96" fill="#cbd5e1" text-anchor="middle" font-size="9">逆偏＝斷開</text>
+            
+            <text x="80" y="37" fill="#60a5fa" font-size="10">停在 1（5 V）</text>
+            
+            
+            <text x="150" y="156" fill="#60a5fa" text-anchor="middle" font-size="10">Data＝5 V（1）</text>
+          </svg>
+        <div class="cap" style="text-align:left">TXD＝1（5 V），陰極比陽極高＝逆偏，二極體不導通。Data 靠舵機內部上拉維持 High。</div>
+      </div>
+      <div class="figure">
+          <svg viewBox="0 0 320 186" font-family="system-ui, sans-serif" font-size="12">
+            <text x="160" y="16" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="13">② PC → 舵機</text>
+            <rect x="8" y="26" width="70" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="43" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+            <g fill="#cbd5e1" font-size="11"><text x="72" y="72" text-anchor="end">TXD</text><text x="72" y="142" text-anchor="end">RXD</text></g>
+            <text x="43" y="168" fill="#94a3b8" text-anchor="middle" font-size="10">送出</text>
+            <rect x="240" y="26" width="72" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="276" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+            <text x="276" y="170" fill="#94a3b8" text-anchor="middle" font-size="10">收到指令</text>
+            <text x="246" y="153" fill="#94a3b8" font-size="9">Data</text>
+            <path d="M78 68 H120" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M160 68 H200 V138" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M78 138 H200" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+            <path d="M200 138 H276" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <circle cx="200" cy="138" r="4" fill="#4ade80"/>
+            <text x="276" y="62" fill="#fca5a5" text-anchor="middle" font-size="9">VDD</text>
+            <path d="M276 65 V78 M276 100 V138" stroke="#4ade80" stroke-width="1.5"/>
+            <rect x="271" y="78" width="10" height="22" rx="2" fill="#14532d" stroke="#4ade80"/>
+            <text x="285" y="93" fill="#4ade80" font-size="9">上拉</text>
+            <polygon points="158,57 158,79 126,68" fill="#fbbf24"/>
+            <path d="M124 55 V81" stroke="#fbbf24" stroke-width="3"/>
+            <path d="M120 68 H124 M158 68 H160" stroke="#fbbf24" stroke-width="2.5"/>
+            <text x="141" y="96" fill="#fde68a" text-anchor="middle" font-size="9">送0導通／送1斷開</text>
+            <path d="M84 46 H84 H89 V56 H94 V46 H100 V56 H105 V46 H112 V56 H118" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <text x="80" y="37" fill="#4ade80" font-size="10">送出 0／1</text>
+            <path d="M204 116 H204 H209 V126 H214 V116 H220 V126 H225 V116 H232 V126 H238" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <path d="M84 116 H84 H89 V126 H94 V116 H100 V126 H105 V116 H112 V126 H118" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <text x="150" y="156" fill="#4ade80" text-anchor="middle" font-size="10">回音（程式丟掉）</text>
+            <polygon points="97,63 97,73 106,68" fill="#4ade80"/>
+            <polygon points="195,101 205,101 200,110" fill="#4ade80"/>
+            <polygon points="221,133 221,143 230,138" fill="#4ade80"/>
+            <polygon points="145,133 145,143 136,138" fill="#4ade80"/>
+          </svg>
+        <div class="cap" style="text-align:left">TXD 送 0：二極體導通，Data 被拉到約 0.7 V（低於 1.5 V 門檻＝0）；送 1：二極體斷開，上拉把 Data 拉回 5 V。RXD 一樣收到回音。</div>
+      </div>
+      <div class="figure">
+          <svg viewBox="0 0 320 186" font-family="system-ui, sans-serif" font-size="12">
+            <text x="160" y="16" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="13">③ 舵機 → PC</text>
+            <rect x="8" y="26" width="70" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="43" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+            <g fill="#cbd5e1" font-size="11"><text x="72" y="72" text-anchor="end">TXD</text><text x="72" y="142" text-anchor="end">RXD</text></g>
+            <text x="43" y="168" fill="#94a3b8" text-anchor="middle" font-size="10">接收</text>
+            <rect x="240" y="26" width="72" height="152" rx="8" fill="#1e293b" stroke="#475569"/>
+            <text x="276" y="44" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+            <text x="276" y="170" fill="#94a3b8" text-anchor="middle" font-size="10">送出回應</text>
+            <text x="246" y="153" fill="#94a3b8" font-size="9">Data</text>
+            <path d="M78 68 H120" stroke="#60a5fa" stroke-width="2.5" fill="none"/>
+            <path d="M160 68 H200 V138" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M78 138 H200" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <path d="M200 138 H276" stroke="#4ade80" stroke-width="2.5" fill="none"/>
+            <circle cx="200" cy="138" r="4" fill="#4ade80"/>
+            <text x="276" y="62" fill="#fca5a5" text-anchor="middle" font-size="9">VDD</text>
+            <path d="M276 65 V78 M276 100 V138" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="271" y="78" width="10" height="22" rx="2" fill="#334155" stroke="#94a3b8"/>
+            <text x="285" y="93" fill="#94a3b8" font-size="9">上拉</text>
+            <polygon points="158,57 158,79 126,68" fill="#64748b"/>
+            <path d="M124 55 V81" stroke="#64748b" stroke-width="3"/>
+            <path d="M120 68 H124 M158 68 H160" stroke="#64748b" stroke-width="2.5"/>
+            <text x="141" y="96" fill="#cbd5e1" text-anchor="middle" font-size="9">逆偏＝斷開</text>
+            
+            <text x="80" y="37" fill="#60a5fa" font-size="10">停在 1（5 V）</text>
+            <path d="M204 116 H204 H209 V126 H214 V116 H220 V126 H225 V116 H232 V126 H238" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <path d="M84 116 H84 H89 V126 H94 V116 H100 V126 H105 V116 H112 V126 H118" stroke="#4ade80" stroke-width="1.6" fill="none"/>
+            <text x="150" y="156" fill="#4ade80" text-anchor="middle" font-size="10">回應送回電腦</text>
+            <polygon points="231,133 231,143 222,138" fill="#4ade80"/>
+            <polygon points="145,133 145,143 136,138" fill="#4ade80"/>
+          </svg>
+        <div class="cap" style="text-align:left">TXD 停在 1，二極體一直斷開，TXD 完全不參與。舵機自己拉低／放開 Data，RXD 收到回應；沒有對撞，也沒有電流從 TXD 流進來。</div>
+      </div>
+    </div>
   </section>
 
   <section>
