@@ -52,7 +52,7 @@
   <header class="hero">
     <span class="eyebrow">Bioloid · AX-12+ · ESP32 · 3S 18650 · 自製 PCB（KiCad）</span>
     <h1>CM-5 故障後：ESP32 主控＋3S 18650 電源板規劃</h1>
-    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>，電源用已買好的 <strong>3 顆 18650 串聯電池盒（含開關、DC 圓頭輸出）</strong>。這頁是<strong>第 1 階段：規格與方塊圖</strong>，確認後才畫 KiCad 電路圖與 PCB。目標是一塊板子同時做到：<strong>充電保護、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態：規劃中，有 4 件事等你確認（最下方）。</strong></p>
+    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>，電源用已買好的 <strong>3 顆 18650 串聯電池盒（含開關、DC 圓頭輸出）</strong>。這頁是<strong>第 1 階段：規格與方塊圖</strong>，之後依序畫 KiCad 電路圖、PCB、3D 列印外殼。目標是一塊板子同時做到：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 1 階段完成，規格已確認：保護板放 PCB（B 案）、外殼自己 3D 列印、ESP32 用原本的 30 腳 DOIT 板、電池 Panasonic NCR18650B。下一步：第 2 階段 KiCad 電路圖。</strong></p>
   </header>
 
   <section>
@@ -60,13 +60,14 @@
     <div class="kpis">
       <div class="kpi"><b>9～12.6 V</b><span>3S 鋰電（標稱 11.1 V）</span></div>
       <div class="kpi ok"><b>4 個 AX 3P</b><span>Molex 2.5 mm，原舵機線直插</span></div>
-      <div class="kpi"><b>3 個 DC 插孔</b><span>電池盒／原 12V 變壓器／12.6V 充電器</span></div>
-      <div class="kpi warn"><b>電池盒要改</b><span>沒保護板、線細、開關小</span></div>
+      <div class="kpi"><b>3 DC＋平衡座</b><span>電池盒／原 12V 變壓器／充電器＋JST-XH 4P</span></div>
+      <div class="kpi warn"><b>約 36 Wh</b><span>NCR18650B×3，持續放電約 5 A</span></div>
     </div>
     <ul style="margin-top:12px">
-      <li><strong>最大問題在電池盒</strong>：它只有正負兩條細線拉出來，沒有保護板，也沒有單顆電池的接點 → 板子這端<strong>無法做單顆過充／過放保護與平衡</strong>。建議把<strong>現成 3S 保護板（含平衡）裝進電池盒</strong>，順便換粗線（詳見下一節）。</li>
-      <li><strong>板子這端</strong>：三個 DC 插孔、變壓器優先自動切換、MOSFET 大電流主開關、10 A 保險絲、反接與突波保護、5 V 降壓給 ESP32、半雙工收發電路、電池電壓／電流監測。</li>
-      <li><strong>充電</strong>：買現成 <strong>12.6 V 鋰電充電器（CC/CV，1～2 A）</strong>，插板上專用的充電孔；充電孔用<strong>不同內徑（5.5×2.5 mm）</strong>，原 12V 變壓器（5.5×2.1 mm）插不進去，避免插錯。</li>
+      <li><strong>電池盒</strong>：它只有正負兩條細線拉出來，沒有保護板。已決定用 <strong>B 案</strong>：在盒內電池之間焊兩條細線，和正負極一起做成 <strong>JST-XH 4P 平衡頭</strong>拉出來；主電源線換粗、盒內加保險絲；<strong>保護板（含平衡）放在 PCB 上</strong>。</li>
+      <li><strong>板子這端</strong>：三個 DC 插孔＋平衡座、3S 保護板、變壓器優先自動切換、MOSFET 大電流主開關、10 A 保險絲、突波保護、5 V 降壓給 ESP32、半雙工收發電路、電池電壓監測。</li>
+      <li><strong>充電</strong>：買現成 <strong>12.6 V 鋰電充電器（CC/CV，1 A）</strong>，插板上專用的充電孔；充電孔用<strong>不同內徑（5.5×2.5 mm）</strong>，原 12V 變壓器（5.5×2.1 mm）插不進去，避免插錯。</li>
+      <li><strong>外殼</strong>：不沿用 CM-5 外殼，PCB 定案後匯出 3D 模型，自己畫 3D 列印外殼。</li>
     </ul>
   </section>
 
@@ -104,30 +105,49 @@
         </ul>
       </div>
     </div>
-    <h3 class="sub">建議改法（兩案）</h3>
-    <div class="two">
-      <div class="card">
-        <h3>A 案（推薦）：保護板裝進電池盒</h3>
-        <ul>
-          <li>買一片 <strong>3S 鋰電保護板（含平衡、持續 15～20 A）</strong>，長寬約 45×20 mm 以內，塞進盒內電池末端空間。</li>
-          <li>接 B−、B1、B2、B+ 四個點（B1、B2 焊在盒內電池之間的金屬片）；輸出 P+／P− 接 DC 線。</li>
-          <li>DC 線換成 <strong>18～20 AWG</strong>，保留 DC 圓頭（跟原 12V 變壓器同規格）。</li>
-          <li>盒上的小滑動開關<strong>短接或拆掉</strong>，改用板上的大電流開關。</li>
-          <li>好處：電池盒變成「自帶保護的電池組」，拿去別的地方用也安全；板子不用處理單顆電池。</li>
-        </ul>
-        <p class="hint">需要你打開盒子拍內部、量末端空間（長×寬×高），我再挑尺寸合適的保護板。</p>
-      </div>
-      <div class="card">
-        <h3>B 案：拉平衡線出來，保護板放在 PCB 上</h3>
-        <ul>
-          <li>同樣在盒內電池之間焊兩條細線，連同正負極做成 <strong>4P JST-XH 平衡頭</strong>拉出來。</li>
-          <li>PCB 上放 3S 保護板（買模組焊上去，或自己用保護 IC 做）。</li>
-          <li>缺點：電池盒多一條線、拔下來單獨使用時沒有保護；PCB 變大、電流大的路徑要多繞一段。</li>
-        </ul>
-        <p class="hint">若盒內放不下保護板才用 B 案。</p>
-      </div>
+    <h3 class="sub">已選 B 案：電池盒拉平衡線出來，保護板放在 PCB 上</h3>
+    <div class="figure">
+      <svg viewBox="0 0 660 262" font-family="system-ui, sans-serif" font-size="12">
+        <rect x="10" y="10" width="640" height="244" rx="12" fill="none" stroke="#475569" stroke-dasharray="5 4"/>
+        <text x="24" y="30" fill="#94a3b8" font-size="11">電池盒內部（改裝後）</text>
+        <g fill="#1e293b" stroke="#64748b">
+          <rect x="40" y="50" width="140" height="44" rx="8"/><rect x="230" y="50" width="140" height="44" rx="8"/><rect x="420" y="50" width="140" height="44" rx="8"/>
+        </g>
+        <g fill="#cbd5e1" text-anchor="middle"><text x="110" y="77">− 電池1 +</text><text x="300" y="77">− 電池2 +</text><text x="490" y="77">− 電池3 +</text></g>
+        <g stroke="#cbd5e1" stroke-width="3"><path d="M180 72 H230"/><path d="M370 72 H420"/></g>
+        <g fill="#cbd5e1" font-size="10" text-anchor="middle"><text x="205" y="44">金屬片</text><text x="395" y="44">金屬片</text></g>
+        <g stroke="#4ade80" stroke-width="1.5" fill="none">
+          <path d="M48 94 V110 H190 V140"/><path d="M205 72 V140"/><path d="M395 72 V115 H225 V140"/><path d="M552 94 V128 H242 V140"/>
+        </g>
+        <g fill="#4ade80"><circle cx="205" cy="72" r="3.5"/><circle cx="395" cy="72" r="3.5"/><circle cx="48" cy="94" r="3.5"/><circle cx="552" cy="94" r="3.5"/></g>
+        <rect x="180" y="140" width="70" height="30" rx="4" fill="#14532d" stroke="#4ade80"/>
+        <text x="215" y="160" fill="#bbf7d0" text-anchor="middle" font-size="11">JST-XH 4P</text>
+        <g fill="#86efac" font-size="10" text-anchor="middle"><text x="190" y="184">B−</text><text x="205" y="184">B1</text><text x="225" y="184">B2</text><text x="242" y="184">B+</text></g>
+        <text x="215" y="206" fill="#86efac" text-anchor="middle" font-size="10">平衡線（細線即可）→ PCB 的 J4</text>
+        <g stroke-width="4" fill="none"><path d="M560 72 H620 V150" stroke="#f87171"/><path d="M40 72 H22 V225 H560" stroke="#94a3b8"/></g>
+        <rect x="604" y="150" width="32" height="34" rx="4" fill="#3f1d1d" stroke="#f87171"/>
+        <text x="620" y="171" fill="#fecaca" text-anchor="middle" font-size="10">10A</text>
+        <path d="M620 184 V210 H585" stroke="#f87171" stroke-width="4" fill="none"/>
+        <rect x="520" y="200" width="65" height="32" rx="5" fill="#1e293b" stroke="#94a3b8"/>
+        <text x="552" y="220" fill="#cbd5e1" text-anchor="middle" font-size="10">DC 公頭</text>
+        <text x="505" y="238" fill="#fca5a5" text-anchor="end" font-size="10">主電源 18～20 AWG（B+ 經保險絲、B−）→ PCB 的 J1</text>
+      </svg>
+      <div class="cap">自繪接線圖：綠＝平衡線（B−、B1、B2、B+ 四條，接 JST-XH 4P），紅／灰＝主電源粗線接原本的 DC 圓頭；盒上小滑動開關短接不用</div>
     </div>
-    <p class="hint" style="margin-top:8px">電池本身：請用<strong>高放電型 18650</strong>（持續 10 A 以上，例如 Samsung 25R／30Q、Molicel P26A 這類），三顆<strong>同型號、同批、同電量</strong>再裝。一般 2600 mAh 筆電拆機電池放電能力不夠，走路時電壓會掉太多。</p>
+    <ul style="margin-top:10px">
+      <li><strong>平衡線</strong>：B1 焊在電池1 正極與電池2 負極之間的金屬片，B2 焊在電池2 與電池3 之間；連同 B−、B+ 共 4 條，接 <strong>JST-XH 4P</strong>（航模 3S 鋰電標準平衡頭，第 1 腳＝B−）。焊點只要點錫、不要長時間加熱電池本體。</li>
+      <li><strong>主電源線</strong>：換成 <strong>18～20 AWG 矽膠線</strong>，保留 DC 圓頭（跟原 12V 變壓器同規格）。B+ 串一個 <strong>10 A 保險絲</strong>：B 案的保護板在 PCB 上，電池盒拔下來時本身沒保護，線或插頭短路時至少斷得開。</li>
+      <li><strong>小滑動開關</strong>：短接或拆掉，改用板上的大電流開關。</li>
+      <li><strong>PCB 這端</strong>：J1（DC）接主電源、J4（JST-XH 4P）接平衡線，兩個都插上保護板才會完整工作。</li>
+    </ul>
+    <h3 class="sub">電池：Panasonic NCR18650B（3250 mAh）</h3>
+    <ul>
+      <li><strong>高容量型、不是高放電型</strong>：原廠規格只給 1C（3.25 A）放電條件，網路上常引用的持續放電上限約 <strong>4.9 A</strong>；超過 2C（約 6.5 A）長時間放電電池會超過 60 °C。</li>
+      <li><strong>對 Bioloid 的意思</strong>：站立、走路平均 2～4 A 沒問題；蹲起、爬起瞬間 8 A 以上只能短時間，電壓會掉一些。韌體會限制同時出力的舵機數量和扭力上限，避免長時間大電流。</li>
+      <li><strong>續航</strong>：3S×3250 mAh 約 <strong>36 Wh</strong>，以平均 3 A 估約 1 小時。</li>
+      <li><strong>充電</strong>：原廠標準充電電流 1.625 A → 用 <strong>12.6 V 1 A</strong> 充電器，溫和、不傷電池，充滿約 3.5 小時。</li>
+      <li><strong>裝之前</strong>：三顆先各自量電壓，差距在 0.05 V 以內再裝；之後由保護板負責平衡。</li>
+    </ul>
   </section>
 
   <section>
@@ -135,7 +155,7 @@
     <ul>
       <li>原廠光碟裡的 AX-12 手冊（2007）寫 <strong>7～10 V（建議 9.6 V）</strong>；後來的 AX-12A 官方規格是 <strong>9～12 V（建議 11.1 V，也就是 3S 鋰電）</strong>，原廠 Bioloid 也是用 <strong>12 V 變壓器</strong>直接推這些舵機。你的舵機實測讀到的電壓警告範圍是 <strong>6～14 V</strong>，12.6 V 不會觸發警告。</li>
       <li>3S 滿電 12.6 V 只比 12 V 高 5%，而且一開始走路就會很快掉到 12 V 以下，<strong>可以直接用</strong>。</li>
-      <li>設計上再保守一點：充電路徑串一顆蕭特基二極體，滿電大約停在 <strong>12.2 V（每顆約 4.07 V）</strong>，少充約 5～8% 電量，但舵機電壓低一點、電池壽命也較長。ESP32 會持續讀舵機回報的電壓與溫度，過熱就降出力。</li>
+      <li><strong>改成要充滿 12.6 V</strong>：原本打算在充電路徑串蕭特基二極體、讓滿電停在約 12.2 V；但保護板在 PCB 上（B 案）後，<strong>平衡功能要每顆充到約 4.18～4.2 V 才會啟動</strong>，少充就永遠不平衡。所以充電路徑改用<strong>理想二極體（控制 IC＋MOSFET，壓降幾十 mV）</strong>：一樣只讓電流往電池方向、插孔不帶電，但能充滿。ESP32 會持續讀舵機回報的電壓與溫度，過熱就降出力。</li>
     </ul>
   </section>
 
@@ -148,16 +168,16 @@
         <rect x="10" y="30" width="170" height="120" rx="10" fill="#1e293b" stroke="#475569"/>
         <text x="95" y="52" fill="#e2e8f0" text-anchor="middle" font-weight="700">電池盒（改裝後）</text>
         <text x="95" y="74" fill="#cbd5e1" text-anchor="middle">18650 ×3 串聯</text>
-        <rect x="30" y="86" width="130" height="26" rx="5" fill="#14532d" stroke="#4ade80"/>
-        <text x="95" y="104" fill="#bbf7d0" text-anchor="middle">3S 保護板（含平衡）</text>
-        <text x="95" y="136" fill="#94a3b8" text-anchor="middle" font-size="11">18 AWG＋DC 圓頭 5.5×2.1</text>
+        <text x="95" y="96" fill="#94a3b8" text-anchor="middle" font-size="11">10A 保險絲＋18 AWG</text>
+        <text x="95" y="112" fill="#94a3b8" text-anchor="middle" font-size="11">→ DC 圓頭 5.5×2.1</text>
+        <text x="95" y="136" fill="#86efac" text-anchor="middle" font-size="11">平衡線 → JST-XH 4P</text>
         <!-- adapters -->
         <rect x="10" y="190" width="170" height="60" rx="10" fill="#1e293b" stroke="#475569"/>
         <text x="95" y="214" fill="#e2e8f0" text-anchor="middle" font-weight="700">原 12V 4A 變壓器</text>
         <text x="95" y="234" fill="#94a3b8" text-anchor="middle" font-size="11">5.5×2.1 中心正（桌上供電）</text>
         <rect x="10" y="290" width="170" height="60" rx="10" fill="#1e293b" stroke="#475569"/>
         <text x="95" y="314" fill="#e2e8f0" text-anchor="middle" font-weight="700">12.6V 鋰電充電器</text>
-        <text x="95" y="334" fill="#94a3b8" text-anchor="middle" font-size="11">CC/CV 1～2 A · 5.5×2.5</text>
+        <text x="95" y="334" fill="#94a3b8" text-anchor="middle" font-size="11">CC/CV 1 A · 5.5×2.5</text>
         <!-- PCB -->
         <rect x="230" y="10" width="660" height="450" rx="14" fill="none" stroke="#3b82f6" stroke-dasharray="6 4"/>
         <text x="560" y="30" fill="#93c5fd" text-anchor="middle" font-weight="700">自製 PCB（ESP32 主控＋電源板）</text>
@@ -170,13 +190,22 @@
         <g stroke="#94a3b8" stroke-width="2" fill="none">
           <path d="M180 90 H245" marker-end="url(#pa)"/><path d="M180 220 H245" marker-end="url(#pa)"/><path d="M180 320 H245" marker-end="url(#pa)"/>
         </g>
+        <rect x="245" y="125" width="70" height="30" rx="5" fill="#0f172a" stroke="#4ade80"/>
+        <text x="280" y="144" fill="#bbf7d0" text-anchor="middle" font-size="11">J4 平衡</text>
+        <path d="M180 140 H245" stroke="#4ade80" stroke-width="1.5" marker-end="url(#pa)"/>
+        <!-- BMS on PCB -->
+        <rect x="335" y="62" width="130" height="56" rx="6" fill="#14532d" stroke="#4ade80"/>
+        <text x="400" y="84" fill="#bbf7d0" text-anchor="middle" font-weight="700" font-size="12">3S 保護板</text>
+        <text x="400" y="101" fill="#86efac" text-anchor="middle" font-size="10">過充／過放／短路／平衡</text>
+        <text x="400" y="113" fill="#86efac" text-anchor="middle" font-size="10">（現成模組裝在板上）</text>
+        <path d="M315 140 H360 V118" stroke="#4ade80" stroke-width="1.5" fill="none" marker-end="url(#pa)"/>
         <!-- charge path -->
         <rect x="345" y="300" width="130" height="40" rx="6" fill="#1e293b" stroke="#facc15"/>
-        <text x="410" y="317" fill="#fde047" text-anchor="middle" font-size="11">PTC 2A＋蕭特基</text>
+        <text x="410" y="317" fill="#fde047" text-anchor="middle" font-size="11">PTC＋理想二極體</text>
         <text x="410" y="332" fill="#94a3b8" text-anchor="middle" font-size="10">只往電池方向充</text>
         <path d="M315 320 H345" stroke="#facc15" stroke-width="2" marker-end="url(#pa)"/>
-        <path d="M410 300 V120 H315" stroke="#facc15" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#pa)"/>
-        <text x="418" y="170" fill="#fde047" font-size="10">充電電流回到電池</text>
+        <path d="M410 300 V118" stroke="#facc15" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#pa)"/>
+        <text x="418" y="170" fill="#fde047" font-size="10">經保護板充回電池</text>
         <!-- power path -->
         <rect x="500" y="60" width="150" height="60" rx="8" fill="#1e293b" stroke="#475569"/>
         <text x="575" y="82" fill="#e2e8f0" text-anchor="middle" font-weight="700">主開關 MOSFET</text>
@@ -187,7 +216,7 @@
         <text x="575" y="230" fill="#94a3b8" text-anchor="middle" font-size="10">插 J2 自動關掉電池路徑</text>
         <text x="575" y="243" fill="#94a3b8" text-anchor="middle" font-size="10">理想二極體防倒灌</text>
         <g stroke="#60a5fa" stroke-width="2.5" fill="none">
-          <path d="M315 90 H500" marker-end="url(#pa)"/><path d="M315 220 H500" marker-end="url(#pa)"/>
+          <path d="M315 90 H335" marker-end="url(#pa)"/><path d="M465 90 H500" marker-end="url(#pa)"/><path d="M315 220 H500" marker-end="url(#pa)"/>
           <path d="M650 90 H690 V150" /><path d="M650 220 H690 V160"/>
         </g>
         <path d="M575 190 V120" stroke="#f87171" stroke-width="1.5" stroke-dasharray="3 3"/>
@@ -209,7 +238,7 @@
         <text x="560" y="408" fill="#94a3b8" text-anchor="middle" font-size="10">AP63205 類</text>
         <path d="M725 179 V350 H560 V370" stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#pa)"/>
         <rect x="245" y="370" width="220" height="80" rx="8" fill="#172554" stroke="#3b82f6"/>
-        <text x="355" y="392" fill="#e2e8f0" text-anchor="middle" font-weight="700">ESP32 DevKit（插座）</text>
+        <text x="355" y="392" fill="#e2e8f0" text-anchor="middle" font-weight="700">ESP32 DOIT 30 腳（插座）</text>
         <text x="355" y="410" fill="#93c5fd" text-anchor="middle" font-size="10">UART2 TX17／RX16／DIR4</text>
         <text x="355" y="425" fill="#93c5fd" text-anchor="middle" font-size="10">電池 ADC34 · I2C 21/22 · 蜂鳴器 25</text>
         <text x="355" y="440" fill="#94a3b8" text-anchor="middle" font-size="10">Wi-Fi／藍牙（PS4 手把）</text>
@@ -221,7 +250,7 @@
         <path d="M835 370 V320" stroke="#4ade80" stroke-width="2" marker-end="url(#pa)"/>
         <text x="842" y="352" fill="#86efac" font-size="10">Data</text>
       </svg>
-      <div class="cap">自繪方塊圖：藍＝主電源 VM、黃＝充電路徑、綠＝資料線；電池保護板在電池盒裡（A 案）</div>
+      <div class="cap">自繪方塊圖：藍＝主電源 VM、黃＝充電路徑、綠＝平衡線與資料線；3S 保護板在 PCB 上（B 案），電池盒經 J1（主電源）＋J4（平衡線）接進來</div>
     </div>
   </section>
 
@@ -230,16 +259,18 @@
     <div class="tablewrap"><table class="t">
       <tr><th>區塊</th><th>做法</th><th>為什麼</th></tr>
       <tr><td>J1 電池插孔</td><td>DC 母座 5.5×2.1 mm（板上焊式、額定 ≥5 A）</td><td>電池盒原本的 DC 圓頭直接插；跟原 12V 變壓器同規格</td></tr>
+      <tr><td>J4 平衡座</td><td>JST-XH 4P 直立座（B2B-XH-A），①B− ②B1 ③B2 ④B+</td><td>接電池盒拉出的平衡線，讓板上保護板看得到每一顆電池</td></tr>
+      <tr><td>3S 保護板</td><td><strong>現成 3S 鋰電保護板模組（含平衡，持續 10～15 A）</strong>，用螺絲／雙面膠固定在板上預留區，B−、B1、B2、B+、P− 五點焊到板上的焊盤</td><td>現成模組便宜、經過驗證、壞了好換；過電流門檻不要選太高（NCR18650B 持續約 5 A），短路時才會切得快</td></tr>
       <tr><td>J2 DC 12V 插孔</td><td>DC 母座 5.5×2.1 mm</td><td>原 HJC 12V 4A 變壓器直接插，桌上調機不耗電池</td></tr>
-      <tr><td>J3 充電插孔</td><td>DC 母座 <strong>5.5×2.5 mm</strong>；PTC 2 A＋蕭特基（SS54）只往電池方向</td><td>內徑不同，12V 變壓器插不進去（防插錯）；二極體讓插孔不帶電、滿電停在約 12.2 V</td></tr>
+      <tr><td>J3 充電插孔</td><td>DC 母座 <strong>5.5×2.5 mm</strong>；PTC（保持 1.5 A）＋<strong>理想二極體</strong>（LM74700 類控制 IC＋N-MOSFET）只往電池方向，接到保護板的 P+／P−</td><td>內徑不同，12V 變壓器插不進去（防插錯）；理想二極體讓插孔不帶電，壓降又小，能充滿 12.6 V、保護板才會平衡</td></tr>
       <tr><td>主開關</td><td>板邊滑動開關 → 控制 P 通道 MOSFET（30 V、≥12 A，如 AO4407A）閘極</td><td>大電流走 MOSFET，開關只過幾 mA；取代電池盒上的小開關</td></tr>
       <tr><td>變壓器優先</td><td>插 J2 時自動關掉電池路徑；變壓器經理想二極體（MOSFET）供電，不會倒灌回變壓器</td><td>桌上調機時電池不放電，也不會被變壓器亂充</td></tr>
       <tr><td>保護</td><td>10 A 保險絲（SMD 或迷你刀片）、TVS SMBJ15A、470 µF/25 V 電解電容</td><td>短路斷開；舵機急停產生的突波吸收；走路時電壓穩定</td></tr>
       <tr><td>舵機插座</td><td><strong>4 個 Molex 22-03-5035</strong>（2.5 mm、3 pin），①GND ②VM ③Data 全部並聯</td><td>跟 AX-12+ 背面同款公座，原本插 CM-5 的舵機線直接插上（左右手、左右腳四串）</td></tr>
       <tr><td>5 V 降壓</td><td>同步降壓 IC（AP63205 類，輸入到 32 V、2 A）→ 5 V 給 ESP32 DevKit 的 5V 腳＋收發 IC</td><td>ESP32 吃 5 V 再由 DevKit 上的穩壓變 3.3 V；用降壓不用線性穩壓，不發熱</td></tr>
-      <tr><td>ESP32</td><td>插座式：<strong>ESP32 DevKit</strong> 插在母排針上（可拔下來燒錄、換板）</td><td>你手邊已有 ESP32 板；不用自己焊模組、USB 燒錄電路</td></tr>
+      <tr><td>ESP32</td><td>插座式：你原本的 <strong>30 腳 DOIT ESP32 DevKit V1</strong>（ESP32-WROOM-32）插在兩排 1×15 母排針上；5 V 接 VIN 腳。要用的腳位 RX2（GPIO16）、TX2（GPIO17）、D4、D34、D21／D22、D25 這塊板都有</td><td>可拔下來燒錄、換板；不用自己焊模組、USB 燒錄電路。兩排中心距照片推估約 25.4 mm，畫 PCB 前請用尺確認</td></tr>
       <tr><td>半雙工收發</td><td>送：<strong>74HCT126</strong>（5 V 供電，3.3 V 輸入也認得）推 Data；收：<strong>74LVC1G125</strong>（3.3 V 供電，輸入可耐 5 V）把 Data 送回 RX；Data 上拉 10 kΩ 到 5 V</td><td>AX-12 的 Data 是 5 V 邏輯，ESP32 是 3.3 V：送出要升到 5 V、收回要降到 3.3 V。方向由 GPIO4 控制，ESP-IDF 的 UART RS485 半雙工模式會自動切換（不用回音過濾）</td></tr>
-      <tr><td>監測</td><td>電池電壓分壓（100 k／22 k）→ GPIO34；選配 INA226＋5 mΩ 量總電流；程式另外讀每顆舵機的電壓（位址 42）、溫度（43）</td><td>低電量提醒、過放前先讓機器人坐下；看哪顆舵機過熱</td></tr>
+      <tr><td>監測</td><td>電池總電壓分壓（100 k／22 k，接在主開關後，關機不耗電）→ GPIO34；選配：B1、B2 經 MOSFET 開關的分壓接 ADC 量每一顆電池（平衡線已經接進板子）；選配 INA226＋5 mΩ 量總電流；程式另外讀每顆舵機的電壓（位址 42）、溫度（43）</td><td>低電量提醒、過放前先讓機器人坐下；看哪顆舵機過熱</td></tr>
       <tr><td>擴充</td><td>I2C 4P 座（之後接 IMU 平衡用）、蜂鳴器、狀態 LED、一個按鈕</td><td>跌倒偵測、低電量警示、開機選動作</td></tr>
     </table></div>
   </section>
@@ -247,33 +278,40 @@
   <section>
     <h2 class="sec">怎麼用（三種情況）</h2>
     <ul>
-      <li><strong>電池走路</strong>：電池盒插 J1、撥板上主開關 ON。電池 → 保護板 → MOSFET → 保險絲 → 舵機與 ESP32。</li>
-      <li><strong>桌上調機</strong>：原 12V 變壓器插 J2（電池盒可以留著不拔），板子自動改用變壓器供電、電池不放電。</li>
-      <li><strong>充電</strong>：電池盒留在 J1、主開關 OFF，12.6V 充電器插 J3。充電器燈號變綠＝充飽。保護板負責單顆過充與平衡，充電器負責定電流／定電壓。</li>
+      <li><strong>電池走路</strong>：電池盒插 J1（主電源）和 J4（平衡線）、撥板上主開關 ON。電池 → 板上保護板 → MOSFET → 保險絲 → 舵機與 ESP32。</li>
+      <li><strong>桌上調機</strong>：原 12V 變壓器插 J2（電池盒可以留著不拔），板子自動改用變壓器供電、電池不放電，也不會被變壓器充電。</li>
+      <li><strong>充電</strong>：電池盒留在 J1＋J4、主開關 OFF，12.6V 充電器插 J3。充電器燈號變綠＝充飽。保護板負責單顆過充與平衡，充電器負責定電流／定電壓。</li>
     </ul>
-    <p class="callout" style="margin-top:10px">要買的現成品（不用自己做）：<strong>3S 保護板（含平衡、15～20 A）</strong>、<strong>12.6 V 2 A 鋰電充電器（5.5×2.5 mm 圓頭）</strong>、<strong>高放電 18650 ×3</strong>、18 AWG 矽膠線。板上零件等電路圖定案再列完整料表。</p>
+    <p class="callout" style="margin-top:10px">要買的現成品（不用自己做）：<strong>3S 保護板模組（含平衡、持續 10～15 A）</strong>、<strong>12.6 V 1 A 鋰電充電器（5.5×2.5 mm 圓頭）</strong>、<strong>JST-XH 4P 平衡線（公頭帶線）</strong>、<strong>18～20 AWG 矽膠線</strong>、<strong>10 A 線上保險絲</strong>。電池用你現有的 NCR18650B×3。板上零件等電路圖定案再列完整料表。</p>
   </section>
 
   <section>
-    <h2 class="sec">進度（分 6 步，每步回報）</h2>
+    <h2 class="sec">進度（分 7 步，每步回報）</h2>
     <ol class="steps">
-      <li><strong>規格確認</strong>（這頁）：你回覆下面 4 個問題。</li>
-      <li><strong>KiCad 電路圖</strong>：畫完跑 ERC（電氣規則檢查），放上網頁給你看。</li>
-      <li><strong>PCB 佈局</strong>：依安裝位置定板子尺寸與孔位；大電流走寬銅箔；跑 DRC＋3D 預覽。</li>
+      <li><strong>規格確認</strong>（這頁）✅ 2026-12-21 完成。</li>
+      <li><strong>KiCad 電路圖</strong>：畫完跑 ERC（電氣規則檢查），放上網頁給你看。<strong>← 下一步</strong></li>
+      <li><strong>PCB 佈局</strong>：定板子尺寸與孔位；大電流走寬銅箔；跑 DRC＋3D 預覽。</li>
+      <li><strong>3D 列印外殼</strong>：PCB 定案後匯出 3D 模型，畫外殼（DC 插孔、開關、4 個 3P 插座、平衡座、USB 開孔），裝回機器人原 CM-5 的位置。</li>
       <li><strong>打樣報價</strong>：產生 Gerber／料表，查 JLCPCB 價格 → <strong>要付費，先給你看報價再決定</strong>。</li>
-      <li><strong>焊接與上電測試</strong>：先不接舵機，量各路電壓、測變壓器優先切換、充電路徑。</li>
+      <li><strong>焊接與上電測試</strong>：先不接舵機，量各路電壓、測變壓器優先切換、充電與保護板。</li>
       <li><strong>接舵機＋ESP32 韌體</strong>：1 Mbps 掃描 18 顆＋ID 100 → 播原廠 .mtn 動作 → 手把遙控。</li>
     </ol>
   </section>
 
   <section>
-    <h2 class="sec">等你確認的 4 件事</h2>
+    <h2 class="sec">已確認的規格（2026-12-21）</h2>
     <ol>
-      <li><strong>保護板放哪</strong>：A 案（裝進電池盒，推薦）或 B 案（拉平衡線、放 PCB）？請打開電池盒拍內部，量電池末端空間（長×寬×高）。</li>
-      <li><strong>板子裝在哪</strong>：要不要<strong>沿用 CM-5 的外殼</strong>（拆掉壞掉的主板，新板裝進去，原來的插座孔、開關孔都用得上）？如果要，請量 CM-5 外殼內部尺寸、螺絲孔位置，或拍照（放尺）給我。</li>
-      <li><strong>ESP32 板型號</strong>：你要用哪一塊（30 腳 DOIT DevKit V1、38 腳 DevKitC、或其他）？插座腳距和排列要照它畫。</li>
-      <li><strong>電池型號</strong>：18650 是哪一款（看電池上的字）？用來確認放電能力。</li>
+      <li><strong>保護板</strong>：B 案，電池盒拉平衡線出來，保護板放 PCB 上。</li>
+      <li><strong>外殼</strong>：不沿用 CM-5 外殼，自己 3D 列印。</li>
+      <li><strong>ESP32</strong>：原本的 30 腳 DOIT DevKit V1。</li>
+      <li><strong>電池</strong>：Panasonic NCR18650B（3250 mAh）×3。</li>
     </ol>
+    <h3 class="sub">之後要量的（不擋電路圖，畫 PCB／外殼前要）</h3>
+    <ul>
+      <li>ESP32 板<strong>兩排排針的中心距</strong>（照片推估 25.4 mm）和板子長寬。</li>
+      <li>電池盒打開拍內部：確認兩片串聯金屬片焊得到、平衡線從哪裡出線。</li>
+      <li>外殼要裝在機器人哪裡：原 CM-5 位置的固定孔距（拍照放尺）。</li>
+    </ul>
   </section>
 
   <footer class="src">
@@ -281,7 +319,8 @@
     <ul>
       <li>AX-12 電壓：原廠光碟 <code>AX-12(english).pdf</code>（7～10 V，建議 9.6 V）；AX-12A 規格（9～12 V，建議 11.1 V）見 <a href="https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/" target="_blank" rel="noopener">ROBOTIS e-Manual</a>、<a href="https://core-electronics.com.au/dynamixel-motor-ax-12a.html" target="_blank" rel="noopener">Core Electronics</a>、<a href="https://robotshop.com/products/robotis-dynamixel-ax-12a-smart-servo-actuator" target="_blank" rel="noopener">RobotShop</a>。</li>
       <li>舵機 3P 接頭：機身公座 Molex 22-03-5035、線端母座 Molex 50-37-5033（2.5 mm），料號對照見 <a href="https://mightyzap-emanual.netlify.app/en/accessories/wire/wire_connector" target="_blank" rel="noopener">mightyzap 接頭說明</a>、<a href="https://generationrobots.com/en/faqs/dynamixel-servomotors/connectors-Dynamixel-servomotors.html" target="_blank" rel="noopener">Generation Robots FAQ</a>；實際尺寸打樣前會再對照實物量測。</li>
-      <li>電池盒照片為賣家商品圖（使用者提供）；方塊圖為自繪。舵機實測電壓警告範圍 6～14 V 來自本專案 ID 2 唯讀掃描。</li>
+      <li>NCR18650B：<a href="https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/196/Panasonic-NCR18650B-datasheet.pdf" target="_blank" rel="noopener">Panasonic 規格書</a>（標準充電 1.625 A、放電條件 1C）；持續放電約 4.9 A 為常見引用值、非原廠標示，討論見 <a href="https://budgetlightforum.com/t/confused-about-continuous-discharge-on-ncr18650b/220793" target="_blank" rel="noopener">BudgetLightForum</a>。</li>
+      <li>電池盒照片為賣家商品圖（使用者提供）；方塊圖、接線圖為自繪。舵機實測電壓警告範圍 6～14 V 來自本專案 ID 2 唯讀掃描。</li>
     </ul>
   </footer>
 </main>
