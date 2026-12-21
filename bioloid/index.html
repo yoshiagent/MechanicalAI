@@ -83,7 +83,7 @@
   <header class="hero">
     <span class="eyebrow">ROBOTIS Bioloid · Dynamixel AX-12+ · CM-5 · Web Serial</span>
     <h1>Bioloid 人形機器人：原廠光碟有什麼可以用？</h1>
-    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：資料已整理；已用 USB 轉 TTL＋1kΩ 直接接上單顆舵機，ID 2、ID 15 讀取正常，ID 15 轉動測試通過；改用自製 USB 板＋二極體也實測通過；18 顆整串還沒測。</strong></p>
+    <p class="lead">這台是 ROBOTIS <strong>Bioloid Comprehensive Kit 的人形（Humanoid）</strong>：<strong>18 顆 Dynamixel AX-12+</strong> 串聯舵機、胸口 <strong>CM-5 控制器</strong>、頭部 AX-S1 感測模組。原廠光碟 CD1（2007 年，版本 1.10）是 InstallShield 安裝包，<strong>不用安裝</strong>就把裡面 167 個檔案解出來（MD5 全部核對正確）：<strong>完整通訊協定手冊、人形 ID 對照、示範動作檔、CM-5 韌體、教學影片都在</strong>。下方整理重點，並附<strong>網頁控制工具</strong>（Chrome／Edge，經 CM-5 或 USB 轉接直接讀舵機）。<strong>狀態：CM-5 已故障，改走 ESP32 主控（<a href="esp32-power/">電源板規劃中</a>）；資料已整理；已用 USB 轉 TTL＋1kΩ 直接接上單顆舵機，ID 2、ID 15 讀取正常，ID 15 轉動測試通過；改用自製 USB 板＋二極體也實測通過；18 顆整串還沒測。</strong></p>
   </header>
 
   <section>
@@ -919,6 +919,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <li>電池：原廠是 9.6 V 鎳氫電池（裝在 CM-5 裡）；放很久的話多半要換，測試時可用 9～10 V 限流電源。</li>
       <li>接上後先「掃描」確認 18＋1 顆都在，再看各顆電壓、溫度是否正常；有缺的 ID 先查那條串線。</li>
       <li>之後可以把原廠 .mtn 動作轉成網頁播放，或改用 ESP32 當控制器（跟 <a class="lk" href="../humanoid/rqhuno/">RQ-HUNO</a> 同一條路線）。</li>
+      <li><strong>CM-5 已故障</strong>，改用 ESP32 當控制器＋3S 18650 電池：<a class="lk" href="esp32-power/">ESP32 主控＋電源板規劃頁 →</a>（充電保護、原舵機線直插、原 12V 變壓器可插；規劃中）。</li>
     </ul>
   </section>
 
