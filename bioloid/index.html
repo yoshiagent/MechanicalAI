@@ -919,7 +919,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <li>電池：原廠是 9.6 V 鎳氫電池（裝在 CM-5 裡）；放很久的話多半要換，測試時可用 9～10 V 限流電源。</li>
       <li>接上後先「掃描」確認 18＋1 顆都在，再看各顆電壓、溫度是否正常；有缺的 ID 先查那條串線。</li>
       <li>之後可以把原廠 .mtn 動作轉成網頁播放，或改用 ESP32 當控制器（跟 <a class="lk" href="../humanoid/rqhuno/">RQ-HUNO</a> 同一條路線）。</li>
-      <li><strong>CM-5 已故障</strong>，改用 ESP32 當控制器＋3S 18650 電池：<a class="lk" href="esp32-power/">ESP32 主控＋電源板規劃頁 →</a>（充電保護、原舵機線直插、原 12V 變壓器可插；2026-12-21 規格已確認：保護板放 PCB、3D 列印外殼、30 腳 DOIT ESP32、NCR18650B；KiCad 電路圖已完成、ERC 通過；下一步 PCB 佈局）。</li>
+      <li><strong>CM-5 已故障</strong>，改用 ESP32 當控制器＋3S 18650 電池：<a class="lk" href="esp32-power/">ESP32 主控＋電源板規劃頁 →</a>（充電保護、原舵機線直插、原 12V 變壓器可插；2026-12-21 規格已確認：保護板放 PCB、3D 列印外殼、30 腳 DOIT ESP32、NCR18650B；KiCad 電路圖已完成、ERC 通過；同日改版為「18650 電池座全上 PCB 的底板＋ESP32 主控板」2×10 排針疊板，可再加擴充板；下一步 PCB 佈局）。</li>
     </ul>
   </section>
 
