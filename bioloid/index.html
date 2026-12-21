@@ -554,7 +554,8 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
 
     <h3 class="sub">動畫：一個位元一個位元看電位怎麼變</h3>
     <p>下面依序播放「不傳送 → 電腦送 1 個位元組 → 停一下 → 舵機回 1 個位元組 → 不傳送」，每個位元都放慢到看得清楚（實際 1 Mbps 時一個位元只有 1 µs）。上半部是電路，線的顏色就是那一刻的電位；下半部是示波器，直線游標指著目前播到的位元。</p>
-    <div class="figure" id="sigAnim">
+    <p style="margin:12px 0 6px"><strong>電阻版（1kΩ）</strong></p>
+    <div class="figure sigAnim" id="sigAnim">
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px">
         <div class="tabs">
           <label><input type="radio" name="sigAnimM" value="r" checked><span>1kΩ 電阻</span></label>
@@ -625,9 +626,80 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       </svg>
       <p data-k="msg" style="margin:8px 4px 0; min-height:3.2em"></p>
     </div>
+    <p style="margin:18px 0 6px"><strong>二極體版（陰極朝 TXD）</strong>：注意看電腦送 0 時二極體變黃導通、Data 只降到 0.7 V；其他時間二極體都是灰色斷開，舵機回話時 TXD 完全不參與、也沒有電流。</p>
+    <div class="figure sigAnim" id="sigAnimD">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px">
+        <div class="tabs">
+          <label><input type="radio" name="sigAnimMD" value="r"><span>1kΩ 電阻</span></label>
+          <label><input type="radio" name="sigAnimMD" value="d" checked><span>二極體</span></label>
+        </div>
+        <button class="btn sm" type="button" data-a="play">暫停</button>
+        <button class="btn sm" type="button" data-a="step">下一個位元</button>
+        <label class="hint">速度
+          <select data-a="speed"><option value="1400">慢</option><option value="750" selected>中</option><option value="350">快</option></select>
+        </label>
+        <span class="hint">圖例：<span style="color:#fbbf24">黃線＝1（High）</span>、<span style="color:#a78bfa">紫線＝0（Low）</span>、<span style="color:#4ade80">綠點＝資料流動方向</span>、<span style="color:#fb923c">橘＝電流</span></span>
+      </div>
+      <svg viewBox="0 0 640 400" font-family="system-ui, sans-serif" font-size="12">
+        <text data-k="phase" x="320" y="24" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="15">① 不傳送</text>
+        <rect x="20" y="40" width="120" height="180" rx="10" fill="#1e293b" stroke="#475569"/>
+        <text x="80" y="62" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+        <g fill="#cbd5e1"><text x="130" y="104" text-anchor="end">TXD</text><text x="130" y="194" text-anchor="end">RXD</text></g>
+        <text data-k="pcState" x="80" y="140" fill="#94a3b8" text-anchor="middle" font-size="11">閒置</text>
+        <rect x="480" y="40" width="130" height="180" rx="10" fill="#1e293b" stroke="#475569"/>
+        <text x="545" y="62" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+        <text data-k="svState" x="572" y="150" fill="#94a3b8" text-anchor="middle" font-size="11">接收中</text>
+        <text x="520" y="82" fill="#fca5a5" text-anchor="middle" font-size="10">VDD</text>
+        <path d="M520 86 V100 M520 130 V190" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="514" y="100" width="12" height="30" rx="2" fill="#334155" stroke="#94a3b8"/>
+        <text x="531" y="119" fill="#94a3b8" font-size="10">上拉</text>
+        <!-- wires (colour = level) -->
+        <path data-k="wTx" d="M140 100 H230" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <path data-k="wD1" d="M300 100 H380 V190" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <path data-k="wD2" d="M140 190 H380" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <path data-k="wD3" d="M380 190 H548" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <circle data-k="dot" cx="380" cy="190" r="5" fill="#fbbf24"/>
+        <!-- flow dots -->
+        <path data-k="fTx" d="M140 100 H380 V190 H548" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 16" fill="none" opacity="0"/>
+        <path data-k="fEcho" d="M380 190 H140" stroke="#4ade80" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 16" fill="none" opacity="0"/>
+        <path data-k="fRx" d="M548 190 H140" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 16" fill="none" opacity="0"/>
+        <!-- element: resistor / diode -->
+        <g data-k="gR">
+          <rect x="230" y="90" width="70" height="20" rx="4" fill="#78350f" stroke="#fbbf24"/>
+          <text x="265" y="104" fill="#fde68a" text-anchor="middle">1 kΩ</text>
+        </g>
+        <g data-k="gD" style="display:none">
+          <path d="M230 100 H236 M296 100 H300" stroke="#64748b" stroke-width="3" data-k="dWire"/>
+          <polygon data-k="dBody" points="296,84 296,116 238,100" fill="#64748b"/>
+          <path data-k="dBar" d="M236 82 V118" stroke="#64748b" stroke-width="4"/>
+        </g>
+        <g data-k="gCurL" style="display:none">
+          <path d="M248 128 H296" stroke="#fb923c" stroke-width="2.5"/>
+          <polygon points="250,122 250,134 240,128" fill="#fb923c"/>
+        </g>
+        <g data-k="gCur" style="display:none">
+          <path d="M236 128 H288" stroke="#fb923c" stroke-width="2.5"/>
+          <polygon points="286,122 286,134 296,128" fill="#fb923c"/>
+        </g>
+        <text data-k="elTxt" x="265" y="150" fill="#fde68a" text-anchor="middle" font-size="12"></text>
+        <!-- readouts -->
+        <text data-k="vTx" x="185" y="88" fill="#fbbf24" text-anchor="middle" font-size="12">5 V（1）</text>
+        <text data-k="vData" x="430" y="178" fill="#fbbf24" text-anchor="middle" font-size="12">Data 5 V</text>
+        <text data-k="vRx" x="260" y="212" fill="#fbbf24" text-anchor="middle" font-size="12">RXD 讀到 1</text>
+        <rect x="548" y="174" width="56" height="32" rx="5" fill="#0f172a" stroke="#64748b"/>
+        <text data-k="svOut" x="576" y="194" fill="#cbd5e1" text-anchor="middle" font-size="10">高阻抗</text>
+        <text x="576" y="168" fill="#94a3b8" text-anchor="middle" font-size="9">舵機輸出</text>
+        <!-- scope -->
+        <line x1="20" y1="236" x2="620" y2="236" stroke="#334155"/>
+        <g data-k="scopeBg"></g>
+        <g fill="#cbd5e1" font-size="11"><text x="20" y="279">TXD</text><text x="20" y="324">舵機輸出</text><text x="20" y="369">Data／RXD</text></g>
+        <g data-k="scope"></g>
+        <line data-k="head" x1="100" y1="246" x2="100" y2="392" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3 3"/>
+      </svg>
+      <p data-k="msg" style="margin:8px 4px 0; min-height:3.2em"></p>
+    </div>
     <script>
-    (() => {
-      const root = document.getElementById('sigAnim');
+    document.querySelectorAll('.sigAnim').forEach(root => {
       const $ = k => root.querySelector(`[data-k="${k}"]`);
       const HI = '#fbbf24', LO = '#a78bfa';
       const seq = [];
@@ -640,7 +712,7 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       add('rx', 10, i => ({ sv: rxBits[i] }));
       add('idle', 3);
       const N = seq.length;
-      let method = 'r', playing = true, t = 0, bitMs = 750, last = performance.now(), off = 0;
+      let method = root.querySelector('input[type=radio]:checked').value, playing = true, t = 0, bitMs = 750, last = performance.now(), off = 0;
 
       function lv(s) {
         const tx = s.tx ? 5 : 0; let data, cur = false, dOn = false;
@@ -741,12 +813,12 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
         if (playing) { t = (t + dt / bitMs) % N; off -= dt * 0.05; }
         render();
       }
-      root.querySelectorAll('input[name="sigAnimM"]').forEach(el => el.addEventListener('change', () => { method = el.value; drawScope(); render(); }));
+      root.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', () => { method = el.value; drawScope(); render(); }));
       root.querySelector('[data-a="play"]').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? '暫停' : '播放'; });
       root.querySelector('[data-a="step"]').addEventListener('click', () => { playing = false; root.querySelector('[data-a="play"]').textContent = '播放'; t = (Math.floor(t) + 1) % N + 0.5; off -= 8; });
       root.querySelector('[data-a="speed"]').addEventListener('change', e => { bitMs = +e.target.value; });
       drawScope(); requestAnimationFrame(frame);
-    })();
+    });
     </script>
   </section>
 
