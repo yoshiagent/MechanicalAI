@@ -303,6 +303,41 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
       <figure><a href="img/wiring-closeup.jpg" target="_blank"><img src="img/wiring-closeup.jpg" alt="電阻、跳線與舵機三線接頭的近照，下方電池接頭標紅黑色" loading="lazy"></a><div class="cap">近照：上方白色 3 pin 是舵機線，下方紅黑標記是電池接頭</div></figure>
       <figure><a href="img/diode-board.jpg" target="_blank"><img src="img/diode-board.jpg" alt="自製 PL2303 USB 板插在麵包板上，TXD 接二極體，藍色跳線接到舵機與電池接頭" loading="lazy"></a><div class="cap">自製 USB 板（PL2303，COM5）＋二極體：黑色環（陰極）朝 TXD，另一端接 RXD／Data</div></figure>
     </div>
+
+    <h3 class="sub">為什麼要接電阻或二極體？</h3>
+    <p><strong>問題出在「兩邊都要講話，卻只有一條線」</strong>。USB 轉 TTL 板的 TXD 是<strong>推挽輸出</strong>：不送資料時也一直用力把線頂在 5 V（High）。AX-12 的 Data 是<strong>單線半雙工</strong>，電腦講完換舵機回話，舵機要把同一條線拉到 0 V（Low）。如果 TXD 直接接 Data，舵機回話時就是「舵機拉低、TXD 頂高」兩個輸出硬碰硬（bus contention）：電流很大、電位卡在中間，RXD 收不到正確回應，久了還可能傷到輸出腳。所以 TXD 和 Data 之間要放一個東西，<strong>讓電腦送資料時傳得過去，舵機回話時又不會跟它對撞</strong>。原廠 CM-5 是用 74HC126 三態緩衝器＋方向控制腳做這件事；電阻和二極體是不需要方向控制腳的簡易替代。</p>
+
+    <div class="two" style="margin-top:12px">
+      <div class="card">
+        <h3 class="sub" style="margin-top:0">方法一：1kΩ 電阻（限流＋讓位）</h3>
+        <ul>
+          <li><strong>電腦送資料時</strong>：舵機在接收狀態，Data 腳是高阻抗，只有 RXD 和舵機輸入吃一點點電流，1kΩ 上幾乎沒壓降 → Data 跟著 TXD 走，舵機收得到。</li>
+          <li><strong>舵機回話時</strong>：TXD 閒置停在 5 V，舵機把 Data 拉低；1kΩ 把電流限制在 5 V ÷ 1 kΩ ≈ <strong>5 mA</strong>，舵機輸出輕鬆拉得下來，Data 接近 0 V → RXD 收到正確資料。電阻同時保護兩邊不會短路。</li>
+          <li><strong>為什麼是 1kΩ</strong>：太小（例如 100 Ω）舵機要吃 50 mA，拉不夠低；太大（例如 10 kΩ）配上導線與腳位電容（約 100 pF），RC＝1 µs，剛好等於 1 Mbps 一個位元的時間，波形會變圓、出錯。1 kΩ 的 RC 約 0.1 µs，兩邊都顧到。</li>
+          <li><strong>限制</strong>：電阻只是「比較弱」，不是斷開。如果 Data 線上還掛著別的負載，會跟 1 kΩ 分壓。之前那塊 PL2303 板（RXD 上有指示 LED 和電阻）實測：RXD 單獨量 5 V、接上 1 kΩ 後卡在 3.3 V，TXD 送資料時完全不動 → 這種板子不能用電阻法。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="sub" style="margin-top:0">方法二：二極體（只能拉低、不能推高）</h3>
+        <ul>
+          <li><strong>接法</strong>：陰極（有黑環那端）接 TXD，陽極接 Data／RXD。</li>
+          <li><strong>TXD 送 0</strong>：二極體順偏導通，把 Data 拉到約 0.3 V（蕭特基）或 0.6～0.7 V（一般矽二極體，如 1N4148）。都低於舵機判斷 Low 的門檻（約 1.5 V），舵機收得到 0。</li>
+          <li><strong>TXD 送 1 或閒置</strong>：二極體逆偏、等於斷開，TXD 完全不影響 Data；Data 由舵機內部（沒接舵機時則由 RXD 腳本身）的上拉電阻維持在 High。舵機回話時要拉低就拉低，<strong>不會有任何對撞</strong>。</li>
+          <li><strong>比電阻好的地方</strong>：High 的時候真的斷開，不會跟 RXD 上的 LED 或其他負載分壓，所以有 LED 的 PL2303 板也能用（自製板實測 1 Mbps 回音、讀取、轉動全部通過）。</li>
+          <li><strong>注意</strong>：① 方向接反就變成「只能推高、不能拉低」，電腦送不出 0，舵機收不到指令。② High 是靠上拉慢慢拉上去，上拉太弱或線太長時，高速下上升邊會變慢。③ <strong>LED 不能當二極體用</strong>：紅光 LED 順向壓降約 1.8 V，高於舵機約 1.5 V 的 Low 門檻，送出的 0 會被當成 1。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table class="t">
+      <tr><th></th><th>直接接 TXD</th><th>1kΩ 電阻</th><th>二極體</th><th>原廠 CM-5（三態緩衝器）</th></tr>
+      <tr><td>舵機回話時會不會對撞</td><td class="bad">會，硬碰硬</td><td class="good">不會（限流 5 mA）</td><td class="good">不會（斷開）</td><td class="good">不會（方向切換）</td></tr>
+      <tr><td>RXD 上有 LED／負載的板子</td><td class="mut">—</td><td class="bad">可能拉不動</td><td class="good">可用</td><td class="good">可用</td></tr>
+      <tr><td>Data 的 High 從哪來</td><td>TXD 推高</td><td>TXD 經 1kΩ 推高</td><td>舵機／RXD 的上拉</td><td>緩衝器推高</td></tr>
+      <tr><td>需要方向控制腳</td><td>否</td><td>否</td><td>否</td><td>是</td></tr>
+      <tr><td>會收到自己送的資料（回音）</td><td>會</td><td>會（程式丟掉）</td><td>會（程式丟掉）</td><td>不會</td></tr>
+      <tr><td>本頁實測</td><td class="mut">未試</td><td class="good">FTDI 板 COM11 通過</td><td class="good">自製 PL2303 板 COM5 通過</td><td class="mut">CM-5 不通電，待查</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:6px">回音：因為 RXD 直接接在 Data 上，電腦送出的每個位元組也會從 RXD 收回來；本頁掃描程式會先比對、去掉這段回音，再解析舵機的回應封包。反過來說，<strong>回音正常＝TXD 到 RXD 這段通路沒問題</strong>，所以排查時先測回音。</p>
   </section>
 
   <section>
