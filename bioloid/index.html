@@ -551,6 +551,203 @@ PING     ID 1           → FF FF 01 02 01 FB        回 FF FF 01 02 00 FC
         <div class="cap" style="text-align:left">TXD 停在 1，二極體一直斷開，TXD 完全不參與。舵機自己拉低／放開 Data，RXD 收到回應；沒有對撞，也沒有電流從 TXD 流進來。</div>
       </div>
     </div>
+
+    <h3 class="sub">動畫：一個位元一個位元看電位怎麼變</h3>
+    <p>下面依序播放「不傳送 → 電腦送 1 個位元組 → 停一下 → 舵機回 1 個位元組 → 不傳送」，每個位元都放慢到看得清楚（實際 1 Mbps 時一個位元只有 1 µs）。上半部是電路，線的顏色就是那一刻的電位；下半部是示波器，直線游標指著目前播到的位元。</p>
+    <div class="figure" id="sigAnim">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px">
+        <div class="tabs">
+          <label><input type="radio" name="sigAnimM" value="r" checked><span>1kΩ 電阻</span></label>
+          <label><input type="radio" name="sigAnimM" value="d"><span>二極體</span></label>
+        </div>
+        <button class="btn sm" type="button" data-a="play">暫停</button>
+        <button class="btn sm" type="button" data-a="step">下一個位元</button>
+        <label class="hint">速度
+          <select data-a="speed"><option value="1400">慢</option><option value="750" selected>中</option><option value="350">快</option></select>
+        </label>
+        <span class="hint">圖例：<span style="color:#fbbf24">黃線＝1（High）</span>、<span style="color:#a78bfa">紫線＝0（Low）</span>、<span style="color:#4ade80">綠點＝資料流動方向</span>、<span style="color:#fb923c">橘＝電流</span></span>
+      </div>
+      <svg viewBox="0 0 640 400" font-family="system-ui, sans-serif" font-size="12">
+        <text data-k="phase" x="320" y="24" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="15">① 不傳送</text>
+        <rect x="20" y="40" width="120" height="180" rx="10" fill="#1e293b" stroke="#475569"/>
+        <text x="80" y="62" fill="#e2e8f0" text-anchor="middle" font-weight="700">USB 板</text>
+        <g fill="#cbd5e1"><text x="130" y="104" text-anchor="end">TXD</text><text x="130" y="194" text-anchor="end">RXD</text></g>
+        <text data-k="pcState" x="80" y="140" fill="#94a3b8" text-anchor="middle" font-size="11">閒置</text>
+        <rect x="480" y="40" width="130" height="180" rx="10" fill="#1e293b" stroke="#475569"/>
+        <text x="545" y="62" fill="#e2e8f0" text-anchor="middle" font-weight="700">AX-12+</text>
+        <text data-k="svState" x="572" y="150" fill="#94a3b8" text-anchor="middle" font-size="11">接收中</text>
+        <text x="520" y="82" fill="#fca5a5" text-anchor="middle" font-size="10">VDD</text>
+        <path d="M520 86 V100 M520 130 V190" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="514" y="100" width="12" height="30" rx="2" fill="#334155" stroke="#94a3b8"/>
+        <text x="531" y="119" fill="#94a3b8" font-size="10">上拉</text>
+        <!-- wires (colour = level) -->
+        <path data-k="wTx" d="M140 100 H230" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <path data-k="wD1" d="M300 100 H380 V190" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <path data-k="wD2" d="M140 190 H380" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <path data-k="wD3" d="M380 190 H548" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <circle data-k="dot" cx="380" cy="190" r="5" fill="#fbbf24"/>
+        <!-- flow dots -->
+        <path data-k="fTx" d="M140 100 H380 V190 H548" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 16" fill="none" opacity="0"/>
+        <path data-k="fEcho" d="M380 190 H140" stroke="#4ade80" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 16" fill="none" opacity="0"/>
+        <path data-k="fRx" d="M548 190 H140" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 16" fill="none" opacity="0"/>
+        <!-- element: resistor / diode -->
+        <g data-k="gR">
+          <rect x="230" y="90" width="70" height="20" rx="4" fill="#78350f" stroke="#fbbf24"/>
+          <text x="265" y="104" fill="#fde68a" text-anchor="middle">1 kΩ</text>
+        </g>
+        <g data-k="gD" style="display:none">
+          <path d="M230 100 H236 M296 100 H300" stroke="#64748b" stroke-width="3" data-k="dWire"/>
+          <polygon data-k="dBody" points="296,84 296,116 238,100" fill="#64748b"/>
+          <path data-k="dBar" d="M236 82 V118" stroke="#64748b" stroke-width="4"/>
+        </g>
+        <g data-k="gCurL" style="display:none">
+          <path d="M248 128 H296" stroke="#fb923c" stroke-width="2.5"/>
+          <polygon points="250,122 250,134 240,128" fill="#fb923c"/>
+        </g>
+        <g data-k="gCur" style="display:none">
+          <path d="M236 128 H288" stroke="#fb923c" stroke-width="2.5"/>
+          <polygon points="286,122 286,134 296,128" fill="#fb923c"/>
+        </g>
+        <text data-k="elTxt" x="265" y="150" fill="#fde68a" text-anchor="middle" font-size="12"></text>
+        <!-- readouts -->
+        <text data-k="vTx" x="185" y="88" fill="#fbbf24" text-anchor="middle" font-size="12">5 V（1）</text>
+        <text data-k="vData" x="430" y="178" fill="#fbbf24" text-anchor="middle" font-size="12">Data 5 V</text>
+        <text data-k="vRx" x="260" y="212" fill="#fbbf24" text-anchor="middle" font-size="12">RXD 讀到 1</text>
+        <rect x="548" y="174" width="56" height="32" rx="5" fill="#0f172a" stroke="#64748b"/>
+        <text data-k="svOut" x="576" y="194" fill="#cbd5e1" text-anchor="middle" font-size="10">高阻抗</text>
+        <text x="576" y="168" fill="#94a3b8" text-anchor="middle" font-size="9">舵機輸出</text>
+        <!-- scope -->
+        <line x1="20" y1="236" x2="620" y2="236" stroke="#334155"/>
+        <g data-k="scopeBg"></g>
+        <g fill="#cbd5e1" font-size="11"><text x="20" y="279">TXD</text><text x="20" y="324">舵機輸出</text><text x="20" y="369">Data／RXD</text></g>
+        <g data-k="scope"></g>
+        <line data-k="head" x1="100" y1="246" x2="100" y2="392" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3 3"/>
+      </svg>
+      <p data-k="msg" style="margin:8px 4px 0; min-height:3.2em"></p>
+    </div>
+    <script>
+    (() => {
+      const root = document.getElementById('sigAnim');
+      const $ = k => root.querySelector(`[data-k="${k}"]`);
+      const HI = '#fbbf24', LO = '#a78bfa';
+      const seq = [];
+      const add = (ph, n, f) => { for (let i = 0; i < n; i++) seq.push(Object.assign({ ph, i, tx: 1, sv: 'z' }, f ? f(i) : {})); };
+      const txBits = [0, 1, 0, 1, 1, 0, 0, 1, 1, 1];   // 起始 0 + 8 位元 + 停止 1
+      const rxBits = [0, 0, 1, 1, 0, 1, 0, 0, 1, 1];
+      add('idle', 4);
+      add('tx', 10, i => ({ tx: txBits[i] }));
+      add('gap', 3);
+      add('rx', 10, i => ({ sv: rxBits[i] }));
+      add('idle', 3);
+      const N = seq.length;
+      let method = 'r', playing = true, t = 0, bitMs = 750, last = performance.now(), off = 0;
+
+      function lv(s) {
+        const tx = s.tx ? 5 : 0; let data, cur = false, dOn = false;
+        if (s.sv === 'z') {
+          if (method === 'r') data = tx; else if (s.tx) data = 5; else { data = 0.7; dOn = true; }
+        } else { data = s.sv ? 5 : 0; if (method === 'r' && s.sv === 0 && s.tx) cur = true; }
+        return { tx, data, cur, dOn };
+      }
+      const col = v => v >= 1.5 ? HI : LO;
+      const bitName = i => i === 0 ? '起始位元' : i === 9 ? '停止位元' : `第 ${i} 個資料位元`;
+
+      function msg(s, L) {
+        const r = method === 'r';
+        if (s.ph === 'idle' || s.ph === 'gap') return (s.ph === 'gap' ? '換手空檔：' : '不傳送：') + (r
+          ? 'TXD 停在 1（5 V），經 1kΩ 把 Data 頂在 5 V；舵機那邊也是 High，電阻兩端同電位、沒有電流。'
+          : 'TXD＝1，陰極比陽極高＝逆偏，二極體斷開；Data 靠舵機內部的上拉維持 5 V。');
+        const b = (s.ph === 'tx' ? s.tx : s.sv);
+        const head = `［${bitName(s.i)}］`;
+        if (s.ph === 'tx') return head + (b === 0
+          ? (r ? 'PC 送 0：TXD 拉到 0 V；舵機輸入是高阻抗，1kΩ 上幾乎沒壓降，Data 跟著到 0 V，舵機讀到 0，RXD 也讀到 0（回音）。'
+               : 'PC 送 0：二極體順偏導通，把 Data 拉到約 0.7 V（低於舵機 1.5 V 門檻），舵機讀到 0，RXD 也讀到 0（回音）。')
+          : (r ? 'PC 送 1：TXD 5 V，經 1kΩ 讓 Data 也是 5 V，舵機讀到 1。'
+               : 'PC 送 1：二極體逆偏斷開，舵機的上拉把 Data 拉回 5 V，舵機讀到 1。'));
+        return head + (b === 0
+          ? (r ? '舵機送 0：舵機把 Data 拉到 0 V；TXD 仍停在 5 V，5 V 壓差全落在 1kΩ 上、只流約 5 mA，不會對撞。RXD 讀到 0。'
+               : '舵機送 0：舵機把 Data 拉到 0 V；TXD＝1，二極體逆偏斷開，沒有電流、不會對撞。RXD 讀到 0。')
+          : (r ? '舵機送 1：舵機和 TXD 都是 5 V，電阻兩端同電位、沒有電流。RXD 讀到 1。'
+               : '舵機送 1：Data 5 V，二極體仍斷開。RXD 讀到 1。'));
+      }
+
+      // scope geometry
+      const X0 = 100, W = 520, dx = W / N;
+      const rows = [{ k: 'tx', lo: 284, hi: 266 }, { k: 'sv', lo: 329, hi: 311 }, { k: 'data', lo: 374, hi: 356 }];
+      const yOf = (r, v) => r.lo - (v / 5) * (r.lo - r.hi);
+      function drawScope() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const bg = $('scopeBg'); bg.innerHTML = '';
+        const names = { idle: '不傳送', tx: 'PC → 舵機', gap: '', rx: '舵機 → PC' };
+        const fills = { idle: 'transparent', tx: 'rgba(74,222,128,.08)', gap: 'transparent', rx: 'rgba(96,165,250,.10)' };
+        let a = 0;
+        for (let i = 1; i <= N; i++) {
+          if (i === N || seq[i].ph !== seq[a].ph) {
+            const ph = seq[a].ph;
+            bg.insertAdjacentHTML('beforeend', `<rect x="${X0 + a * dx}" y="242" width="${(i - a) * dx}" height="150" fill="${fills[ph]}"/>` +
+              (names[ph] ? `<text x="${X0 + (a + i) / 2 * dx}" y="254" fill="#94a3b8" font-size="10" text-anchor="middle">${names[ph]}</text>` : ''));
+            a = i;
+          }
+        }
+        const g = $('scope'); g.innerHTML = '';
+        for (const r of rows) {
+          let d = '', zs = '';
+          seq.forEach((s, i) => {
+            const L = lv(s);
+            const x1 = X0 + i * dx, x2 = x1 + dx;
+            if (r.k === 'sv' && s.sv === 'z') { zs += `M${x1} ${(r.lo + r.hi) / 2} H${x2} `; d += `M${x2} ${(r.lo + r.hi) / 2} `; return; }
+            const v = r.k === 'tx' ? L.tx : r.k === 'sv' ? (s.sv ? 5 : 0) : L.data;
+            const y = yOf(r, v);
+            d += (d && !d.endsWith(' ') ? `V${y} ` : `M${x1} ${y} `) + `H${x2}`;
+          });
+          g.insertAdjacentHTML('beforeend', `<path d="${d}" stroke="#e2e8f0" stroke-width="1.8" fill="none"/>`);
+          if (zs) g.insertAdjacentHTML('beforeend', `<path d="${zs}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>`);
+        }
+        g.insertAdjacentHTML('beforeend', `<text x="${X0 - 4}" y="${rows[2].lo + 14}" fill="#94a3b8" font-size="9" text-anchor="end">${method === 'd' ? '低電位 0.7 V（仍算 0）' : ''}</text>`);
+        g.insertAdjacentHTML('beforeend', `<text x="${X0 - 4}" y="${rows[1].lo + 12}" fill="#64748b" font-size="9" text-anchor="end">虛線＝高阻抗</text>`);
+      }
+
+      function render() {
+        const idx = Math.floor(t) % N, s = seq[idx], L = lv(s);
+        const ph = s.ph;
+        $('phase').textContent = ph === 'tx' ? '② PC → 舵機（電腦送指令）' : ph === 'rx' ? '③ 舵機 → PC（舵機回應）' : ph === 'gap' ? '換手空檔（線上回到 High）' : '① 不傳送（閒置＝High）';
+        $('pcState').textContent = ph === 'tx' ? '送出' : ph === 'rx' ? '接收' : '閒置';
+        $('svState').textContent = ph === 'rx' ? '送出回應' : ph === 'tx' ? '接收指令' : '等指令';
+        $('svOut').textContent = s.sv === 'z' ? '高阻抗' : `送 ${s.sv}`;
+        $('wTx').setAttribute('stroke', col(L.tx));
+        for (const k of ['wD1', 'wD2', 'wD3', 'dot']) $(k).setAttribute(k === 'dot' ? 'fill' : 'stroke', col(L.data));
+        $('vTx').textContent = `${L.tx} V（${s.tx}）`; $('vTx').setAttribute('fill', col(L.tx));
+        $('vData').textContent = `Data ${L.data} V`; $('vData').setAttribute('fill', col(L.data));
+        $('vRx').textContent = `RXD 讀到 ${L.data >= 1.5 ? 1 : 0}`; $('vRx').setAttribute('fill', col(L.data));
+        const r = method === 'r';
+        $('gR').style.display = r ? '' : 'none'; $('gD').style.display = r ? 'none' : '';
+        const dc = L.dOn ? '#fbbf24' : '#64748b';
+        $('dBody').setAttribute('fill', dc); $('dBar').setAttribute('stroke', dc); $('dWire').setAttribute('stroke', dc);
+        $('gCur').style.display = r && L.cur ? '' : 'none'; $('gCurL').style.display = L.dOn ? '' : 'none';
+        $('elTxt').textContent = r ? (L.cur ? '電流 ≈ 5 mA（不對撞）' : '') : (L.dOn ? '導通（拉低 Data）' : '逆偏＝斷開');
+        $('elTxt').setAttribute('fill', r ? '#fb923c' : (L.dOn ? '#fde68a' : '#cbd5e1'));
+        $('fTx').setAttribute('opacity', ph === 'tx' ? 1 : 0);
+        $('fEcho').setAttribute('opacity', ph === 'tx' ? 0.55 : 0);
+        $('fRx').setAttribute('opacity', ph === 'rx' ? 1 : 0);
+        for (const k of ['fTx', 'fEcho', 'fRx']) $(k).setAttribute('stroke-dashoffset', off);
+        const hx = X0 + (t % N) * dx;
+        $('head').setAttribute('x1', hx); $('head').setAttribute('x2', hx);
+        $('msg').textContent = msg(s, L);
+      }
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = Math.min(200, Math.max(0, now - last)); last = now;
+        if (playing) { t = (t + dt / bitMs) % N; off -= dt * 0.05; }
+        render();
+      }
+      root.querySelectorAll('input[name="sigAnimM"]').forEach(el => el.addEventListener('change', () => { method = el.value; drawScope(); render(); }));
+      root.querySelector('[data-a="play"]').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? '暫停' : '播放'; });
+      root.querySelector('[data-a="step"]').addEventListener('click', () => { playing = false; root.querySelector('[data-a="play"]').textContent = '播放'; t = (Math.floor(t) + 1) % N + 0.5; off -= 8; });
+      root.querySelector('[data-a="speed"]').addEventListener('change', e => { bitMs = +e.target.value; });
+      drawScope(); requestAnimationFrame(frame);
+    })();
+    </script>
   </section>
 
   <section>
