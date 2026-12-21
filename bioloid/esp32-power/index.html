@@ -52,7 +52,7 @@
   <header class="hero">
     <span class="eyebrow">Bioloid · AX-12+ · ESP32 · 3S 18650 · 自製 PCB（KiCad）</span>
     <h1>CM-5 故障後：ESP32 主控＋3S 18650 電源板規劃</h1>
-    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>，電源用已買好的 <strong>3 顆 18650 串聯電池盒（含開關、DC 圓頭輸出）</strong>。這頁是<strong>第 1 階段：規格與方塊圖</strong>，之後依序畫 KiCad 電路圖、PCB、3D 列印外殼。目標是一塊板子同時做到：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 1 階段完成，規格已確認：保護板放 PCB（B 案）、外殼自己 3D 列印、ESP32 用原本的 30 腳 DOIT 板、電池 Panasonic NCR18650B。下一步：第 2 階段 KiCad 電路圖。</strong></p>
+    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>，電源用已買好的 <strong>3 顆 18650 串聯電池盒（含開關、DC 圓頭輸出）</strong>。這頁是<strong>第 1 階段：規格與方塊圖</strong>，之後依序畫 KiCad 電路圖、PCB、3D 列印外殼。目標是一塊板子同時做到：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 1 階段完成，規格已確認：保護板放 PCB（B 案）、外殼自己 3D 列印、ESP32 用原本的 30 腳 DOIT 板、電池 Panasonic NCR18650B。第 2 階段 KiCad 電路圖已完成（ERC 0 錯誤，見「電路圖」一節）；下一步：第 3 步 PCB 佈局。</strong></p>
   </header>
 
   <section>
@@ -214,7 +214,7 @@
         <rect x="500" y="190" width="150" height="60" rx="8" fill="#1e293b" stroke="#475569"/>
         <text x="575" y="212" fill="#e2e8f0" text-anchor="middle" font-weight="700">變壓器優先</text>
         <text x="575" y="230" fill="#94a3b8" text-anchor="middle" font-size="10">插 J2 自動關掉電池路徑</text>
-        <text x="575" y="243" fill="#94a3b8" text-anchor="middle" font-size="10">理想二極體防倒灌</text>
+        <text x="575" y="243" fill="#94a3b8" text-anchor="middle" font-size="10">背對背 MOSFET 防倒灌</text>
         <g stroke="#60a5fa" stroke-width="2.5" fill="none">
           <path d="M315 90 H335" marker-end="url(#pa)"/><path d="M465 90 H500" marker-end="url(#pa)"/><path d="M315 220 H500" marker-end="url(#pa)"/>
           <path d="M650 90 H690 V150" /><path d="M650 220 H690 V160"/>
@@ -255,6 +255,36 @@
   </section>
 
   <section>
+    <h2 class="sec">電路圖（第 2 階段，2026-12-21）</h2>
+    <p>KiCad 畫好一張 A3 電路圖，共 70 個零件，<strong>ERC（電氣規則檢查）0 錯誤、0 警告</strong>；另外用程式把每一支腳讀回來，跟設計表逐一比對，<strong>0 筆不符</strong>。點圖看大圖，或下載 <a href="sch/esp32_power.pdf" target="_blank" rel="noopener">PDF</a>。</p>
+    <div class="figure" style="background:#f5f4ef">
+      <a href="sch/esp32_power_sch.png" target="_blank" rel="noopener"><img src="sch/esp32_power_sch.png" alt="Bioloid ESP32 電源板電路圖" style="max-width:100%"></a>
+    </div>
+    <div class="cap">自繪 KiCad 電路圖（A3）。每支腳用短線接到網路名稱，同名的網路就是接在一起，例如寫 VBAT 的地方全部相連。</div>
+    <div class="tablewrap" style="margin-top:12px"><table class="t">
+      <tr><th>區</th><th>內容</th><th>白話說明</th></tr>
+      <tr><td>A</td><td>J1 電池 DC 孔、J4 平衡座、MOD1 保護板模組</td><td>電池負極先進保護板（B−），保護板輸出 P− 才是整塊板的地；B1、B2 從平衡線進來給保護板量每一顆</td></tr>
+      <tr><td>B</td><td>J3 充電孔 → F2 自復保險絲 → U2 LM74700＋Q5（理想二極體）→ VBAT</td><td>充電電流只能往電池走，插孔平常不帶電；壓降很小，能充滿 12.6 V 讓保護板平衡</td></tr>
+      <tr><td>C</td><td>J2 變壓器孔、R1／R2 偵測、D1 BAT54C</td><td>R1／R2 把 12 V 降成約 4.9 V 告訴開關電路「變壓器插著」；D1 從電池或變壓器取一點電給主開關用</td></tr>
+      <tr><td>D</td><td>Q1–Q4 AO4407A（兩組背對背）、Q6–Q9 2N7002、SW1</td><td>開關 ON＋沒插變壓器 → 開電池那組；開關 ON＋插變壓器 → 開變壓器那組、關電池。背對背接法兩個方向都擋得住，變壓器不會偷充電池</td></tr>
+      <tr><td>E</td><td>F1 10 A 保險絲、D2 突波吸收、C1 470 µF、J5–J8 舵機座</td><td>4 個 3P 座三支腳全部並聯（1 GND、2 電源、3 Data），原舵機線直接插</td></tr>
+      <tr><td>F</td><td>U1 AP63205（5 V 2 A 降壓）</td><td>依原廠規格書的典型電路：4.7 µH 電感、輸入 10 µF、輸出 2×22 µF</td></tr>
+      <tr><td>G</td><td>A1 ESP32（插座）、U3 送、U4 收、蜂鳴器、LED、按鈕、I2C</td><td>DIR（GPIO4）高電位時 U3 推 Data、U4 關掉，所以不會收到自己送出的回音；DIR 平常有 10 kΩ 拉低，開機時不會亂送</td></tr>
+    </table></div>
+    <h3 class="sub">電路上的取捨與要注意的地方</h3>
+    <ul>
+      <li><strong>主開關也管變壓器</strong>：SW1 撥 OFF 時，插著變壓器也不會通電，跟原本 CM-5 一樣。</li>
+      <li><strong>J4 的 B+ 只接保護板的感測腳</strong>，沒有跟主電源 VBAT 相連：萬一 J1 沒插，大電流也不會改走細的平衡線。</li>
+      <li><strong>J1 和 J2 是同一種插孔</strong>（照你的要求，電池盒和變壓器都用 5.5×2.1）：電池盒插到 J2 會<strong>繞過保護板</strong>，變壓器插到 J1 會直接對電池充電。PCB 會把兩孔分開放、絲印寫大字，使用時要看清楚。</li>
+      <li><strong>充電時主開關要 OFF</strong>，不然機器人會一邊耗電一邊充，充電器判斷不出充滿。</li>
+      <li><strong>電池電壓量測</strong>用 1 MΩ／220 kΩ 分壓：12.6 V 時 GPIO34 約 2.3 V；平常一直接著，耗電約 10 µA，可以忽略。</li>
+      <li><strong>只插 USB 燒錄時</strong>：DOIT 板的 USB 5V 可能從 VIN 倒送到板上的 5 V 線路。畫 PCB 前會先確認你那塊板子 USB 到 VIN 之間有沒有二極體；在那之前，燒錄時建議把舵機線拔掉。</li>
+      <li>ESP32 用到 GPIO4、16、17、21、22、25、26、27、34，其他腳位先空著，之後要接感測器再加。</li>
+    </ul>
+    <p class="hint">零件 70 個：電阻 24、電容 11、MOSFET 10、IC 4、接頭 9（3 個 DC 孔、平衡座、4 個舵機座、I2C 排針）、保險絲 2、LED 2、開關 2、二極體 2、蜂鳴器、電感、保護板模組、ESP32 板。ESP32 插座和保護板焊盤這兩個封裝要等量好實物再畫（第 3 步）。</p>
+  </section>
+
+  <section>
     <h2 class="sec">各區塊設計</h2>
     <div class="tablewrap"><table class="t">
       <tr><th>區塊</th><th>做法</th><th>為什麼</th></tr>
@@ -263,8 +293,8 @@
       <tr><td>3S 保護板</td><td><strong>現成 3S 鋰電保護板模組（含平衡，持續 10～15 A）</strong>，用螺絲／雙面膠固定在板上預留區，B−、B1、B2、B+、P− 五點焊到板上的焊盤</td><td>現成模組便宜、經過驗證、壞了好換；過電流門檻不要選太高（NCR18650B 持續約 5 A），短路時才會切得快</td></tr>
       <tr><td>J2 DC 12V 插孔</td><td>DC 母座 5.5×2.1 mm</td><td>原 HJC 12V 4A 變壓器直接插，桌上調機不耗電池</td></tr>
       <tr><td>J3 充電插孔</td><td>DC 母座 <strong>5.5×2.5 mm</strong>；PTC（保持 1.5 A）＋<strong>理想二極體</strong>（LM74700 類控制 IC＋N-MOSFET）只往電池方向，接到保護板的 P+／P−</td><td>內徑不同，12V 變壓器插不進去（防插錯）；理想二極體讓插孔不帶電，壓降又小，能充滿 12.6 V、保護板才會平衡</td></tr>
-      <tr><td>主開關</td><td>板邊滑動開關 → 控制 P 通道 MOSFET（30 V、≥12 A，如 AO4407A）閘極</td><td>大電流走 MOSFET，開關只過幾 mA；取代電池盒上的小開關</td></tr>
-      <tr><td>變壓器優先</td><td>插 J2 時自動關掉電池路徑；變壓器經理想二極體（MOSFET）供電，不會倒灌回變壓器</td><td>桌上調機時電池不放電，也不會被變壓器亂充</td></tr>
+      <tr><td>主開關</td><td>板邊滑動開關 → 經 2N7002 控制兩組背對背 P 通道 MOSFET（AO4407A，−30 V、−12 A）的閘極</td><td>大電流走 MOSFET，開關只過不到 1 mA；取代電池盒上的小開關</td></tr>
+      <tr><td>變壓器優先</td><td>插 J2 時自動關掉電池那組 MOSFET、打開變壓器那組；兩組都是背對背接法</td><td>桌上調機時電池不放電，也不會被變壓器亂充，電池也不會倒灌變壓器</td></tr>
       <tr><td>保護</td><td>10 A 保險絲（SMD 或迷你刀片）、TVS SMBJ15A、470 µF/25 V 電解電容</td><td>短路斷開；舵機急停產生的突波吸收；走路時電壓穩定</td></tr>
       <tr><td>舵機插座</td><td><strong>4 個 Molex 22-03-5035</strong>（2.5 mm、3 pin），①GND ②VM ③Data 全部並聯</td><td>跟 AX-12+ 背面同款公座，原本插 CM-5 的舵機線直接插上（左右手、左右腳四串）</td></tr>
       <tr><td>5 V 降壓</td><td>同步降壓 IC（AP63205 類，輸入到 32 V、2 A）→ 5 V 給 ESP32 DevKit 的 5V 腳＋收發 IC</td><td>ESP32 吃 5 V 再由 DevKit 上的穩壓變 3.3 V；用降壓不用線性穩壓，不發熱</td></tr>
@@ -289,8 +319,8 @@
     <h2 class="sec">進度（分 7 步，每步回報）</h2>
     <ol class="steps">
       <li><strong>規格確認</strong>（這頁）✅ 2026-12-21 完成。</li>
-      <li><strong>KiCad 電路圖</strong>：畫完跑 ERC（電氣規則檢查），放上網頁給你看。<strong>← 下一步</strong></li>
-      <li><strong>PCB 佈局</strong>：定板子尺寸與孔位；大電流走寬銅箔；跑 DRC＋3D 預覽。</li>
+      <li><strong>KiCad 電路圖</strong>✅ 2026-12-21 完成：ERC 0 錯誤，接線逐腳比對 0 不符。</li>
+      <li><strong>PCB 佈局</strong>：定板子尺寸與孔位；大電流走寬銅箔；跑 DRC＋3D 預覽。<strong>← 下一步</strong>（要先量好下面三樣）</li>
       <li><strong>3D 列印外殼</strong>：PCB 定案後匯出 3D 模型，畫外殼（DC 插孔、開關、4 個 3P 插座、平衡座、USB 開孔），裝回機器人原 CM-5 的位置。</li>
       <li><strong>打樣報價</strong>：產生 Gerber／料表，查 JLCPCB 價格 → <strong>要付費，先給你看報價再決定</strong>。</li>
       <li><strong>焊接與上電測試</strong>：先不接舵機，量各路電壓、測變壓器優先切換、充電與保護板。</li>
@@ -306,9 +336,10 @@
       <li><strong>ESP32</strong>：原本的 30 腳 DOIT DevKit V1。</li>
       <li><strong>電池</strong>：Panasonic NCR18650B（3250 mAh）×3。</li>
     </ol>
-    <h3 class="sub">之後要量的（不擋電路圖，畫 PCB／外殼前要）</h3>
+    <h3 class="sub">畫 PCB 前要量的</h3>
     <ul>
-      <li>ESP32 板<strong>兩排排針的中心距</strong>（照片推估 25.4 mm）和板子長寬。</li>
+      <li>ESP32 板<strong>兩排排針的中心距</strong>（照片推估 25.4 mm）和板子長寬；順便看 USB 座附近到 VIN 腳之間有沒有一顆小二極體。</li>
+      <li><strong>3S 保護板模組</strong>：買到後量長寬、B−／B1／B2／B+／P− 焊點位置（拍照放尺），板上焊盤照它畫。</li>
       <li>電池盒打開拍內部：確認兩片串聯金屬片焊得到、平衡線從哪裡出線。</li>
       <li>外殼要裝在機器人哪裡：原 CM-5 位置的固定孔距（拍照放尺）。</li>
     </ul>
@@ -320,6 +351,7 @@
       <li>AX-12 電壓：原廠光碟 <code>AX-12(english).pdf</code>（7～10 V，建議 9.6 V）；AX-12A 規格（9～12 V，建議 11.1 V）見 <a href="https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/" target="_blank" rel="noopener">ROBOTIS e-Manual</a>、<a href="https://core-electronics.com.au/dynamixel-motor-ax-12a.html" target="_blank" rel="noopener">Core Electronics</a>、<a href="https://robotshop.com/products/robotis-dynamixel-ax-12a-smart-servo-actuator" target="_blank" rel="noopener">RobotShop</a>。</li>
       <li>舵機 3P 接頭：機身公座 Molex 22-03-5035、線端母座 Molex 50-37-5033（2.5 mm），料號對照見 <a href="https://mightyzap-emanual.netlify.app/en/accessories/wire/wire_connector" target="_blank" rel="noopener">mightyzap 接頭說明</a>、<a href="https://generationrobots.com/en/faqs/dynamixel-servomotors/connectors-Dynamixel-servomotors.html" target="_blank" rel="noopener">Generation Robots FAQ</a>；實際尺寸打樣前會再對照實物量測。</li>
       <li>NCR18650B：<a href="https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/196/Panasonic-NCR18650B-datasheet.pdf" target="_blank" rel="noopener">Panasonic 規格書</a>（標準充電 1.625 A、放電條件 1C）；持續放電約 4.9 A 為常見引用值、非原廠標示，討論見 <a href="https://budgetlightforum.com/t/confused-about-continuous-discharge-on-ncr18650b/220793" target="_blank" rel="noopener">BudgetLightForum</a>。</li>
+      <li>5 V 降壓：<a href="https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf" target="_blank" rel="noopener">Diodes AP63205 規格書</a>典型電路（4.7 µH、10 µF、2×22 µF）；理想二極體：<a href="https://www.ti.com/lit/gpn/LM74700-Q1" target="_blank" rel="noopener">TI LM74700-Q1</a>。電路圖以 KiCad 10 自繪，原始檔在本機專案資料夾。</li>
       <li>電池盒照片為賣家商品圖（使用者提供）；方塊圖、接線圖為自繪。舵機實測電壓警告範圍 6～14 V 來自本專案 ID 2 唯讀掃描。</li>
     </ul>
   </footer>
