@@ -62,12 +62,25 @@
       <div class="kpi"><b>約 53×86 mm</b><span>原板外形（照片換算，誤差約 ±1.5 mm）</span></div>
       <div class="kpi ok"><b>放得下</b><span>零件約占正面 31%、背面 34%</span></div>
       <div class="kpi"><b>ESP32-WROOM-32E</b><span>貼片模組，取代太高的 DevKit</span></div>
-      <div class="kpi warn"><b>尚未畫電路</b><span>等原板掃描與高度量測</span></div>
+      <div class="kpi warn"><b>電路圖完成</b><span>128 個零件；走線等原板掃描與高度量測</span></div>
     </div>
     <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_place.png" target="_blank" rel="noopener"><img src="pcb/v4_place.png" alt="新控制板試擺圖：左邊朝前蓋的一面，右邊朝電池的一面" style="max-width:100%"></a></div>
     <div class="cap">自繪試擺圖。黃色要對準原外殼的孔、按鍵和插座；藍色是新電路。插座和灰色螺絲柱看起來相碰，是照片換算的誤差，要用實測尺寸修正。</div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="sch/bioloid_cm5_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_cm5_sch.png" alt="新控制板電路圖：電池、充電、電源切換、AX 介面、ESP32、USB、按鍵與 LED" style="max-width:100%"></a></div>
+    <div class="cap">新控制板電路圖（ERC 0 錯誤、逐腳核對 0 不符、6 種供電情境的電流路徑都正確）。點圖看大圖。</div>
+    <div class="tablewrap" style="margin-top:12px"><table class="t">
+      <tr><th>ESP32 腳位</th><th>用途</th><th>ESP32 腳位</th><th>用途</th></tr>
+      <tr><td>GPIO17／16／4</td><td>AX-12 傳送／接收／方向</td><td>GPIO13</td><td>START 鍵</td></tr>
+      <tr><td>GPIO21／22</td><td>I2C SDA／SCL</td><td>GPIO27</td><td>MODE 鍵（停止）</td></tr>
+      <tr><td>GPIO32／33</td><td>擴充序列埠 TX／RX</td><td>GPIO36</td><td>4 顆方向鍵（空焊，共用一支類比腳）</td></tr>
+      <tr><td>GPIO34／35／39</td><td>電池電壓／變壓器電壓／充電電流</td><td>GPIO14／18／19／26</td><td>MANAGE／PROGRAM／PLAY／AUX 燈</td></tr>
+      <tr><td>GPIO23</td><td>充電 PWM</td><td>GPIO5</td><td>POWER 燈（平常亮，充電時閃）</td></tr>
+      <tr><td>GPIO25</td><td>蜂鳴器</td><td>GPIO2／12／15</td><td>沒有使用</td></tr>
+    </table></div>
     <ul style="margin-top:10px">
-      <li><strong>充電（暫定）</strong>：插 12 V 變壓器時以約 0.25 A 慢充，用計時和電壓判斷停止。鋰電充電器不可以接這組電池。</li>
+      <li><strong>按鍵</strong>：只裝 START 和 MODE；上下左右改用 PS4 手把或手機網頁，焊接位置保留。</li>
+      <li><strong>USB-C 只供 ESP32</strong>：不接電池也能燒錄，USB 的電不會流到舵機。</li>
+      <li><strong>充電</strong>：插 12 V 變壓器並打開電源開關，以平均約 0.25 A 慢充 16 小時（HR-3U 規格）。ESP32 重開機或停止時，充電預設關閉。鋰電充電器不可以接這組電池。</li>
       <li>下面的「v2 縮小版」和 18650 相關段落<strong>都不再使用</strong>，保留作紀錄。</li>
     </ul>
   </section>
