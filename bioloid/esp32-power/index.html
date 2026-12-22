@@ -52,9 +52,43 @@
   <header class="hero">
     <span class="eyebrow">Bioloid · AX-12+ · ESP32 · 3S 18650 · 自製 PCB（KiCad）· 疊板</span>
     <h1>CM-5 故障後：ESP32 主控＋3S 18650 電池座底板（疊板式）</h1>
-    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>。電源改成<strong>三個 18650 電池座直接焊在 PCB 背面</strong>，板子分成<strong>「電池座底板」＋「主控板」兩層，用 2×10 排針往上疊</strong>，之後要加 I2C 感測器或第二顆微控制器，就再疊一層擴充板。目標：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 2 階段電路圖改版完成，底板＋主控板兩張，ERC 都 0 錯誤、疊加排針兩邊腳位逐腳比對一致；同日再改：3S 保護電路直接畫在底板上（不買模組）；再加 4 個 RQ-HUNO 舵機座（wCK），同一塊控制器也能控 HUNO。同日完成第 3 步 PCB 佈局：底板 95×100、主控板 95×80，兩塊都走線完成、DRC（設計規則檢查）0 錯誤。同日完成 3D 預覽：兩板疊起來間距 11.13 mm、零件不干涉，並抓到 DC 孔裝反已修正。ESP32 開發板 52×29 mm、天線端到第 1 腳 6 mm 已量，主控板天線不鋪銅區隨之延長。同日畫好 3D 列印外殼 v1（底座＋上蓋）。下一步：確認電池凸出量與固定到機器人的方式。</strong></p>
+    <p class="lead">CM-5 已經壞了，改用 <strong>ESP32 當控制器</strong>。電源改成<strong>三個 18650 電池座直接焊在 PCB 背面</strong>，板子分成<strong>「電池座底板」＋「主控板」兩層，用 2×10 排針往上疊</strong>，之後要加 I2C 感測器或第二顆微控制器，就再疊一層擴充板。目標：<strong>3S 充電保護（含平衡）、電源切換、4 個 AX 舵機 3P 插座（原舵機線直插）、原 12V 變壓器可插、ESP32 半雙工 1 Mbps</strong>。<strong>狀態（2026-12-21）：第 2 階段電路圖改版完成，底板＋主控板兩張，ERC 都 0 錯誤、疊加排針兩邊腳位逐腳比對一致；同日再改：3S 保護電路直接畫在底板上（不買模組）；再加 4 個 RQ-HUNO 舵機座（wCK），同一塊控制器也能控 HUNO。同日完成第 3 步 PCB 佈局：底板 95×100、主控板 95×80，兩塊都走線完成、DRC（設計規則檢查）0 錯誤。同日完成 3D 預覽：兩板疊起來間距 11.13 mm、零件不干涉，並抓到 DC 孔裝反已修正。ESP32 開發板 52×29 mm、天線端到第 1 腳 6 mm 已量，主控板天線不鋪銅區隨之延長。同日畫好 3D 列印外殼 v1（底座＋上蓋）。2026-12-22：v1 太大、放不進 CM-5 原位，改做 v2 縮小版（三顆平放的點焊電池組），電路圖與零件擺放完成，走線前等尺寸量測。</strong></p>
   </header>
 
+  <section>
+    <h2 class="sec">v2 縮小版：放進 CM-5 原位（2026-12-22，進行中）</h2>
+    <p>外殼 v1（100×105 mm）比 CM-5（約 88×57 mm）大，<strong>放不進機器人背後原本的位置</strong>。v2 改用<strong>點焊好的 3 串 18650 電池組，三顆平放</strong>，兩塊板都縮小。下面「電池座」、「PCB 佈局」、「3D 預覽」、「外殼 v1」各段是舊版（v1），保留參考。</p>
+    <div class="kpis">
+      <div class="kpi"><b>88×60×56 mm</b><span>外盒估計（寬×高×往後凸出）</span></div>
+      <div class="kpi ok"><b>84×55.5 mm</b><span>電源板，零件占 54%</span></div>
+      <div class="kpi ok"><b>84×39 mm</b><span>主控板，零件占 32%</span></div>
+      <div class="kpi warn"><b>尚未走線</b><span>等 CM-5 尺寸用尺量過</span></div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div class="figure" style="background:#fff"><a href="pcb/v2_iso.png" target="_blank" rel="noopener"><img src="pcb/v2_iso.png" alt="v2 立體圖：下面三顆平放的電池，中間電源板，上面主控板與 ESP32" style="max-width:100%"></a></div>
+      <div class="figure" style="background:#fff"><a href="pcb/v2_end.png" target="_blank" rel="noopener"><img src="pcb/v2_end.png" alt="v2 側視圖：電池插頭裝在電源板背面，位在電池端面和盒壁之間" style="max-width:100%"></a></div>
+    </div>
+    <div class="cap">自繪 3D 模型，板子由 KiCad 匯出；橘紅色方塊是沒有現成模型的零件（DC 孔、AX 插座、電池插頭），外盒沒有畫出來。</div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v2_compare.png" target="_blank" rel="noopener"><img src="pcb/v2_compare.png" alt="三角形與三顆平放的側面比較：平放深 56 mm，三角形深 72 mm" style="max-width:100%"></a></div>
+    <div class="cap">為什麼選平放：盒子比三角形少凸出約 16 mm，重心比較靠近身體。</div>
+    <div class="tablewrap" style="margin-top:12px"><table class="t">
+      <tr><th>項目</th><th>v2 做法</th></tr>
+      <tr><td>電池插座</td><td>裝在電源板<strong>背面</strong>左右兩端：J1 主電源用 JST VH 2P（10 A，配 AWG16 線），J4 平衡線用 JST XH 4P</td></tr>
+      <tr><td>平衡線第 1、4 腳</td><td><strong>故意不接</strong>。如果接了，J1 沒插好時舵機大電流會改走細的平衡線</td></tr>
+      <tr><td>5 V／3.3 V 降壓</td><td>移到主控板、ESP32 下方，再經 J10 送回電源板</td></tr>
+      <tr><td>主控板缺口</td><td>DC 孔高 11.0 mm，兩板間距只有 11.13 mm，所以主控板在兩個 DC 孔上方切掉一塊</td></tr>
+      <tr><td>電源開關</td><td>改成撥桿朝後的直立式；原本朝下的會被機器人的板子擋住</td></tr>
+      <tr><td>固定</td><td>沿用 CM-5 的 4 個 M2 孔（80×16 mm），從盒底內側鎖，不穿過電路板</td></tr>
+    </table></div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="sch/bioloid_v2_power_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_v2_power_sch.png" alt="v2 電源板電路圖" style="max-width:100%"></a></div>
+    <div class="cap">v2 電源板（98 個零件，ERC 0 錯誤）。點圖看大圖。</div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="sch/bioloid_v2_ctrl_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_v2_ctrl_sch.png" alt="v2 主控板電路圖" style="max-width:100%"></a></div>
+    <div class="cap">v2 主控板（36 個零件，ERC 0 錯誤）。</div>
+    <ul style="margin-top:10px">
+      <li><strong>走線前要用尺量</strong>：①CM-5 組好後的長、寬、總厚度（目前 88×57 是照片換算）；②4 個固定孔的中心距是不是 80 和 16 mm；③CM-5 位置上下兩片板之間的淨高，平放至少要 60 mm。</li>
+      <li><strong>⚠ 電池組</strong>：請電池行點焊，不要用烙鐵直接焊電池。插接順序：開關 OFF → 先插 J1 → 再插 J4；拆的時候相反。零件腳到電池只有約 1.5 mm，<strong>一定要剪短並墊絕緣片</strong>。</li>
+    </ul>
+  </section>
   <section>
     <h2 class="sec">結論</h2>
     <div class="kpis">
@@ -495,7 +529,7 @@
       <li><strong>規格確認</strong> ✅ 2026-12-21 完成；同日改成電池座全上 PCB＋疊板。</li>
       <li><strong>KiCad 電路圖</strong> ✅ 2026-12-21 改版完成：底板＋主控板兩張，ERC 0 錯誤，接線與疊加排針逐腳比對 0 不符。</li>
       <li><strong>PCB 佈局</strong> ✅ 2026-12-21 完成：底板 95×100、主控板 95×80，4 個固定孔位置相同；大電流走 2 mm 銅箔；兩塊 DRC 0 錯誤（見上面「PCB 佈局」）。3D 預覽 ✅ 完成：兩板間距 11.13 mm（M3×11 銅柱），零件不干涉，DC 孔方向已修正（見「3D 預覽」）。</li>
-      <li><strong>3D 列印外殼</strong>：v1 ✅ 2026-12-21 畫好（底座＋上蓋，0 干涉、列印檢查 0 警告，見「3D 列印外殼 v1」）。<strong>← 待確認</strong>：電池凸出量（電池座到貨量）、固定到機器人的方式，再出 v2。</li>
+      <li><strong>3D 列印外殼</strong>：v1 ✅ 2026-12-21 畫好（底座＋上蓋，0 干涉、列印檢查 0 警告，見「3D 列印外殼 v1」）。v1 比 CM-5 大，放不進原位，不再使用。<strong>← 目前在這裡</strong>：v2 縮小版，電路圖改版與零件試擺 ✅ 2026-12-22 完成；量完 CM-5 尺寸後走線，再畫 v2 外殼（見最上面「v2 縮小版」）。</li>
       <li><strong>打樣報價</strong>：產生 Gerber／料表，查 JLCPCB 價格（兩款板子）→ <strong>要付費，先給你看報價再決定</strong>。</li>
       <li><strong>焊接與上電測試</strong>：先不接舵機，量各路電壓、測變壓器優先切換、電池座壓降。<strong>保護電路先用假電池測，不放真電池</strong>：可調電源經三顆相同電阻分壓接到三個電池座，慢慢調高到每顆約 4.3 V（總 12.9 V）看充電路徑會不會切、調低到每顆約 2.4 V（總 7.2 V）看輸出會不會斷；都正常才裝 NCR18650B，充飽後再量三顆電壓差看平衡有沒有作用。</li>
       <li><strong>接舵機＋ESP32 韌體</strong>：1 Mbps 掃描 18 顆＋ID 100 → 播原廠 .mtn 動作 → 手把遙控。</li>
