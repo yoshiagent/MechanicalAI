@@ -56,16 +56,16 @@
   </header>
 
   <section>
-    <h2 class="sec">現行方向：ESP32 新板直接換掉 CM-5 原板（2026-12-22，規劃中）</h2>
+    <h2 class="sec">現行方向：ESP32 新板直接換掉 CM-5 原板（2026-12-22，零件已擺好，尚未走線）</h2>
     <p>機器人背後的淨高實量只有 <strong>57 mm</strong>，三顆 18650 平放放不進去。改成<strong>沿用 CM-5 的鎳氫電池和外殼，只換裡面的控制板</strong>，新板和原板一樣大。這樣不需要鋰電保護電路，電壓 9.6 V 也正好是 AX-12+ 手冊的建議值。</p>
     <div class="kpis">
-      <div class="kpi"><b>約 53×86 mm</b><span>原板外形（照片換算，誤差約 ±1.5 mm）</span></div>
-      <div class="kpi ok"><b>放得下</b><span>零件約占正面 31%、背面 34%</span></div>
+      <div class="kpi"><b>53.7×85.0 mm</b><span>原板外形（放尺照片量得，誤差約 ±0.5 mm）</span></div>
+      <div class="kpi ok"><b>全部放得下</b><span>128 個零件，0 重疊</span></div>
       <div class="kpi"><b>ESP32-WROOM-32E</b><span>貼片模組，取代太高的 DevKit</span></div>
-      <div class="kpi warn"><b>電路圖完成</b><span>128 個零件；走線等原板掃描與高度量測</span></div>
+      <div class="kpi warn"><b>尚未走線</b><span>走線後、訂做前要用卡尺核對尺寸</span></div>
     </div>
-    <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_place.png" target="_blank" rel="noopener"><img src="pcb/v4_place.png" alt="新控制板試擺圖：左邊朝前蓋的一面，右邊朝電池的一面" style="max-width:100%"></a></div>
-    <div class="cap">自繪試擺圖。黃色要對準原外殼的孔、按鍵和插座；藍色是新電路。插座和灰色螺絲柱看起來相碰，是照片換算的誤差，要用實測尺寸修正。</div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_board.png" target="_blank" rel="noopener"><img src="pcb/v4_board.png" alt="新控制板擺放完成圖：左邊朝前蓋的一面有按鍵、LED、ESP32 和 USB-C 位置，右邊朝電池的一面有電源切換、充電電路和兩顆電容" style="max-width:100%"></a></div>
+    <div class="cap">KiCad 立體圖。按鍵、LED、插座、開關、DC 孔都放在原板的位置；DC 孔和電源開關沿用原零件，所以只看到焊點。AX 插座、USB-C 和保險絲座沒有現成的 3D 模型。</div>
     <div class="figure" style="background:#fff;margin-top:12px"><a href="sch/bioloid_cm5_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_cm5_sch.png" alt="新控制板電路圖：電池、充電、電源切換、AX 介面、ESP32、USB、按鍵與 LED" style="max-width:100%"></a></div>
     <div class="cap">新控制板電路圖（ERC 0 錯誤、逐腳核對 0 不符、6 種供電情境的電流路徑都正確）。點圖看大圖。</div>
     <div class="tablewrap" style="margin-top:12px"><table class="t">
@@ -78,10 +78,11 @@
       <tr><td>GPIO25</td><td>蜂鳴器</td><td>GPIO2／12／15</td><td>沒有使用</td></tr>
     </table></div>
     <ul style="margin-top:10px">
+      <li><strong>AX 插座方向</strong>：GND 在<strong>缺角那一側</strong>，中間是電源，另一側是 DATA。AX-12 手冊的插座圖、原板印字和原板走線都一致。之前的電路圖把 GND 和 DATA 畫反，已修正。</li>
       <li><strong>按鍵</strong>：只裝 START 和 MODE；上下左右改用 PS4 手把或手機網頁，焊接位置保留。</li>
       <li><strong>USB-C 只供 ESP32</strong>：不接電池也能燒錄，USB 的電不會流到舵機。</li>
       <li><strong>充電</strong>：插 12 V 變壓器並打開電源開關，以平均約 0.25 A 慢充 16 小時（HR-3U 規格）。ESP32 重開機或停止時，充電預設關閉。鋰電充電器不可以接這組電池。</li>
-      <li>下面的「v2 縮小版」和 18650 相關段落<strong>都不再使用</strong>，保留作紀錄。</li>
+      <li>下面的「v2 縮小版」和 18650 相關段落<strong>都不再使用</strong>，保留作紀錄。<strong>舊板的 AX 插座 GND 和 DATA 接反，不可以拿去訂做。</strong></li>
     </ul>
   </section>
   <section>
