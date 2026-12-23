@@ -1,6 +1,9 @@
 // 把認人模型和程式存進手機：連上車子的 Wi-Fi（沒有網際網路）時，這一頁還是打得開。
 const CACHE = 'follow-camera-1';
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.add('./')));   // 頁面本身第一次就存
+});
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('follow-camera-') && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
