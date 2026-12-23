@@ -56,7 +56,8 @@
   </header>
 
   <section>
-    <h2 class="sec">現行方向：ESP32 新板直接換掉 CM-5 原板（2026-12-23，外形試裝合格，走線完成）</h2>
+    <h2 class="sec">現行方向：ESP32 新板直接換掉 CM-5 原板（2026-12-23，試裝合格，等待下單）</h2>
+    <p class="callout"><a href="quote.html"><strong>→ 新控制板報價與零件清單</strong></a>：工廠兩面貼好 2 片，含運約 NT$7,000–7,680，尚未下單。</p>
     <p>機器人背後的淨高實量只有 <strong>57 mm</strong>，三顆 18650 平放放不進去。改成<strong>沿用 CM-5 的鎳氫電池和外殼，只換裡面的控制板</strong>，新板和原板一樣大。這樣不需要鋰電保護電路，電壓 9.6 V 也正好是 AX-12+ 手冊的建議值。</p>
     <div class="kpis">
       <div class="kpi"><b>53.7×85.0 mm</b><span>原板外形（放尺照片量得，誤差約 ±0.5 mm）</span></div>
@@ -76,7 +77,8 @@
       <tr><td>舵機電流</td><td>3 A 時壓降 22–46 mV</td><td>電池端到 4 個 AX 插座，銅面來回合計（計算值，不含 MOSFET、保險絲和接線）</td></tr>
       <tr><td>線寬與間距</td><td>最細 0.15 mm</td><td>訊號線用；舵機電流走整片銅，不走細線</td></tr>
       <tr><td>接地</td><td>內層整片接地</td><td>另加 300 個接地導通孔，把兩面的小塊接地銅接到內層</td></tr>
-      <tr><td>還沒確認</td><td>正面零件高度</td><td>第一次高度試裝沒有放到底，零件位置已修正，要用下面的第 2 版試裝片再確認</td></tr>
+      <tr><td>正面零件高度</td><td>✅ 第 2 版試裝合格</td><td>第 1 版被 USB-C 頂住，移開後第 2 版合格（2026-12-23）</td></tr>
+      <tr><td>3.3 V 降壓晶片</td><td>改用 AP63200</td><td>原本的 AP63203 缺貨到 2027 年 6 月；背面多 3 個小零件，正面不變</td></tr>
     </table></div>
     <div class="tablewrap" style="margin-top:12px"><table class="t">
       <tr><th>ESP32 腳位</th><th>用途</th><th>ESP32 腳位</th><th>用途</th></tr>
@@ -95,7 +97,7 @@
           <li><strong>USB-C（✅ 用紅色印痕確認就是它頂到）</strong>：第 1 版只有 USB 凸塊外側兩個角有印痕，深約 0.5 mm。側孔是原本音源插座用的，寬只有約 5.3 mm；USB-C 寬 8.9 mm，又凸出板邊 0.8 mm，會壓在孔旁的內壁上。已縮進板邊內 0.2 mm，離內壁估計約 0.5 mm。</li>
           <li><strong>離外殼框、肋太近</strong>：C14 離 LED 導光框只有 0.26 mm，另有一顆電感壓到按鍵旁的肋。已移開 5 顆電感、電容、二極體和晶片，現在離框至少 0.8 mm（只有 0.6 mm 高的電阻可以較近）。走線已重做。</li>
         </ul></li>
-      <li><strong>高度試裝片第 2 版</strong>（⏳ 等試裝）：<a href="cm5_height_plate_v2.stl" download>下載 STL</a>。同樣的板子，正面加上和零件一樣高的凸塊。0.2 mm 層高約 25 分鐘、10 g PLA，凸塊朝上列印，不用支撐。
+      <li><strong>高度試裝片第 2 版</strong>（✅ 2026-12-23 試裝合格）：<a href="cm5_height_plate_v2.stl" download>下載 STL</a>。同樣的板子，正面加上和零件一樣高的凸塊。0.2 mm 層高約 25 分鐘、10 g PLA，凸塊朝上列印，不用支撐。
         <ol style="margin:6px 0 0 18px">
           <li>凸塊朝前蓋放進去，看得到數字的一面朝自己。</li>
           <li>從側面看：板子要<strong>比前蓋邊緣低約 1 mm</strong>，和原板一樣。還是凸出來的話，在凸塊頂面塗一點奇異筆或口紅，壓一下，看哪一塊印到前蓋。</li>
