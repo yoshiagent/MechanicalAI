@@ -79,6 +79,7 @@
     </table></div>
     <ul style="margin-top:10px">
       <li><strong>板邊缺口</strong>：用來避開外殼內的 8 根柱子（4 根大柱、4 根小螺絲柱）。和外殼內側照片比對後，每個缺口離柱子至少約 0.3 mm；正面零件也都避開了 LED 導光框、插座窗和開關窗。照片比對的誤差約 0.5 mm，訂做前用 <a href="cm5_paper_1to1.pdf" target="_blank" rel="noopener">1:1 紙樣（PDF）</a>放進外殼試一次，步驟在<a href="paper.html">紙樣頁</a>。</li>
+      <li><strong>3D 列印試裝薄片</strong>：<a href="cm5_fit_plate.stl" download>下載 STL</a>。厚 1.6 mm，和電路板一樣；0.2 mm 層高約 18 分鐘、8 g PLA，不用支撐。刻 TOP 的一面朝自己放進前蓋，數字 1–8 是柱子編號，S＝START、M＝MODE、U＝USB。<br><a href="pcb/fit_plate.png" target="_blank" rel="noopener"><img src="pcb/fit_plate.png" alt="3D 列印試裝薄片：與新控制板同外形，有按鍵、LED 和插座的孔" style="max-width:min(100%,460px);margin-top:8px;border-radius:8px"></a></li>
       <li><strong>AX 插座方向</strong>：GND 在<strong>缺角那一側</strong>，中間是電源，另一側是 DATA。AX-12 手冊的插座圖、原板印字和原板走線都一致。之前的電路圖把 GND 和 DATA 畫反，已修正。</li>
       <li><strong>按鍵</strong>：只裝 START 和 MODE；上下左右改用 PS4 手把或手機網頁，焊接位置保留。</li>
       <li><strong>USB-C 只供 ESP32</strong>：不接電池也能燒錄，USB 的電不會流到舵機。</li>
