@@ -56,18 +56,28 @@
   </header>
 
   <section>
-    <h2 class="sec">現行方向：ESP32 新板直接換掉 CM-5 原板（2026-12-22，零件已擺好，尚未走線）</h2>
+    <h2 class="sec">現行方向：ESP32 新板直接換掉 CM-5 原板（2026-12-23，外形試裝合格，走線完成）</h2>
     <p>機器人背後的淨高實量只有 <strong>57 mm</strong>，三顆 18650 平放放不進去。改成<strong>沿用 CM-5 的鎳氫電池和外殼，只換裡面的控制板</strong>，新板和原板一樣大。這樣不需要鋰電保護電路，電壓 9.6 V 也正好是 AX-12+ 手冊的建議值。</p>
     <div class="kpis">
       <div class="kpi"><b>53.7×85.0 mm</b><span>原板外形（放尺照片量得，誤差約 ±0.5 mm）</span></div>
       <div class="kpi ok"><b>全部放得下</b><span>128 個零件，0 重疊</span></div>
       <div class="kpi"><b>ESP32-WROOM-32E</b><span>貼片模組，取代太高的 DevKit</span></div>
-      <div class="kpi warn"><b>尚未走線</b><span>走線後、訂做前先用 1:1 紙樣試裝</span></div>
+      <div class="kpi ok"><b>走線完成</b><span>4 層板，DRC 0 錯誤、0 條未接</span></div>
     </div>
-    <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_board.png" target="_blank" rel="noopener"><img src="pcb/v4_board.png" alt="新控制板擺放完成圖：左邊朝前蓋的一面有按鍵、LED、ESP32 和 USB-C 位置，右邊朝電池的一面有電源切換、充電電路和兩顆電容" style="max-width:100%"></a></div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_board.png" target="_blank" rel="noopener"><img src="pcb/v4_board.png" alt="新控制板立體圖：左邊朝前蓋的一面有按鍵、LED、ESP32 和 USB-C 位置，右邊朝電池的一面有電源切換、充電電路和兩顆電容" style="max-width:100%"></a></div>
     <div class="cap">KiCad 立體圖。按鍵、LED、插座、開關、DC 孔都放在原板的位置；DC 孔和電源開關沿用原零件，所以只看到焊點。AX 插座、USB-C 和保險絲座沒有現成的 3D 模型。</div>
     <div class="figure" style="background:#fff;margin-top:12px"><a href="sch/bioloid_cm5_sch.png" target="_blank" rel="noopener"><img src="sch/bioloid_cm5_sch.png" alt="新控制板電路圖：電池、充電、電源切換、AX 介面、ESP32、USB、按鍵與 LED" style="max-width:100%"></a></div>
     <div class="cap">新控制板電路圖（ERC 0 錯誤、逐腳核對 0 不符、6 種供電情境的電流路徑都正確）。點圖看大圖。</div>
+    <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_copper.png" target="_blank" rel="noopener"><img src="pcb/v4_copper.png" alt="新控制板銅層圖：左邊朝前蓋的一面為紅色，右邊朝電池的一面為藍色，側邊的空白長條是 ESP32 天線區" style="max-width:100%"></a></div>
+    <div class="cap">兩面銅層圖。側邊的空白長條是 ESP32 天線區，四層都沒有銅。中間兩層沒有畫出來：一層整片接地，一層是舵機電源加上 ESP32 下方的 3.3 V。</div>
+    <div class="tablewrap" style="margin-top:12px"><table class="t">
+      <tr><th>走線檢查</th><th>結果</th><th>說明</th></tr>
+      <tr><td>KiCad DRC</td><td>0 錯誤</td><td>剩 16 個警告，都是插座外框印字超出板邊，不影響功能</td></tr>
+      <tr><td>舵機電流</td><td>3 A 時壓降 22–46 mV</td><td>電池端到 4 個 AX 插座，銅面來回合計（計算值，不含 MOSFET、保險絲和接線）</td></tr>
+      <tr><td>線寬與間距</td><td>最細 0.15 mm</td><td>訊號線用；舵機電流走整片銅，不走細線</td></tr>
+      <tr><td>接地</td><td>內層整片接地</td><td>另加 292 個接地導通孔，把兩面的小塊接地銅接到內層</td></tr>
+      <tr><td>還沒確認</td><td>正面零件高度</td><td>電感高 4.5 mm，與前蓋的距離還沒有實測；電池插座的型號也要等插頭照片</td></tr>
+    </table></div>
     <div class="tablewrap" style="margin-top:12px"><table class="t">
       <tr><th>ESP32 腳位</th><th>用途</th><th>ESP32 腳位</th><th>用途</th></tr>
       <tr><td>GPIO17／16／4</td><td>AX-12 傳送／接收／方向</td><td>GPIO13</td><td>START 鍵</td></tr>
@@ -78,8 +88,8 @@
       <tr><td>GPIO25</td><td>蜂鳴器</td><td>GPIO2／12／15</td><td>沒有使用</td></tr>
     </table></div>
     <ul style="margin-top:10px">
-      <li><strong>板邊缺口</strong>：用來避開外殼內的 8 根柱子（4 根大柱、4 根小螺絲柱）。和外殼內側照片比對後，每個缺口離柱子至少約 0.3 mm；正面零件也都避開了 LED 導光框、插座窗和開關窗。照片比對的誤差約 0.5 mm，訂做前用 <a href="cm5_paper_1to1.pdf" target="_blank" rel="noopener">1:1 紙樣（PDF）</a>放進外殼試一次，步驟在<a href="paper.html">紙樣頁</a>。</li>
-      <li><strong>3D 列印試裝薄片</strong>：<a href="cm5_fit_plate.stl" download>下載 STL</a>。厚 1.6 mm，和電路板一樣；0.2 mm 層高約 18 分鐘、8 g PLA，不用支撐。刻 TOP 的一面朝自己放進前蓋，數字 1–8 是柱子編號，S＝START、M＝MODE、U＝USB。<br><a href="pcb/fit_plate.png" target="_blank" rel="noopener"><img src="pcb/fit_plate.png" alt="3D 列印試裝薄片：與新控制板同外形，有按鍵、LED 和插座的孔" style="max-width:min(100%,460px);margin-top:8px;border-radius:8px"></a></li>
+      <li><strong>板邊缺口</strong>：用來避開外殼內的 8 根柱子（4 根大柱、4 根小螺絲柱）。和外殼內側照片比對後，每個缺口離柱子至少約 0.3 mm；正面零件也都避開了 LED 導光框、插座窗和開關窗。照片比對的誤差約 0.5 mm，另有 <a href="cm5_paper_1to1.pdf" target="_blank" rel="noopener">1:1 紙樣（PDF）</a>和<a href="paper.html">紙樣頁</a>。</li>
+      <li><strong>3D 列印試裝薄片</strong>（✅ 2026-12-23 試裝合格：平放到底，8 根柱子都避開）：<a href="cm5_fit_plate.stl" download>下載 STL</a>。厚 1.6 mm，和電路板一樣；0.2 mm 層高約 18 分鐘、8 g PLA，不用支撐。刻 TOP 的一面朝自己放進前蓋，數字 1–8 是柱子編號，S＝START、M＝MODE、U＝USB。<br><a href="pcb/fit_plate.png" target="_blank" rel="noopener"><img src="pcb/fit_plate.png" alt="3D 列印試裝薄片：與新控制板同外形，有按鍵、LED 和插座的孔" style="max-width:min(100%,460px);margin-top:8px;border-radius:8px"></a></li>
       <li><strong>AX 插座方向</strong>：GND 在<strong>缺角那一側</strong>，中間是電源，另一側是 DATA。AX-12 手冊的插座圖、原板印字和原板走線都一致。之前的電路圖把 GND 和 DATA 畫反，已修正。</li>
       <li><strong>按鍵</strong>：只裝 START 和 MODE；上下左右改用 PS4 手把或手機網頁，焊接位置保留。</li>
       <li><strong>USB-C 只供 ESP32</strong>：不接電池也能燒錄，USB 的電不會流到舵機。</li>
