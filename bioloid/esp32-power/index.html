@@ -62,7 +62,7 @@
       <div class="kpi"><b>53.7×85.0 mm</b><span>原板外形（放尺照片量得，誤差約 ±0.5 mm）</span></div>
       <div class="kpi ok"><b>全部放得下</b><span>128 個零件，0 重疊</span></div>
       <div class="kpi"><b>ESP32-WROOM-32E</b><span>貼片模組，取代太高的 DevKit</span></div>
-      <div class="kpi warn"><b>尚未走線</b><span>走線後、訂做前要用卡尺核對尺寸</span></div>
+      <div class="kpi warn"><b>尚未走線</b><span>走線後、訂做前先用 1:1 紙樣試裝</span></div>
     </div>
     <div class="figure" style="background:#fff;margin-top:12px"><a href="pcb/v4_board.png" target="_blank" rel="noopener"><img src="pcb/v4_board.png" alt="新控制板擺放完成圖：左邊朝前蓋的一面有按鍵、LED、ESP32 和 USB-C 位置，右邊朝電池的一面有電源切換、充電電路和兩顆電容" style="max-width:100%"></a></div>
     <div class="cap">KiCad 立體圖。按鍵、LED、插座、開關、DC 孔都放在原板的位置；DC 孔和電源開關沿用原零件，所以只看到焊點。AX 插座、USB-C 和保險絲座沒有現成的 3D 模型。</div>
@@ -78,6 +78,7 @@
       <tr><td>GPIO25</td><td>蜂鳴器</td><td>GPIO2／12／15</td><td>沒有使用</td></tr>
     </table></div>
     <ul style="margin-top:10px">
+      <li><strong>板邊缺口</strong>：用來避開外殼內的 8 根柱子（4 根大柱、4 根小螺絲柱）。和外殼內側照片比對後，每個缺口離柱子至少約 0.3 mm；正面零件也都避開了 LED 導光框、插座窗和開關窗。照片比對的誤差約 0.5 mm，訂做前用 1:1 紙樣放進外殼試一次。</li>
       <li><strong>AX 插座方向</strong>：GND 在<strong>缺角那一側</strong>，中間是電源，另一側是 DATA。AX-12 手冊的插座圖、原板印字和原板走線都一致。之前的電路圖把 GND 和 DATA 畫反，已修正。</li>
       <li><strong>按鍵</strong>：只裝 START 和 MODE；上下左右改用 PS4 手把或手機網頁，焊接位置保留。</li>
       <li><strong>USB-C 只供 ESP32</strong>：不接電池也能燒錄，USB 的電不會流到舵機。</li>
