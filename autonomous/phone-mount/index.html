@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>模型車手機架（Android 手機） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .warnbox ul { margin-top: 6px; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  a.lk { color: var(--blue-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  figure.photo { margin: 0; }
+  figure.photo img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: #f3f4f6; }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  .steps { list-style: none; padding-left: 0 !important; }
+  .steps li { display: grid; grid-template-columns: 1.8em 1fr; gap: 8px; align-items: start; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .specs div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .specs b { display: block; font-size: 1.15rem; color: var(--fg); }
+  .specs span { font-size: 0.82rem; color: var(--muted); }
+  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.92rem; }
+  .chain span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+  .chain i { color: var(--muted); font-style: normal; }
+  #viewer { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #eef1f5; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
+  #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+  #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
+  /* 檔案下載表：同 3DP 作品頁（assets/style.css 的 table.files） */
+  table.files th, table.files td { padding: 10px 8px; }
+  table.files th { font-weight: 500; font-size: .85rem; }
+  table.files .fn { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  table.files .sz { color: var(--muted); white-space: nowrap; font-size: .85rem; }
+  table.files td.pv { width: 112px; padding-right: 4px; }
+  .fthumb { display: block; width: 104px; height: 78px; object-fit: contain; background: #eef2f7; border: 1px solid var(--line); border-radius: 8px; }
+  a.fthumb-link:hover .fthumb { border-color: var(--blue); }
+  .fthumb-none { display: flex; align-items: center; justify-content: center; width: 104px; height: 78px; border: 1px dashed var(--line); border-radius: 8px; color: #3b4f68; font: 600 .8rem var(--mono); }
+  @media (max-width: 560px) { table.files td.pv { width: 76px; } .fthumb, .fthumb-none { width: 68px; height: 51px; } }
+  .badge { border-radius: 6px; padding: 1px 8px; font-size: .78rem; border: 1px solid var(--line); white-space: nowrap; }
+  .t-fc { color: var(--blue-soft); border-color: rgba(59,130,246,.45); }
+  .t-mf { color: var(--orange); border-color: rgba(251,146,60,.45); }
+  .t-src { color: var(--muted); }
+  .none { color: var(--muted); }
+  table.files tr.grp td { background: var(--deep); color: var(--blue-soft); font-weight: 600; font-size: .88rem; padding: 7px 10px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><a href="../simple-car-diff/">簡易版模型車・差速版</a><span>/</span><span>手機架</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Phone Mount · Android</span>
+    <h1>模型車手機架（Android 手機）</h1>
+    <p class="lead">把 Android 手機<strong>橫放在<a class="lk" href="../simple-car-diff/">差速版模型車</a>後方，用背面鏡頭看前方</strong>，為後續「手機＋ESP32」自駕車專題做準備。固定在加寬麵包板座現有的孔上，<strong>車上零件都不用改</strong>。這一頁只有機構，手機程式還沒做。</p>
+  </header>
+
+  <div class="warnbox"><strong>設計版，尚未試印。</strong>尺寸已在 3D 模型上檢查過，但還沒印出來裝到車上，下載後請先印旋鈕和固定座試裝。</div>
+
+  <section>
+    <figure class="photo"><img src="img/hero.jpg" width="1400" height="875" alt="差速版模型車後上方視角：手機橫放在車尾，藍色固定座、橘色背板、綠色上夾爪"><figcaption>裝在車上的樣子（手機以 Galaxy A17 5G 的尺寸畫）。</figcaption></figure>
+  </section>
+
+  <section>
+    <h2 class="sec">規格</h2>
+    <div class="specs">
+      <div><b>約 66–81 mm</b><span>可夾手機寬（含保護殼）</span></div>
+      <div><b>12 mm 以內</b><span>手機厚（越厚，可夾寬度越小）</span></div>
+      <div><b>向下 10°</b><span>鏡頭角度</span></div>
+      <div><b>約 182 mm</b><span>鏡頭離地高度</span></div>
+      <div><b>4 件</b><span>3D 列印零件，免支撐</span></div>
+      <div><b>約 84 g</b><span>手機架含五金（估計）</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">互動 3D 模型</h2>
+    <div id="viewer"><div class="ph"><img src="img/hero.jpg" alt=""><div><button class="btn" id="load3d" type="button">載入 3D 模型（約 7.7 MB）</button><span style="font-size:.85rem">滑鼠拖曳旋轉、滾輪縮放、右鍵平移；手機單指旋轉、雙指縮放</span></div></div></div>
+  </section>
+
+  <section>
+    <h2 class="sec">怎麼固定</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/mount.jpg" width="1400" height="875" alt="手機架與加寬麵包板座：固定座插在座的後側面，兩顆 M3 螺絲穿過座頂" loading="lazy"><figcaption>手機架與加寬麵包板座（拿掉手機和車身）。</figcaption></figure>
+      <ul>
+        <li><strong>固定座</strong>（藍）：4 支 LEGO 2L pin 插麵包板座後側面定位，2 顆 M3×30 穿過座頂現有的孔鎖緊。只靠 pin，推拉手機時可能鬆脫。</li>
+        <li><strong>背板</strong>（橘）：下方兩個托腳托住手機，斜面把手機推向背板。</li>
+        <li><strong>上夾爪</strong>（綠）：沿背板的直桿上下滑動，配合不同手機寬度。</li>
+        <li><strong>旋鈕</strong>（黑）：鎖緊夾爪；鬆開就能取下手機。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">需要的零件</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>數量</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>3D 列印件</td><td>4</td><td>固定座、背板、上夾爪、旋鈕各 1</td></tr>
+        <tr><td><a class="lk" href="/3dp-portfolio/works/breadboard-wide-technic.html">加寬麵包板座（13×15 格）</a></td><td>1</td><td>手機架固定在它的後側</td></tr>
+        <tr><td>LEGO 2L pin</td><td>4</td><td>固定座插到麵包板座</td></tr>
+        <tr><td>M3×30 螺絲、M3 螺帽</td><td>各 2</td><td>固定座鎖到座頂，另加 M3 墊圈 4 片</td></tr>
+        <tr><td>M3×16 圓柱頭螺絲</td><td>5</td><td>背板 4 顆、夾爪 1 顆</td></tr>
+        <tr><td>M3 螺帽</td><td>6</td><td>背板 4 個、直桿 1 個、旋鈕 1 個</td></tr>
+        <tr><td>1 mm 泡棉膠帶（建議）</td><td>少許</td><td>貼在托腳與夾爪內側，避免刮傷手機</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">組裝順序</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><span>固定座插上 4 支 2L pin，從車尾往前推進麵包板座後側面的孔。</span></li>
+      <li><span class="num">2</span><span>2 顆 M3×30 加墊圈，由上往下穿過座頂的孔，下面用墊圈和螺帽鎖緊。</span></li>
+      <li><span class="num">3</span><span>背板的直桿裝 1 顆 M3×16：螺絲頭在手機側，螺帽埋進另一側的六角孔鎖緊。</span></li>
+      <li><span class="num">4</span><span>用 4 顆 M3×16 把背板鎖到固定座，螺帽放進固定座前面的六角孔。</span></li>
+      <li><span class="num">5</span><span>上夾爪套上直桿，旋鈕放入螺帽後鎖上。</span></li>
+      <li><span class="num">6</span><span>手機<strong>螢幕朝車尾、鏡頭在車子左上方</strong>，下緣放進托腳，壓下夾爪，鎖緊旋鈕。</span></li>
+    </ol>
+  </section>
+
+  <section id="print">
+    <h2 class="sec">列印須知</h2>
+    <ul>
+      <li>STL 已是列印方向，匯入後不用翻面。建議 PLA、層高 0.2 mm、4 圈牆、20% 填充，<strong>關閉支撐</strong>。</li>
+      <li>先印旋鈕，確認 M3 螺帽放得進六角孔，再印其他件。</li>
+      <li>固定座橫向螺絲孔的孔頂有小範圍懸空，通常可以直接印。</li>
+    </ul>
+  </section>
+
+  <section id="dl">
+    <h2 class="sec">檔案下載</h2>
+    <div class="tablewrap"><table class="files">
+      <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
+      <tbody>
+        <tr><td class="pv"><a class="fthumb-link" href="img/mount.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/mount.jpg" alt="phone_mount_stl.zip 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>四件一次下載（zip），各印 1 個<br><a class="fn" href="files/phone_mount_stl.zip" download>phone_mount_stl.zip</a></td><td class="sz">55 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/phone_base.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/phone_base.jpg" alt="phone_base.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>固定座<br><a class="fn" href="files/phone_base.stl" download>phone_base.stl</a></td><td class="sz">101 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/phone_plate.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/phone_plate.jpg" alt="phone_plate.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>背板<br><a class="fn" href="files/phone_plate.stl" download>phone_plate.stl</a></td><td class="sz">93 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/phone_jaw.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/phone_jaw.jpg" alt="phone_jaw.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>上夾爪<br><a class="fn" href="files/phone_jaw.stl" download>phone_jaw.stl</a></td><td class="sz">13 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/phone_knob.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/phone_knob.jpg" alt="phone_knob.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>旋鈕<br><a class="fn" href="files/phone_knob.stl" download>phone_knob.stl</a></td><td class="sz">28 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="phone_mount_step.zip 預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>四件＋裝在車上的組合件（zip）<br><a class="fn" href="files/phone_mount_step.zip" download>phone_mount_step.zip</a></td><td class="sz">4.1 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="car_phone_a17.glb 預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>裝在車上的組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_phone_a17.glb" download>car_phone_a17.glb</a></td><td class="sz">7.7 MB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模與檢查程式（build123d，zip）。整車組合還需要<a class="lk" href="../simple-car-diff/#dl">差速版的原始碼</a><br><a class="fn" href="files/phone_mount_src.zip" download>phone_mount_src.zip</a></td><td class="sz">10 KB</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">檢查結果與注意事項</h2>
+    <figure class="photo"><img src="img/side.jpg" width="1400" height="875" alt="右側視圖：手機在後輪上方、向前下傾 10 度，前方是超音波轉台" loading="lazy"><figcaption>右側視圖：鏡頭從超音波轉台上方往前看。</figcaption></figure>
+    <ul style="margin-top:12px">
+      <li><strong>干涉檢查</strong>：小、中、大三種手機尺寸，加上前輪左、右打到底，手機架和車身、行動電源、OLED、超音波轉台都沒有重疊。模型裡沒有畫杜邦線。</li>
+      <li><strong>重心</strong>（重量為估計值）：全車約 1.07 kg，靜止側翻角約 40°、後翻角約 28°。重心變高又偏後，起步、上坡和急轉彎要放慢。</li>
+      <li><strong>馬達</strong>：10° 坡約需輪上扭矩 76 mNm，估計一顆 TT 馬達經 3:1 差速器最多約 137–165 mNm；車速會變慢。</li>
+      <li><strong>視線</strong>：超音波轉台會擋住畫面右下方（偏右約 12–32°、畫面中線以下），正前方和左側看得到。</li>
+    </ul>
+    <div class="warnbox"><strong>裝手機前請確認：</strong>
+      <ul>
+        <li>夾爪沒有壓到電源鍵或音量鍵，背板沒有擋到鏡頭；這兩個位置是依常見手機估的。</li>
+        <li>夾爪和托腳會蓋住螢幕上下緣幾 mm。</li>
+        <li>手機用自己的電池，行車時不要接車上的行動電源。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 模型車手機架（2026-12-23，設計版未試印）</footer>
+</main>
+
+<script>
+document.getElementById('load3d').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '載入中…';
+  var base = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+  var libs = ['build/three.min.js', 'examples/js/controls/OrbitControls.js', 'examples/js/loaders/GLTFLoader.js'];
+  (function next(i) {
+    if (i === libs.length) return start();
+    var s = document.createElement('script');
+    s.src = base + libs[i];
+    s.onload = function () { next(i + 1); };
+    s.onerror = function () { btn.textContent = '載入失敗，請重新整理再試'; };
+    document.head.appendChild(s);
+  })(0);
+
+  function start() {
+    var box = document.getElementById('viewer');
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef1f5);
+    var camera = new THREE.PerspectiveCamera(35, 1, 0.001, 10);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 0.9));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(0.3, 0.6, 0.4);
+    scene.add(sun);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    new THREE.GLTFLoader().load('files/car_phone_a17.glb', function (gltf) {
+      var model = gltf.scene;
+      var bb = new THREE.Box3().setFromObject(model);
+      var c = bb.getCenter(new THREE.Vector3());
+      var r = bb.getSize(new THREE.Vector3()).length() / 2;
+      model.position.sub(c);
+      scene.add(model);
+      camera.position.set(r * 1.6, r * 1.1, r * 1.9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      box.innerHTML = '';
+      box.appendChild(renderer.domElement);
+      resize();
+      (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+    }, function (e) {
+      if (e.total) btn.textContent = '載入中… ' + Math.round(e.loaded / e.total * 100) + '%';
+    }, function () { btn.textContent = '模型載入失敗'; });
+    function resize() {
+      var w = box.clientWidth, h = box.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+  }
+});
+</script>
+</body>
+</html>
