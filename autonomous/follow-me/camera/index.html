@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>跟著人走 · 第 1 階段：手機認人</title>
+<style>
+  :root { --bg:#0b1220; --panel:#131f2e; --line:#26364a; --fg:#e2e8f0; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  body { display:grid; grid-template-columns:minmax(0,1fr) 290px; height:100dvh; }
+  #stage { position:relative; background:#000; min-height:0; overflow:hidden; }
+  #stage video, #stage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  #start { position:absolute; inset:0; display:grid; place-content:center; gap:12px; justify-items:center; text-align:center; padding:20px; background:var(--bg); z-index:2; }
+  #start h1 { font-size:1.3rem; margin:0; } #start p { margin:0; color:var(--muted); max-width:34em; font-size:.92rem; line-height:1.6; }
+  #side { padding:10px; padding-right:max(10px, env(safe-area-inset-right)); display:grid; gap:8px; align-content:start; overflow-y:auto; border-left:1px solid var(--line); }
+  button { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; font-size:.95rem; min-height:44px; }
+  button.go { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; padding:12px 26px; }
+  button:disabled { opacity:.5; }
+  #state { font-size:1.15rem; font-weight:700; padding:8px 12px; border-radius:10px; background:var(--panel); border:1px solid var(--line); text-align:center; }
+  #state.ok { color:#86efac; border-color:var(--green); } #state.lost { color:#fca5a5; border-color:var(--red); }
+  .nums { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .nums div { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:5px 9px; font-size:.78rem; color:var(--muted); }
+  .nums b { display:block; font-size:1.05rem; color:var(--fg); font-variant-numeric:tabular-nums; }
+  #bar { position:relative; height:16px; background:var(--panel); border:1px solid var(--line); border-radius:99px; }
+  #bar i { position:absolute; top:1px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--amber); left:50%; }
+  .msg { font-size:.85rem; line-height:1.55; color:var(--muted); white-space:pre-line; overflow-wrap:anywhere; }
+  .msg.bad { color:#fca5a5; } .msg.good { color:#86efac; }
+  a { color:#7dd3fc; }
+  @media (orientation:portrait) { body { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } #side { border-left:0; border-top:1px solid var(--line); max-height:52dvh; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="v" playsinline muted></video>
+  <canvas id="c"></canvas>
+  <div id="start">
+    <h1>跟著人走 · 第 1 階段：手機認人</h1>
+    <p>影像只在這支手機裡處理，不會上傳。第一次開啟要下載約 22 MB 的程式和模型，之後會存在手機裡。這一階段不會讓車子動。</p>
+    <button class="go" id="go">開相機</button>
+    <p id="load" class="msg"></p>
+  </div>
+</div>
+<div id="side">
+  <div id="state">尚未開始</div>
+  <div id="bar" title="人在畫面的左右位置"><i id="dot"></i></div>
+  <div class="nums">
+    <div>如果接上車<b id="cmd">—</b></div>
+    <div>距離（校正後）<b id="dist">—</b></div>
+    <div>每秒辨識次數<b id="fps">—</b></div>
+    <div>鏡頭仰角<b id="tilt">—</b></div>
+  </div>
+  <button id="cal" disabled>人站在 1.5 m，按這裡校正</button>
+  <button id="rec" disabled>測 20 秒</button>
+  <div class="msg" id="report"></div>
+  <button id="car">測試連到車子（車不會動）</button>
+  <div class="msg" id="carmsg">先把手機連上車子的 Wi-Fi，再按這裡。</div>
+  <div class="msg"><a href="../">回說明頁</a>　點畫面上的人可以改跟那個人。</div>
+</div>
+
+<script type="module">
+const VER = '1.5.0';
+const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + VER;
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite';
+const CAL_M = 1.5;         // 校正時人站的距離（公尺）
+const FOLLOW_M = 1.5;      // 想保持的距離
+const GO_BAND = 0.3;       // 比想保持的距離遠這麼多才前進
+const LOST_MS = 1000;      // 這麼久沒看到人就算跟丟（真的接上車時＝停車）
+const MIN_SCORE = 0.4;     // 認人的信心門檻
+
+const $ = id => document.getElementById(id);
+const v = $('v'), c = $('c'), g = c.getContext('2d');
+let det, target = null, lastSeen = 0, times = [], rec = null, elev = null;
+let cal = null;
+try { cal = JSON.parse(localStorage.getItem('followCal.v1')); } catch (e) {}
+
+// ---------- 鏡頭仰角：由重力方向算背面鏡頭朝上或朝下幾度（往上＝正） ----------
+addEventListener('devicemotion', e => {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.z == null) return;
+  const n = Math.hypot(a.x, a.y, a.z);
+  if (n < 5) return;
+  const now = -Math.asin(Math.max(-1, Math.min(1, a.z / n))) * 180 / Math.PI;
+  elev = elev == null ? now : elev * 0.9 + now * 0.1;
+});
+
+// ---------- 開始 ----------
+async function start() {
+  const say = t => { $('load').className = 'msg'; $('load').textContent = t; };
+  $('go').disabled = true;
+  try {
+    if (!navigator.mediaDevices) throw new Error('這個瀏覽器不能開相機，請用 Chrome 開 https 網址');
+    say('等待相機權限…');
+    const s = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
+    v.srcObject = s;
+    await v.play();
+    say('準備離線存檔…');
+    if ('serviceWorker' in navigator) {
+      try {
+        await navigator.serviceWorker.register('sw.js');
+        if (!navigator.serviceWorker.controller) await Promise.race([
+          new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })),
+          new Promise(r => setTimeout(r, 3000))]);
+      } catch (e) { console.warn('service worker', e); }
+    }
+    say('下載認人程式和模型（第一次約 22 MB）…');
+    const { FilesetResolver, ObjectDetector } = await import(CDN + '/vision_bundle.mjs');
+    const files = await FilesetResolver.forVisionTasks(CDN + '/wasm');
+    const make = delegate => ObjectDetector.createFromOptions(files, {
+      baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO',
+      categoryAllowlist: ['person'], scoreThreshold: MIN_SCORE, maxResults: 6 });
+    try { det = await make('GPU'); } catch (e) { console.warn('GPU 不能用，改用 CPU', e); det = await make('CPU'); }
+    try { await navigator.wakeLock.request('screen'); } catch (e) {}
+    $('start').hidden = true;
+    $('cal').disabled = $('rec').disabled = false;
+    next();
+  } catch (e) {
+    $('load').className = 'msg bad';
+    $('load').textContent = e.name === 'NotAllowedError' ? '相機權限被拒絕：點網址列左邊的圖示，把「相機」改成允許，再按一次。' : '無法開始：' + e.message;
+    $('go').disabled = false;
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && det) navigator.wakeLock?.request('screen').catch(() => {});
+});
+
+// ---------- 每一格 ----------
+const next = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+let lastTs = 0;
+function tick() {
+  const now = performance.now();
+  if (v.videoWidth && now > lastTs) {
+    lastTs = now;
+    if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; }
+    try {
+      const people = det.detectForVideo(v, now).detections.map(d => {
+        const b = d.boundingBox;
+        return { x: b.originX, y: b.originY, w: b.width, h: b.height, s: d.categories[0].score };
+      });
+      follow(people, now);
+    } catch (e) { $('report').className = 'msg bad'; $('report').textContent = '辨識出錯：' + e.message; }
+  }
+  next();
+}
+
+// 同一個人：和上一格的框重疊最多、又不會差太遠的那個；沒有目標時選框最大的
+function pick(people) {
+  if (!target) return people.slice().sort((a, b) => b.w * b.h - a.w * a.h)[0] || null;
+  let best = null, bs = 0;
+  for (const p of people) {
+    const ix = Math.max(0, Math.min(p.x + p.w, target.x + target.w) - Math.max(p.x, target.x));
+    const iy = Math.max(0, Math.min(p.y + p.h, target.y + target.h) - Math.max(p.y, target.y));
+    const iou = ix * iy / (p.w * p.h + target.w * target.h - ix * iy);
+    if (iou > bs) { bs = iou; best = p; }
+  }
+  return bs > 0.15 ? best : null;
+}
+
+// 框碰到畫面上緣或下緣，高度就不準，改用寬度
+const cut = p => p.y < c.height * 0.01 || p.y + p.h > c.height * 0.99;
+function distance(p) {
+  if (!cal || cal.vw !== c.width || cal.vh !== c.height) return null;
+  const useH = !cut(p) && !cal.cut;
+  return CAL_M * (useH ? cal.h / p.h : cal.w / p.w);
+}
+
+function follow(people, now) {
+  let p = pick(people);
+  if (p) { target = p; lastSeen = now; }
+  else if (target && now - lastSeen > LOST_MS) target = null;
+
+  times.push(now);
+  while (times[0] < now - 2000) times.shift();
+  const fps = times.length > 1 ? (times.length - 1) * 1000 / (now - times[0]) : 0;
+
+  const lost = !target, off = target ? ((target.x + target.w / 2) / c.width * 2 - 1) * 100 : 0;
+  const d = p ? distance(p) : null;
+  // 只是顯示「如果接上車會怎麼開」，這一階段不送出
+  let cmd = '停車';
+  if (!lost) {
+    const turn = Math.abs(off) < 10 ? '直' : off < 0 ? '左 ' + Math.round(-off) : '右 ' + Math.round(off);
+    cmd = d == null ? '方向：' + turn : (d > FOLLOW_M + GO_BAND ? '前進・' : '停・') + turn;
+  }
+  $('state').className = lost ? 'lost' : 'ok';
+  $('state').textContent = lost ? '沒看到人' : p ? '看到人' : '短暫看不到…';
+  $('dot').style.left = (50 + off / 2) + '%';
+  $('cmd').textContent = cmd;
+  $('dist').textContent = d == null ? (cal ? '—' : '未校正') : d.toFixed(1) + ' m';
+  $('fps').textContent = fps.toFixed(1);
+  $('tilt').textContent = elev == null ? '—' : (elev >= 0 ? '上 ' : '下 ') + Math.abs(elev).toFixed(0) + '°';
+
+  g.clearRect(0, 0, c.width, c.height);
+  g.font = '600 ' + Math.round(c.height / 26) + 'px system-ui';
+  for (const q of people) {
+    const on = q === p;
+    g.lineWidth = c.height / (on ? 110 : 260);
+    g.strokeStyle = g.fillStyle = on ? '#22c55e' : '#94a3b8';
+    g.strokeRect(q.x, q.y, q.w, q.h);
+    g.fillText((on ? '跟這個人 ' : '') + Math.round(q.s * 100) + '%', q.x + 8, Math.max(q.y + c.height / 20, c.height / 20));
+  }
+  if (rec) record(p, now, fps);
+}
+
+// 點畫面選人
+$('stage').addEventListener('pointerdown', e => {
+  if (!det) return;
+  const r = c.getBoundingClientRect(), k = Math.min(r.width / c.width, r.height / c.height);
+  const x = (e.clientX - r.left - (r.width - c.width * k) / 2) / k, y = (e.clientY - r.top - (r.height - c.height * k) / 2) / k;
+  const hit = det.detectForVideo(v, lastTs = Math.max(performance.now(), lastTs + 1)).detections.map(d => d.boundingBox)
+    .filter(b => x > b.originX && x < b.originX + b.width && y > b.originY && y < b.originY + b.height)
+    .sort((a, b) => a.width * a.height - b.width * b.height)[0];
+  if (hit) { target = { x: hit.originX, y: hit.originY, w: hit.width, h: hit.height }; lastSeen = performance.now(); }
+});
+
+// ---------- 校正 ----------
+$('cal').onclick = () => {
+  if (!target) { $('report').className = 'msg bad'; $('report').textContent = '現在沒看到人，不能校正。'; return; }
+  cal = { w: target.w, h: target.h, cut: cut(target), vw: c.width, vh: c.height };
+  localStorage.setItem('followCal.v1', JSON.stringify(cal));
+  $('report').className = 'msg good';
+  $('report').textContent = '已記住 1.5 m 的大小' + (cal.cut ? '（人的頭或腳在畫面外，改用寬度估距離，會比較不準）' : '') + '。';
+};
+
+// ---------- 測 20 秒 ----------
+$('rec').onclick = () => { rec = { t0: performance.now(), n: 0, seen: 0, cut: 0, gap: 0, last: performance.now() }; $('rec').disabled = true; };
+function record(p, now) {
+  rec.n++;
+  if (p) { rec.seen++; if (cut(p)) rec.cut++; rec.gap = Math.max(rec.gap, now - rec.last); rec.last = now; }
+  const t = (now - rec.t0) / 1000;
+  $('report').className = 'msg';
+  $('report').textContent = '測試中，請慢慢走動… ' + Math.max(0, 20 - t).toFixed(0);
+  if (t < 20) return;
+  rec.gap = Math.max(rec.gap, now - rec.last);
+  const rate = rec.seen / rec.n * 100, f = rec.n / t, pass = rate >= 90 && f >= 8 && rec.gap < LOST_MS;
+  $('report').className = 'msg ' + (pass ? 'good' : 'bad');
+  $('report').textContent = (pass ? '合格' : '未合格') + '（標準：看到 90% 以上、每秒 8 次以上、最久看不到不到 1 秒）\n' +
+    '看到人 ' + rate.toFixed(0) + '%　每秒 ' + f.toFixed(1) + ' 次\n最久看不到 ' + (rec.gap / 1000).toFixed(1) + ' 秒　頭或腳出畫面 ' + (rec.seen ? rec.cut / rec.seen * 100 : 0).toFixed(0) + '%\n' +
+    '鏡頭仰角 ' + $('tilt').textContent + '　畫面 ' + c.width + '×' + c.height;
+  rec = null; $('rec').disabled = false;
+}
+
+// ---------- 連到車子（只讀首頁，不送行車指令） ----------
+$('car').onclick = async () => {
+  const m = $('carmsg'), b = $('car');
+  b.disabled = true; m.className = 'msg'; m.textContent = '連線中…如果跳出「存取區域網路」請按允許。';
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000), t0 = performance.now();
+  try {
+    await fetch('http://192.168.4.1/', { mode: 'no-cors', cache: 'no-store', targetAddressSpace: 'local', signal: ac.signal });
+    m.className = 'msg good'; m.textContent = '連得到車子（' + Math.round(performance.now() - t0) + ' ms）。第 2 階段可以用 Wi-Fi 送指令。';
+  } catch (e) {
+    let st = '';
+    try { st = (await navigator.permissions.query({ name: 'local-network' })).state; } catch (x) { st = 'unknown'; }
+    const ver = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1];
+    m.className = 'msg bad';
+    m.textContent = '連不到車子。\n' + (st === 'denied' ? '區域網路權限被拒絕：點網址列左邊的圖示，改成允許。' :
+      '請確認：手機連的是車子的 Wi-Fi；Android 問「沒有網際網路，要保持連線嗎」時選保持；行動數據先關掉。') +
+      '\n（Chrome ' + (ver || '?') + '，權限 ' + st + '）' + (ver && +ver < 145 ? '\nChrome 版本太舊，請更新到 145 以上。' : '');
+  } finally { clearTimeout(t); b.disabled = false; }
+};
+
+$('go').onclick = start;
+</script>
+</body>
+</html>

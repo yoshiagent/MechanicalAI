@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>跟著人走（手機＋ESP32） · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .warnbox ul { margin-top: 6px; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  a.lk { color: var(--blue-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  figure.photo { margin: 0; }
+  figure.photo img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: #f3f4f6; }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  .steps { list-style: none; padding-left: 0 !important; }
+  .steps li { display: grid; grid-template-columns: 1.8em 1fr; gap: 8px; align-items: start; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .specs div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .specs b { display: block; font-size: 1.15rem; color: var(--fg); }
+  .specs span { font-size: 0.82rem; color: var(--muted); }
+  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.92rem; }
+  .chain span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+  .chain i { color: var(--muted); font-style: normal; }
+  #viewer { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #eef1f5; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
+  #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+  #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
+  /* 檔案下載表：同 3DP 作品頁（assets/style.css 的 table.files） */
+  table.files th, table.files td { padding: 10px 8px; }
+  table.files th { font-weight: 500; font-size: .85rem; }
+  table.files .fn { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  table.files .sz { color: var(--muted); white-space: nowrap; font-size: .85rem; }
+  table.files td.pv { width: 112px; padding-right: 4px; }
+  .fthumb { display: block; width: 104px; height: 78px; object-fit: contain; background: #eef2f7; border: 1px solid var(--line); border-radius: 8px; }
+  a.fthumb-link:hover .fthumb { border-color: var(--blue); }
+  .fthumb-none { display: flex; align-items: center; justify-content: center; width: 104px; height: 78px; border: 1px dashed var(--line); border-radius: 8px; color: #3b4f68; font: 600 .8rem var(--mono); }
+  @media (max-width: 560px) { table.files td.pv { width: 76px; } .fthumb, .fthumb-none { width: 68px; height: 51px; } }
+  .badge { border-radius: 6px; padding: 1px 8px; font-size: .78rem; border: 1px solid var(--line); white-space: nowrap; }
+  .t-fc { color: var(--blue-soft); border-color: rgba(59,130,246,.45); }
+  .t-mf { color: var(--orange); border-color: rgba(251,146,60,.45); }
+  .t-src { color: var(--muted); }
+  .none { color: var(--muted); }
+  table.files tr.grp td { background: var(--deep); color: var(--blue-soft); font-weight: 600; font-size: .88rem; padding: 7px 10px; }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>跟著人走</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Follow Me · Android + ESP32</span>
+    <h1>跟著人走（手機＋ESP32）</h1>
+    <p class="lead">手機放在模型車上，用背面鏡頭找人，再用 <strong>Wi-Fi</strong> 告訴 ESP32 往哪裡轉、要不要前進。手機只要開網頁，<strong>不用裝 App</strong>。</p>
+    <p><a class="btn" href="camera/">開啟第 1 階段：手機認人 →</a></p>
+  </header>
+
+  <div class="warnbox"><strong>目前只有第 1 階段的程式，還沒在手機上實測。</strong>已用電腦瀏覽器和範例照片測過框人、左右、距離和跟丟；車子程式還沒寫。</div>
+
+  <section>
+    <h2>怎麼運作</h2>
+    <div class="chain"><span>手機鏡頭</span><i>→</i><span>網頁找到人</span><i>→</i><span>算左右和遠近</span><i>→</i><span>Wi-Fi 送指令</span><i>→</i><span>ESP32 轉向、前進或停車</span></div>
+    <ul>
+      <li>影像只在手機裡處理，不上傳。</li>
+      <li>手機連的是車子自己開的 Wi-Fi（和現有 Wi-Fi 遙控版相同），不需要網際網路。</li>
+      <li>ESP32 超過 0.5 秒沒收到指令就停車；第 4 階段再加上超音波優先。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>分四個階段</h2>
+    <div class="tablewrap"><table>
+      <tr><th>階段</th><th>名稱</th><th>做什麼</th><th>怎樣算過</th><th>狀態</th></tr>
+      <tr><td>1</td><td><strong>手機認人</strong></td><td>手機網頁開相機，框出人、顯示左右位置和距離；順便測試能不能連到車。車不動。</td><td>20 秒內看到人 90% 以上、每秒 8 次以上</td><td>程式完成，待手機實測</td></tr>
+      <tr><td>2</td><td><strong>架高測轉向</strong></td><td>ESP32 加上「跟人」程式：手機用 Wi-Fi 送方向，前輪跟著人轉。後輪架空。</td><td>人往左前輪就往左；關掉網頁 0.5 秒內停</td><td>未開始</td></tr>
+      <tr><td>3</td><td><strong>地上慢慢跟</strong></td><td>人遠了就前進、1.5 m 內就停，只前進不倒車。</td><td>慢慢走 3 m，跟到且沒撞到，連續 5 次</td><td>未開始</td></tr>
+      <tr><td>4</td><td><strong>安全與跟丟</strong></td><td>超音波優先：前方太近一律停車。跟丟先停，再把前輪轉向人最後出現的那一側。</td><td>中途走出畫面、有人穿過，都不會亂跑</td><td>未開始</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>第 1 階段怎麼測</h2>
+    <ol>
+      <li>手機先用平常的網路，用 <strong>Chrome</strong>（145 版以上）開「手機認人」，按<strong>開相機</strong>並允許。第一次要下載約 22 MB。</li>
+      <li>手機<strong>橫放</strong>，鏡頭離地約 18 cm（可以靠著盒子），請一個人站在 1.5 m 外，按<strong>校正</strong>。</li>
+      <li>慢慢調整手機的仰角，找出最不會跟丟的角度，記下畫面上的<strong>鏡頭仰角</strong>。</li>
+      <li>按<strong>測 20 秒</strong>，讓人慢慢左右、前後走動，把結果截圖。</li>
+      <li>打開車子電源，手機改連車子的 Wi-Fi，回到網頁按<strong>測試連到車子</strong>。跳出「存取區域網路」時按允許。這一步車子不會動。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>兩個要先知道的限制</h2>
+    <figure class="photo"><img src="img/view-angle.svg" width="960" height="450" alt="側視圖：鏡頭下傾 10 度時只看得到人的小腿，上仰 10 度時看得到大腿以上"><figcaption>同一台車、同樣 1.5 m：彩色部分是鏡頭看得到的範圍。</figcaption></figure>
+    <ul>
+      <li><strong>手機架角度要改。</strong><a class="lk" href="../phone-mount/">目前的手機架</a>下傾 10°，是為了看路面。人在 1.5 m 外時只看得到離地約 45 cm 以下，也就是小腿。用一張範例照片測試，只露出小腿時信心只有 0.44（門檻 0.40），露出整個下半身時有 0.95。跟人走要改成往上仰，角度等第 1 階段量到再定。</li>
+      <li><strong>車子很慢。</strong>這台單馬達差速器車之前實測最快約 11～13 cm/s，一般人走路約 1 m/s 以上，所以人要<strong>慢慢走、走走停停</strong>等車。想跟上正常走路，要另外換馬達或齒輪比。</li>
+    </ul>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 跟著人走（2026-12-23，第 1 階段）</footer>
+</main>
+</body>
+</html>
