@@ -54,6 +54,12 @@
   .jump, .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .jump .btn, .acts .btn { text-decoration: none; }
   .btn.main { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .real { margin-top: 12px; }
+  .real .rt { margin: 0; font-size: 0.88rem; font-weight: 600; color: #93c5fd; }
+  .real .acts { margin-top: 6px; }
+  .real .acts .btn { padding: 5px 12px; font-size: 0.9rem; }
+  .real .near { border-color: #fb923c; }
+  .mcar .acts + .nt { margin-bottom: 0; }
   .mcars { display: grid; gap: 14px; }
   .mcar { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
   .mcar img { width: 100%; height: auto; display: block; border-radius: 8px; background: #f3f4f6; }
@@ -76,7 +82,7 @@
 
   <section id="cars-list">
     <h2 class="sec">模型車分類與列印檔</h2>
-    <p>依驅動方式分類。「整台車列印檔」是分盤排好的 Bambu Studio 專案，打開後逐盤切片就能印。</p>
+    <p>依驅動方式分類。「整台車列印檔」是分盤排好的 Bambu Studio 專案，打開後逐盤切片就能印。點量產車的名稱，可以在下方互動比較看它轉彎時的樣子。</p>
     <h3>傳統單動力：一顆馬達＋差速器</h3>
     <div class="mcars">
       <article class="mcar">
@@ -84,6 +90,7 @@
         <div>
           <h4>簡易版・差速版<span class="en">TT ×1 + Differential</span></h4>
           <ul><li>一顆 TT 馬達經 3：1 差速器帶兩個後輪</li><li>MG90S 前輪轉向，TT 輪</li><li>目前避障、跟著人走專題用的車型</li></ul>
+          <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn near" href="#compare" data-car="Tesla Model 3 後驅版"><b>Tesla</b> Model 3 後驅版</a><a class="btn" href="#compare" data-car="BMW 330i"><b>BMW</b> 330i</a><a class="btn" href="#compare" data-car="Toyota Corolla"><b>Toyota</b> Corolla</a></p><p class="nt">最接近 Tesla Model 3 後驅版：後軸一顆馬達，經差速器帶兩個後輪。BMW 330i 是引擎驅動後輪，Toyota Corolla 是引擎驅動前輪。</p></div>
           <p class="acts"><a class="btn main" href="../simple-car-diff/files/car_diff_all_plates.3mf" download>下載整台車列印檔（3MF，7.0 MB）</a><a class="btn" href="../simple-car-diff/">看設計與單件檔案</a></p>
           <p class="nt">分 4 盤：底盤、電池座＋麵包板座、差速器、前輪轉向。車牌另外印。</p>
         </div>
@@ -93,6 +100,7 @@
         <div>
           <h4>差速轉向車（LEGO Technic 相容）<span class="en">Technic Car</span></h4>
           <ul><li>一顆 TT 馬達經 4：1 差速器帶兩個後輪</li><li>MG90S 前輪轉向，LEGO 輪胎</li><li>模組化，零件較多，要印 30 件</li></ul>
+          <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn near" href="#compare" data-car="Tesla Model 3 後驅版"><b>Tesla</b> Model 3 後驅版</a><a class="btn" href="#compare" data-car="BMW 330i"><b>BMW</b> 330i</a><a class="btn" href="#compare" data-car="Toyota Corolla"><b>Toyota</b> Corolla</a></p><p class="nt">最接近 Tesla Model 3 後驅版：後軸一顆馬達，經差速器帶兩個後輪。BMW 330i 是引擎驅動後輪，Toyota Corolla 是引擎驅動前輪。</p></div>
           <p class="acts"><a class="btn main" href="/3dp-portfolio/files/car-model/car_all_plates.3mf" download>下載整台車列印檔（3MF，8.2 MB）</a><a class="btn" href="/3dp-portfolio/works/car-model.html">看設計與單件檔案</a></p>
           <p class="nt">分 4 盤：底盤、傳動、轉向、馬達與電路。輪胎、十字軸和銷用 LEGO 標準件。</p>
         </div>
@@ -105,6 +113,7 @@
         <div>
           <h4>簡易版・兩馬達版<span class="en">TT ×2</span></h4>
           <ul><li>左右後輪各一顆 TT 馬達，轉彎由程式分配轉速</li><li>MG90S 前輪轉向，TT 輪</li><li>沒有差速器，要印的零件最少</li></ul>
+          <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn near" href="#compare" data-car="Audi e-tron S Sportback"><b>Audi</b> e-tron S Sportback</a><a class="btn" href="#compare" data-car="Tesla Model S Plaid"><b>Tesla</b> Model S Plaid</a><a class="btn" href="#compare" data-car="Rivian R1T 四馬達"><b>Rivian</b> R1T 四馬達</a><a class="btn" href="#compare" data-car="比亞迪仰望 U8"><b>比亞迪</b> 仰望 U8</a></p><p class="nt">最接近 Audi e-tron S Sportback：後軸左右各一顆馬達，平常只用後輪。這四款的前軸也有馬達，模型車只有後輪驅動。</p></div>
           <p class="acts"><a class="btn main" href="../simple-car/files/car_simple_all_plates.3mf" download>下載整台車列印檔（3MF，6.7 MB）</a><a class="btn" href="../simple-car/">看設計與單件檔案</a></p>
           <p class="nt">分 3 盤：底盤、電池座＋麵包板座、前輪轉向。車牌另外印。新版馬達嵌座還沒試印。</p>
         </div>
@@ -112,6 +121,7 @@
     </div>
     <h3>前後雙馬達</h3>
     <p>目前還沒有這一類的模型車。</p>
+    <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn" href="#compare" data-car="Tesla Model 3 四驅版"><b>Tesla</b> Model 3 四驅版</a><a class="btn" href="#compare" data-car="Hyundai IONIQ 5 四驅版"><b>Hyundai</b> IONIQ 5 四驅版</a><a class="btn" href="#compare" data-car="Rivian R1T 雙馬達"><b>Rivian</b> R1T 雙馬達</a></p><p class="nt">前後軸各一顆馬達，每顆再帶左右兩輪。</p></div>
     <p class="callout">車子印好、組好之後，接線、遙控、避障、跟著人走等專題和 ESP32 程式都在<a class="lk" href="../"><strong>自駕車專題與程式</strong></a>。</p>
   </section>
 
@@ -133,7 +143,7 @@
     </table></div>
   </section>
 
-  <section>
+  <section id="compare">
     <h2 class="sec">互動比較：轉彎時每個輪子在做什麼</h2>
     <p>先選配置，再選車型。圖會換成那台車的驅動方式，並用它的軸距、輪距和輪胎尺寸計算。</p>
     <div class="sim">
@@ -482,6 +492,9 @@
     requestAnimationFrame(tick);
   }
   $('play').removeAttribute('aria-pressed');
+  document.querySelectorAll('[data-car]').forEach(function (a) {
+    a.addEventListener('click', function () { pick(CARS.filter(function (x) { return x.n === a.dataset.car; })[0]); });
+  });
   pick(CARS[0]);
   setRun(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 })();
