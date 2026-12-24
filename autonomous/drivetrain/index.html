@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>傳統車與雙馬達車的驅動與轉向原理 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  h3 { margin: 20px 0 8px; font-size: 1rem; color: var(--blue-soft); }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .doc .tablewrap + ul, .doc .tablewrap + p, .doc .chain + ul, .doc figure + ul { margin-top: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  td:first-child { min-width: 6.5em; }
+  tr:last-child td { border-bottom: 0; }
+  a.lk { color: var(--blue-soft); }
+  .formula { background: var(--deep); border: 1px solid var(--callout-line); color: #7dd3fc; border-radius: 10px; padding: 10px 14px; font-family: var(--mono); font-size: 0.9rem; margin: 12px 0; overflow-x: auto; }
+  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.92rem; }
+  .chain span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+  .chain .hot { border-color: var(--orange); color: #fdba74; }
+  .chain i { color: var(--muted); font-style: normal; }
+  .sim { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 14px; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { background: var(--deep); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .btn:hover { border-color: var(--blue); }
+  .btn[aria-pressed="true"] { border-color: var(--blue); background: var(--callout-bg); color: var(--blue-soft); font-weight: 600; }
+  .btn:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  figure { margin: 0; }
+  figure svg { width: 100%; height: auto; display: block; background: #0b1220; border: 1px solid var(--line); border-radius: 10px; }
+  figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .ctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 20px; }
+  .ctl label { display: grid; gap: 2px; font-size: 0.9rem; }
+  .ctl label b { color: var(--blue-soft); font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { width: 100%; accent-color: var(--blue); }
+  .ctl .off { opacity: .4; }
+  .ctl .chk { display: flex; gap: 8px; align-items: center; }
+  .say { margin: 0; background: var(--callout-bg); border: 1px solid var(--callout-line); color: var(--blue-soft); border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; }
+  .say p { margin: 0; } .say p + p { margin-top: 4px; }
+  .say strong { color: var(--fg); }
+  .steer { max-width: 560px; }
+  @media (max-width: 700px) { .views, .ctl { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>驅動與轉向原理</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Drivetrain &amp; Steering</span>
+    <h1>傳統車與雙馬達車的驅動與轉向原理</h1>
+    <p class="lead">傳統車用一顆動力帶兩個輪子，靠差速器（Differential）讓左右輪轉得不一樣快。左右各裝一顆馬達的電動車拿掉差速器，改由程式分配扭力。兩種車都還是靠前輪轉向。</p>
+  </header>
+
+  <section>
+    <h2 class="sec">先分清楚三種配置</h2>
+    <p>「雙馬達」有兩種意思，差別很大。市面上標示「雙馬達四驅」的車，多半是<strong>前後各一顆</strong>，不是左右各一顆。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>配置</th><th>動力怎麼分到左右輪</th><th>要不要差速器</th><th>轉向</th></tr></thead>
+      <tbody>
+        <tr><td><strong>傳統單動力</strong></td><td>引擎或一顆馬達，經差速器分給左右輪</td><td>要</td><td>前輪轉向</td></tr>
+        <tr><td><strong>前後雙馬達</strong></td><td>前軸一顆、後軸一顆，每顆還是帶兩個輪子</td><td>要，前後軸各一個</td><td>前輪轉向</td></tr>
+        <tr><td><strong>左右雙馬達</strong></td><td>同一軸的左輪、右輪各一顆馬達，中間沒有機械連接</td><td><strong>不用</strong></td><td>前輪轉向，加上左右扭力差輔助</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">互動比較：轉彎時每個輪子在做什麼</h2>
+    <div class="sim">
+      <div class="modes" role="group" aria-label="選擇配置">
+        <button class="btn" type="button" data-mode="A" aria-pressed="true">傳統單動力</button>
+        <button class="btn" type="button" data-mode="B" aria-pressed="false">前後雙馬達</button>
+        <button class="btn" type="button" data-mode="C" aria-pressed="false">左右雙馬達</button>
+        <button class="btn" type="button" id="play" aria-pressed="false">暫停動畫</button>
+      </div>
+      <div class="views">
+        <figure><svg id="car" viewBox="0 0 480 440" role="img" aria-label="車子俯視圖，顯示動力配置、各輪轉速與扭力"></svg><figcaption>動力配置（俯視，上方是車頭）。綠色箭頭越長，扭力越大。</figcaption></figure>
+        <figure><svg id="geo" viewBox="0 0 480 440" role="img" aria-label="轉彎幾何俯視圖，前輪軸線與後軸線交於轉彎中心"></svg><figcaption>轉彎路徑。四個輪子的軸線交在同一點 O，外側輪走的圓比較大。</figcaption></figure>
+      </div>
+      <div class="ctl">
+        <label><span>方向盤：<b id="sv"></b></span><input id="s" type="range" min="-450" max="450" step="15" value="360"></label>
+        <label><span>車速：<b id="vv"></b></span><input id="v" type="range" min="5" max="15" step="1" value="10"></label>
+        <label id="bl"><span>左右扭力差（外側多）：<b id="bv"></b></span><input id="b" type="range" min="0" max="400" step="20" value="0"></label>
+        <label class="chk"><input id="ice" type="checkbox"><span>右後輪壓到冰面（最多只能傳 100 N·m）</span></label>
+      </div>
+      <div class="say" id="say" aria-live="polite"></div>
+    </div>
+    <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">示意用的假設值，不是特定車款：軸距 2.7 m、輪距 1.56 m、輪胎半徑 0.32 m、轉向比 15：1、馬達或傳動軸到輪子減速 10：1、總驅動扭力 800 N·m（輪上）。以低速、輪胎不側滑計算，也不計電子煞車介入。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">傳統車怎麼驅動</h2>
+    <h3>後輪驅動</h3>
+    <div class="chain"><span>引擎</span><i>→</i><span>變速箱</span><i>→</i><span>傳動軸</span><i>→</i><span>最終減速齒輪</span><i>→</i><span class="hot">差速器</span><i>→</i><span>左右半軸</span><i>→</i><span>左右後輪</span></div>
+    <h3>前輪驅動</h3>
+    <div class="chain"><span>引擎</span><i>→</i><span>變速箱＋最終減速＋<b>差速器</b>（做成一體）</span><i>→</i><span>左右半軸</span><i>→</i><span>左右前輪</span></div>
+    <ul>
+      <li><strong>變速箱（Transmission）：</strong>引擎只在一段轉速內有力，所以要換檔。電動馬達的可用轉速範圍很廣，多數電動車只用固定減速比。</li>
+      <li><strong>最終減速（Final Drive）：</strong>小齒輪帶大齒輪，轉速變慢、扭力放大。</li>
+      <li><strong>差速器：</strong>把一個輸入分給左右兩輪，讓兩輪可以不同轉速。可以看<a class="lk" href="../../Mechanism/differential/">差速器 3D 組裝與運轉</a>。</li>
+    </ul>
+    <h3>差速器的兩條規則</h3>
+    <div class="formula">轉速：差速器殼 = (左輪 + 右輪) ÷ 2<br>扭力：左輪 ≈ 右輪（一般開放式差速器）</div>
+    <ul>
+      <li><strong>優點：</strong>純機械，轉彎時自動分出轉速差，不需要感測器和程式。</li>
+      <li><strong>缺點：</strong>一輪打滑時，另一輪也跟著沒力。勾選上面的「冰面」就看得到。</li>
+      <li><strong>補救：</strong>限滑差速器（Limited-Slip Differential），或由電子系統煞住打滑的輪子，讓另一輪拿到扭力。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">傳統車怎麼轉向</h2>
+    <figure class="steer"><svg viewBox="0 0 480 300" role="img" aria-label="齒輪齒條轉向機構：方向盤經轉向柱帶動小齒輪，小齒輪推動齒條，橫拉桿推轉向臂讓前輪轉向" font-family="system-ui,Microsoft JhengHei,sans-serif" font-size="15">
+      <g fill="none" stroke-linecap="round">
+        <ellipse cx="240" cy="50" rx="58" ry="26" stroke="#e2e8f0" stroke-width="7"/><path d="M184 50H296" stroke="#e2e8f0" stroke-width="5"/>
+        <path d="M240 50V192" stroke="#94a3b8" stroke-width="7"/>
+        <path d="M150 204H330" stroke="#3b82f6" stroke-width="13"/><path d="M158 199H322" stroke="#0b1220" stroke-width="5" stroke-dasharray="3 5" stroke-linecap="butt"/>
+        <path d="M150 204L84 214M330 204L396 214" stroke="#fb923c" stroke-width="6"/>
+        <path d="M84 214L74 168M396 214L406 168" stroke="#22c55e" stroke-width="7"/>
+      </g>
+      <circle cx="240" cy="192" r="12" fill="#fde68a"/>
+      <rect x="250" y="112" width="58" height="30" rx="6" fill="#a78bfa"/><path d="M240 127H250" stroke="#a78bfa" stroke-width="7"/>
+      <rect x="40" y="126" width="28" height="84" rx="7" fill="#475569"/><rect x="412" y="126" width="28" height="84" rx="7" fill="#475569"/>
+      <circle cx="74" cy="168" r="6" fill="#fff"/><circle cx="406" cy="168" r="6" fill="#fff"/>
+      <g fill="#e2e8f0"><text x="310" y="46">方向盤</text><text x="228" y="100" text-anchor="end">轉向柱</text><text x="279" y="132" text-anchor="middle" fill="#07111e" font-size="14">EPS</text><text x="279" y="160" text-anchor="middle" fill="#c4b5fd">助力馬達</text>
+      <text x="224" y="184" text-anchor="end" fill="#fde68a">小齒輪</text><text x="240" y="236" text-anchor="middle" fill="#93c5fd">齒條（左右移動）</text>
+      <text x="98" y="244" fill="#fdba74">橫拉桿</text><text x="382" y="244" text-anchor="end" fill="#fdba74">橫拉桿</text><text x="82" y="158" fill="#86efac">主銷</text><text x="54" y="232" text-anchor="middle" fill="#94a3b8">前輪</text><text x="426" y="232" text-anchor="middle" fill="#94a3b8">前輪</text>
+      <text x="240" y="282" text-anchor="middle" fill="#94a3b8" font-size="13">綠色是轉向臂：橫拉桿推它，前輪就繞主銷轉</text></g>
+    </svg><figcaption>齒輪齒條式轉向（Rack and Pinion），示意圖，未按比例。</figcaption></figure>
+    <ul>
+      <li><strong>齒輪齒條：</strong>方向盤的旋轉變成齒條的左右移動，再由橫拉桿推前輪。</li>
+      <li><strong>電動助力轉向（EPS）：</strong>感測器量駕駛轉方向盤的力道，電腦參考車速決定助力大小。助力馬達只幫忙出力，不負責驅動車子。</li>
+      <li><strong>阿克曼轉向（Ackermann）：</strong>內側前輪要轉得比外側多，四輪的軸線才會交在同一點，輪胎不會互相拖。推導見<a class="lk" href="../../Mechanism/ackermann/">阿克曼轉向分析</a>。</li>
+    </ul>
+    <p class="callout" style="margin-top:14px"><strong>差速器不負責轉向。</strong>車子往哪邊走由前輪決定；差速器只是讓左右驅動輪跟得上，不會互相拉扯。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">前後雙馬達：少了傳動軸，差速器還在</h2>
+    <div class="chain"><span>前馬達</span><i>→</i><span>減速齒輪</span><i>→</i><span class="hot">前差速器</span><i>→</i><span>兩個前輪</span></div>
+    <div class="chain" style="margin-top:8px"><span>後馬達</span><i>→</i><span>減速齒輪</span><i>→</i><span class="hot">後差速器</span><i>→</i><span>兩個後輪</span></div>
+    <ul>
+      <li><strong>省掉的是前後之間的傳動軸和中央分動機構。</strong>前後軸各出多少力，由程式決定。</li>
+      <li><strong>每顆馬達仍帶左右兩輪，</strong>所以每一軸裡還是要有差速機構。</li>
+      <li><strong>左右分配可以靠煞車：</strong>例如 Rivian 的雙馬達版，用各輪煞車調整左右扭力。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">左右雙馬達：用程式取代差速器</h2>
+    <div class="chain"><span>左逆變器</span><i>→</i><span>左馬達</span><i>→</i><span>減速齒輪</span><i>→</i><span>左後輪</span></div>
+    <div class="chain" style="margin-top:8px"><span>右逆變器</span><i>→</i><span>右馬達</span><i>→</i><span>減速齒輪</span><i>→</i><span>右後輪</span></div>
+    <h3>沒有差速器，左右輪怎麼會自動轉得不一樣快？</h3>
+    <ul>
+      <li>兩輪之間<strong>沒有任何機械連接</strong>，本來就可以各轉各的。</li>
+      <li>電腦控制的主要是<strong>扭力</strong>，不是硬性規定轉速。左右給一樣的扭力，兩輪會照路面自己轉出需要的轉速，效果和開放式差速器一樣。</li>
+      <li>反過來，如果命令兩顆馬達<strong>轉速相同</strong>，就等於左右輪鎖在同一根軸上，轉彎時輪胎會互相拖。</li>
+    </ul>
+    <h3>扭力向量控制（Torque Vectoring）</h3>
+    <ol>
+      <li>電腦讀方向盤角度、車速、各輪轉速，以及車身轉動的快慢。</li>
+      <li>算出車子應該轉多快，再和實際情況比較。</li>
+      <li>轉得不夠，就<strong>多給外側輪扭力</strong>，把車頭往彎內推；轉得太多就減少，或反過來分配。</li>
+      <li>某一輪打滑時，只減少那一輪的扭力，另一輪不受影響。</li>
+    </ol>
+    <div class="formula">幫助轉彎的力矩 = (外側扭力 − 內側扭力) ÷ 輪胎半徑 × 輪距 ÷ 2</div>
+    <h3>那還需要方向盤和前輪轉向嗎？</h3>
+    <ul>
+      <li><strong>需要。</strong>左右扭力差是輔助，讓車子更靈活、更穩定；主要的轉彎側向力還是靠前輪轉一個角度產生。</li>
+      <li><strong>原地轉圈是特例：</strong>四輪各有馬達的車，可以讓左右輪反轉，像坦克一樣原地轉。這時輪胎一定會在地面側滑，不適合平常行駛。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">優缺點比較</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>項目</th><th>差速器（傳統、前後雙馬達）</th><th>左右雙馬達</th></tr></thead>
+      <tbody>
+        <tr><td>左右轉速差</td><td>齒輪自動產生</td><td>兩輪獨立，自然產生</td></tr>
+        <tr><td>左右扭力</td><td>大致相同，要靠限滑或煞車調整</td><td>可以各自設定，也可以一正一負</td></tr>
+        <tr><td>一輪打滑</td><td>另一輪也沒力，除非有限滑或煞車介入</td><td>另一輪照常出力</td></tr>
+        <tr><td>零件</td><td>一顆馬達、一組逆變器、一個差速器</td><td>兩顆馬達、兩組逆變器、兩組減速齒輪</td></tr>
+        <tr><td>成本與重量</td><td>較低</td><td>通常較高</td></tr>
+        <tr><td>故障時</td><td>純機械，不依賴程式</td><td>一邊失去動力會讓車子偏向，程式要立刻處理</td></tr>
+        <tr><td>適合</td><td>多數一般車</td><td>高性能車、越野車</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">量產車例子</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>車款</th><th>馬達配置</th><th>左右輪怎麼分配</th></tr></thead>
+      <tbody>
+        <tr><td>Rivian R1 雙馬達版 <sup>1</sup></td><td>前軸 1、後軸 1</td><td>各輪煞車調整</td></tr>
+        <tr><td>Audi e-tron S Sportback <sup>2</sup></td><td>前軸 1、後軸 2（左右各一）</td><td>後軸沒有機械差速器，由兩顆馬達電子分配</td></tr>
+        <tr><td>Tesla Model S Plaid <sup>3</sup></td><td>前軸 1、後軸 2（左右各一）</td><td>後軸兩顆馬達各接一個後輪</td></tr>
+        <tr><td>Rivian R1 四馬達版 <sup>1</sup></td><td>每輪 1 顆</td><td>四輪各自分配</td></tr>
+        <tr><td>比亞迪仰望 U8 <sup>4</sup></td><td>每輪 1 顆</td><td>四輪各自分配，可原地轉圈</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:.88rem;color:var(--muted)">依各來源發表時的資料整理，現行年式可能不同。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">對照我們的模型車</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>模型車</th><th>像哪種量產車</th><th>轉彎時程式要做什麼</th></tr></thead>
+      <tbody>
+        <tr><td><a class="lk" href="../simple-car-diff/">差速版</a></td><td>傳統單動力：一顆 TT 馬達＋3：1 差速器</td><td>只要轉伺服機，後輪轉速差由差速器處理</td></tr>
+        <tr><td><a class="lk" href="../simple-car/">兩馬達版</a></td><td>左右雙馬達：兩顆 TT 馬達各帶一個後輪</td><td>轉伺服機，<strong>同時讓外側馬達快、內側馬達慢</strong></td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>和真車不同的地方：</strong>模型車用 PWM 調電壓，效果比較接近「指定轉速」，不是「指定扭力」。左右給相同的 PWM，轉彎時兩輪會互相拖，所以要主動給不同的值。</li>
+      <li><strong>要差多少：</strong>兩馬達版軸距 160 mm、輪距 139 mm，打到底時轉彎半徑約 293 mm（後軸中點），外側後輪要比車子中心快約 <strong>24%</strong>，內側慢約 <strong>24%</strong>。</li>
+    </ul>
+    <div class="formula">外側輪速 = 車速 × (1 + 輪距 ÷ 2 ÷ 轉彎半徑)<br>內側輪速 = 車速 × (1 − 輪距 ÷ 2 ÷ 轉彎半徑)</div>
+    <ul>
+      <li>PWM 和轉速不是正比，兩顆馬達也不會完全一樣。想準確就要加編碼器（Encoder），用實際轉速修正。</li>
+    </ul>
+  </section>
+
+  <footer>
+    資料來源：<sup>1</sup> <a class="lk" href="https://rivian.com/stories/difference-between-r1-drive-systems" target="_blank" rel="noopener">Rivian：R1 驅動系統比較</a>（2022）　<sup>2</sup> <a class="lk" href="https://audi-technology-portal.de/en/drivetrain/electric-drives/audi-e-tron-s-sportback-twin-motor-and-electric-torque-vectoring" target="_blank" rel="noopener">Audi Technology Portal</a>（2020）　<sup>3</sup> <a class="lk" href="https://insideevs.com/news/540692/tesla-plaid-drive-rear-unit/" target="_blank" rel="noopener">InsideEVs：Plaid 後驅動單元</a>（2021）　<sup>4</sup> <a class="lk" href="https://technode.com/2023/01/06/byds-super-luxury-cars-four-motors-360-tank-turns-and-rmb-1-million-plus-price-tags/" target="_blank" rel="noopener">TechNode：仰望 U8／U9</a>（2023）　差速器原理參考 <a class="lk" href="https://auto.howstuffworks.com/differential2.htm" target="_blank" rel="noopener">HowStuffWorks</a>。其餘為車輛工程的一般原理，互動圖數字由本頁程式計算。<br>MechanicalAI · 自駕車 · 驅動與轉向原理（2026-12-24）
+  </footer>
+</main>
+
+<script>
+(function () {
+  var L = 2.7, W = 1.56, RT = 0.32, SR = 15, N = 10, TT = 800, ICE = 100;
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { mode: 'A', off: { FL: 0, FR: 0, RL: 0, RR: 0 }, run: true };
+
+  // 低速、不側滑的平面運動。左轉為正；R 是後軸中點的轉彎半徑（左轉為正）。
+  function solve(mode, wheelDeg, kmh, bias, ice) {
+    var d = wheelDeg / SR * Math.PI / 180, v = kmh / 3.6, k = Math.tan(d) / L, h = W / 2;
+    var o = { d: d, R: k ? 1 / k : Infinity, v: v, rpm: {}, T: {}, ang: {} };
+    var rl = v * (1 - h * k), rr = v * (1 + h * k);
+    var speed = {
+      RL: rl, RR: rr,
+      FL: Math.hypot(rl, v * L * k), FR: Math.hypot(rr, v * L * k)
+    };
+    for (var w in speed) o.rpm[w] = speed[w] / RT * 60 / (2 * Math.PI);
+    o.ang.FL = Math.atan2(L * k, 1 - h * k);
+    o.ang.FR = Math.atan2(L * k, 1 + h * k);
+    o.ang.RL = o.ang.RR = 0;
+    var T = o.T = { FL: 0, FR: 0, RL: TT / 2, RR: TT / 2 };
+    if (mode === 'B') { T.FL = T.FR = T.RL = T.RR = TT / 4; }
+    if (mode === 'C' && wheelDeg) {
+      var s = wheelDeg > 0 ? 1 : -1;            // 左轉時外側是右輪
+      T.RR += s * bias / 2; T.RL -= s * bias / 2;
+    }
+    if (ice) {
+      T.RR = Math.min(T.RR, ICE);
+      if (mode !== 'C') T.RL = Math.min(T.RL, T.RR);   // 開放式差速器：兩邊扭力相同
+    }
+    o.sum = T.FL + T.FR + T.RL + T.RR;
+    o.yaw = (T.RR + T.FR - T.RL - T.FL) / RT * h;      // 正值＝往左轉
+    return o;
+  }
+  window.driveSolve = solve;
+
+  function rect(x, y, w, h, f, x2) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" fill="' + f + '" ' + (x2 || '') + '/>'; }
+  function txt(x, y, s, f, a, z) { return '<text x="' + x + '" y="' + y + '" fill="' + (f || '#e2e8f0') + '" text-anchor="' + (a || 'middle') + '" font-size="' + (z || 14) + '">' + s + '</text>'; }
+  function line(x1, y1, x2, y2, c, w, e) { return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" stroke="' + c + '" stroke-width="' + w + '" fill="none" ' + (e || '') + '/>'; }
+  var deg = function (r) { return r * 180 / Math.PI; };
+  var F = 'font-family="system-ui,Microsoft JhengHei,PingFang TC,sans-serif"';
+
+  function drawCar(o, mode, sw, ice) {
+    var yf = 80, yr = 350, X = { FL: 162, FR: 318, RL: 162, RR: 318 }, Y = { FL: yf, FR: yf, RL: yr, RR: yr };
+    var s = '<g ' + F + '>' + '<rect x="180" y="18" width="120" height="404" rx="30" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/>';
+    s += mode === 'C' ? line(174, yr, 186, yr, '#94a3b8', 6) + line(294, yr, 306, yr, '#94a3b8', 6) : line(174, yr, 306, yr, '#94a3b8', 6);
+    if (mode === 'A') {
+      s += line(246, 205, 246, 335, '#94a3b8', 6) + rect(216, 124, 60, 48, '#ef4444') + txt(246, 153, '引擎', '#fff')
+        + rect(221, 174, 50, 34, '#64748b') + txt(246, 196, '變速箱', '#fff', 'middle', 13) + txt(254, 275, '傳動軸', '#94a3b8', 'start', 13);
+    } else {
+      s += rect(220, 130, 68, 130, '#1e3a5f', 'stroke="#3b82f6"') + txt(254, 200, '電池', '#93c5fd');
+      if (mode === 'B') s += line(174, yf, 306, yf, '#94a3b8', 6) + rect(210, 26, 60, 28, '#22c55e') + txt(240, 45, '前馬達', '#07111e', 'middle', 13)
+        + line(240, 54, 240, 70, '#94a3b8', 6) + '<circle cx="240" cy="80" r="14" fill="#fb923c"/>' + txt(240, 85, '差', '#07111e', 'middle', 13)
+        + rect(210, 288, 60, 30, '#22c55e') + txt(240, 308, '後馬達', '#07111e', 'middle', 13) + line(240, 318, 240, 336, '#94a3b8', 6);
+    }
+    if (mode !== 'C') s += '<circle cx="' + (mode === 'A' ? 246 : 240) + '" cy="350" r="19" fill="#fb923c"/>' + txt(mode === 'A' ? 246 : 240, 355, '差速', '#07111e', 'middle', 13)
+      + (mode === 'A' ? txt(240, 392, '差速器', '#fdba74', 'middle', 13) : txt(240, 392, '前後各一個', '#fdba74', 'middle', 13));
+    else s += rect(184, 334, 53, 32, '#22c55e') + txt(210, 355, '左馬達', '#07111e', 'middle', 13) + rect(243, 334, 53, 32, '#22c55e') + txt(270, 355, '右馬達', '#07111e', 'middle', 13)
+      + rect(188, 290, 46, 24, '#a78bfa') + txt(211, 307, '逆變器', '#07111e', 'middle', 12) + rect(246, 290, 46, 24, '#a78bfa') + txt(269, 307, '逆變器', '#07111e', 'middle', 12)
+      + line(211, 314, 211, 334, '#a78bfa', 3) + line(269, 314, 269, 334, '#a78bfa', 3) + txt(240, 392, '中間沒有連接', '#86efac', 'middle', 13);
+    // 轉向：齒條位移量由左前輪轉向臂推得
+    var arm = 26, dx = function (a) { return arm * Math.sin(a); };
+    var rk = (dx(o.ang.FL) + dx(o.ang.FR)) / 2, yk = 108;
+    s += line(200, 228, 200, yk, '#cbd5e1', 3) + '<g transform="rotate(' + (-sw) + ' 200 228)"><circle cx="200" cy="228" r="13" fill="none" stroke="#e2e8f0" stroke-width="4"/><path d="M188 228H212M200 228V240" stroke="#e2e8f0" stroke-width="3"/></g>'
+      + line(204 + rk, yk, 276 + rk, yk, '#3b82f6', 7);
+    ['FL', 'FR'].forEach(function (w) {
+      var a = o.ang[w], ex = X[w] + dx(a), ey = yf + arm * Math.cos(a);
+      s += line(w === 'FL' ? 204 + rk : 276 + rk, yk, ex, ey, '#fb923c', 4) + line(X[w], yf, ex, ey, '#86efac', 4);
+    });
+    ['FL', 'FR', 'RL', 'RR'].forEach(function (w) {
+      var x = X[w], y = Y[w], left = w[1] === 'L', icy = ice && w === 'RR';
+      if (icy) s += '<ellipse cx="' + x + '" cy="' + y + '" rx="30" ry="48" fill="#7dd3fc" opacity=".35"/>';
+      s += '<g transform="rotate(' + (-deg(o.ang[w])).toFixed(2) + ' ' + x + ' ' + y + ')">' + rect(x - 12, y - 32, 24, 64, '#334155', 'stroke="#94a3b8"')
+        + '<path data-w="' + w + '" d="M' + x + ' ' + (y - 30) + 'V' + (y + 30) + '" stroke="#0b1220" stroke-width="20" stroke-dasharray="4 8" stroke-dashoffset="' + st.off[w] + '"/></g>';
+      var T = o.T[w], ax = left ? x - 24 : x + 24, len = T / 600 * 80;
+      if (T > 0) s += line(ax, y + 30, ax, y + 30 - len, '#22c55e', 5) + '<path d="M' + (ax - 7) + ' ' + (y + 31 - len) + 'h14l-7 -12z" fill="#22c55e"/>';
+      var tx = left ? x - 38 : x + 38, an = left ? 'end' : 'start', side = Math.abs(sw) < 1 ? '' : ((sw > 0) === left ? '內側' : '外側');
+      s += txt(tx, y - 16, (left ? '左' : '右') + (w[0] === 'F' ? '前' : '後') + (side ? '・' + side : ''), '#94a3b8', an, 14)
+        + txt(tx, y + 6, o.rpm[w].toFixed(0) + ' rpm', '#e2e8f0', an, 17)
+        + txt(tx, y + 27, T > 0 ? T.toFixed(0) + ' N·m' : '不出力', T > 0 ? '#86efac' : '#64748b', an, 14)
+        + (icy ? txt(tx, y + 46, '冰面', '#7dd3fc', an, 14) : '');
+    });
+    $('car').innerHTML = s + '</g>';
+  }
+
+  function drawGeo(o) {
+    var k = 36, cx = 240, yr = 300, yf = yr - L * k, h = W / 2 * k, s = '<g ' + F + '>';
+    var turn = isFinite(o.R), ox = cx - o.R * k;
+    if (turn) {
+      [[h, '#fb923c'], [-h, '#3b82f6']].forEach(function (p) {       // 右後、左後輪軌跡
+        s += '<circle cx="' + ox + '" cy="' + yr + '" r="' + Math.abs(cx + p[0] - ox) + '" fill="none" stroke="' + p[1] + '" stroke-width="2.5" opacity=".75"/>';
+      });
+      s += line(ox, yr, cx + (o.R > 0 ? h : -h), yr, '#94a3b8', 1.5, 'stroke-dasharray="6 5"');
+      [-h, h].forEach(function (p) { s += line(ox, yr, cx + p, yf, '#94a3b8', 1.5, 'stroke-dasharray="6 5"'); });
+      if (ox > 8 && ox < 472) s += '<circle cx="' + ox + '" cy="' + yr + '" r="6" fill="#fde68a"/>' + txt(ox, yr + 24, 'O', '#fde68a', 'middle', 16);
+      else s += txt(ox < 0 ? 14 : 466, yr + 26, ox < 0 ? '← O 在畫面外' : 'O 在畫面外 →', '#fde68a', ox < 0 ? 'start' : 'end', 15);
+    } else [[h, '#fb923c'], [-h, '#3b82f6']].forEach(function (p) { s += line(cx + p[0], 0, cx + p[0], 440, p[1], 2.5, 'opacity=".75"'); });
+    s += '<rect x="' + (cx - h + 8) + '" y="' + (yf - 30) + '" width="' + (2 * h - 16) + '" height="' + (yr - yf + 60) + '" rx="12" fill="#131f2e" stroke="#475569" stroke-width="2"/>';
+    [['FL', -h, yf], ['FR', h, yf], ['RL', -h, yr], ['RR', h, yr]].forEach(function (w) {
+      var x = cx + w[1];
+      s += '<g transform="rotate(' + (-deg(o.ang[w[0]])) + ' ' + x + ' ' + w[2] + ')">' + rect(x - 6, w[2] - 14, 12, 28, w[1] < 0 ? '#3b82f6' : '#fb923c') + '</g>';
+    });
+    s += txt(cx - h - 14, yf - 24, '左前 ' + Math.abs(deg(o.ang.FL)).toFixed(1) + '°', '#93c5fd', 'end', 16) + txt(cx + h + 14, yf - 24, '右前 ' + Math.abs(deg(o.ang.FR)).toFixed(1) + '°', '#fdba74', 'start', 16)
+      + rect(8, 398, 464, 34, '#0b1220', 'opacity=".85"') + txt(240, 421, turn ? '轉彎半徑（後軸中點）' + Math.abs(o.R).toFixed(1) + ' m' : '直線前進，沒有轉彎中心', '#e2e8f0', 'middle', 16);
+    $('geo').innerHTML = s + '</g>';
+  }
+
+  var cur;
+  function update() {
+    var sw = +$('s').value, v = +$('v').value, b = +$('b').value, ice = $('ice').checked, m = st.mode;
+    cur = solve(m, sw, v, b, ice);
+    $('sv').textContent = sw ? (sw > 0 ? '左 ' : '右 ') + Math.abs(sw) + '°' : '回正';
+    $('vv').textContent = v + ' km/h';
+    $('bv').textContent = m === 'C' ? (sw ? b + ' N·m' : '直行時不分配') : '只有左右雙馬達能調';
+    $('b').disabled = m !== 'C'; $('bl').classList.toggle('off', m !== 'C');
+    drawCar(cur, m, sw, ice); drawGeo(cur);
+    var r = cur.rpm, T = cur.T, t = [], avg = (r.RL + r.RR) / 2;
+    if (m !== 'C') t.push('後差速器殼 <strong>' + avg.toFixed(0) + ' rpm</strong> ＝（左後 ' + r.RL.toFixed(0) + ' ＋ 右後 ' + r.RR.toFixed(0) + '）÷ 2；' + (m === 'A' ? '傳動軸' : '後馬達') + ' ' + (avg * N).toFixed(0) + ' rpm。');
+    else t.push('左馬達 <strong>' + (r.RL * N).toFixed(0) + ' rpm</strong>、右馬達 <strong>' + (r.RR * N).toFixed(0) + ' rpm</strong>，兩顆各轉各的，不需要差速器。');
+    if (ice) t.push(m === 'A' ? '右後輪只能傳 100 N·m，差速器讓左後輪也只剩 100，總扭力從 800 掉到 <strong>' + cur.sum + ' N·m</strong>。'
+      : m === 'B' ? '後軸左右都只剩 100 N·m，但前軸不受影響，總扭力還有 <strong>' + cur.sum + ' N·m</strong>。'
+      : '只有右後輪受限，左後輪仍有 ' + T.RL.toFixed(0) + ' N·m，總扭力還有 <strong>' + cur.sum + ' N·m</strong>。');
+    var y = Math.round(cur.yaw);
+    t.push(y ? '左右扭力不同，產生 <strong>' + Math.abs(y) + ' N·m</strong> 的力矩，把車頭推向' + (y > 0 ? '左' : '右') + '邊' + (sw ? ((y > 0) === (sw > 0) ? '，幫助轉彎。' : '，和轉彎方向相反，程式要再修正。') : '，程式要修正才能直走。')
+      : '左右扭力相同，不會額外推動車頭；轉彎全靠前輪。');
+    $('say').innerHTML = t.map(function (x) { return '<p>' + x + '</p>'; }).join('');
+  }
+  document.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.mode = b.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      update();
+    });
+  });
+  ['s', 'v', 'b', 'ice'].forEach(function (i) { $(i).addEventListener('input', update); });
+  function setRun(on) { st.run = on; $('play').textContent = on ? '暫停動畫' : '播放動畫'; if (on) requestAnimationFrame(tick); }
+  $('play').addEventListener('click', function () { setRun(!st.run); });
+  var last = 0;
+  function tick(t) {
+    if (!st.run) return;
+    var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    document.querySelectorAll('#car [data-w]').forEach(function (p) {
+      var w = p.dataset.w; st.off[w] = (st.off[w] + cur.rpm[w] * 0.35 * dt) % 12;   // 花紋移動速度＝輪速的固定比例
+      p.setAttribute('stroke-dashoffset', st.off[w].toFixed(2));
+    });
+    requestAnimationFrame(tick);
+  }
+  $('play').removeAttribute('aria-pressed');
+  update();
+  setRun(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+})();
+</script>
+</body>
+</html>
