@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 630" font-family="system-ui,'Microsoft JhengHei','Noto Sans TC',sans-serif">
+<rect width="970" height="630" rx="14" fill="#0b1220"/>
+<rect x="40" y="60" width="200" height="420" rx="12" fill="#131f2e" stroke="#3b82f6" stroke-width="2"/>
+<text x="140" y="92" fill="#fff" text-anchor="middle" font-size="18" font-weight="700">ESP32 DevKit</text>
+<rect x="470" y="60" width="220" height="420" rx="12" fill="#2a1518" stroke="#ef4444" stroke-width="2"/>
+<text x="580" y="92" fill="#fff" text-anchor="middle" font-size="18" font-weight="700">TB6612FNG</text>
+<text x="228" y="135" fill="#38bdf8" text-anchor="end" font-size="15" font-weight="700">D25</text>
+<text x="482" y="135" fill="#38bdf8" text-anchor="start" font-size="15" font-weight="700">PWMA</text>
+<path d="M240 130 H470" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="130" r="5" fill="#38bdf8"/>
+<circle cx="470" cy="130" r="5" fill="#38bdf8"/>
+<text x="228" y="167" fill="#38bdf8" text-anchor="end" font-size="15" font-weight="700">D26</text>
+<text x="482" y="167" fill="#38bdf8" text-anchor="start" font-size="15" font-weight="700">AIN1</text>
+<path d="M240 162 H470" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="162" r="5" fill="#38bdf8"/>
+<circle cx="470" cy="162" r="5" fill="#38bdf8"/>
+<text x="228" y="199" fill="#38bdf8" text-anchor="end" font-size="15" font-weight="700">D33</text>
+<text x="482" y="199" fill="#38bdf8" text-anchor="start" font-size="15" font-weight="700">AIN2</text>
+<path d="M240 194 H470" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="194" r="5" fill="#38bdf8"/>
+<circle cx="470" cy="194" r="5" fill="#38bdf8"/>
+<text x="228" y="249" fill="#fb923c" text-anchor="end" font-size="15" font-weight="700">D27</text>
+<text x="482" y="249" fill="#fb923c" text-anchor="start" font-size="15" font-weight="700">PWMB</text>
+<path d="M240 244 H470" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="244" r="5" fill="#fb923c"/>
+<circle cx="470" cy="244" r="5" fill="#fb923c"/>
+<text x="228" y="281" fill="#fb923c" text-anchor="end" font-size="15" font-weight="700">D32</text>
+<text x="482" y="281" fill="#fb923c" text-anchor="start" font-size="15" font-weight="700">BIN1</text>
+<path d="M240 276 H470" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="276" r="5" fill="#fb923c"/>
+<circle cx="470" cy="276" r="5" fill="#fb923c"/>
+<text x="228" y="313" fill="#fb923c" text-anchor="end" font-size="15" font-weight="700">D13</text>
+<text x="482" y="313" fill="#fb923c" text-anchor="start" font-size="15" font-weight="700">BIN2</text>
+<path d="M240 308 H470" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="308" r="5" fill="#fb923c"/>
+<circle cx="470" cy="308" r="5" fill="#fb923c"/>
+<text x="355" y="118" fill="#7dd3fc" text-anchor="middle" font-size="14" font-weight="400">左輪</text>
+<text x="355" y="232" fill="#fdba74" text-anchor="middle" font-size="14" font-weight="400">右輪</text>
+<text x="228" y="363" fill="#facc15" text-anchor="end" font-size="15" font-weight="700">3V3</text>
+<text x="482" y="363" fill="#facc15" text-anchor="start" font-size="15" font-weight="700">VCC</text>
+<text x="482" y="395" fill="#facc15" text-anchor="start" font-size="15" font-weight="700">STBY</text>
+<path d="M240 358 H470" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M430 358 V390 H470" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="430" cy="358" r="5" fill="#facc15"/>
+<circle cx="240" cy="358" r="5" fill="#facc15"/>
+<circle cx="470" cy="358" r="5" fill="#facc15"/>
+<circle cx="470" cy="390" r="5" fill="#facc15"/>
+<text x="228" y="413" fill="#c084fc" text-anchor="end" font-size="15" font-weight="700">VIN</text>
+<text x="228" y="455" fill="#94a3b8" text-anchor="end" font-size="15" font-weight="700">GND</text>
+<text x="482" y="455" fill="#94a3b8" text-anchor="start" font-size="15" font-weight="700">GND</text>
+<text x="678" y="455" fill="#f87171" text-anchor="end" font-size="15" font-weight="700">VM</text>
+<text x="678" y="141" fill="#38bdf8" text-anchor="end" font-size="15" font-weight="700">AO1</text>
+<text x="678" y="173" fill="#38bdf8" text-anchor="end" font-size="15" font-weight="700">AO2</text>
+<path d="M690 136 H780" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M690 168 H780" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="690" cy="136" r="5" fill="#38bdf8"/>
+<circle cx="690" cy="168" r="5" fill="#38bdf8"/>
+<rect x="780" y="122" width="150" height="60" rx="12" fill="#3b3410" stroke="#facc15" stroke-width="2"/>
+<text x="855" y="157" fill="#fde68a" text-anchor="middle" font-size="16" font-weight="700">左 TT 馬達</text>
+<text x="678" y="255" fill="#fb923c" text-anchor="end" font-size="15" font-weight="700">BO1</text>
+<text x="678" y="287" fill="#fb923c" text-anchor="end" font-size="15" font-weight="700">BO2</text>
+<path d="M690 250 H780" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M690 282 H780" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="690" cy="250" r="5" fill="#fb923c"/>
+<circle cx="690" cy="282" r="5" fill="#fb923c"/>
+<rect x="780" y="236" width="150" height="60" rx="12" fill="#3b3410" stroke="#facc15" stroke-width="2"/>
+<text x="855" y="271" fill="#fde68a" text-anchor="middle" font-size="16" font-weight="700">右 TT 馬達</text>
+<rect x="40" y="540" width="200" height="60" rx="12" fill="#1f1633" stroke="#c084fc" stroke-width="2"/>
+<text x="140" y="566" fill="#e9d5ff" text-anchor="middle" font-size="15" font-weight="700">控制電源 5 V</text>
+<text x="140" y="587" fill="#c4b5fd" text-anchor="middle" font-size="13" font-weight="400">只供 ESP32</text>
+<rect x="740" y="540" width="190" height="60" rx="12" fill="#331316" stroke="#f87171" stroke-width="2"/>
+<text x="835" y="566" fill="#fecaca" text-anchor="middle" font-size="15" font-weight="700">馬達電源 5 V</text>
+<text x="835" y="587" fill="#fca5a5" text-anchor="middle" font-size="13" font-weight="400">只供 VM</text>
+<path d="M240 408 H270 V520 H200 V540" fill="none" stroke="#c084fc" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="408" r="5" fill="#c084fc"/>
+<path d="M690 450 H835 V540" fill="none" stroke="#f87171" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="690" cy="450" r="5" fill="#f87171"/>
+<path d="M240 450 H470" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="240" cy="450" r="5" fill="#94a3b8"/>
+<circle cx="470" cy="450" r="5" fill="#94a3b8"/>
+<path d="M355 450 V570" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="355" cy="450" r="5" fill="#94a3b8"/>
+<path d="M240 570 H740" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="355" cy="570" r="5" fill="#94a3b8"/>
+<text x="490" y="560" fill="#cbd5e1" text-anchor="middle" font-size="14" font-weight="400">GND 全部接在一起</text>
+</svg>
