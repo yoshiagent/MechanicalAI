@@ -149,6 +149,32 @@
     </ul></div>
   </section>
 
+  <section id="breadboard">
+    <h2 class="sec">整塊麵包板接線圖（含後輪 encoder）</h2>
+    <figure class="photo"><a href="breadboard-encoder.svg" target="_blank" rel="noopener"><img src="breadboard-encoder.svg" width="1160" height="900" alt="整塊麵包板接線圖，從車子上方往下看，左邊第 30 排、右邊第 1 排。上板：ESP32 左排與 TB6612；下板：ESP32 右排、OLED，以及黃框內新增的兩顆光遮斷器插頭和 4 顆電阻。左輪訊號接 D18，右輪訊號接 D19"></a><figcaption>從車子上方往下看，黃框＝後輪 encoder。點圖放大</figcaption></figure>
+    <p style="margin-top:12px">黃框是選配的<a class="lk" href="../simple-car/#encoder">後輪 encoder</a>，<strong>不裝就跳過黃框和下表</strong>，其他接線與上一節相同（STBY 插 c5 或 a5 都可以，同一排相通）。下表的孔位都在<strong>下板</strong>。</p>
+    <div class="tablewrap"><table>
+      <tr><th>從</th><th>到</th><th>用途</th></tr>
+      <tr><td>e22（D18）</td><td>f22</td><td>左輪訊號</td></tr>
+      <tr><td>e21（D19）</td><td>f8</td><td>右輪訊號</td></tr>
+      <tr><td>中間排 ＋（3.3 V）</td><td>f15、f14</td><td>感測器電源，2 條</td></tr>
+      <tr><td>中間排 －（GND）</td><td>f9</td><td>感測器接地</td></tr>
+      <tr><td>i9</td><td>i21</td><td>接地拉到左輪插頭那排</td></tr>
+      <tr><td>150 Ω 電阻 2 顆</td><td>g20–g15、g14–g10</td><td>發射端限流</td></tr>
+      <tr><td>10 kΩ 電阻 2 顆</td><td>h22–h15、h14–h8</td><td>訊號上拉到 3.3 V</td></tr>
+    </table></div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <tr><th>感測器插頭</th><th>訊號（C）</th><th>GND（K＋E）</th><th>發射端（A）</th></tr>
+      <tr><td>左後輪</td><td>j22</td><td>j21</td><td>j20</td></tr>
+      <tr><td>右後輪</td><td>j8</td><td>j9</td><td>j10</td></tr>
+    </table></div>
+    <div class="warnbox"><strong>接感測器前</strong><ul>
+      <li><strong>先確認腳位。</strong>圖上照 ITR9606-F／EE-SX1041 規格書畫，其他型號可能不同。三用電表切到二極體檔，紅棒接 A、黑棒接 K 會導通，讀值約 1 V。</li>
+      <li><strong>只能接 3.3 V。</strong>訊號上拉如果接到 5 V，可能燒壞 ESP32。</li>
+      <li>接線圖還沒實際接線測試；目前的遙控程式<strong>還不會讀 encoder</strong>。</li>
+    </ul></div>
+  </section>
+
   <section id="install">
     <h2 class="sec">燒進車子</h2>
     <ul>
