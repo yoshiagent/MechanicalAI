@@ -209,13 +209,42 @@
         <tr><td>螺絲</td><td>M2×5 自攻螺絲 10 支（圓盤）、M2×8 自攻螺絲 4 支（感測器座）</td></tr>
       </tbody>
     </table></div>
-    <ol class="steps" style="margin-top:12px">
-      <li><span class="num">1</span><span><strong>先量感測器</strong>，和上表差 0.3 mm 以上就先不要印，座子的尺寸要改。</span></li>
-      <li><span class="num">2</span><span>拔下後輪，圓盤套進輪轂，平的那面貼住輻條、齒朝馬達，鎖 5 支 M2×5。</span></li>
-      <li><span class="num">3</span><span>感測器的 4 支腳先焊好線，再塞進感測器座，推到頂住擋塊，槽口朝車外，點熱熔膠固定。</span></li>
-      <li><span class="num">4</span><span>感測器座用 2 支 M2×8 鎖在馬達前擋牆的頂面，線從車子內側拉出來。</span></li>
-      <li><span class="num">5</span><span>裝回後輪，用手慢慢轉一圈，確認齒圈和輪框都沒有碰到感測器。以後拆輪子不用拆感測器。</span></li>
-    </ol>
+    <h3 id="encoder-assembly" style="margin-top:26px">組裝圖</h3>
+    <p>圖上是<strong>右後輪</strong>，左後輪左右相反。<strong>先量感測器</strong>，和上表差 0.3 mm 以上就先不要印，座子的尺寸要改。點圖可以放大。</p>
+    <div style="margin-top:10px"><figure class="photo"><a href="img/enc_exploded.jpg" target="_blank" rel="noopener"><img src="img/enc_exploded.jpg" width="1600" height="1000" loading="lazy" style="height:auto" alt="後輪 encoder 零件爆炸圖，編號 1 到 8：O-ring、後輪框、隙縫圓盤、M2×5 自攻螺絲 5 支、光遮斷器、感測器座、M2×8 自攻螺絲 2 支、TT 馬達與底盤"></a></figure></div>
+    <h3 style="margin-top:22px">步驟 1　圓盤鎖到後輪框</h3>
+    <p>拔下後輪，外側面朝下放桌上。圓盤套進中間的輪轂，平的那面貼住輻條、齒朝上，對準 5 個孔鎖 M2×5。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s1a.jpg" target="_blank" rel="noopener"><img src="img/enc_s1a.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="隙縫圓盤齒朝上，從上方套進輪框中間的輪轂，上面是 5 支 M2×5 自攻螺絲"></a></figure>
+      <figure class="photo"><a href="img/enc_s1b.jpg" target="_blank" rel="noopener"><img src="img/enc_s1b.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="圓盤貼平輻條、5 支螺絲鎖好的樣子"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 2　感測器焊線</h3>
+    <p>拉 3 條線：A、K、C；E 用短線接到 K（GND）。電線外徑 1.5 mm 以下，焊點包熱縮套管，不要互相碰到。插到麵包板的位置見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s2a.jpg" target="_blank" rel="noopener"><img src="img/enc_s2a.jpg" width="800" height="520" loading="lazy" style="height:auto" alt="感測器底面的腳位：左邊發射端上 K 下 A，右邊接收端上 C 下 E"></a></figure>
+      <figure class="photo"><a href="img/enc_s2b.jpg" target="_blank" rel="noopener"><img src="img/enc_s2b.jpg" width="800" height="520" loading="lazy" style="height:auto" alt="焊好線的感測器：A、K、C 各一條線，K 和 E 之間一條短線"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 3　感測器裝進座子</h3>
+    <p>電線從車外側穿進去、車內側拉出來，感測器跟著推到頂住擋塊，缺口朝車外，再點熱熔膠。左右座子不能互換。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s3a.jpg" target="_blank" rel="noopener"><img src="img/enc_s3a.jpg" width="800" height="700" loading="lazy" style="height:auto" alt="感測器缺口朝車外、C 和 E 在上、K 和 A 在下，電線先穿過藍色座子"></a></figure>
+      <figure class="photo"><a href="img/enc_s3b.jpg" target="_blank" rel="noopener"><img src="img/enc_s3b.jpg" width="800" height="700" loading="lazy" style="height:auto" alt="從車內側看：感測器推到底，電線從車內側出來，出口處點熱熔膠"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 4　座子鎖到底盤</h3>
+    <p>座子的腳板對準馬達前擋牆頂面的 2 個孔，鎖 M2×8。電線拱過內側牆，往麵包板走。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s4a.jpg" target="_blank" rel="noopener"><img src="img/enc_s4a.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="感測器座從上方放到馬達前擋牆頂面，用 2 支 M2×8 自攻螺絲固定"></a></figure>
+      <figure class="photo"><a href="img/enc_s4b.jpg" target="_blank" rel="noopener"><img src="img/enc_s4b.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="座子鎖好、平貼牆頂，電線拱過內側牆"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 5　裝回後輪</h3>
+    <p>D 形孔對準馬達軸，平直往內推到底，齒圈會自己穿進感測器缺口。以後拆輪子不用拆感測器。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s5a.jpg" target="_blank" rel="noopener"><img src="img/enc_s5a.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="後輪的 D 形孔對準馬達軸，平直往內推"></a></figure>
+      <figure class="photo"><a href="img/enc_s5b.jpg" target="_blank" rel="noopener"><img src="img/enc_s5b.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="後輪裝好，圓盤的齒圈穿過感測器缺口，電線不碰輪子"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 6　轉一圈檢查</h3>
+    <p>用手慢慢轉後輪，齒圈和輪框都不能碰到感測器。剖面圖的數字是間隙（mm）：感測器到圓盤 1.0、齒圈到缺口上下各 1.8、齒尖到缺口底 3.8。</p>
+    <div style="margin-top:10px"><figure class="photo"><a href="img/enc_sec.jpg" target="_blank" rel="noopener"><img src="img/enc_sec.jpg" width="1200" height="900" loading="lazy" style="height:auto" alt="裝好後的剖面圖：圓盤的齒圈在感測器缺口中間，標出 1.0、1.8、3.8 mm 三個間隙與光軸位置"></a></figure></div>
     <ul style="margin-top:12px">
       <li><strong>圓盤請用黑色 PLA</strong>，淺色薄壁可能會透紅外線，感測器就分不出縫和齒。</li>
       <li><strong>2026-12-24 以前的檔案</strong>：底盤不用重印，把感測器座當鑽模，用 1.8 mm 鑽頭在前擋牆頂面每邊鑽 2 個深 8 mm 的孔；後輪框要換新版，舊版內側放不下感測器。</li>
