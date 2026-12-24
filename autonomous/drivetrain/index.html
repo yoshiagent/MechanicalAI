@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>傳統車與雙馬達車的驅動與轉向原理 · MechanicalAI</title>
+<title>模型車：分類、列印檔與驅動原理 · MechanicalAI</title>
 <link rel="stylesheet" href="../../assets/site.css?v=20261128">
 <style>
   html { overflow-x: hidden; }
@@ -51,18 +51,74 @@
   .say p { margin: 0; } .say p + p { margin-top: 4px; }
   .say strong { color: var(--fg); }
   .steer { max-width: 560px; }
-  @media (max-width: 700px) { .views, .ctl { grid-template-columns: minmax(0, 1fr); } }
+  .jump, .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .jump .btn, .acts .btn { text-decoration: none; }
+  .btn.main { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .mcars { display: grid; gap: 14px; }
+  .mcar { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .mcar img { width: 100%; height: auto; display: block; border-radius: 8px; background: #f3f4f6; }
+  .mcar h4 { margin: 0 0 6px; font-size: 1.08rem; }
+  .mcar .en { margin-left: 8px; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+  .mcar .nt { margin: 8px 0 0; font-size: 0.86rem; color: var(--muted); }
+  @media (max-width: 700px) { .mcar, .views, .ctl { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
 <main class="wrap doc">
-  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>驅動與轉向原理</span></nav>
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><span>模型車</span></nav>
 
   <header class="hero">
-    <span class="eyebrow">Drivetrain &amp; Steering</span>
-    <h1>傳統車與雙馬達車的驅動與轉向原理</h1>
-    <p class="lead">傳統車用一顆動力帶兩個輪子，靠差速器（Differential）讓左右輪轉得不一樣快。左右各裝一顆馬達的電動車拿掉差速器，改由程式分配扭力。兩種車都還是靠前輪轉向。</p>
+    <span class="eyebrow">Model Cars</span>
+    <h1>模型車</h1>
+    <p class="lead">先看有哪些模型車、下載整台車的 3D 列印檔，再往下比較傳統車與雙馬達車的驅動與轉向原理。</p>
+    <p class="jump"><a class="btn" href="#cars-list">模型車與列印檔</a><a class="btn" href="#theory">驅動與轉向原理</a><a class="btn" href="../">自駕車專題與程式</a></p>
   </header>
+
+  <section id="cars-list">
+    <h2 class="sec">模型車分類與列印檔</h2>
+    <p>依驅動方式分類。「整台車列印檔」是分盤排好的 Bambu Studio 專案，打開後逐盤切片就能印。</p>
+    <h3>傳統單動力：一顆馬達＋差速器</h3>
+    <div class="mcars">
+      <article class="mcar">
+        <a href="../simple-car-diff/"><img src="../simple-car-diff/img/hero.jpg" width="1400" height="875" alt="簡易版模型車差速版 3D 模型" loading="lazy"></a>
+        <div>
+          <h4>簡易版・差速版<span class="en">TT ×1 + Differential</span></h4>
+          <ul><li>一顆 TT 馬達經 3：1 差速器帶兩個後輪</li><li>MG90S 前輪轉向，TT 輪</li><li>目前避障、跟著人走專題用的車型</li></ul>
+          <p class="acts"><a class="btn main" href="../simple-car-diff/files/car_diff_all_plates.3mf" download>下載整台車列印檔（3MF，7.0 MB）</a><a class="btn" href="../simple-car-diff/">看設計與單件檔案</a></p>
+          <p class="nt">分 4 盤：底盤、電池座＋麵包板座、差速器、前輪轉向。車牌另外印。</p>
+        </div>
+      </article>
+      <article class="mcar">
+        <a href="/3dp-portfolio/works/car-model.html"><img src="../thumb.jpg" width="960" height="600" alt="差速轉向車 3D 模型" loading="lazy"></a>
+        <div>
+          <h4>差速轉向車（LEGO Technic 相容）<span class="en">Technic Car</span></h4>
+          <ul><li>一顆 TT 馬達經 4：1 差速器帶兩個後輪</li><li>MG90S 前輪轉向，LEGO 輪胎</li><li>模組化，零件較多，要印 30 件</li></ul>
+          <p class="acts"><a class="btn main" href="/3dp-portfolio/files/car-model/car_all_plates.3mf" download>下載整台車列印檔（3MF，8.2 MB）</a><a class="btn" href="/3dp-portfolio/works/car-model.html">看設計與單件檔案</a></p>
+          <p class="nt">分 4 盤：底盤、傳動、轉向、馬達與電路。輪胎、十字軸和銷用 LEGO 標準件。</p>
+        </div>
+      </article>
+    </div>
+    <h3>左右雙馬達：兩顆馬達各帶一輪，不用差速器</h3>
+    <div class="mcars">
+      <article class="mcar">
+        <a href="../simple-car/"><img src="../simple-car/img/hero.jpg" width="1400" height="875" alt="簡易版模型車兩馬達版 3D 模型" loading="lazy"></a>
+        <div>
+          <h4>簡易版・兩馬達版<span class="en">TT ×2</span></h4>
+          <ul><li>左右後輪各一顆 TT 馬達，轉彎由程式分配轉速</li><li>MG90S 前輪轉向，TT 輪</li><li>沒有差速器，要印的零件最少</li></ul>
+          <p class="acts"><a class="btn main" href="../simple-car/files/car_simple_all_plates.3mf" download>下載整台車列印檔（3MF，6.7 MB）</a><a class="btn" href="../simple-car/">看設計與單件檔案</a></p>
+          <p class="nt">分 3 盤：底盤、電池座＋麵包板座、前輪轉向。車牌另外印。新版馬達嵌座還沒試印。</p>
+        </div>
+      </article>
+    </div>
+    <h3>前後雙馬達</h3>
+    <p>目前還沒有這一類的模型車。</p>
+    <p class="callout">車子印好、組好之後，接線、遙控、避障、跟著人走等專題和 ESP32 程式都在<a class="lk" href="../"><strong>自駕車專題與程式</strong></a>。</p>
+  </section>
+
+  <section id="theory">
+    <h2 class="sec">傳統車與雙馬達車的驅動與轉向原理</h2>
+    <p>傳統車用一顆動力帶兩個輪子，靠差速器（Differential）讓左右輪轉得不一樣快。左右各裝一顆馬達的電動車拿掉差速器，改由程式分配扭力。兩種車都還是靠前輪轉向。</p>
+  </section>
 
   <section>
     <h2 class="sec">先分清楚三種配置</h2>
@@ -243,7 +299,7 @@
   </section>
 
   <footer>
-    資料來源：<sup>1</sup> <a class="lk" href="https://rivian.com/stories/difference-between-r1-drive-systems" target="_blank" rel="noopener">Rivian：R1 驅動系統比較</a>（2022）　<sup>2</sup> <a class="lk" href="https://audi-technology-portal.de/en/drivetrain/electric-drives/audi-e-tron-s-sportback-twin-motor-and-electric-torque-vectoring" target="_blank" rel="noopener">Audi Technology Portal</a>（2020）　<sup>3</sup> <a class="lk" href="https://insideevs.com/news/540692/tesla-plaid-drive-rear-unit/" target="_blank" rel="noopener">InsideEVs：Plaid 後驅動單元</a>（2021）　<sup>4</sup> <a class="lk" href="https://technode.com/2023/01/06/byds-super-luxury-cars-four-motors-360-tank-turns-and-rmb-1-million-plus-price-tags/" target="_blank" rel="noopener">TechNode：仰望 U8／U9</a>（2023）　<sup>5</sup> <a class="lk" href="https://www.auto-data.net/en/bmw-3-series-sedan-g20-330i-258hp-steptronic-34421" target="_blank" rel="noopener">auto-data：BMW 330i</a>　<sup>6</sup> <a class="lk" href="https://www.velocityjournal.com/models/33285/configuration/79185" target="_blank" rel="noopener">Velocity Journal：2020 Corolla</a>　<sup>7</sup> <a class="lk" href="https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-E414862C-CFA1-4A0B-9548-BE21C32CAA58.html" target="_blank" rel="noopener">Tesla：Model 3 車主手冊</a>（2017–2023）　<sup>8</sup> <a class="lk" href="https://www.hyundai.com/content/dam/hyundai/au/en/models/ioniq5/images/IONIQ5_SpecTable_Sept_2021.pdf" target="_blank" rel="noopener">Hyundai 澳洲：IONIQ 5 規格表</a>（2021）　差速器原理參考 <a class="lk" href="https://auto.howstuffworks.com/differential2.htm" target="_blank" rel="noopener">HowStuffWorks</a>。其餘為車輛工程的一般原理，互動圖數字由本頁程式計算。<br>MechanicalAI · 自駕車 · 驅動與轉向原理（2026-12-24）
+    資料來源：<sup>1</sup> <a class="lk" href="https://rivian.com/stories/difference-between-r1-drive-systems" target="_blank" rel="noopener">Rivian：R1 驅動系統比較</a>（2022）　<sup>2</sup> <a class="lk" href="https://audi-technology-portal.de/en/drivetrain/electric-drives/audi-e-tron-s-sportback-twin-motor-and-electric-torque-vectoring" target="_blank" rel="noopener">Audi Technology Portal</a>（2020）　<sup>3</sup> <a class="lk" href="https://insideevs.com/news/540692/tesla-plaid-drive-rear-unit/" target="_blank" rel="noopener">InsideEVs：Plaid 後驅動單元</a>（2021）　<sup>4</sup> <a class="lk" href="https://technode.com/2023/01/06/byds-super-luxury-cars-four-motors-360-tank-turns-and-rmb-1-million-plus-price-tags/" target="_blank" rel="noopener">TechNode：仰望 U8／U9</a>（2023）　<sup>5</sup> <a class="lk" href="https://www.auto-data.net/en/bmw-3-series-sedan-g20-330i-258hp-steptronic-34421" target="_blank" rel="noopener">auto-data：BMW 330i</a>　<sup>6</sup> <a class="lk" href="https://www.velocityjournal.com/models/33285/configuration/79185" target="_blank" rel="noopener">Velocity Journal：2020 Corolla</a>　<sup>7</sup> <a class="lk" href="https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-E414862C-CFA1-4A0B-9548-BE21C32CAA58.html" target="_blank" rel="noopener">Tesla：Model 3 車主手冊</a>（2017–2023）　<sup>8</sup> <a class="lk" href="https://www.hyundai.com/content/dam/hyundai/au/en/models/ioniq5/images/IONIQ5_SpecTable_Sept_2021.pdf" target="_blank" rel="noopener">Hyundai 澳洲：IONIQ 5 規格表</a>（2021）　差速器原理參考 <a class="lk" href="https://auto.howstuffworks.com/differential2.htm" target="_blank" rel="noopener">HowStuffWorks</a>。其餘為車輛工程的一般原理，互動圖數字由本頁程式計算。<br>MechanicalAI · 模型車（2026-12-24）
   </footer>
 </main>
 
