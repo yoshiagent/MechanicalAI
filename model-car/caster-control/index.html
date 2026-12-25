@@ -138,7 +138,7 @@
       <tr><td>—</td><td>BO1、BO2</td><td>j2、j3</td><td>右 TT 馬達</td></tr>
     </table></div>
     <ul style="margin-top:12px">
-      <li>孔位沿用<a class="lk" href="../../autonomous/obstacle-car/">避障車</a>的擺法：ESP32 左排插上板 j16～j30，TB6612 插上板 d1～d8／h1～h8（PWMA 在 d8、VM 在 h8）。中間排由 ESP32 的 3V3 和 GND 供電。</li>
+      <li>孔位沿用<a class="lk" href="../obstacle-car/">避障車</a>的擺法：ESP32 左排插上板 j16～j30，TB6612 插上板 d1～d8／h1～h8（PWMA 在 d8、VM 在 h8）。中間排由 ESP32 的 3V3 和 GND 供電。</li>
       <li>從避障車的麵包板改過來：拔掉兩塊轉換板、舵機、超音波，以及接到它們的短線和 1 kΩ 電阻，再照上表重接 TB6612。ESP32 的 VIN 供電和兩個行動電源的接法不變。</li>
       <li>OLED 選用：SDA → RX2、SCL → D4、VCC → 3V3、GND → GND。</li>
     </ul>

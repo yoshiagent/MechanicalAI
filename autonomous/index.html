@@ -13,9 +13,9 @@
   .btn:hover { border-color: var(--blue); }
   .btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   section[id] { scroll-margin-top: 16px; }
-  .sub { margin: 26px 0 4px; font-size: 1.02rem; color: var(--blue-soft); }
-  .note { margin: 0 0 12px; font-size: 0.92rem; color: var(--muted); }
-  .note a { color: var(--blue-soft); }
+  .base { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; align-items: center; }
+  .base img { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .base h3 { margin: 0 0 10px; font-size: 1.15rem; }
 </style>
 </head>
 <body>
@@ -27,15 +27,31 @@
     <div class="hero">
       <span class="eyebrow">Autonomous Car</span>
       <h1>自駕車</h1>
-      <p class="lead">讓模型車用鏡頭和感測器看路，自己決定怎麼走。車子本體、遙控程式和接線在<a href="../model-car/" style="color:var(--blue-soft)">模型車</a>。</p>
+      <p class="lead">讓車子用鏡頭和感測器看路，自己決定怎麼走。這裡的專題都用同一台車；其他車型和遙控方式在<a href="../model-car/" style="color:var(--blue-soft)">模型車</a>。</p>
     </div>
   </header>
 
-  <section>
+  <section id="car">
+    <h2 class="sec">用這台車</h2>
+    <div class="base">
+      <a href="../model-car/simple-car-caster/#powerbank"><img src="../model-car/simple-car-caster/img/pb_open.jpg" alt="分解圖：兩個行動電源放進底板的槽，上面蓋麵包板座"></a>
+      <div>
+        <h3>後輪雙馬達＋前滾珠輪＋雙行動電源</h3>
+        <ul class="kinds">
+          <li><strong>後輪</strong>：左右各一顆 TT 馬達，靠轉速差轉彎，可以原地轉</li>
+          <li><strong>前輪</strong>：兩顆滾珠，沒有舵機和連桿</li>
+          <li><strong>電源</strong>：兩個行動電源固定在底板的槽裡，一個給 ESP32、一個給馬達</li>
+        </ul>
+        <p class="jump"><a class="btn" href="../model-car/simple-car-caster/#powerbank">底盤與列印檔</a><a class="btn" href="../model-car/simple-car-caster/#wide-breadboard">加寬麵包板座</a><a class="btn" href="../model-car/caster-control/">遙控程式與接線</a><a class="btn" href="../model-car/simple-car/#encoder">後輪 encoder</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
     <h2 class="sec">專題</h2>
     <div class="grid">
     <a class="card" href="self-drive/">
-      <div class="media"><img src="self-drive/img/thumb.jpg" width="1200" height="750" alt="自駕車硬體配置 3D 圖：車頂架手機，前後左右各一顆超音波"></div>
+      <div class="media"><img src="self-drive/img/thumb.jpg?v=20261225i" width="1200" height="750" alt="自駕車硬體配置 3D 圖：車頂架手機，前後左右各一顆超音波"></div>
       <div class="body">
         <h2>自駕車硬體規劃<span class="en">Self-Driving Car · Phone + ESP32</span></h2>
         <ul>
@@ -47,7 +63,7 @@
       </div>
     </a>
     <a class="card" href="follow-me/">
-      <div class="media"><img src="follow-me/img/view-angle.svg" width="960" height="450" alt="側視圖：車上手機鏡頭看 1.5 公尺外的人"></div>
+      <div class="media"><img src="follow-me/img/view-angle.svg?v=20261225i" width="960" height="450" alt="側視圖：車上手機鏡頭看 1.5 公尺外的人"></div>
       <div class="body">
         <h2>跟著人走<span class="en">Follow Me · Android + ESP32</span></h2>
         <ul>
@@ -58,51 +74,16 @@
         <span class="go">看專題 →</span>
       </div>
     </a>
-    <a class="card" href="obstacle-car/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="80" height="12" rx="3" fill="#334155"/><path d="M28 36 Q50 22 72 36" stroke="#22c55e" stroke-width="3"/><path d="M34 46 Q50 36 66 46" stroke="#22c55e" stroke-width="3"/><rect x="30" y="54" width="40" height="40" rx="7" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><circle cx="42" cy="62" r="5.5" fill="#94a3b8" stroke="none"/><circle cx="58" cy="62" r="5.5" fill="#94a3b8" stroke="none"/><path d="M36 54 L40 47 L44 54 M56 54 L60 47 L64 54" fill="#fb923c" stroke="#fb923c" stroke-width="2"/><path d="M20 76 A30 30 0 0 1 24 60" stroke="#fb923c" stroke-width="3"/><path d="M80 76 A30 30 0 0 0 76 60" stroke="#fb923c" stroke-width="3"/></svg></div>
-      <div class="body">
-        <h2>超音波避障車<span class="en">Ultrasonic Obstacle Avoidance</span></h2>
-        <ul>
-          <li>HC-SR04 裝在 MG90S 轉台上左右掃描，自己漫步、遇障礙自動閃避</li>
-          <li>不能原地轉：提早減速，擋住就倒車迴轉換方向；BOOT 鍵啟動／急停</li>
-          <li>接線（不用加轉換板）、麵包板孔位、狀態機與 6 階段實作</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">HC-SR04</span><span class="tag">MG90S ×2</span><span class="tag">規劃中</span></div>
-        <span class="go">看規劃 →</span>
-      </div>
-    </a>
-    <a class="card" href="electronics/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="30" width="40" height="40" rx="5" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M38 30 V18 M50 30 V18 M62 30 V18 M38 70 V82 M50 70 V82 M62 70 V82 M30 40 H18 M30 50 H18 M30 60 H18 M70 40 H82 M70 50 H82 M70 60 H82" stroke="#3b82f6" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fb923c" stroke="none"/></svg></div>
-      <div class="body">
-        <h2>電子元件建議方案<span class="en">Electronics Plan</span></h2>
-        <ul>
-          <li>必備：ESP32 主控、TB6612FNG 馬達驅動、雙 18650 電源</li>
-          <li>感測器依目標分級：循跡、避障、IMU／編碼器、視覺、光達</li>
-          <li>系統架構、電流預算、ESP32 腳位、KiCad 接線圖與四階段實作路線</li>
-        </ul>
-        <div class="meta"><span class="tag">元件清單</span><span class="tag">KiCad 接線圖</span><span class="tag">4 階段</span></div>
-        <span class="go">閱讀方案 →</span>
-      </div>
-    </a>
     </div>
   </section>
 
   <section>
-    <h2 class="sec">自駕系統的組成</h2>
+    <h2 class="sec">這台車怎麼自己開</h2>
     <ul class="kinds">
-      <li><strong>感知</strong><span class="en">（Perception）</span>：紅外線循跡、ToF 測距、攝影機、光達，量出車道和障礙物在哪裡</li>
-      <li><strong>定位</strong><span class="en">（Localization）</span>：IMU 量航向、馬達編碼器量里程，推算車子目前位置</li>
+      <li><strong>感知</strong><span class="en">（Perception）</span>：手機鏡頭看車道、標誌和人；四顆超音波量前後左右的距離</li>
+      <li><strong>定位</strong><span class="en">（Localization）</span>：IMU 量車身轉了幾度，後輪 encoder 量走了多遠</li>
       <li><strong>規劃</strong><span class="en">（Planning）</span>：決定要走的路線，例如沿車道中心線、繞過障礙物</li>
-      <li><strong>控制</strong><span class="en">（Control）</span>：用 PID、Pure Pursuit 算出轉向角和車速，送給伺服機和馬達；<a href="../Mechanism/ackermann/">阿克曼轉向理論 →</a></li>
-    </ul>
-  </section>
-
-  <section>
-    <h2 class="sec">會用到的模型車資料</h2>
-    <ul class="kinds">
-      <li><strong>車子</strong>：<a href="../model-car/simple-car-caster/">前滾珠輪版</a>（自駕車硬體規劃的底車）、<a href="../model-car/simple-car-diff/">差速版</a>（跟著人走專題的車）</li>
-      <li><strong>加裝</strong>：<a href="../model-car/phone-mount/">手機架</a>、<a href="../model-car/simple-car/#encoder">後輪 encoder</a>、<a href="../model-car/n20-encoder/">N20＋編碼器改裝</a></li>
-      <li><strong>程式與接線</strong>：<a href="../model-car/caster-control/">左右差速遙控</a>、<a href="../model-car/bp32-setup/">客製化燒錄</a>、<a href="../model-car/breadboard/">麵包板配置圖</a></li>
+      <li><strong>控制</strong><span class="en">（Control）</span>：算出左右後輪各要轉多快；前方太近就直接停車</li>
     </ul>
   </section>
 

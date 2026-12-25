@@ -55,8 +55,8 @@
     </div>
     <ul>
       <li><strong>車上現在</strong>：Bluepad32 模式切換版 <strong>1.4</strong>（2026-12-11 換上，PS4 手把實測連線成功）。</li>
-      <li><strong>硬體</strong>：ESP32（熱點 BSSID <code>a4:cf:12:55:86:ad</code>）＋TB6612 驅動板（D25→PWMA、D26→AIN1、D33→AIN2）＋方向盤伺服 D27＋超音波轉台伺服 D21＋HC-SR04（Trig D22、Echo D23）＋OLED（SDA RX2、SCL D4）。接線見 <a class="lk" href="../../autonomous/obstacle-car/#tb6612">避障車的 TB6612 雙行動電源接線</a>。</li>
-      <li><strong>電源</strong>：行動電源 A 供 ESP32；行動電源 B 供馬達和兩顆伺服。B 要接假負載才不會約 30 秒後自己關機，見 <a class="lk" href="../../autonomous/obstacle-car/#tb6612">假負載接法</a>。</li>
+      <li><strong>硬體</strong>：ESP32（熱點 BSSID <code>a4:cf:12:55:86:ad</code>）＋TB6612 驅動板（D25→PWMA、D26→AIN1、D33→AIN2）＋方向盤伺服 D27＋超音波轉台伺服 D21＋HC-SR04（Trig D22、Echo D23）＋OLED（SDA RX2、SCL D4）。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 雙行動電源接線</a>。</li>
+      <li><strong>電源</strong>：行動電源 A 供 ESP32；行動電源 B 供馬達和兩顆伺服。B 要接假負載才不會約 30 秒後自己關機，見 <a class="lk" href="../obstacle-car/#tb6612">假負載接法</a>。</li>
       <li><strong>分割區</strong>：Minimal SPIFFS（程式區 1.9 MB），下面每支都放得下，用 OTA 直接互換。</li>
     </ul>
   </section>
@@ -74,32 +74,32 @@
         <td><a class="btn pri" href="../bp32-mode/firmware/car-bp32-mode.bin" download="GimBo-bp32-mode-1.4.bin">下載 .bin</a><br><span class="muted">1.29 MB</span></td>
       </tr>
       <tr>
-        <td><strong>避障車 第 4 階段：掃描＋倒車換向</strong><span class="now">車上現在</span><br><a class="lk" href="../../autonomous/obstacle-car/#stage4">說明頁</a></td>
+        <td><strong>避障車 第 4 階段：掃描＋倒車換向</strong><span class="now">車上現在</span><br><a class="lk" href="../obstacle-car/#stage4">說明頁</a></td>
         <td class="n">2.4</td>
         <td>按 BOOT（或手機「開始」）自己跑：遇到障礙停車、轉台掃描、倒車換方向（2.4 加超音波診斷）</td>
         <td>Wi-Fi 一直開著，連上就能傳（車子在跑的話先按「急停」）</td>
-        <td><a class="btn pri" href="../../autonomous/obstacle-car/obstacle_stage4/firmware/obstacle-stage4.bin" download="GimBo-obstacle-stage4-2.4.bin">下載 .bin</a><br><span class="muted">1.09 MB</span></td>
+        <td><a class="btn pri" href="../obstacle-car/obstacle_stage4/firmware/obstacle-stage4.bin" download="GimBo-obstacle-stage4-2.4.bin">下載 .bin</a><br><span class="muted">1.09 MB</span></td>
       </tr>
       <tr>
-        <td><strong>避障車 第 3 階段：撞牆前停車</strong><br><a class="lk" href="../../autonomous/obstacle-car/#stage3">說明頁</a></td>
+        <td><strong>避障車 第 3 階段：撞牆前停車</strong><br><a class="lk" href="../obstacle-car/#stage3">說明頁</a></td>
         <td class="n">0.6</td>
         <td>直走，接近牆先減速，約 25 cm 停下（第一次會動馬達）</td>
         <td>Wi-Fi 一直開著</td>
-        <td><a class="btn" href="../../autonomous/obstacle-car/obstacle_stage3/firmware/obstacle-stage3.bin" download="GimBo-obstacle-stage3-0.6.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
+        <td><a class="btn" href="../obstacle-car/obstacle_stage3/firmware/obstacle-stage3.bin" download="GimBo-obstacle-stage3-0.6.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
       </tr>
       <tr>
-        <td><strong>避障車 第 2 階段：迷你雷達</strong><br><a class="lk" href="../../autonomous/obstacle-car/#stage2">說明頁</a></td>
+        <td><strong>避障車 第 2 階段：迷你雷達</strong><br><a class="lk" href="../obstacle-car/#stage2">說明頁</a></td>
         <td class="n">0.3</td>
         <td>轉台來回掃，OLED 和手機畫扇形雷達圖；<strong>不動馬達</strong></td>
         <td>Wi-Fi 一直開著</td>
-        <td><a class="btn" href="../../autonomous/obstacle-car/obstacle_stage2/firmware/obstacle-stage2.bin" download="GimBo-obstacle-stage2-0.3.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
+        <td><a class="btn" href="../obstacle-car/obstacle_stage2/firmware/obstacle-stage2.bin" download="GimBo-obstacle-stage2-0.3.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
       </tr>
       <tr>
-        <td><strong>避障車 第 1 階段：感測器測試</strong><br><a class="lk" href="../../autonomous/obstacle-car/#stage1">說明頁</a></td>
+        <td><strong>避障車 第 1 階段：感測器測試</strong><br><a class="lk" href="../obstacle-car/#stage1">說明頁</a></td>
         <td class="n">0.2</td>
         <td>測超音波距離、轉台左右方向；<strong>不動馬達</strong>（轉台接錯、讀數怪時先回這支檢查）</td>
         <td>Wi-Fi 一直開著</td>
-        <td><a class="btn" href="../../autonomous/obstacle-car/obstacle_stage1/firmware/obstacle-stage1.bin" download="GimBo-obstacle-stage1-0.2.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
+        <td><a class="btn" href="../obstacle-car/obstacle_stage1/firmware/obstacle-stage1.bin" download="GimBo-obstacle-stage1-0.2.bin">下載 .bin</a><br><span class="muted">1.07 MB</span></td>
       </tr>
     </table></div>
     <p class="warnbox" style="margin-top:12px"><strong>沒有列在這裡的程式</strong>：Wi-Fi 遙控 OTA 版、OTA 程式切換頁的 PS3／PS4 版、PS4＋Wi-Fi 雙遙控、PS4／Wi-Fi 模式切換（PS4Controller 版）這幾支，熱點名稱是寫死在程式裡的 <code>Car-01</code>，燒進 GimBo 會變成 Car-01，和另一台車撞名；PS4 手把現在一律用上面的 Bluepad32 版。要用其他程式，先改程式裡的熱點名稱再編譯。</p>

@@ -48,7 +48,7 @@
     <span class="eyebrow">PS3 Controller</span>
     <h1>PS3 手把遙控程式（ESP32 版）</h1>
     <p class="lead">用 <strong>PS3 藍牙手把</strong>遙控 ESP32 模型車：左搖桿控制油門（比例調速，可前進、倒車），右搖桿控制轉向角度，R1／L1 換三段速度，<span class="key">✕</span> 緊急停車。ESP32 內建藍牙，不必另外加接收器。硬體和 <a class="lk" href="../s-path-esp32/">S 形來回範例程式（ESP32 版）</a> <strong>完全相同，不用改線</strong>，換上本頁程式就能遙控。程式用 ESP32 開發板套件 3.2.1 編譯，已燒進照片中的車子，<strong>手把連線已實測成功（2026-12-02）</strong>；前進方向、轉向與各檔速度請依下方「調整參數」確認，第一次使用請先把車架高試。想換成單搖桿、R2／L2 扳機或十字鍵操控，或自己指定按鍵、震動、速度與腳位，可以用 <a class="lk" href="../ps3-builder/">PS3 遙控程式產生器</a>。改用 PS4 手把見 <a class="lk" href="../ps4-control/">PS4 手把遙控程式</a>。</p>
-    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：程式已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../../autonomous/obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
+    <p class="callout"><strong>換 TB6612 驅動板（2026-12-10）</strong>：程式已支援 TB6612。多接一條線：<code>D33</code> → 轉換板第 3 路 → <code>AIN2</code>，原本的 D25 改接 <code>PWMA</code>、D26 改接 <code>AIN1</code>；程式讓 AIN2 永遠和 AIN1 相反，停車時兩支都 LOW（斷電滑行）。舊的驅動模組照樣能用，D33 不接也沒關係。接線見 <a class="lk" href="../obstacle-car/#tb6612">避障車的 TB6612 接線</a>。</p>
   </header>
 
   <section id="video">
