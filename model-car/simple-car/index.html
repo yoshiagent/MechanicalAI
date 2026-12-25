@@ -327,6 +327,18 @@
       <li><strong>2026-12-25 更新：</strong>之前下載的 3MF 打開後可能只有 PLA、少了支撐材，請重新下載。打開後先確認有 2 格耗材再切片。</li>
       <li>直接開 STL 時<strong>不會帶支撐設定</strong>；沒開支撐，兩個馬達座的上橫樑會印壞（2026-12-25 實際試印）。</li>
     </ul>
+    <h3 style="margin:16px 0 8px">每件的列印設定（3MF 已設好；自己用 STL 排版時照這張表）</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>支撐</th><th>牆</th><th>填充</th></tr></thead>
+      <tbody>
+        <tr><td>底盤</td><td>要（樹狀自動）</td><td>2 圈</td><td>15%</td></tr>
+        <tr><td>左右轉向節</td><td>要（樹狀自動）</td><td>4 圈</td><td>100%</td></tr>
+        <tr><td>前樑、短軸、曲柄、雙臂舵臂、拉桿</td><td>不用</td><td>4 圈</td><td>100%</td></tr>
+        <tr><td>前後輪框、encoder 加裝件</td><td>不用</td><td>4 圈</td><td>100%</td></tr>
+        <tr><td>電池座、麵包板座、車牌</td><td>不用</td><td>2 圈</td><td>15%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="none">共用設定：層高 0.16 mm、首層 0.2 mm、頂面 6 層、底面 4 層、gyroid 填充、紋理 PEI 熱床、防翹邊（brim）自動。</p>
   </section>
 
   <section id="dl">
@@ -341,7 +353,7 @@
     <div class="tablewrap"><table class="files">
       <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
       <tbody>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple_all_plates.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple_all_plates.3mf.jpg?v=20261224c" alt="car_simple_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>整台車一次印</strong>：Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 底盤（已開支撐）② 電池座＋麵包板座 ③ 前樑、左右轉向節（已開支撐、已設實心）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2 ④ 前輪框 ×2、後輪框 ×2（已設實心）。車牌是雙色，另外印。切片估計約 23 小時 27 分、293 g。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 修正：同步 AMS 後擦料塔會壓到零件、切片出現路徑衝突；之前下載的請重新下載</span><br><a class="fn" href="files/car_simple_all_plates.3mf?v=20261225j" download="car_simple_all_plates.3mf">car_simple_all_plates.3mf</a></td><td class="sz">6.9 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple_all_plates.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple_all_plates.3mf.jpg?v=20261224c" alt="car_simple_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>整台車一次印</strong>：Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 底盤（已開支撐）② 電池座＋麵包板座 ③ 前樑、左右轉向節（已開支撐）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2（全部已設實心）④ 前輪框 ×2、後輪框 ×2（已設實心）。車牌是雙色，另外印。切片估計約 24 小時 33 分、301 g。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 更新：補齊傳動、轉向小件的牆數與填充設定；之前下載的請重新下載</span><br><a class="fn" href="files/car_simple_all_plates.3mf?v=20261225k" download="car_simple_all_plates.3mf">car_simple_all_plates.3mf</a></td><td class="sz">6.9 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple.FCStd.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple.FCStd.jpg?v=20261224c" alt="car_simple.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（74 個零件：新列印件、沿用件、TT 馬達、MG90S 與 O-ring 替身、LEGO pin、車牌〔黑字每個字一個零件〕，保留名稱與顏色）<br><a class="fn" href="files/car_simple.FCStd?v=20261225j" download>car_simple.FCStd</a></td><td class="sz">1001 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.3mf.jpg?v=20261224c" alt="chassis.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>底盤 Bambu Studio 專案（已設定支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis.3mf?v=20261225j" download="chassis.3mf">chassis.3mf</a></td><td class="sz">507 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.jpg?v=20261224c" alt="chassis.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>底盤（底面朝下，要開支撐）<br><a class="fn" href="files/chassis.stl" download>chassis.stl</a></td><td class="sz">2.5 MB</td></tr>
@@ -361,7 +373,7 @@
         <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" alt="車牌列印方向預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>車牌給其他切片軟體：白本體＋黑嵌字兩個 STL（座標對齊、列印方向）＋STEP（zip）<br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720_stl.zip" download>license_plate_JBH-0720_stl.zip</a></td><td class="sz">408 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg?v=20261224c" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP 全套：7 種新列印件、軸孔試片、encoder 加裝件＋整車組合件（zip）<br><a class="fn" href="files/simple_car_step.zip" download>simple_car_step.zip</a></td><td class="sz">4.1 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/top.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/top.jpg?v=20261224c" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_simple.glb" download>car_simple.glb</a></td><td class="sz">6.6 MB</td></tr>
-        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_src.zip?v=20261225j" download="simple_car_src.zip">simple_car_src.zip</a></td><td class="sz">62 KB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_src.zip?v=20261225k" download="simple_car_src.zip">simple_car_src.zip</a></td><td class="sz">64 KB</td></tr>
       </tbody>
     </table></div>
     <p class="none" style="margin-top:10px">FCStd 用 FreeCAD 1.1 開啟（整車組立圖，單一檔案、不連結其他檔）；3MF 拖進 Bambu Studio 即可切片；STL 已是列印方向。沿用件請到上面連結的作品頁下載。建模用 <a class="lk" href="https://github.com/gumyr/build123d" target="_blank" rel="noopener">build123d</a>（Python 參數化 CAD），所有尺寸都在 <code>simple_parts.py</code> 開頭。</p>

@@ -189,7 +189,19 @@
       </tbody>
     </table></div>
     <p>每項的原因、沒有支撐材時的替代做法，見<a class="lk" href="../simple-car/#print">後雙馬達+前轉向車的列印須知</a>。支撐長在馬達槽裡，從槽的開口拆掉。TT 輪轉接頭不需要支撐。</p>
-    <p>懶得一個個擺：下載<a class="lk" href="#dl">檔案下載</a>最上面的 <code>car_diff_all_plates.3mf</code>，整台車的列印件已分 4 盤排好，支撐只開在底盤和兩個轉向節，上面這組設定已存在檔內；兩個轉向節另設 4 圈牆、100% 填充。印表機設為 X2D 0.4 噴嘴、0.16 mm 高品質；1 號耗材是 PLA Basic、2 號是 Support for PLA/PETG（支撐介面，放輔助噴嘴）。2026-12-25 前下載的檔打開後可能少了支撐材，請重新下載，並確認有 2 格耗材再切片。單噴嘴機型改自己的印表機後，把支撐介面耗材換成 PLA 即可。切片估計：① 約 8 小時 51 分 111 g ② 約 9 小時 39 分 109 g ③ 約 1 小時 56 分 24 g ④ 約 2 小時 51 分 34 g，合計約 23 小時 18 分、277 g（已含支撐材和換料塔）。</p>
+    <p>懶得一個個擺：下載<a class="lk" href="#dl">檔案下載</a>最上面的 <code>car_diff_all_plates.3mf</code>，整台車的列印件已分 4 盤排好，支撐只開在底盤和兩個轉向節，上面這組設定已存在檔內。印表機設為 X2D 0.4 噴嘴、0.16 mm 高品質；1 號耗材是 PLA Basic、2 號是 Support for PLA/PETG（支撐介面，放輔助噴嘴）。2026-12-25 前下載的檔打開後可能少了支撐材，請重新下載，並確認有 2 格耗材再切片。單噴嘴機型改自己的印表機後，把支撐介面耗材換成 PLA，並把「頂部Z距離」改成 0.16 mm、「頂部接觸面線距」改成 0.5 mm，不然支撐會黏死。切片估計：① 約 8 小時 51 分 111 g ② 約 9 小時 39 分 109 g ③ 約 2 小時 55 分 32 g ④ 約 3 小時 58 分 42 g，合計約 25 小時 23 分、293 g（已含支撐材和換料塔）。</p>
+    <h3 style="margin:16px 0 8px">每件的列印設定（3MF 已設好；自己用 STL 排版時照這張表）</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>支撐</th><th>牆</th><th>填充</th></tr></thead>
+      <tbody>
+        <tr><td>底盤</td><td>要（樹狀自動）</td><td>2 圈</td><td>15%</td></tr>
+        <tr><td>左右轉向節</td><td>要（樹狀自動）</td><td>4 圈</td><td>100%</td></tr>
+        <tr><td>差速器全套、TT 聯軸器、TT 輪轉接頭</td><td>不用</td><td>4 圈</td><td>100%</td></tr>
+        <tr><td>前樑、短軸、曲柄、雙臂舵臂、拉桿</td><td>不用</td><td>4 圈</td><td>100%</td></tr>
+        <tr><td>電池座、麵包板座、車牌</td><td>不用</td><td>2 圈</td><td>15%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="none">共用設定：層高 0.16 mm、首層 0.2 mm、頂面 6 層、底面 4 層、gyroid 填充、紋理 PEI 熱床、防翹邊（brim）自動。</p>
   </section>
 
   <section id="dl">
@@ -205,14 +217,14 @@
       <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
       <tbody>
         <tr class="grp"><td colspan="4">整台車一次印（分盤專案）</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff_all_plates.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff_all_plates.3mf.jpg" alt="car_diff_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>整台車全部列印件，Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 差速車底盤（已開支撐）② 電池座＋麵包板座 ③ 差速器全套＋TT 聯軸器＋TT 輪轉接頭 ×2 ④ 前樑、左右轉向節（已開支撐、已設實心）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2。車牌是雙色，另外印。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 修正：同步 AMS 後擦料塔會壓到零件、切片出現路徑衝突；之前下載的請重新下載</span><br><a class="fn" href="files/car_diff_all_plates.3mf?v=20261225j" download="car_diff_all_plates.3mf">car_diff_all_plates.3mf</a></td><td class="sz">7.0 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff_all_plates.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff_all_plates.3mf.jpg" alt="car_diff_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>整台車全部列印件，Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 差速車底盤（已開支撐）② 電池座＋麵包板座 ③ 差速器全套＋TT 聯軸器＋TT 輪轉接頭 ×2 ④ 前樑、左右轉向節（已開支撐）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2（③④ 已設實心）。車牌是雙色，另外印。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 更新：補齊傳動、轉向小件的牆數與填充設定；之前下載的請重新下載</span><br><a class="fn" href="files/car_diff_all_plates.3mf?v=20261225k" download="car_diff_all_plates.3mf">car_diff_all_plates.3mf</a></td><td class="sz">7.0 MB</td></tr>
         <tr class="grp"><td colspan="4">本頁零件（這台車新設計）</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff.FCStd.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff.FCStd.jpg" alt="car_diff.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（85 個零件：車牌黑字每個字一個零件；新列印件、差速器齒輪、LEGO 十字軸、沿用件與替身，保留名稱與顏色）<br><a class="fn" href="files/car_diff.FCStd?v=20261225j" download>car_diff.FCStd</a></td><td class="sz">1.6 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_diff.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_diff.jpg" alt="chassis_diff.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>差速車底盤（底面朝下，要開支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis_diff.stl" download>chassis_diff.stl</a></td><td class="sz">2.9 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/hub_adapter.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/hub_adapter.jpg" alt="hub_adapter.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>TT 輪轉接頭（印 2 個，十字孔朝下直立）<br><a class="fn" href="files/hub_adapter.stl" download>hub_adapter.stl</a></td><td class="sz">20 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP：底盤、轉接頭＋整車組合件（zip）<br><a class="fn" href="files/simple_car_diff_step.zip" download>simple_car_diff_step.zip</a></td><td class="sz">5.5 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/drive.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/drive.jpg" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_diff.glb" download>car_diff.glb</a></td><td class="sz">7.3 MB</td></tr>
-        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_diff_src.zip?v=20261225j" download="simple_car_diff_src.zip">simple_car_diff_src.zip</a></td><td class="sz">45 KB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_diff_src.zip?v=20261225k" download="simple_car_diff_src.zip">simple_car_diff_src.zip</a></td><td class="sz">47 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/license_plate_JBH-0720.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/license_plate_JBH-0720.jpg" alt="車牌 JBH-0720 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>車牌 JBH-0720 Bambu Studio 專案（各車共用；白底黑字兩色已設好、牌面朝下，另需 2 根 2L pin 插底板最後一排 x = ±8 兩孔；說明見<a class="lk" href="../simple-car/#plate">後雙馬達+前轉向車的車牌一節</a>）<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="files/license_plate_JBH-0720.3mf?v=20261225e" download="license_plate_JBH-0720.3mf">license_plate_JBH-0720.3mf</a></td><td class="sz">242 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/license_plate_JBH-0720_stl.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/license_plate_JBH-0720_stl.jpg" alt="車牌列印方向預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>車牌 JBH-0720 給其他切片軟體：白本體＋黑嵌字兩個 STL（座標對齊、列印方向）＋STEP（zip）<br><a class="fn" href="files/license_plate_JBH-0720_stl.zip" download>license_plate_JBH-0720_stl.zip</a></td><td class="sz">408 KB</td></tr>
         <tr class="grp"><td colspan="4">共用零件：同後雙馬達+前轉向車（前輪轉向）</td></tr>
