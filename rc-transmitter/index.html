@@ -402,7 +402,7 @@
     <h3>操作端（兩種擇一，先用 PS4）</h3>
     <div class="tablewrap"><table>
       <tr><th>方案</th><th>材料</th><th>注意</th></tr>
-      <tr><td><strong>A. PS4 手把（已有）</strong></td><td>不用買；沿用自駕車的 <a class="lk" href="../autonomous/bp32-mode/">Bluepad32 模式切換版</a>編譯環境</td><td>PS4 左搖桿會<strong>自動回中</strong>，不適合當油門 → 預設用 <strong>R2 類比板機當油門</strong>（放開＝油門最低，比較安全），之後再試「搖桿增量式油門」</td></tr>
+      <tr><td><strong>A. PS4 手把（已有）</strong></td><td>不用買；沿用模型車的 <a class="lk" href="../model-car/bp32-mode/">Bluepad32 模式切換版</a>編譯環境</td><td>PS4 左搖桿會<strong>自動回中</strong>，不適合當油門 → 預設用 <strong>R2 類比板機當油門</strong>（放開＝油門最低，比較安全），之後再試「搖桿增量式油門」</td></tr>
       <tr><td>B. 自製搖桿盒</td><td>雙軸搖桿 ×2、撥動開關 ×3、OLED、18650 擴充板（含保護、5 V 輸出）</td><td>常見 KY-023 搖桿也會回中、精度差；要好用得拆舊遙控器的搖桿組（gimbal），油門軸不回中。沒有藍牙，自干擾問題消失</td></tr>
     </table></div>
 
@@ -479,7 +479,7 @@
       <tr><td>SPI</td><td>自己的 <code>SPI_Write</code>／<code>CSN</code> 巨集</td><td>ESP-IDF <code>spi_master</code> 輪詢模式（<code>spi_device_polling_transmit</code>，不用 DMA 中斷）；CSn 自己用 GPIO 控制，拉低後等 MISO 變低再傳。一格約 25 bytes，4 MHz 下 &lt; 100 µs</td></tr>
       <tr><td>Bluepad32 共存</td><td>無（原本沒有藍牙）</td><td>Bluepad32 在 core 0；射頻任務釘在 core 1。手把資料由 Bluepad32 回呼寫入「8 通道結構」，射頻任務只<strong>複製</strong>（<code>portMUX</code> 臨界區，幾 µs），<strong>射頻任務裡不呼叫任何 Bluepad32 函式</strong></td></tr>
       <tr><td>Flash 寫入卡住</td><td>EEPROM 寫入不影響</td><td>ESP32 寫 NVS／Flash 時兩核心從 Flash 執行的程式都會停幾 ms → 射頻程式與計時器回呼放 <code>IRAM_ATTR</code>，而且<strong>只在上鎖時才寫 NVS</strong>（頻率微調值、發射端 ID）</td></tr>
-      <tr><td>頻率誤差</td><td>使用者在遙控器上調 option 值</td><td>韌體提供掃描模式：option 從 −60 到 +60 每步 5 試綁，記下能綁上的範圍、取中間存 NVS；以後可做成 Web Serial 設定網頁（沿用 <a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>的 <code>@get</code>／<code>@set</code>）</td></tr>
+      <tr><td>頻率誤差</td><td>使用者在遙控器上調 option 值</td><td>韌體提供掃描模式：option 從 −60 到 +60 每步 5 試綁，記下能綁上的範圍、取中間存 NVS；以後可做成 Web Serial 設定網頁（沿用 <a class="lk" href="../model-car/bp32-setup/">客製化燒錄網頁</a>的 <code>@get</code>／<code>@set</code>）</td></tr>
       <tr><td>發射端 ID</td><td>由模組 ID 產生</td><td>由 ESP32 的 MAC 位址取 2 bytes，存 NVS；換 ESP32 要重新綁定</td></tr>
       <tr><td>遙測</td><td>收 RSSI、A1／A2 電壓</td><td>第一版只保留時槽、不解析；穩定後再加（可在 OLED 顯示訊號強度）</td></tr>
       <tr><td>授權</td><td>GPL-3.0</td><td>參考或改寫它的程式碼，<strong>公開分享時也要用 GPL-3.0 並註明出處</strong></td></tr>
@@ -537,7 +537,7 @@
       <li><strong>控制邏輯（core 0）</strong>：Bluepad32 回呼 → 死區、通道對應 → 解鎖狀態機（上鎖／解鎖中／已解鎖）→ 寫入通道結構並記錄時間；超過 300 ms 沒新資料就強制上鎖。</li>
       <li><strong>綁定模式</strong>：開機時按住 BOOT 鍵 → 發綁定封包 10 秒（低功率）→ 自動回到正常模式。頻率掃描另設一個模式。</li>
       <li><strong>序列埠指令</strong>：沿用 <code>@get</code>／<code>@set</code> 格式（微調值、通道反向、測試固定值），方便第 3 階段送測試圖案。</li>
-      <li><strong>編譯環境</strong>：沿用自駕車 <a class="lk" href="../autonomous/bp32-mode/">bp32-mode</a> 的 Bluepad32 設定（經典 ESP32，PS4 手把要傳統藍牙，S3／C3 不行）。</li>
+      <li><strong>編譯環境</strong>：沿用模型車 <a class="lk" href="../model-car/bp32-mode/">bp32-mode</a> 的 Bluepad32 設定（經典 ESP32，PS4 手把要傳統藍牙，S3／C3 不行）。</li>
     </ul>
   </section>
 

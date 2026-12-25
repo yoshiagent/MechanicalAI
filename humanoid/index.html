@@ -283,7 +283,7 @@
       <li><strong>背隙與死區：</strong>STS3215 齒輪背隙約 0.5～1°；在模擬裡加背隙模型，否則站立時會抖。</li>
       <li><strong>扭力與溫度：</strong>模擬裡的扭力上限設成實機的 70～80%；ESP32 監控每顆舵機溫度，&gt; 65°C 降功率、&gt; 70°C 停止並坐下。</li>
       <li><strong>動作平滑：</strong>策略輸出加一階低通濾波，並在訓練時懲罰動作變化率，避免舵機嘎嘎抖。</li>
-      <li><strong>零點校正：</strong>每顆舵機的安裝誤差存在 ESP32 的 NVS，用網頁校正（沿用 <a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>的 Web Serial 做法）。</li>
+      <li><strong>零點校正：</strong>每顆舵機的安裝誤差存在 ESP32 的 NVS，用網頁校正（沿用 <a class="lk" href="../model-car/bp32-setup/">客製化燒錄網頁</a>的 Web Serial 做法）。</li>
       <li><strong>先吊繩、後放手：</strong>實機第一次跑策略一律掛在吊架上（腳剛好碰地），摔了不會壞。</li>
     </ul>
   </section>

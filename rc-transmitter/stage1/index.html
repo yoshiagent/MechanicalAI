@@ -113,7 +113,7 @@
       <tr><td class="m">6 號</td><td class="m">GPIO4</td></tr>
       <tr><td class="m">7 號</td><td class="m">GPIO16</td></tr>
     </table></div>
-    <figure class="photo" id="breadboard" style="margin-top:12px"><a href="breadboard.svg" target="_blank"><img src="breadboard.svg" width="1000" height="980" alt="麵包板接線圖：兩塊 400 孔麵包板並排，ESP32 跨在中間，左排插左板 j16 到 j30、右排插右板 d16 到 d30；330 歐姆電阻跨在右板 e30 到 g30；CC2500 模組用 2.0 mm 母頭轉 2.54 mm 公頭杜邦線接到麵包板：1 號 VCC 接右板 i30（經電阻到 3V3），8 號 GND 接右板 e29，2 號接 e22（D18），3 號接 e16（D23），4 號接 e21（D19），5 號接左板 h25（D27），6 號接 e26（D4），7 號接 e25（RX2，GPIO16）"></a><figcaption>麵包板接線圖（點圖放大）。黃點是用到的 ESP32 腳，灰點是沒用到的；彩色圓點是杜邦線插的孔。列號以 ESP32 的 EN 腳在左板第 16 排為準，和<a class="lk" href="../../autonomous/breadboard/">模型車麵包板</a>同一種插法。</figcaption></figure>
+    <figure class="photo" id="breadboard" style="margin-top:12px"><a href="breadboard.svg" target="_blank"><img src="breadboard.svg" width="1000" height="980" alt="麵包板接線圖：兩塊 400 孔麵包板並排，ESP32 跨在中間，左排插左板 j16 到 j30、右排插右板 d16 到 d30；330 歐姆電阻跨在右板 e30 到 g30；CC2500 模組用 2.0 mm 母頭轉 2.54 mm 公頭杜邦線接到麵包板：1 號 VCC 接右板 i30（經電阻到 3V3），8 號 GND 接右板 e29，2 號接 e22（D18），3 號接 e16（D23），4 號接 e21（D19），5 號接左板 h25（D27），6 號接 e26（D4），7 號接 e25（RX2，GPIO16）"></a><figcaption>麵包板接線圖（點圖放大）。黃點是用到的 ESP32 腳，灰點是沒用到的；彩色圓點是杜邦線插的孔。列號以 ESP32 的 EN 腳在左板第 16 排為準，和<a class="lk" href="../../model-car/breadboard/">模型車麵包板</a>同一種插法。</figcaption></figure>
 
     <p style="margin-top:10px"><strong>掃描怎麼找腳位</strong>：① 先只「聽」不輸出：CC2500 一通電，GDO0 預設會輸出 26 MHz÷192（約 135 kHz）的時脈、GDO2 輸出「晶片準備好」（低電位）；SCLK、SI、CSn 是輸入腳、SO 在沒選取時是高阻抗，所以只會跟著 ESP32 的上拉／下拉走。這樣就分出 GDO0、GDO2 和另外 4 支。② 再把那 4 支輪流當 CSn／SCLK／SI／SO（共 24 種），用最弱的輸出驅動、每種不到 1 ms，讀到 <code>PARTNUM 0x80</code>、<code>VERSION 0x03</code> 就是對的。</p>
 
@@ -154,7 +154,7 @@
 
     <div class="card off" id="cFlash">
       <h3>燒錄韌體 <span id="fwVer">0.2</span> 版</h3>
-      <p class="hint">板子上已經是 0.2 版可以跳過。燒錄約 15 秒，會<strong>換掉板子上原本的程式</strong>（例如模型車程式）；要換回車子程式，到 <a class="lk" href="../../autonomous/bp32-setup/">客製化燒錄</a> 一鍵燒回。建議用一片<strong>專門給遙控器用</strong>的 ESP32。</p>
+      <p class="hint">板子上已經是 0.2 版可以跳過。燒錄約 15 秒，會<strong>換掉板子上原本的程式</strong>（例如模型車程式）；要換回車子程式，到 <a class="lk" href="../../model-car/bp32-setup/">客製化燒錄</a> 一鍵燒回。建議用一片<strong>專門給遙控器用</strong>的 ESP32。</p>
       <div class="row">
         <button class="btn pri" id="bFlash" type="button">燒錄</button>
         <span class="hint" id="flashMsg"></span>

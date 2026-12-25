@@ -696,7 +696,7 @@
     p("/*");
     p("  模型車（ESP32 版）：Wi-Fi 網頁遙控－" + MODES[c.mode].name);
     p("  由「Wi-Fi 遙控程式產生器」產生：");
-    p("  https://yoshiagent.github.io/MechanicalAI/autonomous/wifi-builder/");
+    p("  https://yoshiagent.github.io/MechanicalAI/model-car/wifi-builder/");
     p("  ---------------------------------------------------------------");
     if (ap) {
       p("  ESP32 自己開一個 Wi-Fi 基地台，手機（或電腦）連上後用瀏覽器開");

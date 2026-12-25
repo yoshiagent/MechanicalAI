@@ -22,7 +22,7 @@
       2026-12-17 D1 mini 實機確認。接反也沒關係，程式會自動偵測換腳。
   DAT 程式開內部上拉；轉接板上已有 10kΩ 上拉。
   D1 mini 刻意不用 D3、D4、D8（開機設定腳）；D1、D2 留給之後的 OLED（I2C）。
-  麵包板接線圖：autonomous/ps2-espnow/stage1-wiring.svg（ESP32）、
+  麵包板接線圖：model-car/ps2-espnow/stage1-wiring.svg（ESP32）、
                 stage1-wiring-d1mini.svg（D1 mini）
 
   開發板選擇：ESP32 →「ESP32 Dev Module」（套件 3.2.1）

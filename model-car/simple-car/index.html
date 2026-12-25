@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>後左右雙馬達模型車 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  html { overflow-x: hidden; }
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section > p { margin: 0 0 10px; }
+  .doc ul, .doc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .doc li::marker { color: var(--blue); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: 0.88em; color: #7dd3fc; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+  .warnbox { margin: 12px 0 0; background: rgba(251,146,60,.08); border: 1px solid rgba(251,146,60,.35); color: #fdba74; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; }
+  .warnbox ul { margin-top: 6px; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--blue); }
+  a.lk { color: var(--blue-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  figure.photo { margin: 0; }
+  figure.photo img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: #f3f4f6; }
+  figure.photo figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #f59e0b; color: #0f172a; font-weight: 700; text-align: center; font-size: 0.85rem; }
+  .steps { list-style: none; padding-left: 0 !important; }
+  .steps li { display: grid; grid-template-columns: 1.8em 1fr; gap: 8px; align-items: start; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .specs div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .specs b { display: block; font-size: 1.15rem; color: var(--fg); }
+  .specs span { font-size: 0.82rem; color: var(--muted); }
+  #viewer { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #eef1f5; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #viewer .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #334155; padding: 16px; }
+  #viewer .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+  #viewer .ph div { position: relative; display: grid; gap: 8px; justify-items: center; }
+  /* 檔案下載表：同 3DP 作品頁（assets/style.css 的 table.files） */
+  table.files th, table.files td { padding: 10px 8px; }
+  table.files th { font-weight: 500; font-size: .85rem; }
+  table.files .fn { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  table.files .sz { color: var(--muted); white-space: nowrap; font-size: .85rem; }
+  table.files td.pv { width: 112px; padding-right: 4px; }
+  .fthumb { display: block; width: 104px; height: 78px; object-fit: contain; background: #eef2f7; border: 1px solid var(--line); border-radius: 8px; }
+  a.fthumb-link:hover .fthumb { border-color: var(--blue); }
+  .fthumb-none { display: flex; align-items: center; justify-content: center; width: 104px; height: 78px; border: 1px dashed var(--line); border-radius: 8px; color: #3b4f68; font: 600 .8rem var(--mono); }
+  @media (max-width: 560px) { table.files td.pv { width: 76px; } .fthumb, .fthumb-none { width: 68px; height: 51px; } }
+  .badge { border-radius: 6px; padding: 1px 8px; font-size: .78rem; border: 1px solid var(--line); white-space: nowrap; }
+  .t-fc { color: var(--blue-soft); border-color: rgba(59,130,246,.45); }
+  .t-mf { color: var(--orange); border-color: rgba(251,146,60,.45); }
+  .t-src { color: var(--muted); }
+  .none { color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">模型車</a><span>/</span><span>後左右雙馬達</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Simple Car · Two TT Motors</span>
+    <h1>後左右雙馬達模型車</h1>
+    <p class="lead">把原本的差速轉向車簡化：四輪都是<a class="lk" href="#wheel">列印輪框＋O-ring 輪胎</a>，後輪 2 顆 TT 馬達各自驅動、不用差速器；TT 馬達和 MG90S 不用 Technic 座，直接嵌進一體列印的底盤。底板保留 Technic 孔，電池座和麵包板座沿用原件，用 LEGO pin 插上去。</p>
+    <p class="callout">另有<a class="lk" href="../simple-car-diff/"><strong>差速版</strong></a>：後輪改由一顆 TT 馬達經 3:1 傘齒輪差速器驅動，前輪轉向與電池座相同，輪子仍用 TT 輪。還有<a class="lk" href="../simple-car-caster/"><strong>前滾珠輪版</strong></a>：前輪換成兩顆滾珠，不用舵機，可以原地轉。</p>
+  </header>
+
+  <section>
+    <figure class="photo"><img src="img/hero.jpg?v=20261224c" width="1400" height="875" alt="後左右雙馬達模型車 3D 模型斜視圖：白色 Technic 孔底盤、後方兩顆黃色 TT 馬達嵌在底盤上接黃色輪框、黑色 O-ring 的薄輪子，中間是背對背的電池座與麵包板座，前方橘色曲柄與拉桿帶動前輪轉向"><figcaption>3D 模型（2026-12-03 設計；底盤第一次試印後改了 TT 馬達嵌座，2026-12-24 改用 O-ring 輪，新版尚未試印）。白色＝新列印件、黃色＝O-ring 輪框、淺灰＝沿用原件、灰＝TT 馬達罐身、藍＝MG90S。</figcaption></figure>
+  </section>
+
+  <section>
+    <h2 class="sec">規格</h2>
+    <div class="specs">
+      <div><b>134 × 238 × 65</b><span>外形 寬 × 長 × 高（mm）</span></div>
+      <div><b>160 mm</b><span>軸距（同原車）</span></div>
+      <div><b>124 mm</b><span>輪距（前後相同）</span></div>
+      <div><b>Ø65 × 10 mm</b><span>O-ring 輪 × 4</span></div>
+      <div><b>13.7 mm</b><span>底板離地高</span></div>
+      <div><b>內 32° ／ 外 26°</b><span>最大轉向角（阿克曼）</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">互動 3D 模型</h2>
+    <div id="viewer"><div class="ph"><img src="img/hero.jpg?v=20261224c" alt=""><div><button class="btn" id="load3d" type="button">載入 3D 模型（約 6 MB）</button><span style="font-size:.85rem">滑鼠拖曳旋轉、滾輪縮放、右鍵平移；手機單指旋轉、雙指縮放</span></div></div></div>
+  </section>
+
+  <section>
+    <h2 class="sec">和原車的差異</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>項目</th><th>原車（<a class="lk" href="/3dp-portfolio/works/car-model.html">差速轉向車</a>）</th><th>後左右雙馬達</th></tr></thead>
+      <tbody>
+        <tr><td>輪子</td><td>LEGO 機車輪（後）、LEGO 氣球胎（前）</td><td>四輪都是列印輪框＋O-ring，Ø65 × 10</td></tr>
+        <tr><td>後輪驅動</td><td>1 顆 TT 馬達 → 傘齒輪差速器 → 左右軸</td><td>2 顆單出軸 TT 馬達，各帶一輪（電子差速：左右轉速可分別控制）</td></tr>
+        <tr><td>TT 馬達固定</td><td>裝在 9L Technic 外框，再用 pin 接底盤</td><td><strong>從車尾滑進底盤上的外框式嵌座</strong>，彈片窗卡住，不用 Technic 座、不用螺絲</td></tr>
+        <tr><td>MG90S 固定</td><td>Technic 側裝座＋側蓋＋兩片側支架</td><td><strong>從車右側滑到伺服座孔位再往下壓入</strong>，2 顆 M2 自攻螺絲鎖耳片</td></tr>
+        <tr><td>轉向連桿</td><td>直驅曲柄＋拉桿＋轉向節＋轉向架</td><td>曲柄改<strong>舵臂版</strong>（MG90S＋雙臂舵臂＋曲柄，2 顆 M2×5 自攻螺絲鎖住）；曲柄、舵臂與拉桿沿用原件；轉向節改裝列印短軸，轉向架改成一片「前樑」</td></tr>
+        <tr><td>電池＋麵包板</td><td>背對背接好，架在 4 根立柱上</td><td>背對背接好，<strong>直接用 2L pin 插在底板上</strong>（底板開窗讓電池盒穿過）</td></tr>
+        <tr><td>新列印件</td><td>4 盤 28 件</td><td>7 種 10 件（底盤、前樑、左右轉向節、短軸 ×2、前後輪框各 2）</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">TT 馬達怎麼固定</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/motor_mount.jpg" width="1200" height="900" alt="右後 TT 馬達嵌座從車外側看：馬達往車尾退開，前擋牆有圓弧擋面和封閉方孔，出軸面上下各一道卡唇，上卡唇掛在上橫樑上"><figcaption>右後嵌座，從輪子那側看（馬達往車尾退 30 mm，表示由車尾往前滑入）</figcaption></figure>
+      <div>
+        <p>2026-12-03 試印回饋：原本「由上往下壓」的嵌座壓不進去，側面卡壁也斷了，所以改用 <a class="lk" href="/3dp-portfolio/works/tt-motor-technic-frame.html">TT 馬達 Technic 外框</a>的固定方式，整組轉 90° 放到底盤上，尺寸照外框的參數。</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span>先不要裝輪子。馬達出軸朝外、凸片朝車頭，齒輪箱底緣貼著底板，從車尾往前推。</span></li>
+          <li><span class="num">2</span><span>齒輪箱的軸對面貼著內側牆滑，出軸那一面的上下緣滑進兩道卡唇裡面。</span></li>
+          <li><span class="num">3</span><span>快到底時，馬達背面的凸點把內側牆上的彈片壓開；凸片插進前擋牆的封閉方孔，凸點同時「喀」一聲落進彈片方窗。</span></li>
+          <li><span class="num">4</span><span>把<a class="lk" href="#wheel">後輪框</a>平行壓到底：輪轂離齒輪箱約 1 mm、輪框外圈離約 3 mm，不會磨到卡唇。</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <figure class="photo"><img src="img/motor_spring.jpg" width="1200" height="900" alt="右後嵌座從車內側看：內側牆上兩道細切縫夾出一片往車尾開口的彈片，彈片末端有方窗"><figcaption>從車中間看內側牆：兩道 0.4 mm 切縫夾出彈片，末端有方窗卡住馬達背面的凸點</figcaption></figure>
+      <div class="tablewrap"><table>
+        <thead><tr><th>方向</th><th>靠什麼擋住</th></tr></thead>
+        <tbody>
+          <tr><td>往下</td><td>底板</td></tr>
+          <tr><td>往上</td><td>上橫樑（槽寬 22.76，齒輪箱 22）</td></tr>
+          <tr><td>往車中間</td><td>內側牆（3 mm 厚，從擋面往後 46 mm）</td></tr>
+          <tr><td>往輪子那邊</td><td>出軸面上下兩道卡唇（各蓋住 1.74 mm、間隙 0.1 mm）＋凸片在封閉方孔裡</td></tr>
+          <tr><td>往前</td><td>圓弧擋面貼住齒輪箱前端兩個圓角</td></tr>
+          <tr><td>往後退出</td><td>彈片方窗卡住馬達背面的凸點</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <p class="callout" style="margin-top:12px">沒有任何牆要被撐開：滑入時只有內側牆上那片彈片被凸點壓得往車內彎一下（模擬從車尾一路推到底，只有最後 2 mm 凸點碰到彈片末端斜面，其他位置都不碰）。拆的時候先拔輪子，從車內側把彈片往裡壓，讓凸點離開方窗，再把馬達往車尾拉出來。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">MG90S 怎麼固定</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/servo_mount.jpg" width="1200" height="900" alt="MG90S 伺服座特寫：伺服座右側在板頂以上打開，底板完整；伺服機抬高一點、往車右退開在開口外，座頂有螺絲預鑽孔"><figcaption>伺服座特寫（伺服機抬高 3.8 mm、往車右退開，表示從車右側滑到孔位再往下壓入）</figcaption></figure>
+      <div>
+        <ol class="steps">
+          <li><span class="num">1</span><span>輸出軸朝上、出軸端朝車頭，電線從出軸端底部出來後先往下彎。</span></li>
+          <li><span class="num">2</span><span>伺服機抬高約 4 mm（本體底面高過底板頂），從<strong>車右側</strong>沿座頂上方橫向推到孔位正上方：本體從座右側的開口進去（開口只在板頂以上，底板不動），電線跟著在前側面的電線溝（寬 5、深 3 mm，從板頂往上高 6.5 mm）裡滑。</span></li>
+          <li><span class="num">3</span><span>到孔位後<strong>往下壓入</strong>原本的方孔（本體下段 3.6 mm 嵌在底板孔裡，四周各留 0.3 mm），兩片耳片落在座頂（離地 36.4 mm，這個高度決定整組轉向連桿的高度）。用伺服機附的 2 顆 <strong>M2 自攻螺絲</strong>穿過耳片孔，鎖進座頂的 Ø1.8 預鑽孔（深 8 mm）。</span></li>
+          <li><span class="num">4</span><span>電線從前端底部的缺口往下拉出（方孔上下貫穿）。</span></li>
+          <li><span class="num">5</span><span>雙臂舵臂<strong>凸台朝下</strong>套進輸出軸（長臂朝左右、方向盤回正），用舵盤螺絲鎖住；曲柄底部的凹槽壓在舵臂板上，2 顆 <strong>M2×5 自攻螺絲</strong>從上面穿過曲柄，鎖進舵臂左右的第 4 孔（離中心 11.05 mm）；再接兩根拉桿。<br><small>2026-12-06 實車：原本的直驅曲柄（齒孔直接套伺服軸）會鬆動、打滑，改成舵臂版；曲柄銷與拉桿高度不變，其他零件不用改。<strong>同日實車裝上舵臂版測試：轉向正常、打到底放開會回正</strong>（伺服限制 ±17.5°）。</small></span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">前輪轉向</h2>
+    <div class="two">
+      <figure class="photo"><img src="img/lock.jpg?v=20261224c" width="1400" height="875" alt="模型車前輪打到底的斜視圖：曲柄轉動，拉桿把兩個轉向節推向同一邊，內側輪轉角較大"><figcaption>曲柄轉 17.5°，內輪 32.3°、外輪 25.9°（理想阿克曼 25.5°）</figcaption></figure>
+      <ul>
+        <li>連桿幾何沿用原車：主銷 (±40, 40)、轉向臂 18 mm 內傾 19°、曲柄銷 (±8, 27)，對軸距 160 mm 的阿克曼；推導見 <a class="lk" href="../../Mechanism/ackermann/">阿克曼轉向</a>。</li>
+        <li>輪子變大（輪軸高 32.5 mm），轉向這一層整體比原車高 4.6 mm；曲柄和拉桿的相對高度不變，所以<strong>原件不用改</strong>。</li>
+        <li><strong>程式要把伺服限制在 ±17.5° 以內</strong>（72.5°～107.5°）：機構沒有擋塊，伺服超過約 ±22° 內側輪的連桿會翻過死點卡住、轉不回來（2026-12-06 實車 ±30° 以上就發生）。</li>
+        <li>前樑平躺列印，用 4 根 2L pin 插在底盤前端的墊高塊上；轉向節用 3L 無摩擦 pin 當主銷。</li>
+        <li>前輪不帶馬達：列印短軸一端是 D 形（插前輪框），中段在轉向節孔裡轉，45° 錐面靠在孔口的沉頭座上，內端十字段套 LEGO 半軸套擋住。</li>
+        <li>後軸中點的最小轉彎半徑約 <strong>29 cm</strong>（160 ÷ tan 32.3° ＋ 40）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="wheel">
+    <h2 class="sec">O-ring 輪子</h2>
+    <div class="two">
+      <figure class="photo"><img src="../simple-car-caster/img/wheel.jpg?v=20261224c" width="1200" height="800" loading="lazy" alt="黃色五輻列印輪框，外圈溝裡套一條黑色 O-ring 當輪胎"><figcaption>輪框＋O-ring，外側面朝上（後輪）</figcaption></figure>
+      <figure class="photo"><img src="img/front_wheel_section.jpg?v=20261224c" width="1200" height="900" loading="lazy" alt="前輪剖面：輪框套在藍色短軸的 D 形端上，內面貼住短軸凸緣，短軸在橘紅色轉向節的孔裡轉"><figcaption>前輪剖面：橘＝輪框、黑＝O-ring、藍＝短軸、橘紅＝轉向節</figcaption></figure>
+    </div>
+    <p style="margin-top:12px">2026-12-24 起四輪改用列印輪框＋O-ring，取代寬 25 mm 的 TT 輪。外徑同樣約 65 mm，車高不變；底盤、轉向節、短軸都不用改。</p>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <thead><tr><th></th><th>前輪框 oring_rim_front</th><th>後輪框 oring_rim</th></tr></thead>
+      <tbody>
+        <tr><td>裝在哪裡</td><td>列印短軸的 D 形端</td><td>TT 馬達出軸</td></tr>
+        <tr><td>軸孔</td><td>貫穿，比短軸大 0.15 mm</td><td>不貫穿，比馬達軸大 0.2 mm；另有 0.1、0.3 可選</td></tr>
+        <tr><td>怎麼分辨</td><td>輪轂和輪框內面平齊，厚 10 mm</td><td>輪轂往馬達那面凸出 2 mm，厚 12 mm</td></tr>
+        <tr><td>重量</td><td>約 14 g</td><td>約 11 g（輻條較薄，內側留給 <a class="lk" href="#encoder">encoder</a>）</td></tr>
+      </tbody>
+    </table></div>
+    <ul style="margin-top:12px">
+      <li><strong>O-ring 用 JIS P52</strong>（內徑 51.6 mm、線徑 5.7 mm、NBR 橡膠），要 4 條。內徑撐大約 4%，靠拉緊固定，不用膠。P53 也裝得上，只是鬆一點。購買：<a class="lk" href="https://sfp.tw/p/02250901" target="_blank" rel="noopener">勝豐精密 P-52</a>，每包 2 支，買 2 包。</li>
+      <li><strong>前後輪框不能互換</strong>，兩種各印 2 個；平的那面都朝外。</li>
+      <li><strong>後輪先印軸孔試片</strong>，套馬達軸試鬆緊，選要壓一下才進得去、不會晃的孔。2 個凹點的孔剛好，就用整台車檔案裡的後輪框；1 個或 3 個凹點，就下載「其他軸孔」的輪框。</li>
+      <li>前輪框推到內面貼住短軸凸緣為止。太鬆可以在短軸和輪框之間點一滴膠，拔掉半軸套，短軸仍能從轉向節抽出來。</li>
+    </ul>
+    <p class="none" style="margin-top:6px">O-ring 尺寸依 <a class="lk" href="https://tw.misumi-ec.com/pdf/fa/2019/p2691.pdf" target="_blank" rel="noopener">MISUMI 的 JIS B 2401 規格表</a>。</p>
+  </section>
+
+  <section id="encoder">
+    <h2 class="sec">後輪 encoder（選配，以後再裝）</h2>
+    <p>後輪框和底盤已經預留位置，之後想量車輪轉速時，再加裝光遮斷器和隙縫圓盤，<strong>不裝也不影響行駛</strong>。後左右雙馬達車和<a class="lk" href="../simple-car-caster/">前滾珠輪版</a>用同一套零件。</p>
+    <div class="two" style="margin-top:12px">
+      <figure class="photo"><img src="img/encoder.jpg?v=20261224c" width="1200" height="900" loading="lazy" alt="右後輪剖面：黑色隙縫圓盤鎖在黃色輪框內側，立起的齒圈穿過紅色 U 形光遮斷器的槽，感測器裝在齒輪箱上方的藍色座子裡"><figcaption>右後輪剖面：深灰＝隙縫圓盤、紅＝光遮斷器、藍＝感測器座、黃＝輪框與齒輪箱</figcaption></figure>
+      <figure class="photo"><img src="img/encoder_car.jpg?v=20261224c" width="1200" height="900" loading="lazy" alt="加裝後的整車：兩顆 TT 馬達的齒輪箱上方各有一個藍色感測器座"><figcaption>加裝後的整車，感測器座在齒輪箱上方</figcaption></figure>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <tbody>
+        <tr><td>感測器</td><td>U 形光遮斷器 2 顆，沒有固定耳：本體 14 × 6 × 10 mm、槽寬 5 mm、槽深 7.5 mm</td></tr>
+        <tr><td>隙縫圓盤</td><td>Ø38 mm、24 條縫，縫寬和齒寬都是 2.4 mm</td></tr>
+        <tr><td>解析度</td><td>車輪每圈 48 次明暗變化，每次約走 4.25 mm</td></tr>
+        <tr><td>量得到什麼</td><td>轉速和走過的距離。每輪只有一顆感測器，<strong>分不出正轉或反轉</strong>，方向要看程式給馬達的指令</td></tr>
+        <tr><td>螺絲</td><td>M2×5 自攻螺絲 10 支（圓盤）、M2×8 自攻螺絲 4 支（感測器座）</td></tr>
+      </tbody>
+    </table></div>
+    <h3 id="encoder-assembly" style="margin-top:26px">組裝圖</h3>
+    <p>圖上是<strong>右後輪</strong>，左後輪左右相反。<strong>先量感測器</strong>，和上表差 0.3 mm 以上就先不要印，座子的尺寸要改。點圖可以放大。</p>
+    <div style="margin-top:10px"><figure class="photo"><a href="img/enc_exploded.jpg" target="_blank" rel="noopener"><img src="img/enc_exploded.jpg" width="1600" height="1000" loading="lazy" style="height:auto" alt="後輪 encoder 零件爆炸圖，編號 1 到 8：O-ring、後輪框、隙縫圓盤、M2×5 自攻螺絲 5 支、光遮斷器、感測器座、M2×8 自攻螺絲 2 支、TT 馬達與底盤"></a></figure></div>
+    <h3 style="margin-top:22px">步驟 1　圓盤鎖到後輪框</h3>
+    <p>拔下後輪，外側面朝下放桌上。圓盤套進中間的輪轂，平的那面貼住輻條、齒朝上，對準 5 個孔鎖 M2×5。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s1a.jpg" target="_blank" rel="noopener"><img src="img/enc_s1a.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="隙縫圓盤齒朝上，從上方套進輪框中間的輪轂，上面是 5 支 M2×5 自攻螺絲"></a></figure>
+      <figure class="photo"><a href="img/enc_s1b.jpg" target="_blank" rel="noopener"><img src="img/enc_s1b.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="圓盤貼平輻條、5 支螺絲鎖好的樣子"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 2　感測器焊線</h3>
+    <p>拉 3 條線：A、K、C；E 用短線接到 K（GND）。電線外徑 1.5 mm 以下，焊點包熱縮套管，不要互相碰到。插到麵包板的位置見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s2a.jpg" target="_blank" rel="noopener"><img src="img/enc_s2a.jpg" width="800" height="520" loading="lazy" style="height:auto" alt="感測器底面的腳位：左邊發射端上 K 下 A，右邊接收端上 C 下 E"></a></figure>
+      <figure class="photo"><a href="img/enc_s2b.jpg" target="_blank" rel="noopener"><img src="img/enc_s2b.jpg" width="800" height="520" loading="lazy" style="height:auto" alt="焊好線的感測器：A、K、C 各一條線，K 和 E 之間一條短線"></a></figure>
+    </div>
+    <figure class="photo" style="margin-top:12px"><a href="img/sensor_pins_photo.jpg" target="_blank" rel="noopener"><img src="img/sensor_pins_photo.jpg" width="1670" height="1155" loading="lazy" alt="感測器底面實物照片，腳朝自己：左上 K、左下 A 是發射端，右上 C、右下 E 是接收端；青色圈標出上緣偏左和右下角的兩個小凸點"></a><figcaption>實物底面：先用兩個小凸點（青色圈）對方向，再認腳位</figcaption></figure>
+    <p style="margin-top:10px"><strong>A、K 已用實物確認正確</strong>（2026-12-24）；C、E 照外形相同的 ITR9606-F 規格書標。換用其他感測器時，先用三用電表二極體檔量：紅棒接 A、黑棒接 K 會導通，讀值約 1 V，對調後不導通。</p>
+    <p style="margin-top:8px"><strong>C、E 接好線後再確認</strong>：通電量 C 對 GND 的電壓，缺口沒東西時應該接近 0 V，用黑色不透光的東西擋住時接近 3.3 V。擋不擋都接近 3.3 V，先斷電檢查 C、E 有沒有接反。</p>
+    <h3 style="margin-top:22px">步驟 3　感測器裝進座子</h3>
+    <p>電線從車外側穿進去、車內側拉出來，感測器跟著推到頂住擋塊，缺口朝車外，再點熱熔膠。左右座子不能互換。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s3a.jpg" target="_blank" rel="noopener"><img src="img/enc_s3a.jpg" width="800" height="700" loading="lazy" style="height:auto" alt="感測器缺口朝車外、C 和 E 在上、K 和 A 在下，電線先穿過藍色座子"></a></figure>
+      <figure class="photo"><a href="img/enc_s3b.jpg" target="_blank" rel="noopener"><img src="img/enc_s3b.jpg" width="800" height="700" loading="lazy" style="height:auto" alt="從車內側看：感測器推到底，電線從車內側出來，出口處點熱熔膠"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 4　座子鎖到底盤</h3>
+    <p>座子的腳板對準馬達前擋牆頂面的 2 個孔，鎖 M2×8。電線拱過內側牆，往麵包板走。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s4a.jpg" target="_blank" rel="noopener"><img src="img/enc_s4a.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="感測器座從上方放到馬達前擋牆頂面，用 2 支 M2×8 自攻螺絲固定"></a></figure>
+      <figure class="photo"><a href="img/enc_s4b.jpg" target="_blank" rel="noopener"><img src="img/enc_s4b.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="座子鎖好、平貼牆頂，電線拱過內側牆"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 5　裝回後輪</h3>
+    <p>D 形孔對準馬達軸，平直往內推到底，齒圈會自己穿進感測器缺口。以後拆輪子不用拆感測器。</p>
+    <div class="two" style="margin-top:10px">
+      <figure class="photo"><a href="img/enc_s5a.jpg" target="_blank" rel="noopener"><img src="img/enc_s5a.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="後輪的 D 形孔對準馬達軸，平直往內推"></a></figure>
+      <figure class="photo"><a href="img/enc_s5b.jpg" target="_blank" rel="noopener"><img src="img/enc_s5b.jpg" width="800" height="900" loading="lazy" style="height:auto" alt="後輪裝好，圓盤的齒圈穿過感測器缺口，電線不碰輪子"></a></figure>
+    </div>
+    <h3 style="margin-top:22px">步驟 6　轉一圈檢查</h3>
+    <p>用手慢慢轉後輪，齒圈和輪框都不能碰到感測器。剖面圖的數字是間隙（mm）：感測器到圓盤 1.0、齒圈到缺口上下各 1.8、齒尖到缺口底 3.8。</p>
+    <div style="margin-top:10px"><figure class="photo"><a href="img/enc_sec.jpg" target="_blank" rel="noopener"><img src="img/enc_sec.jpg" width="1200" height="900" loading="lazy" style="height:auto" alt="裝好後的剖面圖：圓盤的齒圈在感測器缺口中間，標出 1.0、1.8、3.8 mm 三個間隙與光軸位置"></a></figure></div>
+    <ul style="margin-top:12px">
+      <li><strong>圓盤請用黑色 PLA</strong>，淺色薄壁可能會透紅外線，感測器就分不出縫和齒。</li>
+      <li><strong>2026-12-24 以前的檔案</strong>：底盤不用重印，把感測器座當鑽模，用 1.8 mm 鑽頭在前擋牆頂面每邊鑽 2 個深 8 mm 的孔；後輪框要換新版，舊版內側放不下感測器。</li>
+      <li>還沒試印。感測器尺寸取自外形相同的 <a class="lk" href="https://static.chipdip.ru/lib/981/DOC031981186.pdf" target="_blank" rel="noopener">ITR9606-F</a> 和 <a class="lk" href="https://asset.conrad.com/media10/add/160267/c1/-/en/000179999DS01/datasheet-179999-omron-ee-sx1041-fork-light-beams.pdf" target="_blank" rel="noopener">EE-SX1041</a> 規格書。感測器離輪框最近只有 0.5 mm，輪子晃得明顯時可能會擦到。</li>
+      <li>接線見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>：左輪接 D18、右輪接 D19。圖是前滾珠輪版的整塊麵包板；這台車的 encoder 用同樣兩支腳，但多了舵機，整塊板的配置還沒畫。讀轉速的程式還沒做。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">電池座與麵包板座</h2>
+    <ul>
+      <li>沿用原件：<a class="lk" href="/3dp-portfolio/works/battery-18650x2-technic.html">雙 18650 電池盒 Technic 底座</a>（倒扣在下）＋<a class="lk" href="/3dp-portfolio/works/breadboard-technic.html">麵包板 Technic 底座</a>（在上），照原車用 8 根 2L pin 背對背接成一組。</li>
+      <li>倒扣電池座頂面的 Technic 孔，用另外 <strong>8 根 2L pin</strong> 直接插進底板（4 個角＋x = ±24 四個孔），不用立柱。</li>
+      <li>倒扣後，電池盒和電池會從電池座的開口面往下突出，所以底板開了 77 × 43.6 mm 的窗讓它們穿過去。</li>
+    </ul>
+  </section>
+
+  <section id="plate">
+    <h2 class="sec">車牌 JBH-0720</h2>
+    <figure class="photo" style="margin-bottom:12px"><img src="img/license_plate.jpg?v=20261224c" width="1400" height="875" alt="模型車車尾：底盤後緣中間裝著白底黑字的車牌 JBH-0720，兩側是 TT 馬達與後輪"><figcaption>車尾車牌（後左右雙馬達車；其他幾台用同一面車牌）</figcaption></figure>
+    <ul>
+      <li>40 × 19 mm，約實車小客車牌（32 × 15 cm）的 1:8；字型 Arial Narrow Bold，字高 10.5 mm、字距固定 1 mm。</li>
+      <li>L 形一體：車牌面直立擋在底盤後緣外，背後的腳板平放在底板最後一排孔上，用 <strong>2 根 2L pin</strong> 插 x = ±8 兩個孔（每台車這兩孔都空著）。</li>
+      <li>白底黑字雙色：字和外框嵌進牌面 0.6 mm、和表面齊平。<strong>牌面朝下貼床列印</strong>，字面最平整，只有前 4 層要換色；不用支撐。</li>
+      <li><strong>license_plate_JBH-0720.3mf</strong> 已設好兩色（耗材 1 白 PLA、耗材 2 黑 PLA），打開後確認耗材顏色就能切片；X2D 約 21 分鐘、白 3.1 g＋黑 0.4 g。同步 AMS 會改變耗材編號，切片後先看預覽是不是白底黑字再送印。</li>
+      <li>用其他切片軟體：下載 STL zip，把 <code>license_plate_body.stl</code>（白）和 <code>license_plate_text.stl</code>（黑）當成同一個物件的兩個零件匯入，兩檔座標已對齊。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">零件清單</h2>
+    <figure class="photo" style="margin-bottom:12px"><img src="img/print_parts.jpg?v=20261224c" width="1400" height="875" alt="新列印零件攤開：大片白色底盤、淺藍色前樑、兩個橘色轉向節、兩支藍色短軸、四個黃色輪框"><figcaption>新列印件（列印方向）</figcaption></figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>底盤</strong> chassis</td><td>1</td><td>112 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座 ×2、伺服座、前樑墊高塊。底面的 Technic 孔不做沉頭。兩條上橫樑（含上卡唇）懸空，要開支撐，設定見下方<a class="lk" href="#print">列印須知</a></td></tr>
+        <tr><td><strong>前樑</strong> front_beam</td><td>1</td><td>平躺列印，兩端主銷座</td></tr>
+        <tr><td><strong>轉向節</strong> knuckle（左、右）</td><td>各 1</td><td>上耳＋轉向臂那面朝下印，下耳一小段需支撐；<strong>填充 100%、牆 4 圈</strong>（立柱直立印，層線橫過短軸孔，舊版曾從這裡斷開）</td></tr>
+        <tr><td><strong>前輪短軸</strong> stub_axle</td><td>2</td><td>十字端朝下直立列印</td></tr>
+        <tr><td><strong>前輪框</strong> oring_rim_front</td><td>2</td><td>平的那面朝下印，不用支撐；牆 4 圈、填充 100%</td></tr>
+        <tr><td><strong>後輪框</strong> oring_rim</td><td>2</td><td>同上；先印軸孔試片，見 <a class="lk" href="#wheel">O-ring 輪子</a></td></tr>
+        <tr><td><strong>encoder 加裝件</strong>（選配）</td><td>1 套</td><td>隙縫圓盤 ×2、左右感測器座，見<a class="lk" href="#encoder">後輪 encoder</a></td></tr>
+        <tr><td><strong>車牌</strong> license_plate</td><td>1</td><td>白底黑字雙色，牌面朝下印，見<a class="lk" href="#plate">車牌</a></td></tr>
+        <tr><td>曲柄、雙臂舵臂、拉桿 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/mg90s-steering.html">MG90S 前輪轉向機構</a>的 steer_crank（舵臂版）、mg90s_arm_double、steer_tierod（2026-12-06 起不用直驅曲柄 steer_crank_direct）</td></tr>
+        <tr><td>雙 18650 電池座、麵包板座</td><td>沿用</td><td>見上一節連結</td></tr>
+        <tr><td>TT 馬達（單出軸）</td><td>2</td><td>購買件</td></tr>
+        <tr><td>O-ring JIS P52</td><td>4</td><td>內徑 51.6、線徑 5.7 mm，當輪胎；<a class="lk" href="https://sfp.tw/p/02250901" target="_blank" rel="noopener">購買（勝豐精密）</a>，每包 2 支</td></tr>
+        <tr><td>MG90S 伺服機</td><td>1</td><td>購買件，附 M2 自攻螺絲</td></tr>
+        <tr><td>M2×5 自攻螺絲</td><td>2</td><td>曲柄鎖舵臂</td></tr>
+        <tr><td>LEGO 2L pin</td><td>22</td><td>電池座↔底板 8、電池座↔麵包板座 8、前樑↔底盤 4、車牌↔底盤 2</td></tr>
+        <tr><td>LEGO 2L 無摩擦 pin</td><td>4</td><td>拉桿兩端</td></tr>
+        <tr><td>LEGO 3L 無摩擦 pin</td><td>2</td><td>主銷</td></tr>
+        <tr><td>LEGO 半軸套</td><td>2</td><td>套在短軸內端</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="print">
+    <h2 class="sec">列印須知（底盤要開支撐）</h2>
+    <p>底盤兩條上橫樑（TT 馬達嵌座上方）只連在內側牆上，往外懸伸約 21 mm，末端往下的上卡唇底下全空。不開支撐，Bambu Studio 切片時會警告「物件有浮空區域」。其他零件照零件清單的方向列印即可。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Bambu Studio 設定（工藝 → 支撐）</th><th>值</th><th>原因</th></tr></thead>
+      <tbody>
+        <tr><td>開啟支撐</td><td>勾選</td><td>撐住上橫樑和上卡唇</td></tr>
+        <tr><td>型別</td><td>樹狀（自動）</td><td>只長在需要的地方，從馬達槽拆比較好拆</td></tr>
+        <tr><td>僅在列印板生成</td><td><strong>不要勾</strong></td><td>支撐要站在底盤板面上，不是列印板上；勾了就不會長支撐</td></tr>
+        <tr><td>支撐／筏層主體</td><td>預設（PLA）</td><td>省支撐材</td></tr>
+        <tr><td>支撐／筏層介面</td><td>Support for PLA</td><td>上橫樑下表面就是 TT 馬達滑進去貼的那一面，槽寬照馬達厚度、沒有餘量；介面用 PLA 拆完會毛，馬達可能滑不進去</td></tr>
+        <tr><td>頂部 Z 距離</td><td>0 mm</td><td>介面用支撐材時可以貼齊，表面較平（選了支撐材 Bambu 通常會自動建議）</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>雙噴嘴機（如 X2D）會自動把 Support for PLA 分到輔助噴嘴，不用來回換料；單噴嘴＋AMS 也可以，只是多換幾次料。</li>
+      <li>手邊沒有 Support for PLA 時，介面可以改用 PLA，但要先把<strong>「頂部Z距離」改成 0.16 mm、「頂部接觸面線距」改成 0.5 mm</strong>，不然支撐會黏死；拆完用小刀或砂紙把上橫樑下表面修平。</li>
+      <li>支撐長在 TT 馬達槽裡，從槽後方和外側開口拆掉。</li>
+      <li><strong>chassis.3mf</strong> 是已設定好的 Bambu Studio 專案（Bambu Lab X2D、0.16 mm High Quality、1 號 PLA Basic＋2 號 Support for PLA/PETG），打開後切片即可，約 7 小時 54 分、102 g。其他機型打開後換成自己的印表機，再確認支撐設定還在。</li>
+      <li><strong>2026-12-25 更新：</strong>之前下載的 3MF 打開後可能只有 PLA、少了支撐材，請重新下載。打開後先確認有 2 格耗材再切片。</li>
+      <li>直接開 STL 時<strong>不會帶支撐設定</strong>；沒開支撐，兩個馬達座的上橫樑會印壞（2026-12-25 實際試印）。</li>
+    </ul>
+  </section>
+
+  <section id="dl">
+    <h2 class="sec">檔案下載</h2>
+    <div class="warnbox" style="margin:0 0 12px"><strong>同步 AMS 之後，切片前先檢查支撐耗材：</strong>
+      <ul>
+        <li>同步會改變耗材編號。左邊「工藝」切到<strong>「物件」</strong>，點選有開支撐的零件，再到「支撐」分頁把<strong>「支撐/筏層介面」選成 Sup.PLA</strong>（Bambu Support for PLA/PETG）。有開支撐的零件每個都要改；「全域性」裡這一欄如果是灰色的，就改不了，要在「物件」裡改。</li>
+        <li>切片後看「耗材分組」，應該只有本體的 PLA 和 Sup.PLA。</li>
+        <li>如果選到一般 PLA，支撐會黏死在零件上，拆不下來。</li>
+      </ul>
+    </div>
+    <div class="tablewrap"><table class="files">
+      <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
+      <tbody>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple_all_plates.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple_all_plates.3mf.jpg?v=20261224c" alt="car_simple_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>整台車一次印</strong>：Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 底盤（已開支撐）② 電池座＋麵包板座 ③ 前樑、左右轉向節（已開支撐、已設實心）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2 ④ 前輪框 ×2、後輪框 ×2（已設實心）。車牌是雙色，另外印。切片估計約 23 小時 27 分、293 g。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 修正：同步 AMS 後擦料塔會壓到零件、切片出現路徑衝突；之前下載的請重新下載</span><br><a class="fn" href="files/car_simple_all_plates.3mf?v=20261225d" download="car_simple_all_plates.3mf">car_simple_all_plates.3mf</a></td><td class="sz">6.9 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_simple.FCStd.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_simple.FCStd.jpg?v=20261224c" alt="car_simple.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（74 個零件：新列印件、沿用件、TT 馬達、MG90S 與 O-ring 替身、LEGO pin、車牌〔黑字每個字一個零件〕，保留名稱與顏色）<br><a class="fn" href="files/car_simple.FCStd" download>car_simple.FCStd</a></td><td class="sz">1001 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.3mf.jpg?v=20261224c" alt="chassis.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>底盤 Bambu Studio 專案（已設定支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis.3mf?v=20261225" download="chassis.3mf">chassis.3mf</a></td><td class="sz">507 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis.jpg?v=20261224c" alt="chassis.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>底盤（底面朝下，要開支撐）<br><a class="fn" href="files/chassis.stl" download>chassis.stl</a></td><td class="sz">2.5 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/front_beam.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/front_beam.jpg" alt="front_beam.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前樑（平躺列印）<br><a class="fn" href="files/front_beam.stl" download>front_beam.stl</a></td><td class="sz">576 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_right.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_right.jpg" alt="knuckle_right.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>右轉向節（上耳＋轉向臂朝下，下耳少量支撐；建議填充 100%）<br><a class="fn" href="files/knuckle_right.stl" download>knuckle_right.stl</a></td><td class="sz">99 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_left.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_left.jpg" alt="knuckle_left.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>左轉向節（同右）<br><a class="fn" href="files/knuckle_left.stl" download>knuckle_left.stl</a></td><td class="sz">99 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/stub_axle.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/stub_axle.jpg" alt="stub_axle.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前輪短軸（印 2 支，十字端朝下直立）<br><a class="fn" href="files/stub_axle.stl" download>stub_axle.stl</a></td><td class="sz">47 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/oring_rim_front.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/oring_rim_front.jpg?v=20261224c" alt="oring_rim_front.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前輪 O-ring 輪框，印 2 個（平的那面朝下，不用支撐；建議牆 4 圈、填充 100%）<br><a class="fn" href="files/oring_rim_front.stl" download>oring_rim_front.stl</a></td><td class="sz">291 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" alt="oring_rim.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪 O-ring 輪框，印 2 個（列印設定同前輪；和前滾珠輪版共用）<br><a class="fn" href="../simple-car-caster/files/oring_rim.stl" download>oring_rim.stl</a></td><td class="sz">345 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/bore_gauge.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/bore_gauge.jpg" alt="bore_gauge.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪軸孔試片：三個孔比馬達軸大 0.1／0.2／0.3 mm。<strong>印後輪框前先印這片</strong><br><a class="fn" href="../simple-car-caster/files/bore_gauge.stl" download>bore_gauge.stl</a></td><td class="sz">52 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" alt="oring_rim_other_fits.zip 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪框的其他軸孔：0.1（緊）與 0.3（鬆）兩個 STL（zip）<br><a class="fn" href="../simple-car-caster/files/oring_rim_other_fits.zip" download>oring_rim_other_fits.zip</a></td><td class="sz">188 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/encoder_kit.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/encoder_kit.3mf.jpg?v=20261224c" alt="encoder_kit.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>後輪 encoder 加裝件</strong>（選配）：Bambu Studio 專案分 2 盤，都不用支撐：① 隙縫圓盤 ×2（已設黑色 PLA）② 左右感測器座。切片估計 50 分、9 g<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="files/encoder_kit.3mf?v=20261225e" download="encoder_kit.3mf">encoder_kit.3mf</a></td><td class="sz">60 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/encoder_disc.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/encoder_disc.jpg?v=20261224c" alt="encoder_disc 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>隙縫圓盤，印 2 個（平的那面朝下、齒朝上；用黑色 PLA）<br><a class="fn" href="files/encoder_disc.stl" download>encoder_disc.stl</a></td><td class="sz">85 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/encoder_bracket_left.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/encoder_bracket_left.jpg?v=20261224c" alt="encoder_bracket_left 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>左側感測器座<br><a class="fn" href="files/encoder_bracket_left.stl" download>encoder_bracket_left.stl</a></td><td class="sz">16 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/encoder_bracket_right.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/encoder_bracket_right.jpg?v=20261224c" alt="encoder_bracket_right 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>右側感測器座<br><a class="fn" href="files/encoder_bracket_right.stl" download>encoder_bracket_right.stl</a></td><td class="sz">16 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/license_plate.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/license_plate.jpg?v=20261224c" alt="車牌 JBH-0720 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>車牌 JBH-0720 Bambu Studio 專案（各車共用；白底黑字兩色已設好、牌面朝下，見<a class="lk" href="#plate">車牌</a>）<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720.3mf?v=20261225e" download="license_plate_JBH-0720.3mf">license_plate_JBH-0720.3mf</a></td><td class="sz">242 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" alt="車牌列印方向預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>車牌給其他切片軟體：白本體＋黑嵌字兩個 STL（座標對齊、列印方向）＋STEP（zip）<br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720_stl.zip" download>license_plate_JBH-0720_stl.zip</a></td><td class="sz">408 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg?v=20261224c" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP 全套：7 種新列印件、軸孔試片、encoder 加裝件＋整車組合件（zip）<br><a class="fn" href="files/simple_car_step.zip" download>simple_car_step.zip</a></td><td class="sz">4.1 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/top.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/top.jpg?v=20261224c" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_simple.glb" download>car_simple.glb</a></td><td class="sz">6.6 MB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模原始碼（build123d）與產生 FreeCAD 組立圖的腳本（zip）<br><a class="fn" href="files/simple_car_src.zip?v=20261225h" download="simple_car_src.zip">simple_car_src.zip</a></td><td class="sz">62 KB</td></tr>
+      </tbody>
+    </table></div>
+    <p class="none" style="margin-top:10px">FCStd 用 FreeCAD 1.1 開啟（整車組立圖，單一檔案、不連結其他檔）；3MF 拖進 Bambu Studio 即可切片；STL 已是列印方向。沿用件請到上面連結的作品頁下載。建模用 <a class="lk" href="https://github.com/gumyr/build123d" target="_blank" rel="noopener">build123d</a>（Python 參數化 CAD），所有尺寸都在 <code>simple_parts.py</code> 開頭。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">檢查結果與注意事項</h2>
+    <ul>
+      <li><strong>干涉檢查</strong>：方向回正、左打到底、右打到底三種姿態，所有零件都沒有重疊。</li>
+      <li><strong>關鍵間隙</strong>：前輪打到底離車身最近 11.8 mm、後輪離卡唇 1.0 mm、拉桿離前樑 8.6 mm、半軸套離主銷座 0.7 mm。</li>
+      <li><strong>滑入路徑</strong>：馬達從車尾退後 70 mm 一路推到底，每個位置都和底盤不重疊，只有最後 0.5–2 mm 凸點壓到彈片末端斜面（就是要它彈開的那段）。</li>
+      <li><strong>伺服機裝入路徑</strong>：伺服機（含出線那一小段）抬高 3.8 mm、從車右 45 mm 外滑到孔位、再往下壓到定位，56 個位置都和底盤不重疊，出線處離溝壁最近 0.7 mm。</li>
+      <li><strong>可列印性</strong>（FDM、PLA、0.4 噴嘴，通用規則）：薄壁警告都是 Ø6.2 孔沉頭離邊留下的 0.6 mm 外緣，這是 Technic 標準尺寸，和原車已印過的零件相同；上橫樑懸空要支撐；彈片切縫 0.4 mm 低於通用建議的 0.76 mm，但和外框已試印成功的切縫一樣寬。</li>
+    </ul>
+    <div class="warnbox"><strong>尚未試印，以下尺寸沒有實測，裝不上時要調整：</strong>
+      <ul>
+        <li>TT 馬達嵌座（2026-12-03 改版）還沒試印。槽寬、方孔、卡唇、彈片與方窗位置都照外框的參數；外框是馬達平躺、出軸朝上，這裡轉 90° 後齒輪箱底緣直接坐在底板上。</li>
+        <li>後輪框壓到底後，外圈要離齒輪箱約 3 mm；如果馬達軸比 8.5 mm 短、壓到底時離不到 2.5 mm，就少壓一點，否則會磨到卡唇。</li>
+        <li>MG90S 兩耳片螺絲孔距用規格書的 27.8 mm；電線出口照原車座的設定（出軸端、靠底部），電線替身是 3.6 × 1.2 mm 扁線。</li>
+        <li>TT 馬達軸的尺寸（Ø5.4、平面距 3.7、伸出 8.5 mm），以及前後輪框軸孔、O-ring 的鬆緊。</li>
+        <li>O-ring 比 TT 輪胎硬、接觸面小，在光滑地板上可能比較容易打滑，轉彎時前輪也可能往外滑。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>MechanicalAI · 模型車 · 後左右雙馬達模型車（2026-12-03 設計，2026-12-24 改 O-ring 輪）</footer>
+</main>
+
+<script>
+document.getElementById('load3d').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '載入中…';
+  var base = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+  var libs = ['build/three.min.js', 'examples/js/controls/OrbitControls.js', 'examples/js/loaders/GLTFLoader.js'];
+  (function next(i) {
+    if (i === libs.length) return start();
+    var s = document.createElement('script');
+    s.src = base + libs[i];
+    s.onload = function () { next(i + 1); };
+    s.onerror = function () { btn.textContent = '載入失敗，請重新整理再試'; };
+    document.head.appendChild(s);
+  })(0);
+
+  function start() {
+    var box = document.getElementById('viewer');
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef1f5);
+    var camera = new THREE.PerspectiveCamera(35, 1, 0.001, 10);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 0.9));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(0.3, 0.6, 0.4);
+    scene.add(sun);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    new THREE.GLTFLoader().load('files/car_simple.glb?v=20261224c', function (gltf) {
+      var model = gltf.scene;
+      var bb = new THREE.Box3().setFromObject(model);
+      var c = bb.getCenter(new THREE.Vector3());
+      var r = bb.getSize(new THREE.Vector3()).length() / 2;
+      model.position.sub(c);
+      scene.add(model);
+      camera.position.set(r * 1.6, r * 1.1, -r * 1.9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      box.innerHTML = '';
+      box.appendChild(renderer.domElement);
+      resize();
+      (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+    }, function (e) {
+      if (e.total) btn.textContent = '載入中… ' + Math.round(e.loaded / e.total * 100) + '%';
+    }, function () { btn.textContent = '模型載入失敗'; });
+    function resize() {
+      var w = box.clientWidth, h = box.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+  }
+});
+</script>
+</body>
+</html>

@@ -58,7 +58,7 @@
         <li><strong>MG90S ①：轉向</strong>，曲柄連桿帶前輪，限 <strong>±17.5°</strong>（超過約 ±22° 連桿會翻過死點卡住）。</li>
         <li><strong>MG90S ②：轉動超音波</strong>，橘色貓臉支架裝在它上面，可轉 30°～150° 掃描左右。</li>
         <li><strong>HC-SR04</strong>：測距 2～400 cm，波束約 15°。</li>
-        <li>上層麵包板沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：驅動、轉向、OLED 的接線<strong>完全不動</strong>，只加新的；新增的<strong>第二塊 4 路電位轉換板</strong>插在右板第 4～9 排。</li>
+        <li>上層麵包板沿用 <a class="lk" href="../../model-car/breadboard/">麵包板配置圖</a>：驅動、轉向、OLED 的接線<strong>完全不動</strong>，只加新的；新增的<strong>第二塊 4 路電位轉換板</strong>插在右板第 4～9 排。</li>
         <li><strong>不能原地打轉</strong>：前輪轉向的迴轉半徑約是軸距的 3 倍，所以避障靠「提早減速」和「倒車換向」。</li>
       </ul>
     </div>
@@ -155,7 +155,7 @@
 
   <section>
     <h2 class="sec">麵包板孔位（右板）</h2>
-    <p>列號沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：ESP32 右排插右板 d16～d30（D23 在第 16 排）。轉換板 ② 已插在<strong>第 4～9 排</strong>，上排針在 <strong>d 列＝LV 端</strong>、下排針在 <strong>g 列＝HV 端</strong>；每排針由第 4 排起依序是電源、GND、第 1、2、3、4 路。圖的方向和你的照片相同（第 1 排在右、a 列在上）。</p>
+    <p>列號沿用 <a class="lk" href="../../model-car/breadboard/">麵包板配置圖</a>：ESP32 右排插右板 d16～d30（D23 在第 16 排）。轉換板 ② 已插在<strong>第 4～9 排</strong>，上排針在 <strong>d 列＝LV 端</strong>、下排針在 <strong>g 列＝HV 端</strong>；每排針由第 4 排起依序是電源、GND、第 1、2、3、4 路。圖的方向和你的照片相同（第 1 排在右、a 列在上）。</p>
     <div class="figure">
       <svg viewBox="0 0 1000 480" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12">
 <rect x="28" y="22" width="816" height="392" rx="10" fill="#ece8df"/>
@@ -659,7 +659,7 @@
       <tr><td>卡住判斷</td><td class="n">3 s</td><td>前進中距離變化 &lt; 3 cm 持續這麼久 → 倒車</td></tr>
       <tr><td>超音波中心角</td><td class="n">90°</td><td>轉台的「正前方」，裝舵臂差一齒時用它補</td></tr>
     </table></div>
-    <div class="callout" style="margin-top:12px"><strong>轉向校正直接沿用</strong>：程式會讀 ESP32 裡 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 存的轉向中心、左右上限、馬達方向與檔位速度（存在 NVS，燒新程式不會清掉），不用重新校正。想換回手把／手機遙控，用同一頁一鍵燒回 Bluepad32 版即可，設定一樣保留。</div>
+    <div class="callout" style="margin-top:12px"><strong>轉向校正直接沿用</strong>：程式會讀 ESP32 裡 <a class="lk" href="../../model-car/bp32-setup/">客製化燒錄頁</a> 存的轉向中心、左右上限、馬達方向與檔位速度（存在 NVS，燒新程式不會清掉），不用重新校正。想換回手把／手機遙控，用同一頁一鍵燒回 Bluepad32 版即可，設定一樣保留。</div>
   </section>
 
   <section>
@@ -685,7 +685,7 @@
       <tr><td><strong>2/3 SWEEP</strong></td><td>30→60→90→120→150° 來回掃，每個角度測 3 次取中位數</td><td>OLED 畫成扇形（左邊＝車子左邊），實心點＝1.5 m 內有東西、空心＝太遠或沒回音、弧線＝1 m；右下角 <code>max</code>＝最空的方向。轉台到位時不應抖動</td></tr>
       <tr><td><strong>3/3 L/R</strong></td><td>輪流停在「應該是左邊」「應該是右邊」各 2.5 秒</td><td>畫面寫 <code>LEFT?</code> 時轉台應指向車子左邊。<strong>指反了 → 長按 BOOT 2 秒</strong>，左右對調並存進 NVS，之後的階段都會用這個方向</td></tr>
     </table></div>
-    <p style="margin-top:12px"><strong>無線更新（建議，不用接線）</strong>：車上是 Bluepad32 1.3 時，先讓它進 Wi-Fi 模式（手把按 OPTIONS，或開機 30 秒沒連手把）；本程式 0.2 版起開機就開熱點。手機或電腦連 Wi-Fi <code>Car-01</code>（密碼沿用客製化燒錄頁的設定，預設 <code>12345678</code>），瀏覽器開 <code>http://192.168.4.1/update</code>（帳號 <code>admin</code>、密碼 <code>car12345</code>）→ 選 <code>obstacle-stage1.bin</code> → Update，約 10 秒寫完自動重開機。換回遙控也一樣，上傳 <a class="lk" href="../bp32-mode/">car-bp32-mode.bin</a>。<code>http://192.168.4.1/</code> 是狀態頁，顯示程式版本和最近一次距離。兩支程式用同一種分割區（Minimal SPIFFS），所以可以互相無線更新。</p>
+    <p style="margin-top:12px"><strong>無線更新（建議，不用接線）</strong>：車上是 Bluepad32 1.3 時，先讓它進 Wi-Fi 模式（手把按 OPTIONS，或開機 30 秒沒連手把）；本程式 0.2 版起開機就開熱點。手機或電腦連 Wi-Fi <code>Car-01</code>（密碼沿用客製化燒錄頁的設定，預設 <code>12345678</code>），瀏覽器開 <code>http://192.168.4.1/update</code>（帳號 <code>admin</code>、密碼 <code>car12345</code>）→ 選 <code>obstacle-stage1.bin</code> → Update，約 10 秒寫完自動重開機。換回遙控也一樣，上傳 <a class="lk" href="../../model-car/bp32-mode/">car-bp32-mode.bin</a>。<code>http://192.168.4.1/</code> 是狀態頁，顯示程式版本和最近一次距離。兩支程式用同一種分割區（Minimal SPIFFS），所以可以互相無線更新。</p>
     <p style="margin-top:12px"><strong>USB 燒錄</strong>（USB 接 ESP32；開發板選一般 <code>esp32</code> 套件的 ESP32 Dev Module，Partition Scheme 選 Minimal SPIFFS）。命令列版：</p>
 <pre class="cmd">arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs obstacle_stage1
 arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 obstacle_stage1</pre>
@@ -697,7 +697,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
       <tr><td><code>@set sonarDir 1／-1</code></td><td>1＝伺服角度變大往左；-1＝往右（L/R 畫面長按 BOOT 也能改）</td></tr>
       <tr><td><code>@save</code>、<code>@get</code>、<code>@mode 1～3</code></td><td>存設定、讀設定、換畫面</td></tr>
     </table></div>
-    <div class="callout" style="margin-top:12px"><strong>設定和遙控版共用：</strong>轉台的 <code>sonarC</code>、<code>sonarDir</code> 存在 NVS 同一個 <code>car</code> 區，不會動到客製化燒錄頁存的轉向校正、熱點名稱等設定；想換回手把遙控，用 <a class="lk" href="../bp32-setup/">客製化燒錄頁</a> 燒回 Bluepad32 1.3 即可。</div>
+    <div class="callout" style="margin-top:12px"><strong>設定和遙控版共用：</strong>轉台的 <code>sonarC</code>、<code>sonarDir</code> 存在 NVS 同一個 <code>car</code> 區，不會動到客製化燒錄頁存的轉向校正、熱點名稱等設定；想換回手把遙控，用 <a class="lk" href="../../model-car/bp32-setup/">客製化燒錄頁</a> 燒回 Bluepad32 1.3 即可。</div>
     <div class="warnbox" style="margin-top:12px"><strong>讀數不對時：</strong>一直顯示 <code>----</code> / <code>NO ECHO</code> → 查 Trig（e17→b7→j7）、Echo（e16→c8←j8）、HC-SR04 的 5 V 是否接到下軌；顯示 <code>ECHO stuck HIGH</code> → Echo 那一路接錯（例如接到轉換板電源排）或模組壞；距離固定小於 3 cm → 感測器前面被支架或電線擋住。轉台抖 → 伺服 ② 的 5 V／GND 要直接從排針 i4／i5 取，電源不足時加一顆 100～470 µF 電容跨在 5 V／GND。</div>
   </section>
 
@@ -774,7 +774,7 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
   </section>
 
   <footer class="src">
-    參考資料：HC-SR04 規格（測距 2～400 cm、波束約 15°、觸發脈波 10 µs、建議量測間隔 ≥ 60 ms、Echo 輸出 5 V）；ESP32 開機設定腳 GPIO0／2／5／12／15、序列埠 TX0／RX0 避開不用；轉向限制與校正見 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a>、<a class="lk" href="../bp32-setup/">客製化燒錄</a>。距離門檻與時間為起始值，以實測為準。
+    參考資料：HC-SR04 規格（測距 2～400 cm、波束約 15°、觸發脈波 10 µs、建議量測間隔 ≥ 60 ms、Echo 輸出 5 V）；ESP32 開機設定腳 GPIO0／2／5／12／15、序列埠 TX0／RX0 避開不用；轉向限制與校正見 <a class="lk" href="../../model-car/bp32-mode/">模式切換 Bluepad32 版</a>、<a class="lk" href="../../model-car/bp32-setup/">客製化燒錄</a>。距離門檻與時間為起始值，以實測為準。
   </footer>
 </main>
 </body>

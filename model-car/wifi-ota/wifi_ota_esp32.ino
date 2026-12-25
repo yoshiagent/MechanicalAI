@@ -1,7 +1,7 @@
 /*
   模型車（ESP32 版）：Wi-Fi 網頁遙控－雙搖桿
   由「Wi-Fi 遙控程式產生器」產生：
-  https://yoshiagent.github.io/MechanicalAI/autonomous/wifi-builder/
+  https://yoshiagent.github.io/MechanicalAI/model-car/wifi-builder/
   ---------------------------------------------------------------
   ESP32 自己開一個 Wi-Fi 基地台，手機（或電腦）連上後用瀏覽器開
   http://192.168.4.1 就出現遙控頁，不必上網、不必裝 App。

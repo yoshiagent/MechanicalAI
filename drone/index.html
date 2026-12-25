@@ -46,7 +46,7 @@
   <header class="hero">
     <span class="eyebrow">ESP32 Micro Quadcopter · Project Plan</span>
     <h1>ESP32 無人機專題規劃</h1>
-    <p class="lead">用 <strong>ESP32</strong> 自己做一台<strong>有刷微型四軸</strong>（全重約 <strong>60 g</strong>）：<a class="lk" href="/3dp-portfolio/works/esp32-micro-quad.html">3D 列印機架</a>、自己寫飛控（姿態估測＋PID）、<strong>PS4 手把</strong>遙控。盡量沿用 <a class="lk" href="../autonomous/">自駕車</a> 已經驗證過的東西（Bluepad32 手把、<a class="lk" href="../autonomous/bp32-setup/">客製化燒錄網頁</a>、OLED、text-to-cad＋Bambu 列印流程），分 <strong>6 個階段</strong>，每階段都有可量測的驗收標準。<strong>狀態：第 1 階段實機驗收通過（2026-12-15），下一步＝第 2 階段</strong> → <a class="lk" href="imu/">第 1 階段：MPU6050 即時姿態</a>。</p>
+    <p class="lead">用 <strong>ESP32</strong> 自己做一台<strong>有刷微型四軸</strong>（全重約 <strong>60 g</strong>）：<a class="lk" href="/3dp-portfolio/works/esp32-micro-quad.html">3D 列印機架</a>、自己寫飛控（姿態估測＋PID）、<strong>PS4 手把</strong>遙控。盡量沿用 <a class="lk" href="../autonomous/">自駕車</a> 已經驗證過的東西（Bluepad32 手把、<a class="lk" href="../model-car/bp32-setup/">客製化燒錄網頁</a>、OLED、text-to-cad＋Bambu 列印流程），分 <strong>6 個階段</strong>，每階段都有可量測的驗收標準。<strong>狀態：第 1 階段實機驗收通過（2026-12-15），下一步＝第 2 階段</strong> → <a class="lk" href="imu/">第 1 階段：MPU6050 即時姿態</a>。</p>
   </header>
 
   <section>
@@ -65,7 +65,7 @@
       <tr><td>主控</td><td><strong>ESP32 經典款（ESP32-WROOM-32／ESP32-PICO）</strong>，不用 S2、S3、C3</td><td>PS4 手把走<strong>傳統藍牙（BR/EDR）</strong>，只有經典 ESP32 有；S3／C3 只有低功耗藍牙（BLE），Bluepad32 連不了 PS4 手把，S2 完全沒有藍牙</td></tr>
       <tr><td>遙控</td><td><strong>PS4 手把＋Bluepad32</strong>；手機網頁當備援</td><td>模型車已經實測（副廠手把也能用），手把類比搖桿比手機觸控準</td></tr>
       <tr><td>飛控</td><td><strong>自己寫</strong>，對照 ESP-Drone／Crazyflie 的做法</td><td>姿態估測、串級 PID、混控都是控制課的核心，自己寫才學得到；卡關時有開源程式可以對照</td></tr>
-      <tr><td>機架</td><td><strong>3D 列印</strong>（text-to-cad 設計、Bambu X2D 列印）</td><td>和 <a class="lk" href="../autonomous/simple-car/">後左右雙馬達模型車</a> 同一套流程，改尺寸只要改參數</td></tr>
+      <tr><td>機架</td><td><strong>3D 列印</strong>（text-to-cad 設計、Bambu X2D 列印）</td><td>和 <a class="lk" href="../model-car/simple-car/">後左右雙馬達模型車</a> 同一套流程，改尺寸只要改參數</td></tr>
       <tr><td>設定與調參</td><td>沿用 <strong>客製化燒錄網頁</strong>的做法（Web Serial）</td><td>網頁燒錄、感測器校正、PID 調整都不用改程式；設定存 NVS</td></tr>
       <tr><td>重量</td><td><strong>250 g 以下</strong>（目標 60～70 g）</td><td>依民用航空法，250 g 以上的遙控無人機要註冊；250 g 以下免註冊，<strong>但禁航區、高度與飛行時段等規定一樣要遵守</strong></td></tr>
     </table></div>

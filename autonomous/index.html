@@ -6,132 +6,34 @@
 <meta name="robots" content="noindex, nofollow">
 <title>自駕車 · MechanicalAI</title>
 <link rel="stylesheet" href="../assets/site.css?v=20261128">
+<style>
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .btn { background: var(--deep); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; font-size: 0.9rem; text-decoration: none; }
+  .btn:hover { border-color: var(--blue); }
+  .btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  section[id] { scroll-margin-top: 16px; }
+  .sub { margin: 26px 0 4px; font-size: 1.02rem; color: var(--blue-soft); }
+  .note { margin: 0 0 12px; font-size: 0.92rem; color: var(--muted); }
+  .note a { color: var(--blue-soft); }
+</style>
 </head>
 <body>
 <main class="wrap">
-  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><a href="drivetrain/">模型車</a><span>/</span><span>自駕車</span></nav>
+  <nav class="crumbs" aria-label="導覽"><a href="../">MechanicalAI</a><span>/</span><span>自駕車</span></nav>
 
   <header class="hero cat-hero">
     <div class="cat-icon" aria-hidden="true"><svg viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round"><path d="M34 9 A22 22 0 0 1 66 9" fill="none" stroke="#fb923c" stroke-width="3"/><path d="M40 15 A13 13 0 0 1 60 15" fill="none" stroke="#fb923c" stroke-width="3"/><rect x="22" y="30" width="9" height="17" rx="2.5" fill="#94a3b8"/><rect x="69" y="30" width="9" height="17" rx="2.5" fill="#94a3b8"/><rect x="22" y="68" width="9" height="17" rx="2.5" fill="#94a3b8"/><rect x="69" y="68" width="9" height="17" rx="2.5" fill="#94a3b8"/><rect x="29" y="22" width="42" height="70" rx="12" fill="#3b82f6"/><rect x="36" y="31" width="28" height="12" rx="3" fill="#07111e"/><rect x="40" y="55" width="20" height="20" rx="3" fill="#fb923c"/><path d="M44 55 V51 M50 55 V51 M56 55 V51 M44 75 V79 M50 75 V79 M56 75 V79" stroke="#fb923c" stroke-width="2"/><circle cx="50" cy="65" r="3.5" fill="#07111e"/></svg></div>
     <div class="hero">
       <span class="eyebrow">Autonomous Car</span>
       <h1>自駕車</h1>
-      <p class="lead">用 3D 列印的差速轉向車模擬自駕車：後輪由一顆 TT 馬達經差速器驅動，前輪由 MG90S 伺服機做阿克曼轉向，結構和真車一樣，可以直接套用真車的路徑追蹤方法。</p>
+      <p class="lead">讓模型車用鏡頭和感測器看路，自己決定怎麼走。車子本體、遙控程式和接線在<a href="../model-car/" style="color:var(--blue-soft)">模型車</a>。</p>
     </div>
   </header>
 
   <section>
-    <h2 class="sec">實車影片</h2>
-    <div class="short-row">
-      <div class="short"><iframe src="https://www.youtube-nocookie.com/embed/2BKSDr8j94k" title="差速轉向車實車影片（YouTube Shorts）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-      <p class="callout">3D 列印差速轉向車實車測試（2026-11-27）：後輪由 TT 馬達經差速器驅動，上層麵包板接控制電路。<br><a href="https://www.youtube.com/shorts/2BKSDr8j94k" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
-    </div>
-    <div class="short-row" style="margin-top:16px">
-      <div class="short" style="width:min(100%,480px);aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/yMTA59FkLtc" title="PS3 手把遙控模型車（YouTube）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-      <p class="callout">PS3 手把遙控模型車：ESP32 內建藍牙連 PS3 手把，左搖桿控制油門、右搖桿控制轉向。程式與配對步驟見 <a href="ps3-control/">PS3 手把遙控程式（ESP32 版）</a>；改用 PS4 手把見 <a href="ps4-control/">PS4 手把遙控程式</a>；不用手把、改用手機網頁經 Wi-Fi 遙控見 <a href="wifi-control/">Wi-Fi 網頁遙控程式</a>。<br><a href="https://www.youtube.com/watch?v=yMTA59FkLtc" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
-    </div>
-  </section>
-
-  <section>
-    <h2 class="sec">自駕系統的組成</h2>
-    <ul class="kinds">
-      <li><strong>感知</strong><span class="en">（Perception）</span>：紅外線循跡、ToF 測距、攝影機、光達，量出車道和障礙物在哪裡</li>
-      <li><strong>定位</strong><span class="en">（Localization）</span>：IMU 量航向、馬達編碼器量里程，推算車子目前位置</li>
-      <li><strong>規劃</strong><span class="en">（Planning）</span>：決定要走的路線，例如沿車道中心線、繞過障礙物</li>
-      <li><strong>控制</strong><span class="en">（Control）</span>：用 PID、Pure Pursuit 算出轉向角和車速，送給伺服機和馬達；<a href="../Mechanism/ackermann/">阿克曼轉向理論 →</a></li>
-    </ul>
-  </section>
-
-  <section>
-    <h2 class="sec">內容</h2>
+    <h2 class="sec">專題</h2>
     <div class="grid">
-    <a class="card" href="electronics/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="30" width="40" height="40" rx="5" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M38 30 V18 M50 30 V18 M62 30 V18 M38 70 V82 M50 70 V82 M62 70 V82 M30 40 H18 M30 50 H18 M30 60 H18 M70 40 H82 M70 50 H82 M70 60 H82" stroke="#3b82f6" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fb923c" stroke="none"/></svg></div>
-      <div class="body">
-        <h2>電子元件建議方案<span class="en">Electronics Plan</span></h2>
-        <ul>
-          <li>必備：ESP32 主控、TB6612FNG 馬達驅動、雙 18650 電源</li>
-          <li>感測器依目標分級：循跡、避障、IMU／編碼器、視覺、光達</li>
-          <li>系統架構、電流預算、ESP32 腳位、KiCad 接線圖與四階段實作路線</li>
-        </ul>
-        <div class="meta"><span class="tag">元件清單</span><span class="tag">KiCad 接線圖</span><span class="tag">4 階段</span></div>
-        <span class="go">閱讀方案 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="/3dp-portfolio/works/car-model.html">
-      <div class="media"><img src="thumb.jpg" width="960" height="600" alt="差速轉向車前斜視圖：上方淺藍色麵包板底座、上層是麵包板座和雙 18650 電池座背對背，前輪由黃色曲柄與拉桿轉向"></div>
-      <div class="body">
-        <h2>差速轉向車 3D 模型<span class="en">Car Model</span></h2>
-        <ul>
-          <li>電動差速器（TT 馬達置中＋十字滑塊聯軸器）＋MG90S 阿克曼轉向＋18650 ×2＋麵包板座</li>
-          <li>LEGO Technic 相容，4 盤 28 件，FCStd／3MF 下載與組裝動畫</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF</span></div>
-        <span class="go">前往作品頁 ↗</span>
-      </div>
-    </a>
-    <a class="card" href="simple-car/">
-      <div class="media"><img src="simple-car/img/hero.jpg?v=20261224c" width="1400" height="875" alt="後左右雙馬達模型車 3D 模型：白色 Technic 孔底盤、後方兩顆黃色 TT 馬達直接嵌在底盤上，中間背對背的電池座與麵包板座，前輪由曲柄與拉桿轉向"></div>
-      <div class="body">
-        <h2>後左右雙馬達<span class="en">Simple Car · Two TT Motors</span></h2>
-        <ul>
-          <li>四輪是列印輪框＋O-ring 輪胎 Ø65，後 2 顆 TT 馬達各自驅動，前輪 MG90S 阿克曼轉向</li>
-          <li>TT 馬達與 MG90S 直接嵌進一體底盤；電池座、麵包板座沿用原件 pin 上去</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF</span><span class="tag">STL</span><span class="tag">未試印</span></div>
-        <span class="go">看設計 →</span>
-      </div>
-    </a>
-    <a class="card" href="simple-car-caster/">
-      <div class="media"><img src="simple-car-caster/img/hero.jpg?v=20261225c" width="1400" height="875" alt="後左右雙馬達前滾珠輪版 3D 模型：前端兩顆滾珠取代前輪，後方兩個 O-ring 薄輪"></div>
-      <div class="body">
-        <h2>後左右雙馬達・前滾珠輪版<span class="en">Simple Car · Ball Casters</span></h2>
-        <ul>
-          <li>兩顆滾珠取代前輪，不用舵機，靠左右後輪轉速差轉彎，可原地轉</li>
-          <li>後輪是列印輪框＋O-ring 輪胎（JIS P52）；電池座、麵包板座沿用</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
-        <span class="go">看設計 →</span>
-      </div>
-    </a>
-    <a class="card" href="simple-car-diff/">
-      <div class="media"><img src="simple-car-diff/img/hero.jpg" width="1400" height="875" alt="簡易版模型車差速版 3D 模型：後方金黃色冠狀齒輪差速器帶左右 LEGO 十字軸接 TT 輪，電池座與麵包板座架高在立柱上"></div>
-      <div class="body">
-        <h2>簡易版模型車・差速版<span class="en">Simple Car · Differential</span></h2>
-        <ul>
-          <li>一顆 TT 馬達 → 3:1 傘齒輪差速器 → 兩後輪，馬達驅動只要一路</li>
-          <li>差速器沿用教學模型齒輪；新印只有底盤與 TT 輪轉接頭</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
-        <span class="go">看設計 →</span>
-      </div>
-    </a>
-    <a class="card" href="simple-car-awd/">
-      <div class="media"><img src="simple-car-awd/img/hero.jpg?v=20261224" width="1400" height="875" alt="簡易版模型車前後雙馬達版 3D 模型：前後各一組差速器，中間架高的底座裝兩個行動電源"></div>
-      <div class="body">
-        <h2>簡易版模型車・前後雙馬達版<span class="en">Simple Car · Dual Motor AWD</span></h2>
-        <ul>
-          <li>前後軸各一顆 TT 馬達＋3:1 差速器，四輪驅動</li>
-          <li>前輪用 LEGO 萬向接頭同時轉向和驅動；電源用兩個行動電源</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
-        <span class="go">看設計 →</span>
-      </div>
-    </a>
-    <a class="card" href="drivetrain/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="12" y="14" width="24" height="72" rx="8" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/><rect x="4" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="36" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="4" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="36" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><path d="M24 36V66M12 72H36" stroke="#94a3b8" stroke-width="3"/><rect x="17" y="24" width="14" height="14" rx="2" fill="#ef4444"/><circle cx="24" cy="72" r="6" fill="#fb923c"/><rect x="64" y="14" width="24" height="72" rx="8" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/><rect x="56" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="88" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="56" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="88" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="65" y="66" width="10" height="12" rx="2" fill="#22c55e"/><rect x="77" y="66" width="10" height="12" rx="2" fill="#22c55e"/></svg></div>
-      <div class="body">
-        <h2>模型車分類與驅動原理<span class="en">Model Cars &amp; Drivetrain</span></h2>
-        <ul>
-          <li>五台模型車依驅動方式分類，各附整台車的列印檔</li>
-          <li>傳統量產車的差速器，和左右雙馬達車的程式分配有什麼不同</li>
-          <li>互動圖：轉方向盤，看四個輪子的轉速、扭力和轉彎中心</li>
-        </ul>
-        <div class="meta"><span class="tag">差速器</span><span class="tag">雙馬達</span><span class="tag">阿克曼轉向</span><span class="tag">互動模擬</span></div>
-        <span class="go">看模型車 →</span>
-      </div>
-    </a>
     <a class="card" href="self-drive/">
       <div class="media"><img src="self-drive/img/thumb.jpg" width="1200" height="750" alt="自駕車硬體配置 3D 圖：車頂架手機，前後左右各一顆超音波"></div>
       <div class="body">
@@ -156,284 +58,6 @@
         <span class="go">看專題 →</span>
       </div>
     </a>
-    <a class="card" href="phone-mount/">
-      <div class="media"><img src="phone-mount/img/hero.jpg" width="1400" height="875" alt="模型車手機架 3D 模型：手機橫放在差速版模型車後方，藍色固定座、橘色背板、綠色上夾爪"></div>
-      <div class="body">
-        <h2>模型車手機架<span class="en">Phone Mount · Android</span></h2>
-        <ul>
-          <li>Android 手機橫放在差速版車尾，用背面鏡頭看前方，供手機＋ESP32 自駕車專題使用</li>
-          <li>固定在加寬麵包板座現有的孔，車上零件不用改；可夾寬約 66–81 mm</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
-        <span class="go">看設計 →</span>
-      </div>
-    </a>
-    <a class="card" href="s-path/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M28 86 C78 86 78 50 50 50 C22 50 22 14 68 14" stroke="#3b82f6" stroke-width="5"/><circle cx="28" cy="86" r="6" fill="#fb923c" stroke="none"/><path d="M61 6 L71 14 L61 22" stroke="#fb923c" stroke-width="5"/></svg></div>
-      <div class="body">
-        <h2>S 形來回範例程式<span class="en">Arduino Example</span></h2>
-        <ul>
-          <li>直線 3 秒 → S 形 → 直線 3 秒 → 停 2 秒 → 原路倒車返回 → 停止</li>
-          <li>PWM 雙馬達驅動模組（M1）驅動 TT 馬達、MG90S 轉向</li>
-          <li>接線、流程、可調參數與完整程式碼（Arduino Uno）</li>
-        </ul>
-        <div class="meta"><span class="tag">Arduino</span><span class="tag">開迴路路徑</span><span class="tag">.ino 下載</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="s-path-esp8266/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="22" width="52" height="62" rx="6" fill="#1e40af" stroke="#3b82f6" stroke-width="3"/><path d="M34 74 V58 H44 V68 H54 V58 H64 V74" stroke="#fbbf24" stroke-width="3.5"/><rect x="38" y="30" width="24" height="20" rx="2" fill="#94a3b8" stroke="none"/><path d="M24 30 H16 M24 42 H16 M24 54 H16 M24 66 H16 M76 30 H84 M76 42 H84 M76 54 H84 M76 66 H84" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>S 形來回範例程式（ESP8266 版）<span class="en">ESP8266 Example</span></h2>
-        <ul>
-          <li>同一套 S 形來回動作，移植到 WEMOS D1 mini（ESP8266）</li>
-          <li>D5／D6／D7 經雙向電位轉換板升到 5 V，接驅動模組與伺服</li>
-          <li>開機防暴衝下拉電阻、接線圖與完整程式碼</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP8266</span><span class="tag">D1 mini</span><span class="tag">.ino 下載</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="s-path-esp32/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="22" width="52" height="62" rx="6" fill="#111827" stroke="#3b82f6" stroke-width="3"/><path d="M34 74 V58 H44 V68 H54 V58 H64 V74" stroke="#fbbf24" stroke-width="3.5"/><rect x="38" y="30" width="24" height="20" rx="2" fill="#94a3b8" stroke="none"/><path d="M24 30 H16 M24 42 H16 M24 54 H16 M24 66 H16 M76 30 H84 M76 42 H84 M76 54 H84 M76 66 H84" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>S 形來回範例程式（ESP32 版）<span class="en">ESP32 Example</span></h2>
-        <ul>
-          <li>同一套 S 形來回動作，移植到 ESP32 DevKit（ESP32-WROOM-32）</li>
-          <li>D25／D26／D27 經雙向電位轉換板升到 5 V；LEDC 硬體 PWM 驅動馬達與伺服</li>
-          <li>開機防暴衝下拉電阻、接線圖與完整程式碼</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">LEDC</span><span class="tag">.ino 下載</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps3-control/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34 H70 C82 34 90 46 92 62 C94 76 86 82 78 76 L68 66 H32 L22 76 C14 82 6 76 8 62 C10 46 18 34 30 34 Z" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M28 44 V58 M21 51 H35" stroke="#94a3b8" stroke-width="4"/><circle cx="66" cy="45" r="3.5" fill="#22c55e" stroke="none"/><circle cx="74" cy="52" r="3.5" fill="#ef4444" stroke="none"/><circle cx="58" cy="52" r="3.5" fill="#ec4899" stroke="none"/><circle cx="66" cy="59" r="3.5" fill="#3b82f6" stroke="none"/><path d="M40 16 A14 14 0 0 1 60 16" stroke="#fb923c" stroke-width="4"/><path d="M45 23 A7 7 0 0 1 55 23" stroke="#fb923c" stroke-width="4"/></svg></div>
-      <div class="body">
-        <h2>PS3 手把遙控程式（ESP32 版）<span class="en">PS3 Controller</span></h2>
-        <ul>
-          <li>ESP32 內建藍牙連 PS3 手把：左搖桿油門、右搖桿轉向，比例控制</li>
-          <li>R1／L1 三段變速、✕ 緊急停車、斷線自動停車與防暴衝鎖定</li>
-          <li>和 ESP32 版 S 形範例同一套接線，車子照片、配對步驟與完整程式碼</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">藍牙</span><span class="tag">PS3 手把</span><span class="tag">.ino 下載</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps3-builder/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6 0)"><path d="M22 30 H58 C68 30 74 40 76 52 C78 63 71 68 65 63 L57 55 H23 L15 63 C9 68 2 63 4 52 C6 40 12 30 22 30 Z" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M19 39 V49 M14 44 H24" stroke="#94a3b8" stroke-width="3.5"/><circle cx="52" cy="40" r="3" fill="#22c55e" stroke="none"/><circle cx="58" cy="46" r="3" fill="#ef4444" stroke="none"/><circle cx="46" cy="46" r="3" fill="#ec4899" stroke="none"/><circle cx="52" cy="52" r="3" fill="#3b82f6" stroke="none"/></g><rect x="58" y="62" width="34" height="28" rx="4" fill="#0b1624" stroke="#fb923c" stroke-width="3.5"/><path d="M66 70 L71 76 L66 82 M75 82 H84" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>PS3 遙控程式產生器<span class="en">PS3 Remote Builder</span></h2>
-        <ul>
-          <li>四種操控方式：雙搖桿、單搖桿、賽車遊戲式（R2／L2 扳機）、十字鍵</li>
-          <li>自訂換檔鍵、急停鍵、手把震動、各檔速度、轉向角度與腳位</li>
-          <li>即時檢查設定、產生 ESP32 程式，複製或下載就能上傳</li>
-        </ul>
-        <div class="meta"><span class="tag">線上工具</span><span class="tag">ESP32</span><span class="tag">PS3 手把</span><span class="tag">4 種操控</span></div>
-        <span class="go">開啟產生器 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps4-control/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34 H70 C82 34 90 46 92 62 C94 76 86 82 78 76 L68 66 H32 L22 76 C14 82 6 76 8 62 C10 46 18 34 30 34 Z" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><rect x="40" y="38" width="20" height="13" rx="3" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><path d="M38 28 H62" stroke="#22c55e" stroke-width="5"/><path d="M24 46 V58 M18 52 H30" stroke="#94a3b8" stroke-width="4"/><circle cx="74" cy="45" r="3.2" fill="#22c55e" stroke="none"/><circle cx="81" cy="52" r="3.2" fill="#ef4444" stroke="none"/><circle cx="67" cy="52" r="3.2" fill="#ec4899" stroke="none"/><circle cx="74" cy="59" r="3.2" fill="#3b82f6" stroke="none"/><path d="M40 14 A14 14 0 0 1 60 14" stroke="#fb923c" stroke-width="4"/></svg></div>
-      <div class="body">
-        <h2>PS4 手把遙控程式（ESP32 版）<span class="en">PS4 Controller</span></h2>
-        <ul>
-          <li>改用 PS4 手把（DualShock 4）：操作和 PS3 版相同，左搖桿油門、右搖桿轉向</li>
-          <li>燈條顏色顯示檔位、鎖住時燈條閃爍，急停與連線時手把震動</li>
-          <li>同一套接線，PS4 配對步驟、和 PS3 版的差異與完整程式碼</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">藍牙</span><span class="tag">PS4 手把</span><span class="tag">.ino 下載</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps4-builder/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6 0)"><path d="M22 30 H58 C68 30 74 40 76 52 C78 63 71 68 65 63 L57 55 H23 L15 63 C9 68 2 63 4 52 C6 40 12 30 22 30 Z" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><rect x="31" y="34" width="16" height="10" rx="2.5" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><path d="M30 24 H48" stroke="#22c55e" stroke-width="4.5"/><path d="M17 41 V51 M12 46 H22" stroke="#94a3b8" stroke-width="3.5"/><circle cx="58" cy="40" r="2.8" fill="#22c55e" stroke="none"/><circle cx="64" cy="46" r="2.8" fill="#ef4444" stroke="none"/><circle cx="52" cy="46" r="2.8" fill="#ec4899" stroke="none"/><circle cx="58" cy="52" r="2.8" fill="#3b82f6" stroke="none"/></g><rect x="58" y="62" width="34" height="28" rx="4" fill="#0b1624" stroke="#fb923c" stroke-width="3.5"/><path d="M66 70 L71 76 L66 82 M75 82 H84" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>PS4 遙控程式產生器<span class="en">PS4 Remote Builder</span></h2>
-        <ul>
-          <li>四種操控方式：雙搖桿、單搖桿、賽車遊戲式（R2／L2 扳機）、十字鍵</li>
-          <li>自訂換檔鍵（含 SHARE、OPTIONS、觸控板）、急停鍵、燈條閃爍、震動、速度與腳位</li>
-          <li>即時檢查設定、產生 ESP32 程式，複製或下載就能上傳</li>
-        </ul>
-        <div class="meta"><span class="tag">線上工具</span><span class="tag">ESP32</span><span class="tag">PS4 手把</span><span class="tag">4 種操控</span></div>
-        <span class="go">開啟產生器 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="wifi-control/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="34" width="40" height="58" rx="7" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M44 40 H56" stroke="#94a3b8" stroke-width="3"/><rect x="36" y="50" width="8" height="30" rx="4" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><circle cx="40" cy="60" r="4.5" fill="#3b82f6" stroke="none"/><rect x="49" y="61" width="16" height="8" rx="4" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><circle cx="60" cy="65" r="4.5" fill="#3b82f6" stroke="none"/><rect x="49" y="74" width="16" height="7" rx="2.5" fill="#ef4444" stroke="none"/><path d="M34 22 A22 22 0 0 1 66 22" stroke="#22c55e" stroke-width="4"/><path d="M40 27 A13 13 0 0 1 60 27" stroke="#22c55e" stroke-width="4"/><circle cx="50" cy="30" r="2.8" fill="#22c55e" stroke="none"/></svg></div>
-      <div class="body">
-        <h2>Wi-Fi 網頁遙控程式（ESP32 版）<span class="en">Wi-Fi Web Remote</span></h2>
-        <ul>
-          <li>不用手把：ESP32 開 Wi-Fi 基地台，手機瀏覽器開 192.168.4.1 就能遙控，不必裝 App</li>
-          <li>觸控雙搖桿（油門、轉向可同時操作）、三段速度、急停；電腦可用鍵盤</li>
-          <li>斷訊自動停車、連線先鎖住、只讓一支手機控制；可線上預覽遙控頁</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">Wi-Fi</span><span class="tag">WebSocket</span><span class="tag">手機遙控</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="wifi-ota/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="30" width="44" height="48" rx="6" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><rect x="24" y="40" width="24" height="18" rx="3" fill="#0b1624" stroke="#94a3b8" stroke-width="2.5"/><path d="M24 66 H48" stroke="#94a3b8" stroke-width="3"/><path d="M56 16 A20 20 0 0 1 88 16" stroke="#22c55e" stroke-width="3.5"/><path d="M63 23 A11 11 0 0 1 81 23" stroke="#22c55e" stroke-width="3.5"/><path d="M76 40 V74" stroke="#fb923c" stroke-width="5"/><path d="M66 50 L76 40 L86 50" stroke="#fb923c" stroke-width="5"/></svg></div>
-      <div class="body">
-        <h2>Wi-Fi 遙控 OTA 版<span class="en">Wi-Fi Remote + OTA</span></h2>
-        <ul>
-          <li>第一次 USB 燒錄後，改程式不必再接線：瀏覽器開 /update 上傳 .bin</li>
-          <li>Arduino IDE 選網路連接埠 car01 直接上傳，有密碼保護</li>
-          <li>更新時自動停車；上傳失敗舊程式照跑，不會變磚</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">Wi-Fi</span><span class="tag">OTA</span><span class="tag">無線更新</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ota-switch/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="8" width="32" height="20" rx="5" fill="#0f2a1c" stroke="#22c55e" stroke-width="3.5"/><rect x="6" y="70" width="32" height="20" rx="5" fill="#0f1d36" stroke="#3b82f6" stroke-width="3.5"/><rect x="62" y="70" width="32" height="20" rx="5" fill="#22123a" stroke="#a855f7" stroke-width="3.5"/><path d="M40 33 L26 64 M60 33 L74 64 M43 80 H57" stroke="#94a3b8" stroke-width="3.5"/><path d="M42 50 A10 10 0 0 1 58 50" stroke="#fb923c" stroke-width="3.5"/><path d="M46 55 A5 5 0 0 1 54 55" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>OTA 程式切換<span class="en">PS3 / PS4 / Wi-Fi</span></h2>
-        <ul>
-          <li>Wi-Fi 網頁遙控、PS3 手把、PS4 手把三支程式都內建 OTA</li>
-          <li>手機連 Car-01、上傳 .bin 就能互相切換，不必接 USB</li>
-          <li>現成 .bin 直接下載；手把版有狀態頁顯示目前程式</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">OTA</span><span class="tag">藍牙＋Wi-Fi</span><span class="tag">.bin 下載</span></div>
-        <span class="go">切換程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps4-wifi/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 52 Q10 38 24 38 H50 Q62 38 62 52 V60 Q62 72 52 72 Q46 72 42 64 H30 Q26 72 20 72 Q10 72 10 60 Z" fill="#22123a" stroke="#a855f7" stroke-width="3.5"/><circle cx="25" cy="53" r="4" fill="#a855f7"/><circle cx="47" cy="53" r="4" fill="#a855f7"/><rect x="66" y="30" width="26" height="46" rx="5" fill="#0f2a1c" stroke="#22c55e" stroke-width="3.5"/><path d="M73 44 A9 9 0 0 1 85 44" stroke="#22c55e" stroke-width="3"/><path d="M76 49 A4 4 0 0 1 82 49" stroke="#22c55e" stroke-width="3"/><path d="M36 14 L36 28 M30 20 L36 14 L42 20" stroke="#fb923c" stroke-width="3.5"/><path d="M79 14 L79 24" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>PS4 手把＋Wi-Fi 雙遙控<span class="en">PS4 + Wi-Fi Dual Remote</span></h2>
-        <ul>
-          <li>藍牙和 Wi-Fi 同時開：手把和手機網頁都能開同一台車</li>
-          <li>手把優先：手把按 OPTIONS 就交給手機，關機或斷線也自動換手機</li>
-          <li>換手先停車鎖住；兩邊的急停都有效；內建 OTA</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">PS4</span><span class="tag">Wi-Fi</span><span class="tag">OTA</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps4-wifi-mode/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 52 Q10 38 24 38 H50 Q62 38 62 52 V60 Q62 72 52 72 Q46 72 42 64 H30 Q26 72 20 72 Q10 72 10 60 Z" fill="#22123a" stroke="#a855f7" stroke-width="3.5"/><circle cx="25" cy="53" r="4" fill="#a855f7"/><circle cx="47" cy="53" r="4" fill="#a855f7"/><rect x="66" y="30" width="26" height="46" rx="5" fill="#0f2a1c" stroke="#22c55e" stroke-width="3.5"/><path d="M73 44 A9 9 0 0 1 85 44" stroke="#22c55e" stroke-width="3"/><path d="M76 49 A4 4 0 0 1 82 49" stroke="#22c55e" stroke-width="3"/><path d="M36 14 L36 28 M30 20 L36 14 L42 20" stroke="#fb923c" stroke-width="3.5"/><path d="M79 14 L79 24" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>PS4 手把／Wi-Fi 模式切換<span class="en">PS4 / Wi-Fi Mode Switch</span></h2>
-        <ul>
-          <li>一次只開藍牙或 Wi-Fi：手把模式、Wi-Fi 模式二選一</li>
-          <li>手把按 OPTIONS／網頁按兩下就重新開機換模式；沒人連線自動換</li>
-          <li>不搶天線和記憶體：手機開車更順、程式更簡單；內建 OTA</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">PS4</span><span class="tag">Wi-Fi</span><span class="tag">OTA</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="breadboard/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="80" height="72" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><path d="M18 14 V86 M24 14 V86" stroke="#dc2626" stroke-width="1.5"/><path d="M76 14 V86 M82 14 V86" stroke="#d97706" stroke-width="1.5"/><rect x="34" y="24" width="32" height="20" rx="3" fill="#1d4ed8" stroke="none"/><rect x="40" y="52" width="30" height="30" rx="3" fill="#111827" stroke="none"/><path d="M38 44 V66 M46 44 V58" stroke="#16a34a" stroke-width="3"/><path d="M52 34 H60" stroke="#ea580c" stroke-width="3"/><circle cx="38" cy="66" r="2.5" fill="#facc15" stroke="none"/><circle cx="46" cy="58" r="2.5" fill="#facc15" stroke="none"/></svg></div>
-      <div class="body">
-        <h2>麵包板配置圖<span class="en">Breadboard Layout</span></h2>
-        <ul>
-          <li>ESP32 模型車控制電路的實際孔位：驅動模組、電位轉換模組、伺服、OLED</li>
-          <li>重排後少接線：驅動模組直插轉換模組旁，共 15 條短跳線</li>
-          <li>跳線清單、組裝順序（先插模組底下的線）與通電檢查</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">麵包板</span><span class="tag">接線圖</span></div>
-        <span class="go">看配置 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="caster-control/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="22" width="40" height="56" rx="7" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><rect x="14" y="52" width="12" height="28" rx="4" fill="#1e293b" stroke="#facc15" stroke-width="3.5"/><rect x="74" y="52" width="12" height="28" rx="4" fill="#1e293b" stroke="#facc15" stroke-width="3.5"/><circle cx="39" cy="31" r="4" fill="#fb923c"/><circle cx="61" cy="31" r="4" fill="#fb923c"/><path d="M20 44 V28 M15 33 L20 27 L25 33" stroke="#22c55e" stroke-width="3.5"/><path d="M80 28 V44 M75 39 L80 45 L85 39" stroke="#ef4444" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>前滾珠輪版：左右差速遙控<span class="en">Differential Drive</span></h2>
-        <ul>
-          <li>沒有舵機，左右兩顆 TT 馬達分開控制，可以原地轉圈</li>
-          <li>PS4 手把（Bluepad32）或手機網頁遙控，可無線更新</li>
-          <li>不用電位轉換板；馬達方向、直走修正在手機上校正</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">Bluepad32</span><span class="tag">Wi-Fi</span><span class="tag">還沒上車測</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="bp32-mode/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 52 Q10 38 24 38 H50 Q62 38 62 52 V60 Q62 72 52 72 Q46 72 42 64 H30 Q26 72 20 72 Q10 72 10 60 Z" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><circle cx="25" cy="53" r="4" fill="#38bdf8"/><circle cx="47" cy="53" r="4" fill="#38bdf8"/><rect x="66" y="30" width="26" height="46" rx="5" fill="#0f2a1c" stroke="#22c55e" stroke-width="3.5"/><path d="M73 44 A9 9 0 0 1 85 44" stroke="#22c55e" stroke-width="3"/><path d="M76 49 A4 4 0 0 1 82 49" stroke="#22c55e" stroke-width="3"/><path d="M30 12 L42 24 L36 30 V8 L42 14 L30 26" stroke="#fb923c" stroke-width="3"/></svg></div>
-      <div class="body">
-        <h2>模式切換 Bluepad32 版<span class="en">Bluepad32 Mode Switch</span></h2>
-        <ul>
-          <li>同上的手把／Wi-Fi 模式切換＋OTA，手把改用 Bluepad32 連線</li>
-          <li>副廠 PS4 手把也能用；不用 SixaxisPairTool，SHARE＋PS 配對</li>
-          <li>2026-12-06 實車測過手把、手機、換模式與無線更新</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">Bluepad32</span><span class="tag">Wi-Fi</span><span class="tag">OTA</span></div>
-        <span class="go">看程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="bp32-setup/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="20" width="56" height="40" rx="4" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><path d="M28 68 H44 M36 60 V68" stroke="#38bdf8" stroke-width="3.5"/><path d="M64 40 H74 Q80 40 80 46 V58" stroke="#a78bfa" stroke-width="3.5"/><rect x="72" y="58" width="16" height="22" rx="3" fill="#1e1b4b" stroke="#a78bfa" stroke-width="3"/><path d="M18 32 H54 M18 42 H54 M18 52 H40" stroke="#334155" stroke-width="3"/><circle cx="30" cy="32" r="4" fill="#22c55e" stroke="none"/><circle cx="44" cy="42" r="4" fill="#facc15" stroke="none"/><circle cx="26" cy="52" r="4" fill="#fb923c" stroke="none"/></svg></div>
-      <div class="body">
-        <h2>客製化燒錄<span class="en">Web Flasher &amp; Calibration</span></h2>
-        <ul>
-          <li>Chrome／Edge 接 USB 直接燒錄 Bluepad32 版，不用 Arduino IDE</li>
-          <li>熱點名稱、密碼、車名；伺服正前方即時校正、左右轉向角</li>
-          <li>馬達反轉、檔位速度；設定存在 ESP32，重燒不會掉</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">Web Serial</span><span class="tag">esptool-js</span><span class="tag">校正</span></div>
-        <span class="go">開始設定 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="gimbo/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="40" width="48" height="50" rx="9" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><circle cx="18" cy="56" r="6" fill="#94a3b8" stroke="none"/><circle cx="82" cy="56" r="6" fill="#94a3b8" stroke="none"/><circle cx="18" cy="80" r="6" fill="#94a3b8" stroke="none"/><circle cx="82" cy="80" r="6" fill="#94a3b8" stroke="none"/><path d="M34 22 Q50 8 66 22" stroke="#22c55e" stroke-width="3.5"/><path d="M40 30 Q50 22 60 30" stroke="#22c55e" stroke-width="3.5"/><path d="M50 50 V72 M41 64 L50 73 L59 64" stroke="#fb923c" stroke-width="4"/></svg></div>
-      <div class="body">
-        <h2>GimBo 車專用<span class="en">GimBo Firmware &amp; OTA</span></h2>
-        <ul>
-          <li>GimBo 這台車能跑的程式一次列齊，每支都有 .bin 可下載</li>
-          <li>Bluepad32 手把版、避障車第 1～4 階段，用 OTA 無線互換</li>
-          <li>熱點 GimBo、帳密、手機與電腦上傳步驟；設定換程式不會掉</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">OTA</span><span class="tag">GimBo</span></div>
-        <span class="go">下載程式 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="ps2-espnow/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 40 Q10 30 22 28 H48 Q60 30 56 40 L60 62 Q62 72 52 70 L44 58 H26 L18 70 Q8 72 10 62 Z" fill="#1e1b4b" stroke="#a78bfa" stroke-width="3.5"/><circle cx="24" cy="44" r="4" fill="#94a3b8" stroke="none"/><circle cx="46" cy="44" r="4" fill="#94a3b8" stroke="none"/><path d="M60 46 Q70 40 80 46 M64 54 Q70 50 76 54" stroke="#22c55e" stroke-width="3"/><rect x="62" y="66" width="30" height="20" rx="5" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3"/><circle cx="68" cy="88" r="4" fill="#38bdf8" stroke="none"/><circle cx="86" cy="88" r="4" fill="#38bdf8" stroke="none"/></svg></div>
-      <div class="body">
-        <h2>PS2 手把＋ESP-NOW<span class="en">PS2 Controller via ESP-NOW</span></h2>
-        <ul>
-          <li>PS2 手把沒有藍牙：手把端 ESP32 讀 PS2，用 ESP-NOW 傳給車子</li>
-          <li>不拆手把、全 3.3 V 免轉換板；一支手把可切換 Car-01／GimBo</li>
-          <li>專題規劃：接線、封包格式、失效保護、5 階段驗收</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">PS2X</span><span class="tag">ESP-NOW</span><span class="tag">規劃中</span></div>
-        <span class="go">看規劃 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="voice-car/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="12" width="20" height="34" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="3.5"/><path d="M22 34 Q22 56 40 56 Q58 56 58 34" stroke="#a78bfa" stroke-width="3.5"/><path d="M40 56 V64" stroke="#a78bfa" stroke-width="3.5"/><path d="M66 22 Q74 30 66 38 M73 16 Q86 30 73 44" stroke="#22c55e" stroke-width="3"/><rect x="14" y="66" width="72" height="20" rx="8" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><circle cx="28" cy="88" r="6" fill="#38bdf8"/><circle cx="72" cy="88" r="6" fill="#38bdf8"/><path d="M78 56 L84 62 M84 56 L78 62" stroke="#fb923c" stroke-width="3"/></svg></div>
-      <div class="body">
-        <h2>聲控 AI 模型車<span class="en">Voice-Controlled AI Car</span></h2>
-        <ul>
-          <li>離線中文命令詞（ESP32-S3＋ESP-SR）負責開車與急停</li>
-          <li>自然語句交給 Claude 規劃動作、語音回話；PS4 手把隨時接手</li>
-          <li>專題規劃：架構、安全規則、6 階段實作與驗收標準</li>
-        </ul>
-        <div class="meta"><span class="tag">ESP32-S3</span><span class="tag">語音辨識</span><span class="tag">Claude</span><span class="tag">規劃中</span></div>
-        <span class="go">看規劃 →</span>
-      </div>
-    </a>
-
     <a class="card" href="obstacle-car/">
       <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="80" height="12" rx="3" fill="#334155"/><path d="M28 36 Q50 22 72 36" stroke="#22c55e" stroke-width="3"/><path d="M34 46 Q50 36 66 46" stroke="#22c55e" stroke-width="3"/><rect x="30" y="54" width="40" height="40" rx="7" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><circle cx="42" cy="62" r="5.5" fill="#94a3b8" stroke="none"/><circle cx="58" cy="62" r="5.5" fill="#94a3b8" stroke="none"/><path d="M36 54 L40 47 L44 54 M56 54 L60 47 L64 54" fill="#fb923c" stroke="#fb923c" stroke-width="2"/><path d="M20 76 A30 30 0 0 1 24 60" stroke="#fb923c" stroke-width="3"/><path d="M80 76 A30 30 0 0 0 76 60" stroke="#fb923c" stroke-width="3"/></svg></div>
       <div class="body">
@@ -447,49 +71,39 @@
         <span class="go">看規劃 →</span>
       </div>
     </a>
-
-    <a class="card" href="oled/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="18" width="80" height="64" rx="7" fill="#1d4ed8" stroke="#3b82f6" stroke-width="2"/><rect x="18" y="30" width="64" height="44" rx="2" fill="#030712" stroke="none"/><rect x="18" y="30" width="64" height="8" fill="#d6ecff" stroke="none"/><path d="M24 50 H30 M24 58 H30" stroke="#d6ecff" stroke-width="4"/><rect x="40" y="46" width="36" height="6" rx="1" stroke="#d6ecff" stroke-width="2"/><rect x="42" y="48" width="22" height="2" fill="#d6ecff" stroke="none"/><path d="M40 64 H76" stroke="#d6ecff" stroke-width="2"/><path d="M60 58 L64 58 L62 62 Z" fill="#fb923c" stroke="#fb923c" stroke-width="1.5"/><circle cx="38" cy="24" r="2" fill="#facc15" stroke="none"/><circle cx="46" cy="24" r="2" fill="#facc15" stroke="none"/><circle cx="54" cy="24" r="2" fill="#facc15" stroke="none"/><circle cx="62" cy="24" r="2" fill="#facc15" stroke="none"/></svg></div>
+    <a class="card" href="electronics/">
+      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="30" width="40" height="40" rx="5" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M38 30 V18 M50 30 V18 M62 30 V18 M38 70 V82 M50 70 V82 M62 70 V82 M30 40 H18 M30 50 H18 M30 60 H18 M70 40 H82 M70 50 H82 M70 60 H82" stroke="#3b82f6" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fb923c" stroke="none"/></svg></div>
       <div class="body">
-        <h2>OLED 顯示<span class="en">I2C 128×64</span></h2>
+        <h2>電子元件建議方案<span class="en">Electronics Plan</span></h2>
         <ul>
-          <li>0.96 吋 OLED 接 RX2、D4，車上看檔位、速度、方向與連線狀態</li>
-          <li>所有 ESP32 遙控與範例程式都已加上，產生器可勾選；OTA 時顯示進度</li>
-          <li>附 I2C 掃描與畫面測試程式；沒接 OLED 程式照常跑</li>
+          <li>必備：ESP32 主控、TB6612FNG 馬達驅動、雙 18650 電源</li>
+          <li>感測器依目標分級：循跡、避障、IMU／編碼器、視覺、光達</li>
+          <li>系統架構、電流預算、ESP32 腳位、KiCad 接線圖與四階段實作路線</li>
         </ul>
-        <div class="meta"><span class="tag">ESP32</span><span class="tag">SSD1306</span><span class="tag">U8g2</span><span class="tag">I2C</span></div>
-        <span class="go">看說明 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="wifi-builder/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="26" width="34" height="52" rx="6" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><rect x="18" y="40" width="7" height="26" rx="3.5" fill="#0b1624" stroke="#94a3b8" stroke-width="2.2"/><circle cx="21.5" cy="49" r="4" fill="#3b82f6" stroke="none"/><rect x="29" y="50" width="12" height="7" rx="3.5" fill="#0b1624" stroke="#94a3b8" stroke-width="2.2"/><circle cx="37" cy="53.5" r="4" fill="#3b82f6" stroke="none"/><rect x="29" y="62" width="12" height="6" rx="2" fill="#ef4444" stroke="none"/><path d="M16 15 A16 16 0 0 1 42 15" stroke="#22c55e" stroke-width="3.5"/><path d="M22 20 A8 8 0 0 1 36 20" stroke="#22c55e" stroke-width="3.5"/><path d="M52 50 H60" stroke="#94a3b8" stroke-width="4"/><path d="M56 44 L62 50 L56 56" stroke="#94a3b8" stroke-width="4"/><rect x="66" y="34" width="26" height="32" rx="4" fill="#0b1624" stroke="#fb923c" stroke-width="3.5"/><path d="M72 42 L77 48 L72 54 M80 56 H87" stroke="#fb923c" stroke-width="3.5"/></svg></div>
-      <div class="body">
-        <h2>Wi-Fi 遙控程式產生器<span class="en">Wi-Fi Remote Builder</span></h2>
-        <ul>
-          <li>三種遙控頁：雙搖桿、單搖桿、方向按鈕；五種主題色、自訂車名，即時預覽手機畫面</li>
-          <li>車子自己開基地台（AP）或連教室 Wi-Fi（STA，http://名稱.local）</li>
-          <li>最多 4 個自訂按鈕控制腳位（車燈、喇叭…），可加 OTA 無線更新，產生整支 ESP32 程式</li>
-        </ul>
-        <div class="meta"><span class="tag">線上工具</span><span class="tag">ESP32</span><span class="tag">Wi-Fi</span><span class="tag">即時預覽</span></div>
-        <span class="go">開啟產生器 →</span>
-      </div>
-    </a>
-
-    <a class="card" href="path-builder/">
-      <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="20" width="34" height="8" rx="3" fill="#3b82f6"/><rect x="14" y="36" width="34" height="8" rx="3" fill="#22c55e"/><rect x="14" y="52" width="34" height="8" rx="3" fill="#eab308"/><rect x="14" y="68" width="34" height="8" rx="3" fill="#a855f7"/><path d="M58 48 H66" stroke="#94a3b8" stroke-width="4"/><path d="M62 42 L68 48 L62 54" stroke="#94a3b8" stroke-width="4"/><path d="M76 26 L86 26 M76 38 L90 38 M80 50 L90 50 M76 62 L88 62 M76 74 L84 74" stroke="#fb923c" stroke-width="4"/></svg></div>
-      <div class="body">
-        <h2>模型車動作程式產生器<span class="en">Path Builder</span></h2>
-        <ul>
-          <li>一步一步排動作：前進／倒車／停車、轉向、時間、速度</li>
-          <li>即時畫出路徑示意，可選原路返回、重複次數</li>
-          <li>自動產生 Arduino Uno、ESP8266（D1 mini）或 ESP32 程式，複製或下載就能上傳</li>
-        </ul>
-        <div class="meta"><span class="tag">線上工具</span><span class="tag">Uno／ESP8266／ESP32</span><span class="tag">5 個範本</span></div>
-        <span class="go">開啟產生器 →</span>
+        <div class="meta"><span class="tag">元件清單</span><span class="tag">KiCad 接線圖</span><span class="tag">4 階段</span></div>
+        <span class="go">閱讀方案 →</span>
       </div>
     </a>
     </div>
+  </section>
+
+  <section>
+    <h2 class="sec">自駕系統的組成</h2>
+    <ul class="kinds">
+      <li><strong>感知</strong><span class="en">（Perception）</span>：紅外線循跡、ToF 測距、攝影機、光達，量出車道和障礙物在哪裡</li>
+      <li><strong>定位</strong><span class="en">（Localization）</span>：IMU 量航向、馬達編碼器量里程，推算車子目前位置</li>
+      <li><strong>規劃</strong><span class="en">（Planning）</span>：決定要走的路線，例如沿車道中心線、繞過障礙物</li>
+      <li><strong>控制</strong><span class="en">（Control）</span>：用 PID、Pure Pursuit 算出轉向角和車速，送給伺服機和馬達；<a href="../Mechanism/ackermann/">阿克曼轉向理論 →</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="sec">會用到的模型車資料</h2>
+    <ul class="kinds">
+      <li><strong>車子</strong>：<a href="../model-car/simple-car-caster/">前滾珠輪版</a>（自駕車硬體規劃的底車）、<a href="../model-car/simple-car-diff/">差速版</a>（跟著人走專題的車）</li>
+      <li><strong>加裝</strong>：<a href="../model-car/phone-mount/">手機架</a>、<a href="../model-car/simple-car/#encoder">後輪 encoder</a>、<a href="../model-car/n20-encoder/">N20＋編碼器改裝</a></li>
+      <li><strong>程式與接線</strong>：<a href="../model-car/caster-control/">左右差速遙控</a>、<a href="../model-car/bp32-setup/">客製化燒錄</a>、<a href="../model-car/breadboard/">麵包板配置圖</a></li>
+    </ul>
   </section>
 
   <footer>MechanicalAI · 自駕車</footer>
