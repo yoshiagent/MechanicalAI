@@ -66,7 +66,7 @@
     <span class="eyebrow">Simple Car · Two TT Motors</span>
     <h1>後雙馬達+前轉向</h1>
     <p class="lead">把原本的後差速+前轉向車簡化：四輪都是<a class="lk" href="#wheel">列印輪框＋O-ring 輪胎</a>，後輪 2 顆 TT 馬達各自驅動、不用差速器；TT 馬達和 MG90S 不用 Technic 座，直接嵌進一體列印的底盤。底板保留 Technic 孔，電池座和麵包板座沿用原件，用 LEGO pin 插上去。</p>
-    <p class="callout">另有<a class="lk" href="../simple-car-diff/"><strong>後差速+前轉向（嵌入式）</strong></a>：後輪改由一顆 TT 馬達經 3:1 傘齒輪差速器驅動，前輪轉向與電池座相同，輪子仍用 TT 輪。還有<a class="lk" href="../simple-car-caster/"><strong>前滾珠輪版</strong></a>：前輪換成兩顆滾珠，不用舵機，可以原地轉。</p>
+    <p class="callout">另有<a class="lk" href="../simple-car-diff/"><strong>後差速+前轉向（嵌入式）</strong></a>：後輪改由一顆 TT 馬達經 3:1 傘齒輪差速器驅動，前輪轉向與電池座相同，輪子仍用 TT 輪。還有<a class="lk" href="../simple-car-caster/"><strong>後雙馬達+前滾珠輪</strong></a>：前輪換成兩顆滾珠，不用舵機，可以原地轉。</p>
   </header>
 
   <section>
@@ -195,7 +195,7 @@
 
   <section id="encoder">
     <h2 class="sec">後輪 encoder（選配，以後再裝）</h2>
-    <p>後輪框和底盤已經預留位置，之後想量車輪轉速時，再加裝光遮斷器和隙縫圓盤，<strong>不裝也不影響行駛</strong>。後雙馬達+前轉向車和<a class="lk" href="../simple-car-caster/">前滾珠輪版</a>用同一套零件。</p>
+    <p>後輪框和底盤已經預留位置，之後想量車輪轉速時，再加裝光遮斷器和隙縫圓盤，<strong>不裝也不影響行駛</strong>。後雙馬達+前轉向車和<a class="lk" href="../simple-car-caster/">後雙馬達+前滾珠輪</a>用同一套零件。</p>
     <div class="two" style="margin-top:12px">
       <figure class="photo"><img src="img/encoder.jpg?v=20261224c" width="1200" height="900" loading="lazy" alt="右後輪剖面：黑色隙縫圓盤鎖在黃色輪框內側，立起的齒圈穿過紅色 U 形光遮斷器的槽，感測器裝在齒輪箱上方的藍色座子裡"><figcaption>右後輪剖面：深灰＝隙縫圓盤、紅＝光遮斷器、藍＝感測器座、黃＝輪框與齒輪箱</figcaption></figure>
       <figure class="photo"><img src="img/encoder_car.jpg?v=20261224c" width="1200" height="900" loading="lazy" alt="加裝後的整車：兩顆 TT 馬達的齒輪箱上方各有一個藍色感測器座"><figcaption>加裝後的整車，感測器座在齒輪箱上方</figcaption></figure>
@@ -252,7 +252,7 @@
       <li><strong>圓盤請用黑色 PLA</strong>，淺色薄壁可能會透紅外線，感測器就分不出縫和齒。</li>
       <li><strong>2026-12-24 以前的檔案</strong>：底盤不用重印，把感測器座當鑽模，用 1.8 mm 鑽頭在前擋牆頂面每邊鑽 2 個深 8 mm 的孔；後輪框要換新版，舊版內側放不下感測器。</li>
       <li>還沒試印。感測器尺寸取自外形相同的 <a class="lk" href="https://static.chipdip.ru/lib/981/DOC031981186.pdf" target="_blank" rel="noopener">ITR9606-F</a> 和 <a class="lk" href="https://asset.conrad.com/media10/add/160267/c1/-/en/000179999DS01/datasheet-179999-omron-ee-sx1041-fork-light-beams.pdf" target="_blank" rel="noopener">EE-SX1041</a> 規格書。感測器離輪框最近只有 0.5 mm，輪子晃得明顯時可能會擦到。</li>
-      <li>接線見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>：左輪接 D18、右輪接 D19。圖是前滾珠輪版的整塊麵包板；這台車的 encoder 用同樣兩支腳，但多了舵機，整塊板的配置還沒畫。讀轉速的程式還沒做。</li>
+      <li>接線見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>：左輪接 D18、右輪接 D19。圖是後雙馬達+前滾珠輪車的整塊麵包板；這台車的 encoder 用同樣兩支腳，但多了舵機，整塊板的配置還沒畫。讀轉速的程式還沒做。</li>
     </ul>
   </section>
 
@@ -350,7 +350,7 @@
         <tr><td class="pv"><a class="fthumb-link" href="img/files/knuckle_left.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/knuckle_left.jpg" alt="knuckle_left.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>左轉向節（同右）<br><a class="fn" href="files/knuckle_left.stl" download>knuckle_left.stl</a></td><td class="sz">99 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/stub_axle.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/stub_axle.jpg" alt="stub_axle.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前輪短軸（印 2 支，十字端朝下直立）<br><a class="fn" href="files/stub_axle.stl" download>stub_axle.stl</a></td><td class="sz">47 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/oring_rim_front.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/oring_rim_front.jpg?v=20261224c" alt="oring_rim_front.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>前輪 O-ring 輪框，印 2 個（平的那面朝下，不用支撐；建議牆 4 圈、填充 100%）<br><a class="fn" href="files/oring_rim_front.stl" download>oring_rim_front.stl</a></td><td class="sz">291 KB</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" alt="oring_rim.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪 O-ring 輪框，印 2 個（列印設定同前輪；和前滾珠輪版共用）<br><a class="fn" href="../simple-car-caster/files/oring_rim.stl" download>oring_rim.stl</a></td><td class="sz">345 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" alt="oring_rim.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪 O-ring 輪框，印 2 個（列印設定同前輪；和後雙馬達+前滾珠輪車共用）<br><a class="fn" href="../simple-car-caster/files/oring_rim.stl" download>oring_rim.stl</a></td><td class="sz">345 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/bore_gauge.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/bore_gauge.jpg" alt="bore_gauge.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪軸孔試片：三個孔比馬達軸大 0.1／0.2／0.3 mm。<strong>印後輪框前先印這片</strong><br><a class="fn" href="../simple-car-caster/files/bore_gauge.stl" download>bore_gauge.stl</a></td><td class="sz">52 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-caster/img/files/oring_rim.jpg?v=20261224c" alt="oring_rim_other_fits.zip 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>後輪框的其他軸孔：0.1（緊）與 0.3（鬆）兩個 STL（zip）<br><a class="fn" href="../simple-car-caster/files/oring_rim_other_fits.zip" download>oring_rim_other_fits.zip</a></td><td class="sz">188 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/encoder_kit.3mf.jpg?v=20261224c" target="_blank" rel="noopener"><img class="fthumb" src="img/files/encoder_kit.3mf.jpg?v=20261224c" alt="encoder_kit.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>後輪 encoder 加裝件</strong>（選配）：Bambu Studio 專案分 2 盤，都不用支撐：① 隙縫圓盤 ×2（已設黑色 PLA）② 左右感測器座。切片估計 50 分、9 g<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="files/encoder_kit.3mf?v=20261225e" download="encoder_kit.3mf">encoder_kit.3mf</a></td><td class="sz">60 KB</td></tr>

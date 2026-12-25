@@ -1,11 +1,11 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><title>自駕車硬體規劃｜後輪雙馬達・前滾珠輪・雙行動電源</title><style>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><title>自駕車硬體規劃｜後雙馬達+前滾珠輪+雙行動電源</title><style>
 *{box-sizing:border-box}body{margin:0;background:#080e18;color:#e2e8f0;font-family:sans-serif;line-height:1.7}main{max-width:980px;margin:auto;padding:24px 16px 48px}h1{font-size:1.7rem;margin:.2em 0;line-height:1.35}h2{font-size:1.2rem;margin:0 0 .6em}
 section{background:#131f2e;border:1px solid #2d3f55;border-radius:12px;padding:18px;margin:18px 0}.m{color:#94a3b8}img.h{width:100%;border-radius:12px;display:block}svg{width:100%;height:auto;display:block;background:#0b1421;border-radius:8px;font-family:sans-serif}
 .c{background:#0f2040;border:1px solid rgba(59,130,246,.3);color:#93c5fd;border-radius:8px;padding:10px 14px;margin:12px 0}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left;padding:8px;border-bottom:1px solid #2d3f55;vertical-align:top}th{color:#94a3b8;font-weight:500;white-space:nowrap}td:first-child{min-width:92px}
 .b{border:1px solid #2d3f55;border-radius:6px;padding:0 8px;color:#94a3b8;white-space:nowrap;font-size:.85rem}.n{color:#fb923c;border-color:rgba(251,146,60,.5)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.g div{background:#0b1421;border-radius:8px;padding:10px 12px}.g b{display:block;font-size:1.2rem}li{margin:.3em 0}a{color:#93c5fd}footer{color:#94a3b8;font-size:.85rem}
 @media(max-width:640px){.wide{min-width:680px}}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}img.h{height:auto}.nav a{text-decoration:none}.nav span{margin:0 6px}</style></head><body><main>
 <nav class="m nav" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span>自駕車硬體規劃</nav>
-<p class="m">規劃稿 2026-12-25 · 底車：<a href="../../model-car/simple-car-caster/#powerbank">後輪雙馬達＋前滾珠輪＋雙行動電源（固定在底板）</a></p><h1>自駕車硬體規劃</h1>
+<p class="m">規劃稿 2026-12-25 · 底車：<a href="../../model-car/simple-car-caster/#powerbank">後雙馬達+前滾珠輪+雙行動電源（固定在底板）</a></p><h1>自駕車硬體規劃</h1>
 <p><b>手機當眼睛，ESP32 管車子。</b>手機看車道、標誌、紅綠燈和前車；ESP32 控制馬達、量距離，並負責緊急停車。兩者用 Wi-Fi 連線。</p>
 <img class="h" src="img/hero.jpg?v=20261225i" width="1200" height="920" alt="自駕車硬體配置 3D 圖">
 <p class="m">3D 配置圖：有兩個圓筒的藍色板子是 4 顆超音波。兩個行動電源放在底板的槽裡，麵包板座直接蓋在上面。零件之間沒有相撞，但電線沒有畫，超音波也還沒有座子。</p>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>前滾珠輪版：左右差速遙控程式 · MechanicalAI</title>
+<title>後雙馬達+前滾珠輪：左右差速遙控程式 · MechanicalAI</title>
 <link rel="stylesheet" href="../../assets/site.css?v=20261128">
 <style>
   html { overflow-x: hidden; }
@@ -72,12 +72,12 @@
 </head>
 <body>
 <main class="wrap doc">
-  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">模型車設計與控制</a><span>/</span><a href="../simple-car-caster/">前滾珠輪版</a><span>/</span><span>遙控程式</span></nav>
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">模型車設計與控制</a><span>/</span><a href="../simple-car-caster/">後雙馬達+前滾珠輪</a><span>/</span><span>遙控程式</span></nav>
 
   <header class="hero">
     <span class="eyebrow">Differential Drive · ESP32</span>
-    <h1>前滾珠輪版：左右差速遙控程式</h1>
-    <p class="lead">給<a class="lk" href="../simple-car-caster/">後左右雙馬達・前滾珠輪版</a>用的 ESP32 程式。<strong>沒有舵機，左右兩顆 TT 馬達各自控制速度</strong>，可以邊走邊轉，也能原地轉圈。用 PS4 手把或手機網頁開，換程式可以走 Wi-Fi。</p>
+    <h1>後雙馬達+前滾珠輪：左右差速遙控程式</h1>
+    <p class="lead">給<a class="lk" href="../simple-car-caster/">後雙馬達+前滾珠輪</a>用的 ESP32 程式。<strong>沒有舵機，左右兩顆 TT 馬達各自控制速度</strong>，可以邊走邊轉，也能原地轉圈。用 PS4 手把或手機網頁開，換程式可以走 Wi-Fi。</p>
   </header>
 
   <section>
@@ -229,7 +229,7 @@
     <pre class="code"><code id="ino-src"><span class="l">/*</span>
 <span class="l">  模型車（ESP32 版）：左右雙馬達差速遙控（Bluepad32 手把／Wi-Fi 網頁）＋無線更新（OTA）</span>
 <span class="l">  ---------------------------------------------------------------</span>
-<span class="l">  給「後左右雙馬達・前滾珠輪版」用：沒有舵機，靠左右兩顆 TT 馬達的轉速差轉彎，可以原地轉圈。</span>
+<span class="l">  給「後雙馬達+前滾珠輪」用：沒有舵機，靠左右兩顆 TT 馬達的轉速差轉彎，可以原地轉圈。</span>
 <span class="l">  由「手把／Wi-Fi 模式切換（Bluepad32）1.4」改來，連線、換模式、無線更新的用法都相同。</span>
 <span class="l"></span>
 <span class="l">  手把操作（手把模式；開機預設）</span>
@@ -1583,7 +1583,7 @@
 <span class="l">}</span></code></pre></details>
   </section>
 
-  <footer>MechanicalAI · 模型車設計與控制 · 前滾珠輪版左右差速遙控程式 1.0（2026-12-24）</footer>
+  <footer>MechanicalAI · 模型車設計與控制 · 後雙馬達+前滾珠輪：左右差速遙控程式 1.0（2026-12-24）</footer>
 </main>
 <script>
   document.getElementById('copy').addEventListener('click', function () {
