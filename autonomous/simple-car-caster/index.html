@@ -174,7 +174,7 @@
         <figure class="photo"><img src="img/pb_hero.jpg" width="1400" height="875" loading="lazy" alt="嵌入式底盤裝好後從右前方看：行動電源的 USB 口露在車子右側，麵包板座貼在槽牆上"><figcaption>裝好後：USB 口朝車子右側，裝著就能充電</figcaption></figure>
         <ol class="steps" style="margin-top:12px">
           <li><span class="num">1</span><span>兩個行動電源從上面放進槽，USB 口朝車子右側。</span></li>
-          <li><span class="num">2</span><span>麵包板座用 <strong>6 支 LEGO 2L pin</strong> 插在槽牆頂，同時擋住行動電源不會跳出來。</span></li>
+          <li><span class="num">2</span><span>麵包板座用 <strong>6 支 LEGO 2L pin</strong> 插在槽牆頂，同時擋住行動電源不會跳出來。想用加寬版，見<a class="lk" href="#wide-breadboard">下方裝法</a>。</span></li>
           <li><span class="num">3</span><span>要拿出來時，拔起麵包板座，從底下的圓孔把行動電源頂出來。</span></li>
         </ol>
       </div>
@@ -207,6 +207,23 @@
         <tr><td class="pv"><a class="fthumb-link" href="img/pb_hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/pb_hero.jpg" alt="caster_pb_step.zip 預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>嵌入式底盤＋整車組合件（zip）<br><a class="fn" href="files/caster_pb_step.zip" download>caster_pb_step.zip</a></td><td class="sz">1.9 MB</td></tr>
       </tbody>
     </table></div>
+    <h3 id="wide-breadboard" style="margin:24px 0 8px">改用加寬型麵包板座（選配）</h3>
+    <p><a class="lk" href="/3dp-portfolio/works/breadboard-wide-technic.html">加寬型麵包板座</a>放兩片 400 孔麵包板，ESP32 跨在中間，兩邊各有 5 排孔可以接線。<strong>嵌入式底盤不用改，但麵包板座要往前移 16 mm（2 格 LEGO 孔）</strong>。</p>
+    <div class="two">
+      <figure class="photo"><img src="img/pb_wide.jpg" width="1250" height="760" loading="lazy" alt="加寬型麵包板座裝在嵌入式底盤上，從右前方看：麵包板座蓋住整個電源槽，前緣略超出底板，右側 USB 口插著兩個插頭"><figcaption>裝好後：深灰＝USB 插頭，後方藍色＝日後加裝的 encoder 座</figcaption></figure>
+      <figure class="photo"><img src="img/pb_wide_side.jpg" width="1400" height="640" loading="lazy" alt="右側視圖：麵包板座長 119.4 mm，後緣離馬達擋牆 2.7 mm，前緣比底板多出 8 mm"><figcaption>右側視：前後只有這個位置合適，放在原本的位置會撞到馬達擋牆</figcaption></figure>
+    </div>
+    <ol class="steps" style="margin-top:12px">
+      <li><span class="num">1</span><span>先裝好滾珠橫樑，它的 2 支 pin 之後會被麵包板座蓋住。</span></li>
+      <li><span class="num">2</span><span>兩個行動電源放進槽。</span></li>
+      <li><span class="num">3</span><span>用 <strong>4 支 LEGO 2L pin</strong> 插在槽牆的四個角，把麵包板座壓上去，前緣比底板多出 8 mm。</span></li>
+    </ol>
+    <ul style="margin-top:12px">
+      <li>麵包板頂面離地一樣是 55.1 mm。已用 3D 模型檢查過，插著 USB 線、加裝 encoder 都不會碰撞；<strong>還沒實際裝過</strong>。</li>
+      <li>撞到東西時會是麵包板座先碰到，開車時留意前方。</li>
+      <li>要拿出行動電源得先拔起整個麵包板座，線留長一點。</li>
+      <li>用整台車的 3MF 時，第 ② 盤（原本的麵包板座）不用印，改印加寬版。</li>
+    </ul>
   </section>
 
   <section>
