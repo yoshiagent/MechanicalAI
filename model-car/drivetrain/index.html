@@ -66,7 +66,13 @@
   .mcar h4 { margin: 0 0 6px; font-size: 1.08rem; }
   .mcar .en { margin-left: 8px; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
   .mcar .nt { margin: 8px 0 0; font-size: 0.86rem; color: var(--muted); }
-  @media (max-width: 700px) { .mcar, .views, .ctl { grid-template-columns: minmax(0, 1fr); } }
+  .mcar.one { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .vars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .vars > section { background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .vars h5 { margin: 12px 0 6px; font-size: 1rem; }
+  .mcar .vars img { aspect-ratio: 16 / 10; object-fit: cover; }
+  .mcar.one .real { margin-top: 0; }
+  @media (max-width: 700px) { .vars, .mcar, .views, .ctl { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -85,25 +91,28 @@
     <p>依驅動方式分類。「整台車列印檔」是分盤排好的 Bambu Studio 專案，打開後逐盤切片就能印。點量產車的名稱，可以在下方互動比較看它轉彎時的樣子。</p>
     <h3>傳統單動力：一顆馬達＋差速器</h3>
     <div class="mcars">
-      <article class="mcar">
-        <a href="../simple-car-diff/"><img src="../simple-car-diff/img/hero.jpg" width="1400" height="875" alt="簡易版模型車差速版 3D 模型" loading="lazy"></a>
+      <article class="mcar one">
         <div>
-          <h4>簡易版・差速版<span class="en">TT ×1 + Differential</span></h4>
-          <ul><li>一顆 TT 馬達經 3：1 差速器帶兩個後輪</li><li>MG90S 前輪轉向，TT 輪</li><li>目前避障、跟著人走專題用的車型</li></ul>
-          <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn near" href="#compare" data-car="Tesla Model 3 後驅版"><b>Tesla</b> Model 3 後驅版</a><a class="btn" href="#compare" data-car="BMW 330i"><b>BMW</b> 330i</a><a class="btn" href="#compare" data-car="Toyota Corolla"><b>Toyota</b> Corolla</a></p><p class="nt">最接近 Tesla Model 3 後驅版：後軸一顆馬達，經差速器帶兩個後輪。BMW 330i 是引擎驅動後輪，Toyota Corolla 是引擎驅動前輪。</p></div>
-          <p class="acts"><a class="btn main" href="../simple-car-diff/files/car_diff_all_plates.3mf?v=20261225d" download="car_diff_all_plates.3mf">下載整台車列印檔（3MF，7.0 MB）</a><a class="btn" href="../simple-car-diff/">看設計與單件檔案</a></p>
-          <p class="nt">分 4 盤：底盤、電池座＋麵包板座、差速器、前輪轉向。車牌另外印。</p>
+          <h4>差速轉向車<span class="en">TT ×1 + Differential</span></h4>
+          <ul><li>一顆 TT 馬達經差速器帶兩個後輪，MG90S 前輪轉向</li><li>有兩種做法，差別在馬達和舵機怎麼裝到車上</li></ul>
         </div>
-      </article>
-      <article class="mcar">
-        <a href="/3dp-portfolio/works/car-model.html"><img src="../thumb.jpg" width="960" height="600" alt="差速轉向車 3D 模型" loading="lazy"></a>
-        <div>
-          <h4>差速轉向車（LEGO Technic 相容）<span class="en">Technic Car</span></h4>
-          <ul><li>一顆 TT 馬達經 4：1 差速器帶兩個後輪</li><li>MG90S 前輪轉向，LEGO 輪胎</li><li>模組化，零件較多，要印 30 件</li></ul>
-          <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn near" href="#compare" data-car="Tesla Model 3 後驅版"><b>Tesla</b> Model 3 後驅版</a><a class="btn" href="#compare" data-car="BMW 330i"><b>BMW</b> 330i</a><a class="btn" href="#compare" data-car="Toyota Corolla"><b>Toyota</b> Corolla</a></p><p class="nt">最接近 Tesla Model 3 後驅版：後軸一顆馬達，經差速器帶兩個後輪。BMW 330i 是引擎驅動後輪，Toyota Corolla 是引擎驅動前輪。</p></div>
-          <p class="acts"><a class="btn main" href="/3dp-portfolio/files/car-model/car_all_plates.3mf" download>下載整台車列印檔（3MF，8.2 MB）</a><a class="btn" href="/3dp-portfolio/works/car-model.html">看設計與單件檔案</a></p>
-          <p class="nt">分 4 盤：底盤、傳動、轉向、馬達與電路。輪胎、十字軸和銷用 LEGO 標準件。</p>
+        <div class="vars">
+          <section aria-labelledby="v-embed">
+            <a href="../simple-car-diff/"><img src="../simple-car-diff/img/hero.jpg" width="1400" height="875" alt="差速轉向車嵌入式 3D 模型" loading="lazy"></a>
+            <h5 id="v-embed">差速轉向車（嵌入式）</h5>
+            <ul><li>馬達和舵機<strong>直接嵌進一體列印的底板</strong>，不用另外的安裝座</li><li>3：1 差速器，TT 輪</li><li>避障專題用的車型</li></ul>
+            <p class="acts"><a class="btn main" href="../simple-car-diff/files/car_diff_all_plates.3mf?v=20261225d" download="car_diff_all_plates.3mf">下載整台車列印檔（3MF，7.0 MB）</a><a class="btn" href="../simple-car-diff/">看設計與單件檔案</a></p>
+            <p class="nt">分 4 盤：底盤、電池座＋麵包板座、差速器、前輪轉向。車牌另外印。</p>
+          </section>
+          <section aria-labelledby="v-lego">
+            <a href="/3dp-portfolio/works/car-model.html"><img src="../thumb.jpg" width="960" height="600" alt="差速轉向車 LEGO 接合 3D 模型" loading="lazy"></a>
+            <h5 id="v-lego">差速轉向車（LEGO 接合）</h5>
+            <ul><li>馬達和舵機<strong>裝在 Technic 座上，用 LEGO 銷接合</strong>，可以拆換</li><li>4：1 差速器，LEGO 輪胎</li><li>模組化，零件較多，要印 30 件</li></ul>
+            <p class="acts"><a class="btn main" href="/3dp-portfolio/files/car-model/car_all_plates.3mf" download>下載整台車列印檔（3MF，8.2 MB）</a><a class="btn" href="/3dp-portfolio/works/car-model.html">看設計與單件檔案</a></p>
+            <p class="nt">分 4 盤：底盤、傳動、轉向、馬達與電路。輪胎、十字軸和銷用 LEGO 標準件。</p>
+          </section>
         </div>
+        <div class="real"><p class="rt">同類量產車（車廠・車型）</p><p class="acts"><a class="btn near" href="#compare" data-car="Tesla Model 3 後驅版"><b>Tesla</b> Model 3 後驅版</a><a class="btn" href="#compare" data-car="BMW 330i"><b>BMW</b> 330i</a><a class="btn" href="#compare" data-car="Toyota Corolla"><b>Toyota</b> Corolla</a></p><p class="nt">最接近 Tesla Model 3 後驅版：後軸一顆馬達，經差速器帶兩個後輪。BMW 330i 是引擎驅動後輪，Toyota Corolla 是引擎驅動前輪。</p></div>
       </article>
     </div>
     <h3>左右雙馬達：兩顆馬達各帶一輪，不用差速器</h3>
@@ -142,7 +151,7 @@
         </div>
       </article>
     </div>
-    <p class="callout">車子印好、組好之後，接線、遙控和 ESP32 程式在<a class="lk" href="../#remote"><strong>模型車・遙控與燒錄</strong></a>；避障、跟著人走等專題在<a class="lk" href="../../autonomous/"><strong>自駕車</strong></a>。</p>
+    <p class="callout">車子印好、組好之後，接線、遙控和 ESP32 程式在<a class="lk" href="../#remote"><strong>模型車・遙控與燒錄</strong></a>；避障專題在<a class="lk" href="../#diff-projects"><strong>差速轉向車專題</strong></a>；自駕專題在<a class="lk" href="../../autonomous/"><strong>自駕車</strong></a>。</p>
   </section>
 
   <section id="theory">
@@ -314,7 +323,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>模型車</th><th>像哪種量產車</th><th>轉彎時程式要做什麼</th></tr></thead>
       <tbody>
-        <tr><td><a class="lk" href="../simple-car-diff/">差速版</a></td><td>傳統單動力：一顆 TT 馬達＋3：1 差速器</td><td>只要轉伺服機，後輪轉速差由差速器處理</td></tr>
+        <tr><td>差速轉向車（<a class="lk" href="../simple-car-diff/">嵌入式</a>、<a class="lk" href="/3dp-portfolio/works/car-model.html">LEGO 接合</a>）</td><td>傳統單動力：一顆 TT 馬達＋差速器</td><td>只要轉伺服機，後輪轉速差由差速器處理</td></tr>
         <tr><td><a class="lk" href="../simple-car/">後左右雙馬達</a></td><td>左右雙馬達：兩顆 TT 馬達各帶一個後輪</td><td>轉伺服機，<strong>同時讓外側馬達快、內側馬達慢</strong></td></tr>
         <tr><td><a class="lk" href="../simple-car-caster/">後左右雙馬達・前滾珠輪版</a></td><td>量產車沒有這種；最接近左右雙馬達車的原地轉圈</td><td>沒有舵機，<strong>轉彎全靠左右馬達轉速差</strong></td></tr>
         <tr><td><a class="lk" href="../simple-car-awd/">前後雙馬達版</a></td><td>前後雙馬達：前後軸各一顆 TT 馬達＋3：1 差速器</td><td>轉伺服機，同時讓前軸馬達稍快；左右差由差速器處理</td></tr>

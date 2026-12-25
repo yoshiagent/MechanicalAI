@@ -16,6 +16,9 @@
   .sub { margin: 26px 0 4px; font-size: 1.02rem; color: var(--blue-soft); }
   .note { margin: 0 0 12px; font-size: 0.92rem; color: var(--muted); }
   .note a { color: var(--blue-soft); }
+  .media.two { grid-template-columns: 1fr 1fr; gap: 2px; }
+  .media.two img { min-width: 0; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
 </style>
 </head>
 <body>
@@ -28,7 +31,7 @@
       <span class="eyebrow">Model Cars</span>
       <h1>模型車</h1>
       <p class="lead">先選一台車列印、組裝，再接線、燒錄程式，用手把或手機遙控。</p>
-      <p class="jump"><a class="btn" href="#cars">① 車型與 3D 列印</a><a class="btn" href="#remote">② 遙控與燒錄</a><a class="btn" href="#code">③ 電路與基礎程式</a><a class="btn" href="#diff-projects">④ 差速版專題</a><a class="btn" href="#video">實車影片</a><a class="btn" href="../autonomous/">自駕車專題 →</a></p>
+      <p class="jump"><a class="btn" href="#cars">① 車型與 3D 列印</a><a class="btn" href="#remote">② 遙控與燒錄</a><a class="btn" href="#code">③ 電路與基礎程式</a><a class="btn" href="#diff-projects">④ 差速轉向車專題</a><a class="btn" href="#video">實車影片</a><a class="btn" href="../autonomous/">自駕車專題 →</a></p>
     </div>
   </header>
 
@@ -41,7 +44,7 @@
       <div class="body">
         <h2>模型車分類與驅動原理<span class="en">Model Cars &amp; Drivetrain</span></h2>
         <ul>
-          <li>五台模型車依驅動方式分類，各附整台車的列印檔</li>
+          <li>模型車依驅動方式分類，各附整台車的列印檔</li>
           <li>傳統量產車的差速器，和左右雙馬達車的程式分配有什麼不同</li>
           <li>互動圖：轉方向盤，看四個輪子的轉速、扭力和轉彎中心</li>
         </ul>
@@ -73,18 +76,19 @@
         <span class="go">看設計 →</span>
       </div>
     </a>
-    <a class="card" href="simple-car-diff/">
-      <div class="media"><img src="simple-car-diff/img/hero.jpg" width="1400" height="875" alt="簡易版模型車差速版 3D 模型：後方金黃色冠狀齒輪差速器帶左右 LEGO 十字軸接 TT 輪，電池座與麵包板座架高在立柱上"></div>
+    <div class="card">
+      <div class="media two"><img src="simple-car-diff/img/hero.jpg" width="1400" height="875" alt="差速轉向車嵌入式 3D 模型"><img src="thumb.jpg" width="960" height="600" alt="差速轉向車 LEGO 接合 3D 模型"></div>
       <div class="body">
-        <h2>簡易版模型車・差速版<span class="en">Simple Car · Differential</span></h2>
+        <h2>差速轉向車<span class="en">Differential Car</span></h2>
         <ul>
-          <li>一顆 TT 馬達 → 3:1 傘齒輪差速器 → 兩後輪，馬達驅動只要一路</li>
-          <li>差速器沿用教學模型齒輪；新印只有底盤與 TT 輪轉接頭</li>
+          <li>一顆 TT 馬達經差速器帶兩個後輪，MG90S 前輪轉向</li>
+          <li><strong>嵌入式</strong>：馬達和舵機直接嵌進底板，TT 輪</li>
+          <li><strong>LEGO 接合</strong>：裝在 Technic 座上用 LEGO 銷接合，LEGO 輪胎，附組裝動畫</li>
         </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
-        <span class="go">看設計 →</span>
+        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span></div>
+        <p class="pick"><a class="btn" href="simple-car-diff/">嵌入式 →</a><a class="btn" href="/3dp-portfolio/works/car-model.html">LEGO 接合 ↗</a></p>
       </div>
-    </a>
+    </div>
     <a class="card" href="simple-car-awd/">
       <div class="media"><img src="simple-car-awd/img/hero.jpg?v=20261224" width="1400" height="875" alt="簡易版模型車前後雙馬達版 3D 模型：前後各一組差速器，中間架高的底座裝兩個行動電源"></div>
       <div class="body">
@@ -97,27 +101,15 @@
         <span class="go">看設計 →</span>
       </div>
     </a>
-    <a class="card" href="/3dp-portfolio/works/car-model.html">
-      <div class="media"><img src="thumb.jpg" width="960" height="600" alt="差速轉向車前斜視圖：上方淺藍色麵包板底座、上層是麵包板座和雙 18650 電池座背對背，前輪由黃色曲柄與拉桿轉向"></div>
-      <div class="body">
-        <h2>差速轉向車 3D 模型<span class="en">Car Model</span></h2>
-        <ul>
-          <li>電動差速器（TT 馬達置中＋十字滑塊聯軸器）＋MG90S 阿克曼轉向＋18650 ×2＋麵包板座</li>
-          <li>LEGO Technic 相容，4 盤 30 件，FCStd／3MF 下載與組裝動畫</li>
-        </ul>
-        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF</span></div>
-        <span class="go">前往作品頁 ↗</span>
-      </div>
-    </a>
   </div>
     <h3 class="sub">加裝與改裝</h3>
   <div class="grid">
     <a class="card" href="phone-mount/">
-      <div class="media"><img src="phone-mount/img/hero.jpg" width="1400" height="875" alt="模型車手機架 3D 模型：手機橫放在差速版模型車後方，藍色固定座、橘色背板、綠色上夾爪"></div>
+      <div class="media"><img src="phone-mount/img/hero.jpg" width="1400" height="875" alt="模型車手機架 3D 模型：手機橫放在差速轉向車（嵌入式）後方，藍色固定座、橘色背板、綠色上夾爪"></div>
       <div class="body">
         <h2>模型車手機架<span class="en">Phone Mount · Android</span></h2>
         <ul>
-          <li>Android 手機橫放在差速版車尾，用背面鏡頭看前方，背板、夾爪、旋鈕也會用在自駕車</li>
+          <li>Android 手機橫放在差速轉向車（嵌入式）的車尾，用背面鏡頭看前方，背板、夾爪、旋鈕也會用在自駕車</li>
           <li>固定在加寬麵包板座現有的孔，車上零件不用改；可夾寬約 66–81 mm</li>
         </ul>
         <div class="meta"><span class="tag">3D 列印</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
@@ -125,11 +117,11 @@
       </div>
     </a>
     <a class="card" href="n20-encoder/">
-      <div class="media"><img src="n20-encoder/img/layout.svg" alt="差速版模型車換裝 N20 馬達與編碼器的配置圖" loading="lazy"></div>
+      <div class="media"><img src="n20-encoder/img/layout.svg" alt="差速轉向車（嵌入式）換裝 N20 馬達與編碼器的配置圖" loading="lazy"></div>
       <div class="body">
         <h2>N20＋編碼器改裝<span class="en">N20 Gearmotor + Encoder</span></h2>
         <ul>
-          <li>差速版的 TT 馬達換成 N20 50:1，同時加上編碼器</li>
+          <li>差速轉向車（嵌入式）的 TT 馬達換成 N20 50:1，同時加上編碼器</li>
           <li>車速估計從 11～13 cm/s 提高到約 30 cm/s，程式也能知道走多遠</li>
         </ul>
         <div class="meta"><span class="tag">N20</span><span class="tag">編碼器</span><span class="tag">規劃中</span></div>
@@ -450,14 +442,14 @@
   </section>
 
   <section id="diff-projects">
-    <h2 class="sec">④ 差速版專題</h2>
+    <h2 class="sec">④ 差速轉向車專題</h2>
   <div class="grid">
     <a class="card" href="obstacle-car/">
       <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="80" height="12" rx="3" fill="#334155"/><path d="M28 36 Q50 22 72 36" stroke="#22c55e" stroke-width="3"/><path d="M34 46 Q50 36 66 46" stroke="#22c55e" stroke-width="3"/><rect x="30" y="54" width="40" height="40" rx="7" fill="#0f1f3a" stroke="#38bdf8" stroke-width="3.5"/><circle cx="42" cy="62" r="5.5" fill="#94a3b8" stroke="none"/><circle cx="58" cy="62" r="5.5" fill="#94a3b8" stroke="none"/><path d="M36 54 L40 47 L44 54 M56 54 L60 47 L64 54" fill="#fb923c" stroke="#fb923c" stroke-width="2"/><path d="M20 76 A30 30 0 0 1 24 60" stroke="#fb923c" stroke-width="3"/><path d="M80 76 A30 30 0 0 0 76 60" stroke="#fb923c" stroke-width="3"/></svg></div>
       <div class="body">
         <h2>超音波避障車<span class="en">Ultrasonic Obstacle Avoidance</span></h2>
         <ul>
-          <li>差速版車：HC-SR04 裝在 MG90S 轉台上左右掃描，自己漫步、遇障礙自動閃避</li>
+          <li>差速轉向車：HC-SR04 裝在 MG90S 轉台上左右掃描，自己漫步、遇障礙自動閃避</li>
           <li>不能原地轉：提早減速，擋住就倒車迴轉換方向；BOOT 鍵啟動／急停</li>
           <li>接線（不用加轉換板）、麵包板孔位、狀態機與 6 階段實作</li>
         </ul>
@@ -468,7 +460,7 @@
     <a class="card" href="electronics/">
       <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="30" width="40" height="40" rx="5" fill="#131f2e" stroke="#3b82f6" stroke-width="4"/><path d="M38 30 V18 M50 30 V18 M62 30 V18 M38 70 V82 M50 70 V82 M62 70 V82 M30 40 H18 M30 50 H18 M30 60 H18 M70 40 H82 M70 50 H82 M70 60 H82" stroke="#3b82f6" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fb923c" stroke="none"/></svg></div>
       <div class="body">
-        <h2>差速版電子元件建議方案<span class="en">Electronics Plan</span></h2>
+        <h2>差速轉向車電子元件建議方案<span class="en">Electronics Plan</span></h2>
         <ul>
           <li>必備：ESP32 主控、TB6612FNG 馬達驅動、雙 18650 電源</li>
           <li>感測器依目標分級：循跡、避障、IMU／編碼器、視覺、光達</li>

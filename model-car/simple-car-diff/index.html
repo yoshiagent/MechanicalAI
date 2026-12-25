@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>簡易版模型車・差速版（一顆 TT 馬達） · MechanicalAI</title>
+<title>差速轉向車（嵌入式） · MechanicalAI</title>
 <link rel="stylesheet" href="../../assets/site.css?v=20261128">
 <style>
   html { overflow-x: hidden; }
@@ -64,16 +64,17 @@
 </head>
 <body>
 <main class="wrap doc">
-  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">模型車</a><span>/</span><a href="../simple-car/">後左右雙馬達</a><span>/</span><span>差速版</span></nav>
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">模型車</a><span>/</span><span>差速轉向車（嵌入式）</span></nav>
 
   <header class="hero">
     <span class="eyebrow">Simple Car · Differential</span>
-    <h1>簡易版模型車・差速版（一顆 TT 馬達）</h1>
+    <h1>差速轉向車（嵌入式）</h1>
     <p class="lead"><a class="lk" href="../simple-car/">後左右雙馬達模型車</a>的另一個版本：後輪不再用兩顆 TT 馬達各自驅動，改成<strong>一顆 TT 馬達經過傘齒輪差速器帶兩個後輪</strong>。差速器整組沿用<a class="lk" href="/3dp-portfolio/works/differential-model.html">開放式差速器教學模型</a>（33:11＝3:1，齒輪一個參數都沒改），新設計的只有底盤和兩個 TT 輪轉接頭；前輪 MG90S 轉向機構、電池座、麵包板座都和後左右雙馬達車相同；輪子仍用 TT 輪，後左右雙馬達車已改用 O-ring 輪。</p>
+    <p class="callout">馬達和舵機直接嵌進底板。想用 LEGO 銷組裝、可以拆換，見<a class="lk" href="/3dp-portfolio/works/car-model.html"><strong>差速轉向車（LEGO 接合）</strong></a>。</p>
   </header>
 
   <section>
-    <figure class="photo"><img src="img/hero.jpg" width="1400" height="875" alt="差速版模型車 3D 模型，從右後方斜看：白色 Technic 孔底盤後方是金黃色的冠狀齒輪差速器，左右各一支灰色 LEGO 十字軸穿過白色軸承塔，接藍色轉接頭和黑色 TT 輪；電池座與麵包板座架高在四根白色立柱上，前方是橘色轉向機構"><figcaption>3D 模型（2026-12-03 設計，尚未試印）。白色＝新列印件、金黃＝沿用的差速器齒輪、藍＝轉接頭與聯軸器、灰＝LEGO 十字軸、淺灰＝沿用的電池座與麵包板座。</figcaption></figure>
+    <figure class="photo"><img src="img/hero.jpg" width="1400" height="875" alt="差速轉向車（嵌入式）3D 模型，從右後方斜看：白色 Technic 孔底盤後方是金黃色的冠狀齒輪差速器，左右各一支灰色 LEGO 十字軸穿過白色軸承塔，接藍色轉接頭和黑色 TT 輪；電池座與麵包板座架高在四根白色立柱上，前方是橘色轉向機構"><figcaption>3D 模型（2026-12-03 設計，尚未試印）。白色＝新列印件、金黃＝沿用的差速器齒輪、藍＝轉接頭與聯軸器、灰＝LEGO 十字軸、淺灰＝沿用的電池座與麵包板座。</figcaption></figure>
   </section>
 
   <section>
@@ -97,7 +98,7 @@
   <section>
     <h2 class="sec">和後左右雙馬達車的差異</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>項目</th><th><a class="lk" href="../simple-car/">後左右雙馬達</a></th><th>差速版（本頁）</th></tr></thead>
+      <thead><tr><th>項目</th><th><a class="lk" href="../simple-car/">後左右雙馬達</a></th><th>差速轉向車（嵌入式，本頁）</th></tr></thead>
       <tbody>
         <tr><td>後輪驅動</td><td>2 顆單出軸 TT 馬達，各帶一輪；左右轉速要靠程式分別控制（電子差速）</td><td>1 顆 TT 馬達 → 聯軸器 → 3L 十字軸 → 小齒輪 → 冠狀齒輪 → 差速器 → 左右 LEGO 十字軸；轉彎時左右輪速差由差速器自動分配</td></tr>
         <tr><td>馬達驅動模組</td><td>需要兩路（M1、M2）</td><td>只要一路</td></tr>
@@ -105,7 +106,7 @@
         <tr><td>TT 馬達嵌座</td><td>兩組，出軸朝外，從車尾往前滑入</td><td>同一套外框式嵌座轉 90° 放在車中線：出軸朝車尾，<strong>從車左側往右滑入</strong></td></tr>
         <tr><td>後輪怎麼接</td><td>列印輪框（O-ring 輪胎）直接套在馬達出軸</td><td>LEGO 十字軸穿過軸承塔，外端套列印的「TT 輪轉接頭」（十字孔 → D 形短軸）再插 TT 輪</td></tr>
         <tr><td>電池座＋麵包板座</td><td>直接 pin 在底板上（底板開窗）</td><td>馬達在中間擋住，改成<strong>架高在 6 根立柱上</strong>（立柱和底盤一體列印），底板不開窗</td></tr>
-        <tr><td>新列印件</td><td>底盤、前樑、轉向節 ×2、短軸 ×2、O-ring 輪框 ×4</td><td>差速版底盤、TT 輪轉接頭 ×2；前樑、轉向節、短軸同後左右雙馬達車；差速器零件照教學模型印</td></tr>
+        <tr><td>新列印件</td><td>底盤、前樑、轉向節 ×2、短軸 ×2、O-ring 輪框 ×4</td><td>差速車底盤、TT 輪轉接頭 ×2；前樑、轉向節、短軸同後左右雙馬達車；差速器零件照教學模型印</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -152,11 +153,11 @@
 
   <section>
     <h2 class="sec">零件清單</h2>
-    <figure class="photo" style="margin-bottom:12px"><img src="img/print_parts.jpg" width="1400" height="875" alt="差速版新列印件：白色底盤上有馬達嵌座、輪軸塔、小齒輪塔、差速器開槽和六根立柱，旁邊兩個藍色 TT 輪轉接頭"><figcaption>差速版新列印件（列印方向）</figcaption></figure>
+    <figure class="photo" style="margin-bottom:12px"><img src="img/print_parts.jpg" width="1400" height="875" alt="差速轉向車（嵌入式）新列印件：白色底盤上有馬達嵌座、輪軸塔、小齒輪塔、差速器開槽和六根立柱，旁邊兩個藍色 TT 輪轉接頭"><figcaption>差速轉向車（嵌入式）新列印件（列印方向）</figcaption></figure>
     <div class="tablewrap"><table>
       <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><strong>差速版底盤</strong> chassis_diff</td><td>1</td><td>104 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座（橫放）、三座輪軸塔＋小齒輪塔、差速器開槽、6 根立柱、伺服座、前樑墊高塊。上橫樑（含上卡唇）懸空，要開支撐，設定見下方<a class="lk" href="#print">列印須知</a></td></tr>
+        <tr><td><strong>差速車底盤</strong> chassis_diff</td><td>1</td><td>104 × 207 mm，底面朝下印；含 Technic 孔、TT 馬達嵌座（橫放）、三座輪軸塔＋小齒輪塔、差速器開槽、6 根立柱、伺服座、前樑墊高塊。上橫樑（含上卡唇）懸空，要開支撐，設定見下方<a class="lk" href="#print">列印須知</a></td></tr>
         <tr><td><strong>TT 輪轉接頭</strong> hub_adapter</td><td>2</td><td>十字孔朝下直立列印。十字孔每邊間隙 0.15 mm（和教學模型實測可推入的值相同），D 形短軸比 TT 輪 D 孔小 0.05 mm</td></tr>
         <tr><td>差速器：冠狀齒輪半殼、行星架、十字銷、行星齒輪 ×2、側齒輪 ×2、小齒輪、軸套 ×2</td><td>沿用</td><td><a class="lk" href="/3dp-portfolio/works/differential-model.html">開放式差速器教學模型</a>的檔案直接印（不用印它的底座、輪子和搖把）；檔案見下方<a class="lk" href="#dl">檔案下載</a></td></tr>
         <tr><td>TT 軸轉 LEGO 聯軸器</td><td>1</td><td><a class="lk" href="/3dp-portfolio/works/tt-motor-technic.html">TT 馬達 Technic 座與聯軸器</a>的 tt_technic_coupler；檔案見下方<a class="lk" href="#dl">檔案下載</a></td></tr>
@@ -175,7 +176,7 @@
 
   <section id="print">
     <h2 class="sec">列印須知（底盤要開支撐）</h2>
-    <p>差速版底盤的 TT 馬達嵌座橫放，上橫樑一樣只連在內側牆上往外懸伸，末端的上卡唇底下全空，不開支撐 Bambu Studio 會警告「物件有浮空區域」。支撐設定和後左右雙馬達車相同：</p>
+    <p>差速車底盤的 TT 馬達嵌座橫放，上橫樑一樣只連在內側牆上往外懸伸，末端的上卡唇底下全空，不開支撐 Bambu Studio 會警告「物件有浮空區域」。支撐設定和後左右雙馬達車相同：</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Bambu Studio 設定（工藝 → 支撐）</th><th>值</th></tr></thead>
       <tbody>
@@ -204,10 +205,10 @@
       <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
       <tbody>
         <tr class="grp"><td colspan="4">整台車一次印（分盤專案）</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff_all_plates.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff_all_plates.3mf.jpg" alt="car_diff_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>整台車全部列印件，Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 差速版底盤（已開支撐）② 電池座＋麵包板座 ③ 差速器全套＋TT 聯軸器＋TT 輪轉接頭 ×2 ④ 前樑、左右轉向節（已開支撐、已設實心）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2。車牌是雙色，另外印。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 修正：同步 AMS 後擦料塔會壓到零件、切片出現路徑衝突；之前下載的請重新下載</span><br><a class="fn" href="files/car_diff_all_plates.3mf?v=20261225d" download="car_diff_all_plates.3mf">car_diff_all_plates.3mf</a></td><td class="sz">7.0 MB</td></tr>
-        <tr class="grp"><td colspan="4">本頁零件（差速版新設計）</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff_all_plates.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff_all_plates.3mf.jpg" alt="car_diff_all_plates.3mf 四盤預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>整台車全部列印件，Bambu Studio 專案分 4 盤，需要兩個的已放兩個：<br>① 差速車底盤（已開支撐）② 電池座＋麵包板座 ③ 差速器全套＋TT 聯軸器＋TT 輪轉接頭 ×2 ④ 前樑、左右轉向節（已開支撐、已設實心）、短軸 ×2、曲柄（舵臂版）、雙臂舵臂、拉桿 ×2。車牌是雙色，另外印。耗材：PLA＋Support for PLA（支撐介面），見<a class="lk" href="#print">列印須知</a><br><span class="none">2026-12-25 修正：同步 AMS 後擦料塔會壓到零件、切片出現路徑衝突；之前下載的請重新下載</span><br><a class="fn" href="files/car_diff_all_plates.3mf?v=20261225d" download="car_diff_all_plates.3mf">car_diff_all_plates.3mf</a></td><td class="sz">7.0 MB</td></tr>
+        <tr class="grp"><td colspan="4">本頁零件（這台車新設計）</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/car_diff.FCStd.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_diff.FCStd.jpg" alt="car_diff.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（85 個零件：車牌黑字每個字一個零件；新列印件、差速器齒輪、LEGO 十字軸、沿用件與替身，保留名稱與顏色）<br><a class="fn" href="files/car_diff.FCStd" download>car_diff.FCStd</a></td><td class="sz">1.6 MB</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_diff.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_diff.jpg" alt="chassis_diff.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>差速版底盤（底面朝下，要開支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis_diff.stl" download>chassis_diff.stl</a></td><td class="sz">2.9 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_diff.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_diff.jpg" alt="chassis_diff.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>差速車底盤（底面朝下，要開支撐，見<a class="lk" href="#print">列印須知</a>）<br><a class="fn" href="files/chassis_diff.stl" download>chassis_diff.stl</a></td><td class="sz">2.9 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/files/hub_adapter.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/hub_adapter.jpg" alt="hub_adapter.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>TT 輪轉接頭（印 2 個，十字孔朝下直立）<br><a class="fn" href="files/hub_adapter.stl" download>hub_adapter.stl</a></td><td class="sz">20 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg" alt="STEP 組合件預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP：底盤、轉接頭＋整車組合件（zip）<br><a class="fn" href="files/simple_car_diff_step.zip" download>simple_car_diff_step.zip</a></td><td class="sz">5.5 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/drive.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/drive.jpg" alt="GLB 組合件預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_diff.glb" download>car_diff.glb</a></td><td class="sz">7.3 MB</td></tr>
@@ -229,7 +230,7 @@
         <tr><td class="pv"><a class="fthumb-link" href="/3dp-portfolio/img/breadboard-technic/files/breadboard_technic.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="/3dp-portfolio/img/breadboard-technic/files/breadboard_technic.3mf.jpg" alt="breadboard_technic.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>麵包板座（和電池座背對背，用 8 根 2L pin）。出自<a class="lk" href="/3dp-portfolio/works/breadboard-technic.html">麵包板座</a><br><a class="fn" href="/3dp-portfolio/files/breadboard-technic/breadboard_technic.3mf" download>breadboard_technic.3mf</a></td><td class="sz">2.8 MB</td></tr>
       </tbody>
     </table></div>
-    <p class="none" style="margin-top:10px">FCStd 用 FreeCAD 1.1 開啟（整車組立圖，單一檔案、不連結其他檔）；STL 已是列印方向；3MF 拖進 Bambu Studio 即可切片。整台車要印的零件都在這張表：共用零件直接連到原始檔，要看設計說明或 FreeCAD 參數化模型，點說明裡的作品頁連結。原始碼直接 import 教學模型的 <code>differential_parts.py</code>（不修改），差速版的尺寸在 <code>diff_parts.py</code> 開頭。</p>
+    <p class="none" style="margin-top:10px">FCStd 用 FreeCAD 1.1 開啟（整車組立圖，單一檔案、不連結其他檔）；STL 已是列印方向；3MF 拖進 Bambu Studio 即可切片。整台車要印的零件都在這張表：共用零件直接連到原始檔，要看設計說明或 FreeCAD 參數化模型，點說明裡的作品頁連結。原始碼直接 import 教學模型的 <code>differential_parts.py</code>（不修改），差速轉向車（嵌入式）的尺寸在 <code>diff_parts.py</code> 開頭。</p>
   </section>
 
   <section>
@@ -252,7 +253,7 @@
     </div>
   </section>
 
-  <footer>MechanicalAI · 模型車 · 簡易版模型車・差速版（2026-12-03）</footer>
+  <footer>MechanicalAI · 模型車 · 差速轉向車（嵌入式）· 2026-12-03</footer>
 </main>
 
 <script>
