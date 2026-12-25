@@ -19,13 +19,12 @@
   .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
   .defs { margin: 0 0 16px; padding-left: 1.2em; color: var(--muted); font-size: 0.95rem; }
   .defs b { color: var(--fg); }
-  .mc { display: grid; grid-template-columns: 260px minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 0 18px; scroll-margin-top: 16px; }
-  .mc-car { padding: 0 16px 16px; border-right: 1px solid var(--line); }
-  .mc-img { margin: 0 -16px 12px; aspect-ratio: 16 / 10; }
-  .mc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .mc h3 { margin: 0 0 6px; font-size: 1.15rem; }
-  .mc h3 .en { display: block; font-weight: 400; color: var(--muted); font-size: 0.82rem; }
-  .mc-car p { margin: 0 0 10px; font-size: 0.92rem; }
+  .media.two { grid-template-columns: 1fr 1fr; gap: 2px; }
+  .media.two img { min-width: 0; }
+  .media:not(.two) img { height: auto; aspect-ratio: 16 / 10; min-width: 0; }
+  .mc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 0 18px; scroll-margin-top: 16px; }
+  .mc h3 { margin: 0; padding: 10px 16px; font-size: 1.12rem; border-bottom: 1px solid var(--line); }
+  .mc h3 .en { font-weight: 400; color: var(--muted); font-size: 0.82rem; margin-left: 8px; }
   .mc-bh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bh { padding: 14px 16px 16px; border-left: 1px solid var(--line); }
   .bh:first-child { border-left: 0; }
@@ -38,7 +37,6 @@
   .bh summary { cursor: pointer; margin-top: 14px; font-size: 0.88rem; }
   .bh .none { margin: 0; color: var(--muted); font-size: 0.92rem; }
   .bh .more { margin: 10px 0 0; font-size: 0.9rem; }
-  @media (max-width: 900px) { .mc { grid-template-columns: minmax(0, 1fr); } .mc-car { border-right: 0; border-bottom: 1px solid var(--line); } }
   @media (max-width: 620px) { .mc-bh { grid-template-columns: minmax(0, 1fr); } .bh { border-left: 0; border-top: 1px solid var(--line); } .bh:first-child { border-top: 0; } }
 </style>
 </head>
@@ -51,70 +49,14 @@
     <div class="hero">
       <span class="eyebrow">Model Cars</span>
       <h1>模型車</h1>
-      <p class="lead">先選一台車列印、組裝，再選行為方式：遙控、自走或自駕。</p>
-      <p class="jump"><a class="btn" href="#diff">差速轉向車</a><a class="btn" href="#caster">前滾珠輪版</a><a class="btn" href="#rear">後左右雙馬達</a><a class="btn" href="#awd">前後雙馬達版</a><a class="btn" href="#drivetrain">列印檔與驅動原理</a><a class="btn" href="#parts">加裝、電路與元件</a><a class="btn" href="#video">實車影片</a></p>
+      <p class="lead">先選一台車列印、組裝，再照電路接線，最後燒錄軟體：遙控、自走或自駕。</p>
+      <p class="jump"><a class="btn" href="#mech">① 機械結構</a><a class="btn" href="#elec">② 電路</a><a class="btn" href="#soft">③ 軟體：遙控、自走、自駕</a><a class="btn" href="#video">實車影片</a></p>
     </div>
   </header>
 
-  <section id="cars">
-    <h2 class="sec">① 車型與行為方式</h2>
-    <ul class="defs"><li><b>遙控</b>：人用手把、手機或語音開車</li><li><b>自走</b>：照排好的動作走，或用超音波避開障礙物</li><li><b>自駕</b>：用手機鏡頭看路，自己決定怎麼走</li></ul>
-    <article class="mc" id="diff">
-      <div class="mc-car">
-        <div class="mc-img"><img src="simple-car-diff/img/hero.jpg" width="1400" height="875" alt="差速轉向車嵌入式 3D 模型"></div>
-        <h3>差速轉向車<span class="en">Differential Car</span></h3>
-        <p>一顆 TT 馬達經差速器帶兩個後輪，前輪用舵機轉向。嵌入式與 LEGO 接合兩種做法，程式相同。</p>
-        <p class="pick"><a class="btn" href="simple-car-diff/">嵌入式設計 →</a><a class="btn" href="/3dp-portfolio/works/car-model.html">LEGO 接合設計 ↗</a></p>
-      </div>
-      <div class="mc-bh">
-        <div class="bh"><h4>遙控</h4><ul><li><a href="bp32-setup/">客製化燒錄</a><span>網頁直接燒錄 Bluepad32 版，校正轉向與速度</span></li><li><a href="bp32-mode/">模式切換 Bluepad32 版</a><span>PS4 手把與手機網頁二選一</span></li><li><a href="gimbo/">GimBo 車專用</a><span>GimBo 這台實車的程式與無線更新</span></li></ul><h5>Wi-Fi 手機遙控</h5><ul><li><a href="wifi-control/">Wi-Fi 網頁遙控程式</a></li><li><a href="wifi-builder/">Wi-Fi 遙控程式產生器</a></li><li><a href="wifi-ota/">Wi-Fi 遙控 OTA 版</a></li><li><a href="ota-switch/">OTA 程式切換</a></li></ul><h5>規劃中</h5><ul><li><a href="ps2-espnow/">PS2 手把＋ESP-NOW</a></li><li><a href="voice-car/">聲控 AI 模型車</a></li></ul><details><summary>舊版 PS4／PS3 手把程式（6 個）</summary><ul><li><a href="ps4-control/">PS4 手把遙控程式</a></li><li><a href="ps4-builder/">PS4 遙控程式產生器</a></li><li><a href="ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a></li><li><a href="ps4-wifi-mode/">PS4 手把／Wi-Fi 模式切換</a></li><li><a href="ps3-control/">PS3 手把遙控程式</a></li><li><a href="ps3-builder/">PS3 遙控程式產生器</a></li></ul></details></div>
-        <div class="bh"><h4>自走</h4><ul><li><a href="obstacle-car/">超音波避障車</a><span>左右掃描，遇到障礙物自動閃避</span></li><li><a href="path-builder/">動作程式產生器</a><span>一步一步排動作，產生程式</span></li></ul><h5>S 形來回範例</h5><ul><li><a href="s-path-esp32/">ESP32 版</a></li><li><a href="s-path-esp8266/">ESP8266 版</a></li><li><a href="s-path/">Arduino Uno 版</a></li></ul></div>
-        <div class="bh"><h4>自駕</h4><p class=none>還沒有</p></div>
-      </div>
-    </article>
-    <article class="mc" id="caster">
-      <div class="mc-car">
-        <div class="mc-img"><img src="simple-car-caster/img/hero.jpg?v=20261225c" width="1400" height="875" alt="後左右雙馬達前滾珠輪版 3D 模型：前端兩顆滾珠取代前輪，後方兩個 O-ring 薄輪"></div>
-        <h3>後左右雙馬達・前滾珠輪版<span class="en">Ball Casters</span></h3>
-        <p>左右後輪各一顆 TT 馬達，靠轉速差轉彎，可原地轉，不用舵機。</p>
-        <p class="pick"><a class="btn" href="simple-car-caster/">看設計 →</a></p>
-      </div>
-      <div class="mc-bh">
-        <div class="bh"><h4>遙控</h4><ul><li><a href="caster-control/">左右差速遙控</a><span>PS4 手把或手機網頁，還沒上車測</span></li></ul></div>
-        <div class="bh"><h4>自走</h4><p class=none>還沒有</p></div>
-        <div class="bh"><h4>自駕</h4><ul><li><a href="../autonomous/self-drive/">自駕車硬體規劃</a><span>手機、超音波與底盤配置</span></li><li><a href="../autonomous/follow-me/">跟著人走</a><span>第 1 階段：手機認人</span></li></ul><p class="more"><a href="../autonomous/">自駕車專題 →</a></p></div>
-      </div>
-    </article>
-    <article class="mc" id="rear">
-      <div class="mc-car">
-        <div class="mc-img"><img src="simple-car/img/hero.jpg?v=20261224c" width="1400" height="875" alt="後左右雙馬達模型車 3D 模型：白色 Technic 孔底盤、後方兩顆黃色 TT 馬達直接嵌在底盤上，中間背對背的電池座與麵包板座，前輪由曲柄與拉桿轉向"></div>
-        <h3>後左右雙馬達<span class="en">Two TT Motors</span></h3>
-        <p>左右後輪各一顆 TT 馬達，前輪用舵機轉向。</p>
-        <p class="pick"><a class="btn" href="simple-car/">看設計 →</a></p>
-      </div>
-      <div class="mc-bh">
-        <div class="bh"><h4>遙控</h4><p class=none>還沒有</p></div>
-        <div class="bh"><h4>自走</h4><p class=none>還沒有</p></div>
-        <div class="bh"><h4>自駕</h4><p class=none>還沒有</p></div>
-      </div>
-    </article>
-    <article class="mc" id="awd">
-      <div class="mc-car">
-        <div class="mc-img"><img src="simple-car-awd/img/hero.jpg?v=20261224" width="1400" height="875" alt="前後雙馬達版 3D 模型：前後各一組差速器，中間架高的底座裝兩個行動電源"></div>
-        <h3>前後雙馬達版<span class="en">Dual Motor AWD</span></h3>
-        <p>前後軸各一顆 TT 馬達與差速器，四輪驅動，前輪用舵機轉向。</p>
-        <p class="pick"><a class="btn" href="simple-car-awd/">看設計 →</a></p>
-      </div>
-      <div class="mc-bh">
-        <div class="bh"><h4>遙控</h4><p class=none>還沒有</p></div>
-        <div class="bh"><h4>自走</h4><p class=none>還沒有</p></div>
-        <div class="bh"><h4>自駕</h4><p class=none>還沒有</p></div>
-      </div>
-    </article>
-  </section>
-
-  <section id="drivetrain">
-    <h2 class="sec">② 列印檔與驅動原理</h2>
+  <section id="mech">
+    <h2 class="sec">① 機械結構</h2>
+    <p class="note">車型、3D 列印檔與驅動原理。不知道選哪一台，先看「模型車分類與驅動原理」。</p>
   <div class="grid">
     <a class="card" href="drivetrain/">
       <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="12" y="14" width="24" height="72" rx="8" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/><rect x="4" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="36" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="4" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="36" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><path d="M24 36V66M12 72H36" stroke="#94a3b8" stroke-width="3"/><rect x="17" y="24" width="14" height="14" rx="2" fill="#ef4444"/><circle cx="24" cy="72" r="6" fill="#fb923c"/><rect x="64" y="14" width="24" height="72" rx="8" fill="#131f2e" stroke="#2d3f55" stroke-width="2"/><rect x="56" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="88" y="18" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="56" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="88" y="62" width="8" height="20" rx="2.5" fill="#94a3b8"/><rect x="65" y="66" width="10" height="12" rx="2" fill="#22c55e"/><rect x="77" y="66" width="10" height="12" rx="2" fill="#22c55e"/></svg></div>
@@ -129,11 +71,57 @@
         <span class="go">看模型車 →</span>
       </div>
     </a>
+    <div class="card">
+      <div class="media two"><img src="simple-car-diff/img/hero.jpg" width="1400" height="875" alt="差速轉向車嵌入式 3D 模型"><img src="thumb.jpg" width="960" height="600" alt="差速轉向車 LEGO 接合 3D 模型"></div>
+      <div class="body">
+        <h2>差速轉向車<span class="en">Differential Car</span></h2>
+        <ul>
+          <li>一顆 TT 馬達經差速器帶兩個後輪，MG90S 前輪轉向</li>
+          <li><strong>嵌入式</strong>：馬達和舵機直接嵌進底板，TT 輪</li>
+          <li><strong>LEGO 接合</strong>：裝在 Technic 座上用 LEGO 銷接合，LEGO 輪胎，附組裝動畫</li>
+        </ul>
+        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span></div>
+        <p class="pick"><a class="btn" href="simple-car-diff/">嵌入式 →</a><a class="btn" href="/3dp-portfolio/works/car-model.html">LEGO 接合 ↗</a></p>
+      </div>
+    </div>
+    <a class="card" href="simple-car-caster/">
+      <div class="media"><img src="simple-car-caster/img/hero.jpg?v=20261225c" width="1400" height="875" alt="後左右雙馬達前滾珠輪版 3D 模型：前端兩顆滾珠取代前輪，後方兩個 O-ring 薄輪"></div>
+      <div class="body">
+        <h2>後左右雙馬達・前滾珠輪版<span class="en">Simple Car · Ball Casters</span></h2>
+        <ul>
+          <li>兩顆滾珠取代前輪，不用舵機，靠左右後輪轉速差轉彎，可原地轉</li>
+          <li>後輪是列印輪框＋O-ring 輪胎（JIS P52）；電池座、麵包板座沿用</li>
+        </ul>
+        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
+        <span class="go">看設計 →</span>
+      </div>
+    </a>
+    <a class="card" href="simple-car/">
+      <div class="media"><img src="simple-car/img/hero.jpg?v=20261224c" width="1400" height="875" alt="後左右雙馬達模型車 3D 模型：白色 Technic 孔底盤、後方兩顆黃色 TT 馬達直接嵌在底盤上，中間背對背的電池座與麵包板座，前輪由曲柄與拉桿轉向"></div>
+      <div class="body">
+        <h2>後左右雙馬達<span class="en">Simple Car · Two TT Motors</span></h2>
+        <ul>
+          <li>四輪是列印輪框＋O-ring 輪胎 Ø65，後 2 顆 TT 馬達各自驅動，前輪 MG90S 阿克曼轉向</li>
+          <li>TT 馬達與 MG90S 直接嵌進一體底盤；電池座、麵包板座沿用原件 pin 上去</li>
+        </ul>
+        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF</span><span class="tag">STL</span><span class="tag">未試印</span></div>
+        <span class="go">看設計 →</span>
+      </div>
+    </a>
+    <a class="card" href="simple-car-awd/">
+      <div class="media"><img src="simple-car-awd/img/hero.jpg?v=20261224" width="1400" height="875" alt="前後雙馬達版 3D 模型：前後各一組差速器，中間架高的底座裝兩個行動電源"></div>
+      <div class="body">
+        <h2>前後雙馬達版<span class="en">Simple Car · Dual Motor AWD</span></h2>
+        <ul>
+          <li>前後軸各一顆 TT 馬達＋3:1 差速器，四輪驅動</li>
+          <li>前輪用 LEGO 萬向接頭同時轉向和驅動；電源用兩個行動電源</li>
+        </ul>
+        <div class="meta"><span class="tag">3D 列印</span><span class="tag">FCStd</span><span class="tag">3MF 分盤</span><span class="tag">STL</span><span class="tag">STEP</span><span class="tag">未試印</span></div>
+        <span class="go">看設計 →</span>
+      </div>
+    </a>
   </div>
-  </section>
-
-  <section id="parts">
-    <h2 class="sec">③ 加裝、電路與元件</h2>
+    <h3 class="sub">加裝與改裝</h3>
   <div class="grid">
     <a class="card" href="phone-mount/">
       <div class="media"><img src="phone-mount/img/hero.jpg" width="1400" height="875" alt="模型車手機架 3D 模型：手機橫放在差速轉向車（嵌入式）後方，藍色固定座、橘色背板、綠色上夾爪"></div>
@@ -159,10 +147,17 @@
         <span class="go">看規劃 →</span>
       </div>
     </a>
+  </div>
+  </section>
+
+  <section id="elec">
+    <h2 class="sec">② 電路</h2>
+    <p class="note">接線、供電與電子元件。後左右雙馬達的整塊接線圖還沒有。</p>
+  <div class="grid">
     <a class="card" href="breadboard/">
       <div class="media" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="80" height="72" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><path d="M18 14 V86 M24 14 V86" stroke="#dc2626" stroke-width="1.5"/><path d="M76 14 V86 M82 14 V86" stroke="#d97706" stroke-width="1.5"/><rect x="34" y="24" width="32" height="20" rx="3" fill="#1d4ed8" stroke="none"/><rect x="40" y="52" width="30" height="30" rx="3" fill="#111827" stroke="none"/><path d="M38 44 V66 M46 44 V58" stroke="#16a34a" stroke-width="3"/><path d="M52 34 H60" stroke="#ea580c" stroke-width="3"/><circle cx="38" cy="66" r="2.5" fill="#facc15" stroke="none"/><circle cx="46" cy="58" r="2.5" fill="#facc15" stroke="none"/></svg></div>
       <div class="body">
-        <h2>麵包板配置圖<span class="en">Breadboard Layout</span></h2>
+        <h2>差速轉向車：麵包板配置圖<span class="en">Breadboard Layout</span></h2>
         <ul>
           <li>ESP32 模型車控制電路的實際孔位：驅動模組、電位轉換模組、伺服、OLED</li>
           <li>重排後少接線：驅動模組直插轉換模組旁，共 15 條短跳線</li>
@@ -170,6 +165,42 @@
         </ul>
         <div class="meta"><span class="tag">ESP32</span><span class="tag">麵包板</span><span class="tag">接線圖</span></div>
         <span class="go">看配置 →</span>
+      </div>
+    </a>
+    <a class="card" href="obstacle-car/#tb6612">
+      <div class="media"><img src="obstacle-car/img/breadboard-dual.svg" alt="差速轉向車兩個行動電源的麵包板接線圖" loading="lazy"></div>
+      <div class="body">
+        <h2>差速轉向車：TB6612＋雙行動電源<span class="en">TB6612 Wiring</span></h2>
+        <ul>
+          <li>控制和動力各用一個行動電源，馬達耗電時 ESP32 比較不會重開機</li>
+          <li>整塊麵包板接線圖，含 TB6612 驅動板與超音波</li>
+        </ul>
+        <div class="meta"><span class="tag">行動電源</span><span class="tag">TB6612</span><span class="tag">超音波</span></div>
+        <span class="go">看接線 →</span>
+      </div>
+    </a>
+    <a class="card" href="caster-control/#breadboard">
+      <div class="media"><img src="caster-control/breadboard-encoder.svg" alt="前滾珠輪版整塊麵包板接線圖" loading="lazy"></div>
+      <div class="body">
+        <h2>前滾珠輪版：麵包板接線圖<span class="en">Breadboard Wiring</span></h2>
+        <ul>
+          <li>ESP32、TB6612 接左右兩顆 TT 馬達，不用電位轉換板</li>
+          <li>含後輪 encoder 的接線：左輪 D18、右輪 D19</li>
+        </ul>
+        <div class="meta"><span class="tag">ESP32</span><span class="tag">TB6612</span><span class="tag">encoder</span></div>
+        <span class="go">看接線 →</span>
+      </div>
+    </a>
+    <a class="card" href="simple-car-awd/#power">
+      <div class="media"><svg viewBox="0 0 100 100" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="16" width="34" height="22" rx="4" stroke="#ef4444"/><rect x="56" y="16" width="34" height="22" rx="4" stroke="#3b82f6"/><path d="M27 38 V62 M73 38 V62" stroke="#facc15"/><path d="M44 30 H56" stroke="#94a3b8"/><circle cx="27" cy="73" r="11" stroke="#fb923c"/><rect x="62" y="62" width="22" height="22" rx="3" stroke="#22c55e"/></svg></div>
+      <div class="body">
+        <h2>前後雙馬達版：電源與接線<span class="en">Power &amp; Wiring</span></h2>
+        <ul>
+          <li>兩個行動電源：一個供 ESP32，一個供前後馬達，只接共同的 GND</li>
+          <li>前後馬達安裝方向相反，接線時要注意極性</li>
+        </ul>
+        <div class="meta"><span class="tag">行動電源</span><span class="tag">TT 馬達 ×2</span></div>
+        <span class="go">看說明 →</span>
       </div>
     </a>
     <a class="card" href="oled/">
@@ -199,6 +230,44 @@
       </div>
     </a>
   </div>
+  </section>
+
+  <section id="soft">
+    <h2 class="sec">③ 軟體</h2>
+    <p class="note">每種車型分遙控、自走、自駕三類。</p>
+    <ul class="defs"><li><b>遙控</b>：人用手把、手機或語音開車</li><li><b>自走</b>：照排好的動作走，或用超音波避開障礙物</li><li><b>自駕</b>：用手機鏡頭看路，自己決定怎麼走</li></ul>
+    <article class="mc" id="diff">
+      <h3>差速轉向車<span class="en">Differential Car</span></h3>
+      <div class="mc-bh">
+        <div class="bh"><h4>遙控</h4><ul><li><a href="bp32-setup/">客製化燒錄</a><span>網頁直接燒錄 Bluepad32 版，校正轉向與速度</span></li><li><a href="bp32-mode/">模式切換 Bluepad32 版</a><span>PS4 手把與手機網頁二選一</span></li><li><a href="gimbo/">GimBo 車專用</a><span>GimBo 這台實車的程式與無線更新</span></li></ul><h5>Wi-Fi 手機遙控</h5><ul><li><a href="wifi-control/">Wi-Fi 網頁遙控程式</a></li><li><a href="wifi-builder/">Wi-Fi 遙控程式產生器</a></li><li><a href="wifi-ota/">Wi-Fi 遙控 OTA 版</a></li><li><a href="ota-switch/">OTA 程式切換</a></li></ul><h5>規劃中</h5><ul><li><a href="ps2-espnow/">PS2 手把＋ESP-NOW</a></li><li><a href="voice-car/">聲控 AI 模型車</a></li></ul><details><summary>舊版 PS4／PS3 手把程式（6 個）</summary><ul><li><a href="ps4-control/">PS4 手把遙控程式</a></li><li><a href="ps4-builder/">PS4 遙控程式產生器</a></li><li><a href="ps4-wifi/">PS4 手把＋Wi-Fi 雙遙控</a></li><li><a href="ps4-wifi-mode/">PS4 手把／Wi-Fi 模式切換</a></li><li><a href="ps3-control/">PS3 手把遙控程式</a></li><li><a href="ps3-builder/">PS3 遙控程式產生器</a></li></ul></details></div>
+        <div class="bh"><h4>自走</h4><ul><li><a href="obstacle-car/">超音波避障車</a><span>左右掃描，遇到障礙物自動閃避</span></li><li><a href="path-builder/">動作程式產生器</a><span>一步一步排動作，產生程式</span></li></ul><h5>S 形來回範例</h5><ul><li><a href="s-path-esp32/">ESP32 版</a></li><li><a href="s-path-esp8266/">ESP8266 版</a></li><li><a href="s-path/">Arduino Uno 版</a></li></ul></div>
+        <div class="bh"><h4>自駕</h4><p class=none>還沒有</p></div>
+      </div>
+    </article>
+    <article class="mc" id="caster">
+      <h3>後左右雙馬達・前滾珠輪版<span class="en">Ball Casters</span></h3>
+      <div class="mc-bh">
+        <div class="bh"><h4>遙控</h4><ul><li><a href="caster-control/">左右差速遙控</a><span>PS4 手把或手機網頁，還沒上車測</span></li></ul></div>
+        <div class="bh"><h4>自走</h4><p class=none>還沒有</p></div>
+        <div class="bh"><h4>自駕</h4><ul><li><a href="../autonomous/follow-me/">跟著人走</a><span>第 1 階段：手機認人</span></li></ul><p class="more"><a href="../autonomous/">自駕車專題（含硬體規劃）→</a></p></div>
+      </div>
+    </article>
+    <article class="mc" id="rear">
+      <h3>後左右雙馬達<span class="en">Two TT Motors</span></h3>
+      <div class="mc-bh">
+        <div class="bh"><h4>遙控</h4><p class=none>還沒有</p></div>
+        <div class="bh"><h4>自走</h4><p class=none>還沒有</p></div>
+        <div class="bh"><h4>自駕</h4><p class=none>還沒有</p></div>
+      </div>
+    </article>
+    <article class="mc" id="awd">
+      <h3>前後雙馬達版<span class="en">Dual Motor AWD</span></h3>
+      <div class="mc-bh">
+        <div class="bh"><h4>遙控</h4><p class=none>還沒有</p></div>
+        <div class="bh"><h4>自走</h4><p class=none>還沒有</p></div>
+        <div class="bh"><h4>自駕</h4><p class=none>還沒有</p></div>
+      </div>
+    </article>
   </section>
 
   <section id="video">
