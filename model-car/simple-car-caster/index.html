@@ -65,7 +65,7 @@
   <header class="hero">
     <span class="eyebrow">Simple Car · Ball Casters</span>
     <h1>後左右雙馬達・前滾珠輪版</h1>
-    <p class="lead"><strong>前輪換成兩顆滾珠，不用舵機</strong>，靠左右後輪轉得不一樣快來轉彎，也能原地轉圈。後半部和<a class="lk" href="../simple-car/">後左右雙馬達車</a>相同：兩顆 TT 馬達各帶一個後輪，電池座、麵包板座和車牌都沿用。後輪是<a class="lk" href="#wheel">列印輪框＋O-ring 輪胎</a>，比 TT 輪薄很多。另有<a class="lk" href="#powerbank">雙行動電源嵌入式底盤</a>可選。</p>
+    <p class="lead"><strong>前輪換成兩顆滾珠，不用舵機</strong>，靠左右後輪轉得不一樣快來轉彎，也能原地轉圈。後半部和<a class="lk" href="../simple-car/">後雙馬達+前轉向車</a>相同：兩顆 TT 馬達各帶一個後輪，電池座、麵包板座和車牌都沿用。後輪是<a class="lk" href="#wheel">列印輪框＋O-ring 輪胎</a>，比 TT 輪薄很多。另有<a class="lk" href="#powerbank">雙行動電源嵌入式底盤</a>可選。</p>
   </header>
 
   <section>
@@ -94,9 +94,9 @@
   </section>
 
   <section>
-    <h2 class="sec">和後左右雙馬達車的差異</h2>
+    <h2 class="sec">和後雙馬達+前轉向車的差異</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>項目</th><th><a class="lk" href="../simple-car/">後左右雙馬達</a></th><th>前滾珠輪版（本頁）</th></tr></thead>
+      <thead><tr><th>項目</th><th><a class="lk" href="../simple-car/">後雙馬達+前轉向</a></th><th>前滾珠輪版（本頁）</th></tr></thead>
       <tbody>
         <tr><td>前面的支撐</td><td>兩個 O-ring 輪</td><td>兩顆滾珠</td></tr>
         <tr><td>後輪</td><td>列印輪框＋O-ring，寬 10 mm</td><td>相同</td></tr>
@@ -135,7 +135,7 @@
 
   <section id="encoder">
     <h2 class="sec">後輪 encoder（選配，以後再裝）</h2>
-    <p>後輪框和底盤已經預留位置，之後可以加裝光遮斷器和隙縫圓盤來量車輪轉速。零件和後左右雙馬達車共用，做法見<a class="lk" href="../simple-car/#encoder-assembly">後左右雙馬達車的 encoder 組裝圖</a>，接線見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>。</p>
+    <p>後輪框和底盤已經預留位置，之後可以加裝光遮斷器和隙縫圓盤來量車輪轉速。零件和後雙馬達+前轉向車共用，做法見<a class="lk" href="../simple-car/#encoder-assembly">後雙馬達+前轉向車的 encoder 組裝圖</a>，接線見<a class="lk" href="../caster-control/#breadboard">麵包板接線圖</a>。</p>
   </section>
 
   <section>
@@ -256,7 +256,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>零件</th><th>數量</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><strong>底盤</strong> chassis_caster</td><td>1</td><td>112 × 175 mm，底面朝下印；TT 馬達嵌座和後左右雙馬達車相同，要開支撐</td></tr>
+        <tr><td><strong>底盤</strong> chassis_caster</td><td>1</td><td>112 × 175 mm，底面朝下印；TT 馬達嵌座和後雙馬達+前轉向車相同，要開支撐</td></tr>
         <tr><td><strong>滾珠橫樑</strong> caster_beam</td><td>1</td><td>99 × 16 × 15.7 mm（板厚 7.9），平面朝下印，不用開支撐；牆 4 圈、填充 100%；印完拔掉兩根小柱</td></tr>
         <tr><td><strong>O-ring 輪框</strong> oring_rim</td><td>2</td><td>Ø59.8 × 12 mm，平的那面朝下印，不用支撐；牆 4 圈、填充 100%</td></tr>
         <tr><td>車牌 JBH-0720</td><td>1</td><td>白底黑字雙色，另外印</td></tr>
@@ -286,8 +286,8 @@
       <li>檔案設為 X2D 0.4 噴嘴、0.16 mm 高品質；1 號耗材 PLA Basic、2 號 Support for PLA/PETG（支撐介面），時間和用量已含換料塔。</li>
       <li><strong>底盤請用 3MF，不要直接開 STL</strong>：STL 不帶支撐設定，沒開支撐時兩個馬達座的上橫樑會印壞（2026-12-25 實際試印，其他部位正常）。</li>
       <li><strong>2026-12-25 更新：</strong>之前下載的 3MF 打開後可能只有 PLA、少了支撐材，請重新下載。打開後先確認有 2 格耗材再切片。</li>
-      <li>已經印過後左右雙馬達車的，第 ② 盤可以直接沿用，不用再印。</li>
-      <li>支撐設定的原因、沒有支撐材時的做法，見<a class="lk" href="../simple-car/#print">後左右雙馬達車的列印須知</a>；馬達怎麼滑進嵌座也在同一頁。</li>
+      <li>已經印過後雙馬達+前轉向車的，第 ② 盤可以直接沿用，不用再印。</li>
+      <li>支撐設定的原因、沒有支撐材時的做法，見<a class="lk" href="../simple-car/#print">後雙馬達+前轉向車的列印須知</a>；馬達怎麼滑進嵌座也在同一頁。</li>
     </ul>
   </section>
 
@@ -318,7 +318,7 @@
         <tr><td class="pv"><a class="fthumb-link" href="img/rear.jpg?v=20261225c" target="_blank" rel="noopener"><img class="fthumb" src="img/rear.jpg?v=20261225c" alt="simple_car_caster_step.zip 預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP 全套：3 個新列印件、軸孔試片＋整車組合件（zip）<br><a class="fn" href="files/simple_car_caster_step.zip?v=20261225g" download="simple_car_caster_step.zip">simple_car_caster_step.zip</a></td><td class="sz">3.6 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg?v=20261225c" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg?v=20261225c" alt="car_caster.glb 預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_caster.glb?v=20261225g" download="car_caster.glb">car_caster.glb</a></td><td class="sz">6.1 MB</td></tr>
         <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模、檢查與分盤腳本（build123d，zip）<br><a class="fn" href="files/simple_car_caster_src.zip?v=20261225g" download="simple_car_caster_src.zip">simple_car_caster_src.zip</a></td><td class="sz">62 KB</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720.jpg" alt="車牌 JBH-0720 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>車牌 JBH-0720 Bambu Studio 專案（各車共用；白底黑字兩色已設好、牌面朝下，另需 2 根 2L pin 插底板最後一排 x = ±8 兩孔；說明見<a class="lk" href="../simple-car/#plate">後左右雙馬達車的車牌一節</a>）<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720.3mf?v=20261225e" download="license_plate_JBH-0720.3mf">license_plate_JBH-0720.3mf</a></td><td class="sz">242 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720.jpg" alt="車牌 JBH-0720 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>車牌 JBH-0720 Bambu Studio 專案（各車共用；白底黑字兩色已設好、牌面朝下，另需 2 根 2L pin 插底板最後一排 x = ±8 兩孔；說明見<a class="lk" href="../simple-car/#plate">後雙馬達+前轉向車的車牌一節</a>）<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720.3mf?v=20261225e" download="license_plate_JBH-0720.3mf">license_plate_JBH-0720.3mf</a></td><td class="sz">242 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" alt="車牌列印方向預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>車牌 JBH-0720 給其他切片軟體：白本體＋黑嵌字兩個 STL（座標對齊、列印方向）＋STEP（zip）<br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720_stl.zip" download>license_plate_JBH-0720_stl.zip</a></td><td class="sz">408 KB</td></tr>
       </tbody>
     </table></div>
@@ -331,7 +331,7 @@
       <li><strong>離地</strong>：滾珠頭部 1.2 mm、pin 末端 4.9 mm、滾珠橫樑 5.8 mm、底盤 13.7 mm。</li>
       <li><strong>後輪</strong>：輪框離底盤最近 1.0 mm，轉一整圈都不會碰到。</li>
       <li><strong>重心</strong>（重量為估計值）：在後輪軸前方約 41 mm，落在後輪和滾珠之間，靜止時不會前後翻。</li>
-      <li><strong>可列印性</strong>：O-ring 輪框、軸孔試片通用規則檢查全過；滾珠橫樑只有凸柱末端懸空，由拔除小柱撐住；底盤和後左右雙馬達車一樣，只有孔沉頭的薄邊、嵌座上橫樑懸空要支撐。</li>
+      <li><strong>可列印性</strong>：O-ring 輪框、軸孔試片通用規則檢查全過；滾珠橫樑只有凸柱末端懸空，由拔除小柱撐住；底盤和後雙馬達+前轉向車一樣，只有孔沉頭的薄邊、嵌座上橫樑懸空要支撐。</li>
     </ul>
     <div class="warnbox"><strong>還沒實測，請留意：</strong>
       <ul>
