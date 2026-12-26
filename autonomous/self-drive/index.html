@@ -3,7 +3,7 @@
 section{background:#131f2e;border:1px solid #2d3f55;border-radius:12px;padding:18px;margin:18px 0}.m{color:#94a3b8}img.h{width:100%;border-radius:12px;display:block}svg{width:100%;height:auto;display:block;background:#0b1421;border-radius:8px;font-family:sans-serif}
 .c{background:#0f2040;border:1px solid rgba(59,130,246,.3);color:#93c5fd;border-radius:8px;padding:10px 14px;margin:12px 0}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left;padding:8px;border-bottom:1px solid #2d3f55;vertical-align:top}th{color:#94a3b8;font-weight:500;white-space:nowrap}td:first-child{min-width:92px}
 .b{border:1px solid #2d3f55;border-radius:6px;padding:0 8px;color:#94a3b8;white-space:nowrap;font-size:.85rem}.n{color:#fb923c;border-color:rgba(251,146,60,.5)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.g div{background:#0b1421;border-radius:8px;padding:10px 12px}.g b{display:block;font-size:1.2rem}li{margin:.3em 0}a{color:#93c5fd}footer{color:#94a3b8;font-size:.85rem}
-figure{margin:0}img.p{width:100%;height:auto;border-radius:8px;display:block}figcaption{font-size:.88rem;margin-top:6px}.dl{display:flex;flex-wrap:wrap;gap:10px}.dl a{border:1px solid #3b82f6;border-radius:8px;padding:6px 14px;text-decoration:none}
+.bbw{min-width:900px}details{border-top:1px solid #2d3f55;padding:8px 0}summary{cursor:pointer;color:#93c5fd}figure{margin:0}img.p{width:100%;height:auto;border-radius:8px;display:block}figcaption{font-size:.88rem;margin-top:6px}.dl{display:flex;flex-wrap:wrap;gap:10px}.dl a{border:1px solid #3b82f6;border-radius:8px;padding:6px 14px;text-decoration:none}
 @media(max-width:640px){.wide{min-width:680px}}#viewer{position:relative;border-radius:12px;overflow:hidden}#viewer.on{height:min(72vh,680px)}#viewer canvas{width:100%;height:100%;display:block;touch-action:none}#load3d{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}#load3d:disabled{background:#334155}
 #v3info{background:#131f2e;border:1px solid #2d3f55;border-radius:8px;padding:8px 12px;margin:10px 0;min-height:3.4em}#v3info b{color:#fb923c}.vr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.vr>.m{width:2.4em}#v3groups{display:contents}#v3ex{flex:1;max-width:420px;min-height:32px;accent-color:#3b82f6}.vh{font-size:.88rem}
 .chip{background:#0b1421;color:#94a3b8;border:1px solid #2d3f55;border-radius:999px;padding:6px 14px;font:inherit;font-size:.92rem;cursor:pointer}.chip[aria-pressed=true]{background:#1e3a8a;color:#e2e8f0;border-color:#3b82f6}button:focus-visible,input:focus-visible{outline:2px solid #fb923c;outline-offset:2px}
@@ -11,7 +11,7 @@ figure{margin:0}img.p{width:100%;height:auto;border-radius:8px;display:block}fig
 <nav class="m nav" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span>自駕車硬體規劃</nav>
 <p class="m">規劃稿 2026-12-26 · 底車：<a href="../../model-car/simple-car-caster/#powerbank">後雙馬達+前滾珠輪+雙行動電源（固定在底板）</a></p><h1>自駕車硬體規劃</h1>
 <p><b>手機當眼睛，ESP32 管車子。</b>手機看車道、標誌、紅綠燈和前車；ESP32 控制馬達、量距離，並負責緊急停車。兩者用 Wi-Fi 連線。</p>
-<div id="viewer"><img class="h" src="img/hero.jpg?v=20261226d" width="1200" height="920" alt="自駕車硬體配置 3D 圖"><button id="load3d" type="button">載入互動 3D 模型（約 5.8 MB）</button></div>
+<div id="viewer"><img class="h" src="img/hero.jpg?v=20261226e" width="1200" height="920" alt="自駕車硬體配置 3D 圖"><button id="load3d" type="button">載入互動 3D 模型（約 5.8 MB）</button></div>
 <div id="v3ui" hidden><p id="v3info" role="status"></p>
 <div class="vr"><span class="m">視角</span><button type="button" class="chip" data-view="front">斜前方</button><button type="button" class="chip" data-view="rear">車尾</button><button type="button" class="chip" data-view="side">左側</button><button type="button" class="chip" data-view="top">俯視</button><button type="button" class="chip" id="v3beam" aria-pressed="false">偵測範圍</button></div>
 <div class="vr"><label class="m" for="v3ex">拆開</label><input id="v3ex" type="range" min="0" max="100" value="0"></div>
@@ -25,26 +25,26 @@ figure{margin:0}img.p{width:100%;height:auto;border-radius:8px;display:block}fig
 <text x="0" y="52" fill="#fdba74" text-anchor="middle" font-size="20">前：跟車、避障、停車</text><text x="-245" y="278" fill="#86efac" text-anchor="middle" font-size="20">左：避障選邊</text><text x="245" y="278" fill="#86efac" text-anchor="middle" font-size="20">右：量車位</text>
 <text x="0" y="630" fill="#f0abfc" text-anchor="middle" font-size="20">後：倒車</text><text x="-164" y="442" fill="#93c5fd" text-anchor="end" font-size="16">手機（鏡頭在左上角）</text><text x="164" y="580" fill="#cbd5e1" text-anchor="start" font-size="20">車道寬 30 cm</text></svg><ul><li>四顆<b>輪流</b>發射，避免互相聽到對方的回音；行進時前方那顆量得最勤。</li><li>超音波對布料和斜面不準，障礙物先用紙盒。</li><li>暫不裝轉台：左右已各有一顆。</li></ul></section>
 <section id="sonar-mount"><h2>前、左、右超音波共用座</h2><p>三顆同高，探頭中心離地 90 mm。以波束往下 15° 估計，約 34 cm 外才碰到地面；如果裝在 28 mm 高，10 cm 就碰到了。</p>
-<div class="two"><figure><img class="p" src="img/sonar-open.jpg?v=20261226d" alt="共用座拆解圖：三顆超音波由上放進橘色架子，再鎖上藍色上蓋"><figcaption class="m">拆解：架子、三顆模組、上蓋、4 顆螺絲、6 支 LEGO pin</figcaption></figure>
-<figure><img class="p" src="img/sonar-view.jpg?v=20261226d" alt="手機鏡頭畫面模擬：架子擋住右下角"><figcaption class="m">手機畫面模擬：橘色是被擋住的地方，白線是 30 cm 車道，黃線是車頭前每 10 cm</figcaption></figure></div>
+<div class="two"><figure><img class="p" src="img/sonar-open.jpg?v=20261226e" alt="共用座拆解圖：三顆超音波由上放進橘色架子，再鎖上藍色上蓋"><figcaption class="m">拆解：架子、三顆模組、上蓋、4 顆螺絲、6 支 LEGO pin</figcaption></figure>
+<figure><img class="p" src="img/sonar-view.jpg?v=20261226e" alt="手機鏡頭畫面模擬：架子擋住右下角"><figcaption class="m">手機畫面模擬：橘色是被擋住的地方，白線是 30 cm 車道，黃線是車頭前每 10 cm</figcaption></figure></div>
 <ol><li>三顆模組先插好杜邦線，<b>排針朝下</b>。</li><li>6 支 LEGO 2L pin 插進加寬麵包板座前緣與兩側的孔，再壓上架子。</li><li>模組由上往下放，探頭朝外。</li><li>蓋上上蓋，鎖 4 顆 M2×8 自攻螺絲。</li></ol>
 <ul><li>兩件一盤，約 1 小時 20 分、33 g，<b>不用支撐</b>；4 圈牆，架子填充 25%、上蓋 100%，都已設在 3MF 裡。</li><li>板槽可放 45 × 20 mm 的模組。還沒試印，列印前先量自己的模組。</li><li>比探頭矮的東西靠近時會漏掉（5 cm 高的約 15 cm 內測不到），障礙物請做到 12 cm 以上。</li></ul>
-<p class="dl"><a href="files/sonar_mount.3mf?v=20261226d" download>列印檔（3MF）</a><a href="files/sonar_frame.stl?v=20261226d" download>架子（STL）</a><a href="files/sonar_lid.stl?v=20261226d" download>上蓋（STL）</a><a href="files/sonar_mount_step.zip?v=20261226d" download>STEP</a></p></section>
+<p class="dl"><a href="files/sonar_mount.3mf?v=20261226e" download>列印檔（3MF）</a><a href="files/sonar_frame.stl?v=20261226e" download>架子（STL）</a><a href="files/sonar_lid.stl?v=20261226e" download>上蓋（STL）</a><a href="files/sonar_mount_step.zip?v=20261226e" download>STEP</a></p></section>
 <section id="rear-mounts"><h2>手機架固定座（窄版）與後超音波立架</h2>
-<div class="two"><figure><img class="p" src="img/rear-car.jpg?v=20261226d" alt="從車尾看：手機架固定座在麵包板座後側，後超音波立架在車牌前方"><figcaption class="m">從車尾看：藍色固定座撐起手機，車牌前方是後超音波立架</figcaption></figure>
-<figure><img class="p" src="img/rear-open.jpg?v=20261226d" alt="後超音波立架拆解圖：模組由上放進橘色立架，再鎖上藍色上蓋"><figcaption class="m">立架拆解：立架、模組、上蓋、2 顆螺絲、4 支 LEGO pin</figcaption></figure></div>
+<div class="two"><figure><img class="p" src="img/rear-car.jpg?v=20261226e" alt="從車尾看：手機架固定座在麵包板座後側，後超音波立架在車牌前方"><figcaption class="m">從車尾看：藍色固定座撐起手機，車牌前方是後超音波立架</figcaption></figure>
+<figure><img class="p" src="img/rear-open.jpg?v=20261226e" alt="後超音波立架拆解圖：模組由上放進橘色立架，再鎖上藍色上蓋"><figcaption class="m">立架拆解：立架、模組、上蓋、2 顆螺絲、4 支 LEGO pin</figcaption></figure></div>
 <h3>手機架固定座</h3><p>寬 60 mm，不會撞到右馬達座和 encoder 座，手機也比原本高 15 mm。背板、夾爪、旋鈕沿用<a href="../../model-car/phone-mount/">原手機架</a>的列印檔。</p>
 <ol><li>先把加寬麵包板座<b>從車上拿下來</b>，螺帽要從下面鎖。</li><li>4 支 LEGO 2L pin 插進麵包板座後側面的孔，推上固定座。</li><li>2 顆 M3×30 加墊圈由上往下穿，下面用墊圈和螺帽鎖緊。</li><li>用 4 顆 M3×16 鎖上背板，再把麵包板座裝回車上。</li></ol>
 <h3>後超音波立架</h3>
 <ol><li>先裝好<a href="#imu-mount">IMU 座</a>，它在立架兩腳之間。</li><li>模組先插好杜邦線，<b>排針朝下</b>。</li><li>4 支 LEGO 2L pin 插進底板車尾的孔（從車尾數第 3 排和第 5 排，左右各離中線 24 mm），再壓上立架。</li><li>模組由上往下放，探頭朝車尾。</li><li>蓋上上蓋，鎖 2 顆 M2×8 自攻螺絲。</li></ol>
 <ul><li>三件一盤，約 1 小時 45 分、51 g，<b>不用支撐</b>；都是 4 圈牆，填充為固定座 20%、立架 25%、上蓋 100%，都已設在 3MF 裡。</li><li>還沒試印。板槽和共用座一樣可放 45 × 20 mm 的模組，列印前先量。</li></ul>
-<p class="dl"><a href="files/rear_mounts.3mf?v=20261226d" download>列印檔（3MF）</a><a href="files/phone_base_narrow.stl?v=20261226d" download>手機架固定座（STL）</a><a href="files/sonar_rear_stand.stl?v=20261226d" download>立架（STL）</a><a href="files/sonar_rear_lid.stl?v=20261226d" download>上蓋（STL）</a><a href="files/rear_mounts_step.zip?v=20261226d" download>STEP</a></p></section>
+<p class="dl"><a href="files/rear_mounts.3mf?v=20261226e" download>列印檔（3MF）</a><a href="files/phone_base_narrow.stl?v=20261226e" download>手機架固定座（STL）</a><a href="files/sonar_rear_stand.stl?v=20261226e" download>立架（STL）</a><a href="files/sonar_rear_lid.stl?v=20261226e" download>上蓋（STL）</a><a href="files/rear_mounts_step.zip?v=20261226e" download>STEP</a></p></section>
 <section id="imu-mount"><h2>IMU 座</h2><p>裝在車尾底板、後超音波立架的兩腳之間，靠近後輪軸線，也就是車子原地轉的中心。</p>
-<div class="two"><figure><img class="p" src="img/imu-car.jpg?v=20261226d" alt="從車尾看：綠色 IMU 座在橘色立架的兩腳之間"><figcaption class="m">從車尾看：綠色底座在立架兩腳之間</figcaption></figure>
-<figure><img class="p" src="img/imu-open.jpg?v=20261226d" alt="IMU 座拆解圖：底座、GY-521 模組、上蓋"><figcaption class="m">拆解：底座、模組、上蓋、2 顆螺絲、4 支 LEGO pin</figcaption></figure></div>
-<ol><li>模組放進底座，<b>排針朝上</b>，有排針的那一邊朝車尾。</li><li>蓋上上蓋，鎖 2 顆 M2×8 自攻螺絲。</li><li>4 支 LEGO 2L pin 插進底板車尾的孔（從車尾數第 4 排和第 6 排，左右各離中線 8 mm），再壓上底座。</li><li>接 4 條杜邦線，照板上的印字：VCC → 3V3、GND → GND、SCL → D4、SDA → RX2（GPIO16）。</li><li>之後再裝後超音波立架和手機架。</li></ol>
+<div class="two"><figure><img class="p" src="img/imu-car.jpg?v=20261226e" alt="從車尾看：綠色 IMU 座在橘色立架的兩腳之間"><figcaption class="m">從車尾看：綠色底座在立架兩腳之間</figcaption></figure>
+<figure><img class="p" src="img/imu-open.jpg?v=20261226e" alt="IMU 座拆解圖：底座、GY-521 模組、上蓋"><figcaption class="m">拆解：底座、模組、上蓋、2 顆螺絲、4 支 LEGO pin</figcaption></figure></div>
+<ol><li>模組放進底座，<b>排針朝上</b>，有排針的那一邊朝車尾。</li><li>蓋上上蓋，鎖 2 顆 M2×8 自攻螺絲。</li><li>4 支 LEGO 2L pin 插進底板車尾的孔（從車尾數第 4 排和第 6 排，左右各離中線 8 mm），再壓上底座。</li><li>接 4 條杜邦線，照板上的印字：VCC → 3V3、GND → GND、SCL → D4、SDA → RX2（GPIO16），插孔見<a href="#breadboard">接線圖</a>。</li><li>之後再裝後超音波立架和手機架。</li></ol>
 <ul><li>兩件一盤，約 20 分鐘、9 g，<b>不用支撐</b>；4 圈牆，底座填充 25%、上蓋 100%，都已設在 3MF 裡。</li><li>槽口 21.6 × 16.8 mm，放 21.2 × 16.4 mm 的 GY-521；下面的焊點槽 20.1 × 4.5 mm、深 3 mm。還沒試印，列印前先量自己的模組。</li><li>這樣裝晶片通常朝下，左右轉的正負號和晶片朝上時相反，寫程式時要轉車實測。</li></ul>
-<p class="dl"><a href="files/imu_mount.3mf?v=20261226d" download>列印檔（3MF）</a><a href="files/imu_base.stl?v=20261226d" download>底座（STL）</a><a href="files/imu_lid.stl?v=20261226d" download>上蓋（STL）</a><a href="files/imu_mount_step.zip?v=20261226d" download>STEP</a></p></section>
+<p class="dl"><a href="files/imu_mount.3mf?v=20261226e" download>列印檔（3MF）</a><a href="files/imu_base.stl?v=20261226e" download>底座（STL）</a><a href="files/imu_lid.stl?v=20261226e" download>上蓋（STL）</a><a href="files/imu_mount_step.zip?v=20261226e" download>STEP</a></p></section>
 <section><h2>手機看得到哪裡</h2><div class="tw"><div class="wide"><svg viewBox="-190 -20 850 350" role="img" aria-label="側視：鏡頭看得到的範圍"><polygon points="-97.6,140.1 640,-64.45458369853691 640,300 127,300" fill="#3b82f6" opacity=".16"/>
 <line x1="-97.6" y1="140.1" x2="640" y2="-64.45458369853691" stroke="#60a5fa" stroke-dasharray="6 4"/><line x1="-97.6" y1="140.1" x2="127" y2="300" stroke="#60a5fa" stroke-dasharray="6 4"/>
 <line x1="-190" y1="300" x2="660" y2="300" stroke="#64748b" stroke-width="2"/>
@@ -56,14 +56,1289 @@ figure{margin:0}img.p{width:100%;height:auto;border-radius:8px;display:block}fig
 <text x="426" y="92" fill="#e2e8f0" text-anchor="middle" font-size="15">紅綠燈：燈頂 20 cm</text><text x="562" y="122" fill="#e2e8f0" text-anchor="middle" font-size="15">標誌：中心 14 cm</text><text x="250" y="120" fill="#93c5fd" text-anchor="middle" font-size="15">手機看得到的範圍（下傾 10°）</text>
 <text x="235" y="216" fill="#fdba74" text-anchor="middle" font-size="14">超音波（30 cm 內）</text><text x="242" y="320" fill="#cbd5e1" text-anchor="middle" font-size="14">↑ 正前方約 10 cm 起，鏡頭看得到地面</text></svg></div></div><ul><li>鏡頭離地約 16 cm。超音波共用座會擋住畫面右下角：右車道線從車頭前約 20 cm 起才看得到，正前方和左車道線約 10 cm 起就看得到。</li><li>看不到的近距離靠超音波補。</li><li>車停在紅綠燈前 20 cm 時，最高只看得到約 25 cm，所以燈要做矮。</li><li>手機只看前面，<b>倒車時看不到停車格的線</b>，要靠後超音波、IMU 和 encoder。</li></ul><p class="m">視角以一般主鏡頭約 65°×51° 估算，選定手機後要重算。</p></section>
 <section><h2>ESP32 腳位</h2><div class="tw"><table><tr><th>ESP32 腳位</th><th>用途</th><th>狀態</th></tr><tr><td>D25</td><td>左馬達 速度（PWM）</td><td><span class="b ">已用</span></td></tr><tr><td>D26</td><td>左馬達 方向 1</td><td><span class="b ">已用</span></td></tr><tr><td>D33</td><td>左馬達 方向 2</td><td><span class="b ">已用</span></td></tr><tr><td>D27</td><td>右馬達 速度（PWM）</td><td><span class="b ">已用</span></td></tr><tr><td>D32</td><td>右馬達 方向 1</td><td><span class="b ">已用</span></td></tr><tr><td>D13</td><td>右馬達 方向 2</td><td><span class="b ">已用</span></td></tr><tr><td>D18</td><td>左輪 encoder</td><td><span class="b ">已預留</span></td></tr><tr><td>D19</td><td>右輪 encoder</td><td><span class="b ">已預留</span></td></tr><tr><td>D4</td><td>I2C SCL（OLED＋IMU 共用）</td><td><span class="b n">加掛 IMU</span></td></tr><tr><td>RX2（GPIO16）</td><td>I2C SDA（OLED＋IMU 共用）</td><td><span class="b n">加掛 IMU</span></td></tr><tr><td>D14</td><td>前超音波 Trig</td><td><span class="b n">新增</span></td></tr><tr><td>D34</td><td>前超音波 Echo</td><td><span class="b n">新增</span></td></tr><tr><td>TX2（GPIO17）</td><td>左超音波 Trig</td><td><span class="b n">新增</span></td></tr><tr><td>D35</td><td>左超音波 Echo</td><td><span class="b n">新增</span></td></tr><tr><td>D21</td><td>右超音波 Trig</td><td><span class="b n">新增</span></td></tr><tr><td>VP（GPIO36）</td><td>右超音波 Echo</td><td><span class="b n">新增</span></td></tr><tr><td>D22</td><td>後超音波 Trig</td><td><span class="b n">新增</span></td></tr><tr><td>VN（GPIO39）</td><td>後超音波 Echo</td><td><span class="b n">新增</span></td></tr><tr><td>D23</td><td>蜂鳴器（選配）</td><td><span class="b ">選配</span></td></tr></table></div><ul><li>四顆超音波用掉 8 支腳，之後適合的腳位只剩 D23；馬達、encoder、OLED 的腳位都不變。</li><li>HC-SR04 的 Echo 是 5 V，<b>一定要降到 3.3 V</b> 再進 ESP32。</li><li>D5、D2、D15、D12 會影響開機，先不用。</li></ul></section>
+<section id="breadboard"><h2>麵包板接線圖</h2><p>馬達、encoder、OLED 的插法和<a href="../../model-car/caster-control/#breadboard">左右差速遙控車</a>相同，只多了四顆超音波和 IMU。</p>
+<div class="vr"><span class="m">步驟</span><button type="button" class="chip" data-step="" aria-pressed="true">全部</button><button type="button" class="chip" data-step="power" aria-pressed="false">1. 電源</button><button type="button" class="chip" data-step="motor" aria-pressed="false">2. 馬達</button><button type="button" class="chip" data-step="enc" aria-pressed="false">3. encoder</button><button type="button" class="chip" data-step="i2c" aria-pressed="false">4. OLED、IMU</button><button type="button" class="chip" data-step="sonar" aria-pressed="false">5. 超音波</button></div>
+<div class="tw"><div class="bbw"><svg id="bb" viewBox="-60 -232 1230 1132" role="img" aria-label="自駕車麵包板接線圖" font-family="system-ui,'Microsoft JhengHei','Noto Sans TC',sans-serif">
+<g data-s="base">
+<rect x="-60" y="-232" width="1230" height="1132" rx="12" fill="#ffffff" stroke="none"/>
+<rect x="70" y="30" width="800" height="256" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="70" y="340" width="800" height="262" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="70" y="290" width="800" height="46" rx="0" fill="#eef2f7" stroke="#cbd5e1"/>
+<rect x="70" y="174" width="800" height="16" rx="0" fill="#e2e8f0" stroke="none"/>
+<rect x="70" y="442" width="800" height="16" rx="0" fill="#e2e8f0" stroke="none"/>
+<line x1="78" y1="46" x2="862" y2="46" stroke="#c026d3" stroke-width="2.5"/>
+<line x1="78" y1="64" x2="862" y2="64" stroke="#3b82f6" stroke-width="2.5"/>
+<line x1="78" y1="304" x2="862" y2="304" stroke="#d97706" stroke-width="2.5"/>
+<line x1="78" y1="322" x2="862" y2="322" stroke="#3b82f6" stroke-width="2.5"/>
+<line x1="78" y1="568" x2="862" y2="568" stroke="#dc2626" stroke-width="2.5"/>
+<line x1="78" y1="586" x2="862" y2="586" stroke="#3b82f6" stroke-width="2.5"/>
+<circle cx="850" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="850" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="824" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="798" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="772" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="746" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="720" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="694" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="668" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="642" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="616" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="590" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="564" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="538" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="512" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="486" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="460" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="434" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="408" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="382" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="356" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="330" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="304" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="278" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="252" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="226" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="200" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="174" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="148" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="122" cy="540" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="92" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="110" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="128" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="146" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="164" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="200" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="218" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="236" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="254" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="272" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="360" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="378" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="396" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="414" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="432" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="468" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="486" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="504" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="522" r="2.5" fill="#a8b4c4"/>
+<circle cx="96" cy="540" r="2.5" fill="#a8b4c4"/>
+<text x="850" y="616" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">1</text>
+<text x="746" y="616" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">5</text>
+<text x="486" y="616" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">15</text>
+<text x="226" y="616" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">25</text>
+<text x="96" y="616" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">30</text>
+<text x="62" y="96" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">a</text>
+<text x="879" y="96" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">a</text>
+<text x="62" y="114" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">b</text>
+<text x="879" y="114" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">b</text>
+<text x="62" y="132" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">c</text>
+<text x="879" y="132" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">c</text>
+<text x="62" y="150" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">d</text>
+<text x="879" y="150" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">d</text>
+<text x="62" y="168" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">e</text>
+<text x="879" y="168" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">e</text>
+<text x="62" y="204" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">f</text>
+<text x="879" y="204" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">f</text>
+<text x="62" y="222" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">g</text>
+<text x="879" y="222" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">g</text>
+<text x="62" y="240" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">h</text>
+<text x="879" y="240" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">h</text>
+<text x="62" y="258" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">i</text>
+<text x="879" y="258" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">i</text>
+<text x="62" y="276" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">j</text>
+<text x="879" y="276" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">j</text>
+<text x="62" y="364" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">a</text>
+<text x="879" y="364" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">a</text>
+<text x="62" y="382" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">b</text>
+<text x="879" y="382" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">b</text>
+<text x="62" y="400" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">c</text>
+<text x="879" y="400" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">c</text>
+<text x="62" y="418" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">d</text>
+<text x="879" y="418" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">d</text>
+<text x="62" y="436" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">e</text>
+<text x="879" y="436" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">e</text>
+<text x="62" y="472" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">f</text>
+<text x="879" y="472" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">f</text>
+<text x="62" y="490" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">g</text>
+<text x="879" y="490" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">g</text>
+<text x="62" y="508" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">h</text>
+<text x="879" y="508" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">h</text>
+<text x="62" y="526" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">i</text>
+<text x="879" y="526" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">i</text>
+<text x="62" y="544" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">j</text>
+<text x="879" y="544" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400">j</text>
+<text x="900" y="50" font-size="12.5" fill="#c026d3" text-anchor="start" font-weight="700">最上排 ＋　A 5 V</text>
+<text x="900" y="68" font-size="12.5" fill="#2563eb" text-anchor="start" font-weight="700">最上排 －　GND</text>
+<text x="1020" y="308" font-size="12.5" fill="#d97706" text-anchor="start" font-weight="700">中間排 ＋　3.3 V</text>
+<text x="1020" y="326" font-size="12.5" fill="#2563eb" text-anchor="start" font-weight="700">中間排 －　GND</text>
+<text x="900" y="572" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="700">最下排 ＋　B 5 V</text>
+<text x="900" y="590" font-size="12.5" fill="#2563eb" text-anchor="start" font-weight="700">最下排 －　GND</text>
+<text x="900" y="150" font-size="12.5" fill="#64748b" text-anchor="start" font-weight="400">上板（靠車頭）</text>
+<text x="900" y="372" font-size="12.5" fill="#64748b" text-anchor="start" font-weight="400">下板（靠車尾）</text>
+<text x="-40" y="-196" font-size="17" fill="#0f172a" text-anchor="start" font-weight="700">↑ 車頭</text>
+<text x="-40" y="-176" font-size="12" fill="#475569" text-anchor="start" font-weight="400">從車子上方往下看</text>
+<rect x="655" y="138" width="208" height="108" rx="4" fill="#dc2f35" stroke="#b91c1c"/>
+<text x="759" y="196" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">TB6612</text>
+<circle cx="668" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(671.5,154) rotate(90)">PWMA</text>
+<circle cx="694" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(697.5,154) rotate(90)">AIN2</text>
+<circle cx="720" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(723.5,154) rotate(90)">AIN1</text>
+<circle cx="746" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(749.5,154) rotate(90)">STBY</text>
+<circle cx="772" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(775.5,154) rotate(90)">BIN1</text>
+<circle cx="798" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(801.5,154) rotate(90)">BIN2</text>
+<circle cx="824" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(827.5,154) rotate(90)">PWMB</text>
+<circle cx="850" cy="146" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="start" font-weight="700" transform="translate(853.5,154) rotate(90)">GND</text>
+<circle cx="668" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(671.5,228) rotate(90)">VM</text>
+<circle cx="694" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(697.5,228) rotate(90)">VCC</text>
+<circle cx="720" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(723.5,228) rotate(90)">GND</text>
+<circle cx="746" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(749.5,228) rotate(90)">AO1</text>
+<circle cx="772" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(775.5,228) rotate(90)">AO2</text>
+<circle cx="798" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(801.5,228) rotate(90)">BO2</text>
+<circle cx="824" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(827.5,228) rotate(90)">BO1</text>
+<circle cx="850" cy="236" r="4" fill="#facc15"/>
+<text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(853.5,228) rotate(90)">GND</text>
+</g><g data-s="motor">
+<path d="M668 128 L668 128 L651 128 L651 193 L278 193 L278 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 128 L668 128 L651 128 L651 193 L278 193 L278 254" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="668" cy="128" r="4.6" fill="#16a34a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="278" cy="254" r="4.6" fill="#16a34a" stroke="#fff" stroke-width="1.2"/>
+<path d="M694 128 L694 118 L645.5 118 L645.5 188.6 L304 188.6 L304 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M694 128 L694 118 L645.5 118 L645.5 188.6 L304 188.6 L304 254" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="694" cy="128" r="4.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
+<circle cx="304" cy="254" r="4.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
+<path d="M720 128 L720 108 L640 108 L640 184.2 L252 184.2 L252 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720 128 L720 108 L640 108 L640 184.2 L252 184.2 L252 254" fill="none" stroke="#65a30d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="720" cy="128" r="4.6" fill="#65a30d" stroke="#fff" stroke-width="1.2"/>
+<circle cx="252" cy="254" r="4.6" fill="#65a30d" stroke="#fff" stroke-width="1.2"/>
+<path d="M772 128 L772 98 L634.5 98 L634.5 179.8 L330 179.8 L330 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M772 128 L772 98 L634.5 98 L634.5 179.8 L330 179.8 L330 254" fill="none" stroke="#a855f7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="772" cy="128" r="4.6" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
+<circle cx="330" cy="254" r="4.6" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
+<path d="M798 128 L798 88 L629 88 L629 175.4 L148 175.4 L148 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M798 128 L798 88 L629 88 L629 175.4 L148 175.4 L148 254" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="798" cy="128" r="4.6" fill="#4f46e5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="148" cy="254" r="4.6" fill="#4f46e5" stroke="#fff" stroke-width="1.2"/>
+<path d="M824 128 L824 78 L623.5 78 L623.5 171 L226 171 L226 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M824 128 L824 78 L623.5 78 L623.5 171 L226 171 L226 254" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="824" cy="128" r="4.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
+<circle cx="226" cy="254" r="4.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
+<path d="M616 304 L616 72 L746 72 L746 128" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M616 304 L616 72 L746 72 L746 128" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="746" cy="128" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M694 272 L694 304" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M694 272 L694 304" fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="694" cy="272" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="694" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M668 272 L668 344 L694 352 L694 568" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 272 L668 344 L694 352 L694 568" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="668" cy="272" r="4.6" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<circle cx="694" cy="568" r="4.6" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<path d="M720 272 L720 586" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720 272 L720 586" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="720" cy="272" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="720" cy="586" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M850 64 L850 92" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M850 64 L850 92" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="850" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="850" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+</g><g data-s="power">
+<path d="M96 46 L96 92" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 46 L96 92" fill="none" stroke="#c026d3" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<circle cx="96" cy="92" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M96 164 L96 200" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 164 L96 200" fill="none" stroke="#c026d3" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96" cy="164" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<circle cx="96" cy="200" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M122 64 L122 92" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M122 64 L122 92" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="122" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="122" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M122 164 L122 200" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M122 164 L122 200" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="122" cy="164" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="122" cy="200" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+</g><g data-s="enc">
+<rect x="288" y="459" width="396" height="92" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-dasharray="6 4" stroke-width="1.5" opacity=".7"/>
+<path d="M486 304 L486 468" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M486 304 L486 468" fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="486" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="486" cy="468" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M512 304 L512 468" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M512 304 L512 468" fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="512" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="512" cy="468" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M642 322 L642 468" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M642 322 L642 468" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="642" cy="322" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="642" cy="468" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M642 522 L330 522" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M642 522 L330 522" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="642" cy="522" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="330" cy="522" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M304 432 L304 468" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M304 432 L304 468" fill="none" stroke="#0891b2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="304" cy="432" r="4.6" fill="#0891b2" stroke="#fff" stroke-width="1.2"/>
+<circle cx="304" cy="468" r="4.6" fill="#0891b2" stroke="#fff" stroke-width="1.2"/>
+<path d="M330 432 L330 456 L668 456 L668 468" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 432 L330 456 L668 456 L668 468" fill="none" stroke="#db2777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330" cy="432" r="4.6" fill="#db2777" stroke="#fff" stroke-width="1.2"/>
+<circle cx="668" cy="468" r="4.6" fill="#db2777" stroke="#fff" stroke-width="1.2"/>
+<line x1="356" y1="486" x2="486" y2="486" stroke="#fff" stroke-width="4.5"/><line x1="356" y1="486" x2="486" y2="486" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(421 486) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#16a34a"/><rect x="-1" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="356" cy="486" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="486" cy="486" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="421" y="478" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">150Ω</text>
+<line x1="512" y1="486" x2="616" y2="486" stroke="#fff" stroke-width="4.5"/><line x1="512" y1="486" x2="616" y2="486" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(564 486) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#16a34a"/><rect x="-1" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="512" cy="486" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="616" cy="486" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="564" y="478" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">150Ω</text>
+<line x1="304" y1="504" x2="486" y2="504" stroke="#fff" stroke-width="4.5"/><line x1="304" y1="504" x2="486" y2="504" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(395 504) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#f97316"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="304" cy="504" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="486" cy="504" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="438" y="508" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">10kΩ</text>
+<line x1="512" y1="504" x2="668" y2="504" stroke="#fff" stroke-width="4.5"/><line x1="512" y1="504" x2="668" y2="504" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(590 504) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#f97316"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="512" cy="504" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="668" cy="504" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="633" y="508" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">10kΩ</text>
+</g><g data-s="sonar">
+<path d="M356 164 L356 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M356 164 L356 200" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="356" cy="164" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+<circle cx="356" cy="200" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+<path d="M382 164 L382 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M382 164 L382 200" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="382" cy="164" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
+<circle cx="382" cy="200" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
+<path d="M408 164 L408 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M408 164 L408 200" fill="none" stroke="#9d174d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="408" cy="164" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
+<circle cx="408" cy="200" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
+<path d="M434 164 L434 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M434 164 L434 200" fill="none" stroke="#047857" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="434" cy="164" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
+<circle cx="434" cy="200" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
+<path d="M252 64 L252 92" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M252 64 L252 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="252" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="252" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M538 64 L538 92" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M538 64 L538 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="538" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="538" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<line x1="382" y1="92" x2="304" y2="64" stroke="#fff" stroke-width="4.5"/><line x1="382" y1="92" x2="304" y2="64" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(349.24 80.24) rotate(19.7)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="382" cy="92" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="304" cy="64" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="339.24" y="98.24" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
+<line x1="356" y1="110" x2="252" y2="110" stroke="#fff" stroke-width="4.5"/><line x1="356" y1="110" x2="252" y2="110" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(304 110) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="356" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="252" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="267" y="114" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
+<line x1="226" y1="128" x2="382" y2="128" stroke="#fff" stroke-width="4.5"/><line x1="226" y1="128" x2="382" y2="128" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(304 128) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="226" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="382" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="267" y="132" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
+<line x1="200" y1="146" x2="356" y2="146" stroke="#fff" stroke-width="4.5"/><line x1="200" y1="146" x2="356" y2="146" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(278 146) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="200" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="356" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="241" y="150" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
+<line x1="408" y1="92" x2="486" y2="64" stroke="#fff" stroke-width="4.5"/><line x1="408" y1="92" x2="486" y2="64" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(436.86 81.64) rotate(-19.7)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="408" cy="92" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="486" cy="64" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="448.86" y="99.64" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
+<line x1="434" y1="110" x2="538" y2="110" stroke="#fff" stroke-width="4.5"/><line x1="434" y1="110" x2="538" y2="110" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(510.96 110) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="434" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="538" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="552.96" y="114" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
+<line x1="434" y1="128" x2="564" y2="128" stroke="#fff" stroke-width="4.5"/><line x1="434" y1="128" x2="564" y2="128" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(510.7 128) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="434" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="564" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="547.7" y="132" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
+<line x1="408" y1="146" x2="590" y2="146" stroke="#fff" stroke-width="4.5"/><line x1="408" y1="146" x2="590" y2="146" stroke="#7c8aa0" stroke-width="2.5"/>
+<g transform="translate(511.74 146) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
+<circle cx="408" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="590" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="548.74" y="150" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
+</g><g data-s="base">
+<rect x="83" y="262" width="390" height="162" rx="6" fill="#1e293b" stroke="#0f172a"/>
+<text x="278" y="348" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">ESP32（USB 朝車子左邊）</text>
+<rect x="50" y="330" width="20" height="26" rx="3" fill="#94a3b8" stroke="none"/>
+<circle cx="96" cy="272" r="4" fill="#facc15"/>
+<text x="96" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">VIN</text>
+<circle cx="122" cy="272" r="4" fill="#facc15"/>
+<text x="122" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="148" cy="272" r="4" fill="#facc15"/>
+<text x="148" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D13</text>
+<circle cx="174" cy="272" r="4" fill="#64748b"/>
+<text x="174" y="289" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">D12</text>
+<circle cx="200" cy="272" r="4" fill="#facc15"/>
+<text x="200" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D14</text>
+<circle cx="226" cy="272" r="4" fill="#facc15"/>
+<text x="226" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D27</text>
+<circle cx="252" cy="272" r="4" fill="#facc15"/>
+<text x="252" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D26</text>
+<circle cx="278" cy="272" r="4" fill="#facc15"/>
+<text x="278" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D25</text>
+<circle cx="304" cy="272" r="4" fill="#facc15"/>
+<text x="304" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D33</text>
+<circle cx="330" cy="272" r="4" fill="#facc15"/>
+<text x="330" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D32</text>
+<circle cx="356" cy="272" r="4" fill="#facc15"/>
+<text x="356" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D35</text>
+<circle cx="382" cy="272" r="4" fill="#facc15"/>
+<text x="382" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D34</text>
+<circle cx="408" cy="272" r="4" fill="#facc15"/>
+<text x="408" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">VN</text>
+<circle cx="434" cy="272" r="4" fill="#facc15"/>
+<text x="434" y="289" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">VP</text>
+<circle cx="460" cy="272" r="4" fill="#64748b"/>
+<text x="460" y="289" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">EN</text>
+<circle cx="96" cy="414" r="4" fill="#facc15"/>
+<text x="96" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">3V3</text>
+<circle cx="122" cy="414" r="4" fill="#facc15"/>
+<text x="122" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="148" cy="414" r="4" fill="#64748b"/>
+<text x="148" y="405" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">D15</text>
+<circle cx="174" cy="414" r="4" fill="#64748b"/>
+<text x="174" y="405" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">D2</text>
+<circle cx="200" cy="414" r="4" fill="#facc15"/>
+<text x="200" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D4</text>
+<circle cx="226" cy="414" r="4" fill="#facc15"/>
+<text x="226" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">RX2</text>
+<circle cx="252" cy="414" r="4" fill="#facc15"/>
+<text x="252" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">TX2</text>
+<circle cx="278" cy="414" r="4" fill="#64748b"/>
+<text x="278" y="405" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">D5</text>
+<circle cx="304" cy="414" r="4" fill="#facc15"/>
+<text x="304" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D18</text>
+<circle cx="330" cy="414" r="4" fill="#facc15"/>
+<text x="330" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D19</text>
+<circle cx="356" cy="414" r="4" fill="#facc15"/>
+<text x="356" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D21</text>
+<circle cx="382" cy="414" r="4" fill="#64748b"/>
+<text x="382" y="405" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">RX0</text>
+<circle cx="408" cy="414" r="4" fill="#64748b"/>
+<text x="408" y="405" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">TX0</text>
+<circle cx="434" cy="414" r="4" fill="#facc15"/>
+<text x="434" y="405" font-size="9.5" fill="#fde68a" text-anchor="middle" font-weight="700">D22</text>
+<circle cx="460" cy="414" r="4" fill="#64748b"/>
+<text x="460" y="405" font-size="9.5" fill="#64748b" text-anchor="middle" font-weight="700">D23</text>
+</g><g data-s="power">
+<path d="M96 360 L96 304" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 360 L96 304" fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96" cy="360" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="96" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M122 360 L122 322" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M122 360 L122 322" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="122" cy="360" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="122" cy="322" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+</g><g data-s="i2c">
+<path d="M96 432 L96 468" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 432 L96 468" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96" cy="432" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="96" cy="468" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M122 432 L122 468" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M122 432 L122 468" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="122" cy="432" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="122" cy="468" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M200 432 L148 468" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 432 L148 468" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200" cy="432" r="4.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
+<circle cx="148" cy="468" r="4.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
+<path d="M226 432 L174 468" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M226 432 L174 468" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="226" cy="432" r="4.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
+<circle cx="174" cy="468" r="4.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
+<rect x="83" y="497" width="104" height="101" rx="4" fill="#93b4f5" stroke="#6b93e8"/>
+<rect x="91" y="524" width="88" height="54" rx="3" fill="#1e293b" stroke="none"/>
+<text x="135" y="555" font-size="11" fill="#cbd5e1" text-anchor="middle" font-weight="400">OLED（選用）</text>
+<circle cx="174" cy="505" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="174" y="520" font-size="8" fill="#1e3a8a" text-anchor="middle" font-weight="700">SDA</text>
+<circle cx="148" cy="505" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="148" y="520" font-size="8" fill="#1e3a8a" text-anchor="middle" font-weight="700">SCL</text>
+<circle cx="122" cy="505" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="122" y="520" font-size="8" fill="#1e3a8a" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="96" cy="505" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="96" y="520" font-size="8" fill="#1e3a8a" text-anchor="middle" font-weight="700">VCC</text>
+<rect x="-52" y="722" width="164" height="144" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<rect x="-46" y="736" width="152" height="84" rx="5" fill="#1d4ed8" stroke="#1e3a8a"/>
+<rect x="16" y="778" width="26" height="26" rx="2" fill="#111827" stroke="none"/>
+<text x="0" y="0" font-size="9" fill="#fff" text-anchor="start" font-weight="700" transform="translate(-35,752) rotate(90)">VCC</text>
+<circle cx="-32" cy="744" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#fff" text-anchor="start" font-weight="700" transform="translate(-17,752) rotate(90)">GND</text>
+<circle cx="-14" cy="744" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#fff" text-anchor="start" font-weight="700" transform="translate(1,752) rotate(90)">SCL</text>
+<circle cx="4" cy="744" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#fff" text-anchor="start" font-weight="700" transform="translate(19,752) rotate(90)">SDA</text>
+<circle cx="22" cy="744" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#93c5fd" text-anchor="start" font-weight="700" transform="translate(37,752) rotate(90)">XDA</text>
+<circle cx="40" cy="744" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#93c5fd" text-anchor="start" font-weight="700" transform="translate(55,752) rotate(90)">XCL</text>
+<circle cx="58" cy="744" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#93c5fd" text-anchor="start" font-weight="700" transform="translate(73,752) rotate(90)">AD0</text>
+<circle cx="76" cy="744" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="0" y="0" font-size="9" fill="#93c5fd" text-anchor="start" font-weight="700" transform="translate(91,752) rotate(90)">INT</text>
+<circle cx="94" cy="744" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<path d="M96 479.5 L-32 479.5 L-32 744" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 479.5 L-32 479.5 L-32 744" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M122 484 L-14 484 L-14 744" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M122 484 L-14 484 L-14 744" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 488.5 L4 488.5 L4 744" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 488.5 L4 488.5 L4 744" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M174 493 L22 493 L22 744" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M174 493 L22 493 L22 744" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="85" y="477" width="100" height="18.5" rx="3" fill="#111827" stroke="none"/>
+<circle cx="96" cy="486" r="5" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="122" cy="486" r="5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="148" cy="486" r="5" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
+<circle cx="174" cy="486" r="5" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
+<text x="30" y="840" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700">IMU（GY-521）</text>
+<text x="30" y="857" font-size="11.5" fill="#475569" text-anchor="middle" font-weight="400">後面四支腳不接</text>
+</g><g data-s="motor">
+<path d="M824 272 L824 272 L905 272" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M824 272 L824 272 L905 272" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="824" cy="272" r="4" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<path d="M798 272 L798 279.5 L905 279.5" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M798 272 L798 279.5 L905 279.5" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="798" cy="272" r="4" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<path d="M772 272 L772 287 L905 287" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M772 272 L772 287 L905 287" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="772" cy="272" r="4" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<path d="M746 272 L746 294.5 L905 294.5" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746 272 L746 294.5 L905 294.5" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="746" cy="272" r="4" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<rect x="905" y="230" width="100" height="53" rx="8" fill="#fde68a" stroke="#d97706"/>
+<text x="955" y="252" font-size="13" fill="#78350f" text-anchor="middle" font-weight="700">右 TT 馬達</text>
+<text x="955" y="270" font-size="11" fill="#78350f" text-anchor="middle" font-weight="400">j3、j2</text>
+<rect x="905" y="285" width="100" height="53" rx="8" fill="#fde68a" stroke="#d97706"/>
+<text x="955" y="307" font-size="13" fill="#78350f" text-anchor="middle" font-weight="700">左 TT 馬達</text>
+<text x="955" y="325" font-size="11" fill="#78350f" text-anchor="middle" font-weight="400">j5、j4</text>
+</g><g data-s="power">
+<path d="M798 64 L798 -14 L905 -14" fill="none" stroke="#fff" stroke-width="7.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M798 64 L798 -14 L905 -14" fill="none" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="798" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M824 46 L824 4 L905 4" fill="none" stroke="#fff" stroke-width="7.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M824 46 L824 4 L905 4" fill="none" stroke="#c026d3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="824" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<rect x="905" y="-34" width="150" height="56" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+<text x="980" y="-11" font-size="13" fill="#1e3a8a" text-anchor="middle" font-weight="700">行動電源 A</text>
+<text x="980" y="8" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="400">ESP32、超音波</text>
+<path d="M798 586 L798 652 L905 652" fill="none" stroke="#fff" stroke-width="7.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M798 586 L798 652 L905 652" fill="none" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="798" cy="586" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M824 568 L824 634 L905 634" fill="none" stroke="#fff" stroke-width="7.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M824 568 L824 634 L905 634" fill="none" stroke="#dc2626" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="824" cy="568" r="4.6" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<rect x="905" y="614" width="150" height="56" rx="8" fill="#fee2e2" stroke="#ef4444"/>
+<text x="980" y="637" font-size="13" fill="#7f1d1d" text-anchor="middle" font-weight="700">行動電源 B</text>
+<text x="980" y="656" font-size="11" fill="#7f1d1d" text-anchor="middle" font-weight="400">只給馬達</text>
+</g><g data-s="enc">
+<rect x="293" y="531" width="74" height="18" rx="3" fill="#111827" stroke="none"/>
+<rect x="125" y="690" width="250" height="176" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="250" y="712" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700">左後輪光遮斷器</text>
+<rect x="170" y="756" width="160" height="66" rx="5" fill="#262a33" stroke="#0f172a"/>
+<text x="234" y="786" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="400">發射端</text>
+<text x="266" y="802" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="400">接收端</text>
+<path d="M356 540 L356 632 L146 632 L146 803 L192 803" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M356 540 L356 632 L146 632 L146 803 L192 803" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 540 L330 646 L158 646 L158 775 L192 775" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 540 L330 646 L158 646 L158 775 L192 775" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M304 540 L304 660 L342 660 L342 775 L308 775" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M304 540 L304 660 L342 660 L342 775 L308 775" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M192 775 L192 744 L354 744 L354 803 L308 803" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M192 775 L192 744 L354 744 L354 803 L308 803" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="187" y="770" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="206" y="779" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">K</text>
+<rect x="187" y="798" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="206" y="807" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">A</text>
+<rect x="303" y="770" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="294" y="779" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">C</text>
+<rect x="303" y="798" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="294" y="807" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">E</text>
+<text x="250" y="842" font-size="11.5" fill="#475569" text-anchor="middle" font-weight="400">從有腳的底面看；K、E 焊在一起，只拉 3 條線</text>
+<text x="250" y="858" font-size="11.5" fill="#475569" text-anchor="middle" font-weight="400">橘＝A、黑＝GND、青＝C → D18</text>
+<circle cx="304" cy="540" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="308" y="616" font-size="10" fill="#0f172a" text-anchor="start" font-weight="700">j22</text>
+<circle cx="330" cy="540" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="334" y="616" font-size="10" fill="#0f172a" text-anchor="start" font-weight="700">j21</text>
+<circle cx="356" cy="540" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="360" y="616" font-size="10" fill="#0f172a" text-anchor="start" font-weight="700">j20</text>
+<rect x="605" y="531" width="74" height="18" rx="3" fill="#111827" stroke="none"/>
+<rect x="415" y="690" width="250" height="176" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="540" y="712" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700">右後輪光遮斷器</text>
+<rect x="460" y="756" width="160" height="66" rx="5" fill="#262a33" stroke="#0f172a"/>
+<text x="524" y="786" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="400">發射端</text>
+<text x="556" y="802" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="400">接收端</text>
+<path d="M616 540 L616 632 L436 632 L436 803 L482 803" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M616 540 L616 632 L436 632 L436 803 L482 803" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M642 540 L642 646 L448 646 L448 775 L482 775" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M642 540 L642 646 L448 646 L448 775 L482 775" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 540 L668 660 L632 660 L632 775 L598 775" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 540 L668 660 L632 660 L632 775 L598 775" fill="none" stroke="#db2777" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M482 775 L482 744 L644 744 L644 803 L598 803" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M482 775 L482 744 L644 744 L644 803 L598 803" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="477" y="770" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="496" y="779" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">K</text>
+<rect x="477" y="798" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="496" y="807" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">A</text>
+<rect x="593" y="770" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="584" y="779" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">C</text>
+<rect x="593" y="798" width="10" height="10" rx="2" fill="#e2e8f0"/>
+<text x="584" y="807" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">E</text>
+<text x="540" y="842" font-size="11.5" fill="#475569" text-anchor="middle" font-weight="400">從有腳的底面看；K、E 焊在一起，只拉 3 條線</text>
+<text x="540" y="858" font-size="11.5" fill="#475569" text-anchor="middle" font-weight="400">橘＝A、黑＝GND、桃紅＝C → D19</text>
+<circle cx="668" cy="540" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="672" y="616" font-size="10" fill="#0f172a" text-anchor="start" font-weight="700">j8</text>
+<circle cx="642" cy="540" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="646" y="616" font-size="10" fill="#0f172a" text-anchor="start" font-weight="700">j9</text>
+<circle cx="616" cy="540" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="620" y="616" font-size="10" fill="#0f172a" text-anchor="start" font-weight="700">j10</text>
+<rect x="700" y="690" width="455" height="176" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="927" y="712" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700">一顆光遮斷器的電路（左右相同）</text>
+<path d="M750 732 L960 732" fill="none" stroke="#d97706" stroke-width="2.5"/>
+<text x="744" y="736" font-size="12" fill="#d97706" text-anchor="end" font-weight="700">3.3 V</text>
+<path d="M750 846 L960 846" fill="none" stroke="#0f172a" stroke-width="2"/>
+<text x="744" y="850" font-size="12" fill="#0f172a" text-anchor="end" font-weight="700">GND</text>
+<path d="M790 732 L790 742" fill="none" stroke="#0f172a" stroke-width="2"/>
+<rect x="784" y="742" width="12" height="28" rx="2" fill="#ead9ae" stroke="#a68a4e"/>
+<text x="780" y="760" font-size="11" fill="#92400e" text-anchor="end" font-weight="700">150Ω</text>
+<path d="M910 732 L910 742" fill="none" stroke="#0f172a" stroke-width="2"/>
+<rect x="904" y="742" width="12" height="28" rx="2" fill="#ead9ae" stroke="#a68a4e"/>
+<text x="921" y="760" font-size="11" fill="#92400e" text-anchor="start" font-weight="700">10kΩ</text>
+<path d="M790 770 L790 794" fill="none" stroke="#0f172a" stroke-width="2"/>
+<path d="M790 812 L790 846" fill="none" stroke="#0f172a" stroke-width="2"/>
+<path d="M780 794 h20 l-10 17 z" fill="#ef4444"/>
+<path d="M780 812 L800 812" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+<text x="774" y="798" font-size="11" fill="#334155" text-anchor="middle" font-weight="700">A</text>
+<text x="774" y="822" font-size="11" fill="#334155" text-anchor="middle" font-weight="700">K</text>
+<path d="M910 770 L910 788 L890 796" fill="none" stroke="#0f172a" stroke-width="2"/>
+<path d="M890 790 L890 818" fill="none" stroke="#0f172a" stroke-width="3"/>
+<path d="M890 812 L910 820 L910 846" fill="none" stroke="#0f172a" stroke-width="2"/>
+<path d="M909 820 l-9 0 l5 -7 z" fill="#0f172a"/>
+<text x="921" y="794" font-size="11" fill="#334155" text-anchor="middle" font-weight="700">C</text>
+<text x="921" y="824" font-size="11" fill="#334155" text-anchor="middle" font-weight="700">E</text>
+<path d="M814 798 L872 798" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+<path d="M878 798 l-8 -4 v8 z" fill="#ef4444"/>
+<path d="M814 808 L872 808" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+<path d="M878 808 l-8 -4 v8 z" fill="#ef4444"/>
+<circle cx="910" cy="778" r="3.5" fill="#0f172a"/>
+<path d="M910 778 L956 778" fill="none" stroke="#0891b2" stroke-width="2.5"/>
+<text x="962" y="774" font-size="12" fill="#0891b2" text-anchor="start" font-weight="700">左 → D18</text>
+<text x="962" y="790" font-size="12" fill="#db2777" text-anchor="start" font-weight="700">右 → D19</text>
+<text x="962" y="818" font-size="12" fill="#334155" text-anchor="start" font-weight="400">縫（透光）＝低電位</text>
+<text x="962" y="836" font-size="12" fill="#334155" text-anchor="start" font-weight="400">齒（擋光）＝高電位</text>
+</g><g data-s="sonar">
+<path d="M148 -85 L148 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 -85 L148 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="148" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M226 -85 L226 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M226 -85 L226 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="226" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M174 -85 L174 -20 L36 -20 L36 450 L252 450 L252 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M174 -85 L174 -20 L36 -20 L36 450 L252 450 L252 432" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="252" cy="432" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+<path d="M200 -85 L200 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 -85 L200 92" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200" cy="92" r="4.6" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>
+<rect x="125" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
+<circle cx="154" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="154" cy="-143" r="15" fill="#8b95a5"/>
+<circle cx="220" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="220" cy="-143" r="15" fill="#8b95a5"/>
+<text x="187" y="-200" font-size="15" fill="#0284c7" text-anchor="middle" font-weight="700">左超音波</text>
+<circle cx="148" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="148" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
+<circle cx="174" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="174" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<circle cx="200" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="200" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
+<circle cx="226" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="226" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+<path d="M278 -85 L278 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M278 -85 L278 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="278" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M356 -85 L356 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M356 -85 L356 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="356" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M304 -85 L304 -34 L213 -34 L213 206 L200 218" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M304 -85 L304 -34 L213 -34 L213 206 L200 218" fill="none" stroke="#c2410c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200" cy="218" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
+<path d="M330 -85 L330 -20 L239 -20 L239 79 L226 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 -85 L330 -20 L239 -20 L239 79 L226 92" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="226" cy="92" r="4.6" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
+<rect x="255" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
+<circle cx="284" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="284" cy="-143" r="15" fill="#8b95a5"/>
+<circle cx="350" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="350" cy="-143" r="15" fill="#8b95a5"/>
+<text x="317" y="-200" font-size="15" fill="#c2410c" text-anchor="middle" font-weight="700">前超音波</text>
+<circle cx="278" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="278" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
+<circle cx="304" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="304" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<circle cx="330" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="330" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
+<circle cx="356" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="356" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+<path d="M434 -85 L434 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M434 -85 L434 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="434" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M512 -85 L512 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M512 -85 L512 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="512" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M460 -85 L460 20 L466 28 L466 449 L356 449 L356 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M460 -85 L460 20 L466 28 L466 449 L356 449 L356 432" fill="none" stroke="#047857" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="356" cy="432" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
+<path d="M486 -85 L486 -22 L564 -22 L564 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M486 -85 L486 -22 L564 -22 L564 92" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="564" cy="92" r="4.6" fill="#34d399" stroke="#fff" stroke-width="1.2"/>
+<rect x="411" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
+<circle cx="440" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="440" cy="-143" r="15" fill="#8b95a5"/>
+<circle cx="506" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="506" cy="-143" r="15" fill="#8b95a5"/>
+<text x="473" y="-200" font-size="15" fill="#047857" text-anchor="middle" font-weight="700">右超音波</text>
+<circle cx="434" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="434" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
+<circle cx="460" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="460" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<circle cx="486" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="486" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
+<circle cx="512" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="512" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+<path d="M616 -85 L616 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M616 -85 L616 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M694 -85 L694 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M694 -85 L694 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="694" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M642 -85 L642 -50 L477 -50 L477 443 L434 443 L434 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M642 -85 L642 -50 L477 -50 L477 443 L434 443 L434 432" fill="none" stroke="#9d174d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="434" cy="432" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
+<path d="M668 -85 L668 -36 L590 -36 L590 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 -85 L668 -36 L590 -36 L590 92" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="590" cy="92" r="4.6" fill="#f472b6" stroke="#fff" stroke-width="1.2"/>
+<rect x="593" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
+<circle cx="622" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="622" cy="-143" r="15" fill="#8b95a5"/>
+<circle cx="688" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="688" cy="-143" r="15" fill="#8b95a5"/>
+<text x="655" y="-200" font-size="15" fill="#9d174d" text-anchor="middle" font-weight="700">後超音波</text>
+<circle cx="616" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="616" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
+<circle cx="642" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="642" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<circle cx="668" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="668" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
+<circle cx="694" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="694" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+<rect x="905" y="392" width="250" height="160" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="1030" y="414" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700">Echo 降壓（四顆相同）</text>
+<path d="M967 450 L991 450" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+<rect x="991" y="443" width="40" height="14" rx="3" fill="#ead9ae" stroke="#a68a4e"/>
+<path d="M1031 450 L1095 450" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+<path d="M1057 450 L1057 468" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+<rect x="1050" y="468" width="14" height="36" rx="3" fill="#ead9ae" stroke="#a68a4e"/>
+<path d="M1057 504 L1057 518" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+<path d="M1043 518 L1071 518" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+<circle cx="1057" cy="450" r="3.5" fill="#0f172a"/>
+<text x="939" y="447" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">Echo</text>
+<text x="939" y="462" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">5 V</text>
+<text x="1011" y="438" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">1kΩ</text>
+<text x="1041" y="490" font-size="12" fill="#334155" text-anchor="end" font-weight="700">2kΩ</text>
+<text x="1057" y="536" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">GND</text>
+<text x="1123" y="447" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">ESP32</text>
+<text x="1123" y="462" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">3.3 V</text>
+</g><g data-s="base">
+<text x="850" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">1</text>
+<text x="746" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">5</text>
+<text x="616" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">10</text>
+<text x="486" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">15</text>
+<text x="356" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">20</text>
+<text x="226" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">25</text>
+<text x="96" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">30</text>
+<text x="-40" y="888" font-size="12" fill="#475569" text-anchor="start" font-weight="400">黃點＝模組的腳。紫紅＝A 5 V、紅＝B 5 V、橘＝3.3 V、黑＝GND。超音波：深色＝Trig、淺色＝Echo。</text></g>
+</svg>
+</div></div><p class="m vh">按步驟只顯示那一步的線，照 1 到 5 的順序接，<b>全部接完再插上行動電源</b>。手機上可左右滑動。<a href="breadboard.svg?v=20261226e" target="_blank" rel="noopener">開大圖</a></p>
+<div class="c"><b>通電前先檢查：</b>四條 Echo 都先經過 1 kΩ 才到 ESP32；行動電源 A、B 的 ＋ 沒有碰在一起，兩邊的 GND 有相通。</div>
+<ul><li>每條 Echo 用 1 kΩ＋2 kΩ 電阻，把 5 V 降到約 3.3 V。</li><li>超音波和 IMU 用公對母杜邦線。後超音波和 IMU 離麵包板較遠，建議用 30 cm；前、左、右三顆用 20 cm。</li><li>IMU 的四條線插在 OLED 前面那排 g30～g27，順序和模組上的 VCC、GND、SCL、SDA 相同。不裝 OLED 也一樣插。</li><li>D23 留空，之後可接蜂鳴器。</li></ul>
+<h3>孔位表</h3><details><summary>1. 電源（8 項）</summary><div class="tw"><table><tr><th>從</th><th>到</th><th>說明</th></tr><tr><td>最上排 ＋（第 30 排旁）</td><td>上板 a30</td><td>行動電源 A 5 V</td></tr><tr><td>上板 e30</td><td>上板 f30</td><td>→ ESP32 VIN</td></tr><tr><td>最上排 －（第 29 排旁）</td><td>上板 a29</td><td>GND</td></tr><tr><td>上板 e29</td><td>上板 f29</td><td>→ ESP32 GND</td></tr><tr><td>下板 a30</td><td>中間排 ＋（第 30 排旁）</td><td>ESP32 3V3 送到中間排</td></tr><tr><td>下板 a29</td><td>中間排 －（第 29 排旁）</td><td>ESP32 GND 送到中間排</td></tr><tr><td>行動電源 A ＋／－</td><td>最上排 ＋／－</td><td>5 V、GND</td></tr><tr><td>行動電源 B ＋／－</td><td>最下排 ＋／－</td><td>5 V、GND</td></tr></table></div></details><details><summary>2. 馬達（13 項）</summary><div class="tw"><table><tr><th>從</th><th>到</th><th>說明</th></tr><tr><td>上板 c8</td><td>上板 i23</td><td>左馬達 速度 PWMA ← D25</td></tr><tr><td>上板 c7</td><td>上板 i22</td><td>左馬達 方向 AIN2 ← D33</td></tr><tr><td>上板 c6</td><td>上板 i24</td><td>左馬達 方向 AIN1 ← D26</td></tr><tr><td>上板 c4</td><td>上板 i21</td><td>右馬達 方向 BIN1 ← D32</td></tr><tr><td>上板 c3</td><td>上板 i28</td><td>右馬達 方向 BIN2 ← D13</td></tr><tr><td>上板 c2</td><td>上板 i25</td><td>右馬達 速度 PWMB ← D27</td></tr><tr><td>中間排 ＋（第 10 排旁）</td><td>上板 c5</td><td>TB6612 啟用 STBY 接 3.3 V</td></tr><tr><td>上板 j7</td><td>中間排 ＋（第 7 排旁）</td><td>TB6612 VCC 接 3.3 V</td></tr><tr><td>上板 j8</td><td>最下排 ＋（第 7 排旁）</td><td>TB6612 VM 接行動電源 B 5 V</td></tr><tr><td>上板 j6</td><td>最下排 －（第 6 排旁）</td><td>TB6612 GND</td></tr><tr><td>最上排 －（第 1 排旁）</td><td>上板 a1</td><td>TB6612 GND</td></tr><tr><td>右 TT 馬達</td><td>上板 j3、j2</td><td>轉向相反時，這兩條對調</td></tr><tr><td>左 TT 馬達</td><td>上板 j5、j4</td><td>轉向相反時，這兩條對調</td></tr></table></div></details><details><summary>3. encoder（16 項）</summary><div class="tw"><table><tr><th>從</th><th>到</th><th>說明</th></tr><tr><td>中間排 ＋（第 15 排旁）</td><td>下板 f15</td><td>左感測器 3.3 V</td></tr><tr><td>中間排 ＋（第 14 排旁）</td><td>下板 f14</td><td>右感測器 3.3 V</td></tr><tr><td>中間排 －（第 9 排旁）</td><td>下板 f9</td><td>右感測器 GND</td></tr><tr><td>下板 i9</td><td>下板 i21</td><td>左感測器 GND</td></tr><tr><td>下板 e22</td><td>下板 f22</td><td>左輪訊號 → D18</td></tr><tr><td>下板 e21</td><td>下板 f8</td><td>右輪訊號 → D19</td></tr><tr><td>下板 g20</td><td>下板 g15</td><td><b>150Ω</b> 左感測器 A</td></tr><tr><td>下板 g14</td><td>下板 g10</td><td><b>150Ω</b> 右感測器 A</td></tr><tr><td>下板 h22</td><td>下板 h15</td><td><b>10kΩ</b> 左輪訊號上拉</td></tr><tr><td>下板 h14</td><td>下板 h8</td><td><b>10kΩ</b> 右輪訊號上拉</td></tr><tr><td>左後輪 C</td><td>下板 j22</td><td>訊號 → D18</td></tr><tr><td>左後輪 K＋E</td><td>下板 j21</td><td>GND</td></tr><tr><td>左後輪 A</td><td>下板 j20</td><td>紅外線 LED</td></tr><tr><td>右後輪 C</td><td>下板 j8</td><td>訊號 → D19</td></tr><tr><td>右後輪 K＋E</td><td>下板 j9</td><td>GND</td></tr><tr><td>右後輪 A</td><td>下板 j10</td><td>紅外線 LED</td></tr></table></div></details><details><summary>4. OLED、IMU（9 項）</summary><div class="tw"><table><tr><th>從</th><th>到</th><th>說明</th></tr><tr><td>下板 e30</td><td>下板 f30</td><td>3.3 V</td></tr><tr><td>下板 e29</td><td>下板 f29</td><td>GND</td></tr><tr><td>下板 e26</td><td>下板 f28</td><td>SCL ← D4</td></tr><tr><td>下板 e25</td><td>下板 f27</td><td>SDA ← RX2（GPIO16）</td></tr><tr><td>OLED 四支腳</td><td>下板 h30～h27</td><td>VCC、GND、SCL、SDA（選用）</td></tr><tr><td>IMU VCC</td><td>下板 g30</td><td>四條線順序和模組相同</td></tr><tr><td>IMU GND</td><td>下板 g29</td><td>四條線順序和模組相同</td></tr><tr><td>IMU SCL</td><td>下板 g28</td><td>四條線順序和模組相同</td></tr><tr><td>IMU SDA</td><td>下板 g27</td><td>四條線順序和模組相同</td></tr></table></div></details><details><summary>5. 超音波（30 項）</summary><div class="tw"><table><tr><th>從</th><th>到</th><th>說明</th></tr><tr><td>上板 e20</td><td>上板 f20</td><td>左 Echo 降壓後 → D35</td></tr><tr><td>上板 e19</td><td>上板 f19</td><td>前 Echo 降壓後 → D34</td></tr><tr><td>上板 e18</td><td>上板 f18</td><td>後 Echo 降壓後 → VN</td></tr><tr><td>上板 e17</td><td>上板 f17</td><td>右 Echo 降壓後 → VP</td></tr><tr><td>最上排 －（第 24 排旁）</td><td>上板 a24</td><td>左 2kΩ 的 GND</td></tr><tr><td>最上排 －（第 13 排旁）</td><td>上板 a13</td><td>右 2kΩ 的 GND</td></tr><tr><td>上板 a19</td><td>最上排 －（第 22 排旁）</td><td><b>2kΩ</b> 前 Echo 降壓</td></tr><tr><td>上板 b20</td><td>上板 b24</td><td><b>2kΩ</b> 左 Echo 降壓</td></tr><tr><td>上板 c25</td><td>上板 c19</td><td><b>1kΩ</b> 前 Echo 降壓</td></tr><tr><td>上板 d26</td><td>上板 d20</td><td><b>1kΩ</b> 左 Echo 降壓</td></tr><tr><td>上板 a18</td><td>最上排 －（第 15 排旁）</td><td><b>2kΩ</b> 後 Echo 降壓</td></tr><tr><td>上板 b17</td><td>上板 b13</td><td><b>2kΩ</b> 右 Echo 降壓</td></tr><tr><td>上板 c17</td><td>上板 c12</td><td><b>1kΩ</b> 右 Echo 降壓</td></tr><tr><td>上板 d18</td><td>上板 d11</td><td><b>1kΩ</b> 後 Echo 降壓</td></tr><tr><td>左 Vcc</td><td>最上排 ＋（第 28 排旁）</td><td>5 V</td></tr><tr><td>左 Trig</td><td>下板 e24</td><td>← TX2（GPIO17）</td></tr><tr><td>左 Echo</td><td>上板 a26</td><td>先過 1kΩ，不能直接進 ESP32</td></tr><tr><td>左 Gnd</td><td>最上排 －（第 25 排旁）</td><td>GND</td></tr><tr><td>前 Vcc</td><td>最上排 ＋（第 23 排旁）</td><td>5 V</td></tr><tr><td>前 Trig</td><td>上板 g26</td><td>← D14</td></tr><tr><td>前 Echo</td><td>上板 a25</td><td>先過 1kΩ，不能直接進 ESP32</td></tr><tr><td>前 Gnd</td><td>最上排 －（第 20 排旁）</td><td>GND</td></tr><tr><td>右 Vcc</td><td>最上排 ＋（第 17 排旁）</td><td>5 V</td></tr><tr><td>右 Trig</td><td>下板 e20</td><td>← D21</td></tr><tr><td>右 Echo</td><td>上板 a12</td><td>先過 1kΩ，不能直接進 ESP32</td></tr><tr><td>右 Gnd</td><td>最上排 －（第 14 排旁）</td><td>GND</td></tr><tr><td>後 Vcc</td><td>最上排 ＋（第 10 排旁）</td><td>5 V</td></tr><tr><td>後 Trig</td><td>下板 e17</td><td>← D22</td></tr><tr><td>後 Echo</td><td>上板 a11</td><td>先過 1kΩ，不能直接進 ESP32</td></tr><tr><td>後 Gnd</td><td>最上排 －（第 7 排旁）</td><td>GND</td></tr></table></div></details>
+<script>document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.step;document.querySelectorAll('[data-step]').forEach(function(e){e.setAttribute('aria-pressed',e===b)});document.querySelectorAll('#bb g[data-s]').forEach(function(e){e.style.opacity=!k||e.dataset.s===k||e.dataset.s==='base'?1:.07})})});</script></section>
 <section><h2>電源與重量</h2><div class="g"><div><b>行動電源 A</b>ESP32、超音波、OLED</div><div><b>行動電源 B</b>只給兩顆馬達</div><div><b>手機</b>用自己的電池</div><div><b>約 990 g</b>全車估計（底車約 530 g）</div></div>
 <ul><li>兩顆行動電源只共接 GND，馬達起步才不會讓 ESP32 重開機。</li><li><b>要先測：</b>等紅燈時馬達不耗電，行動電源 B 可能自動關機。先讓車停 5 分鐘，看還能不能起步。</li><li>行動電源放在底板，整車重心離地約 6.5 cm，估計車頭抬到約 35° 才會往後翻。</li><li>馬達先用現有 TT。重量接近兩倍，車速要重量；太慢或低速不穩，再換 N20。</li></ul></section>
-<section><h2>要準備的東西</h2><div class="two"><div><div class="tw"><table><tr><th>項目</th><th>數量</th><th>狀態</th></tr><tr><td>Android 手機（Chrome、背面鏡頭；寬 66–81 mm、厚 12 mm 內）</td><td>1</td><td>型號待決定</td></tr><tr><td>HC-SR04 超音波</td><td>4</td><td>手邊有 1 顆（避障車用），要補 3～4 顆</td></tr><tr><td>GY-521 IMU（量車身轉角）</td><td>1</td><td>無人機專題有 1 塊，可借用</td></tr><tr><td>U 形光遮斷器＋隙縫圓盤（encoder）</td><td>2</td><td>感測器已有，圓盤與座子等試印</td></tr><tr><td>Echo 降壓：1 kΩ＋2 kΩ 電阻，或 4 路電位轉換板</td><td>4 組／1 塊</td><td>轉換板裝在避障車上，可另買電阻</td></tr><tr><td>單節 18650 行動電源（98 × 26 × 22.8 mm）</td><td>2</td><td>放進底板的槽；兩顆並排總寬要 50.6 mm 以下</td></tr><tr><td>ESP32、TB6612、OLED、麵包板</td><td>各 1</td><td>沿用；麵包板要 2 片 400 孔</td></tr></table></div></div><div><div class="tw"><table><tr><th>列印件</th><th>狀態</th></tr><tr><td>底車：嵌入式底盤、滾珠橫樑、O-ring 輪框 ×2、車牌</td><td><a href="../../model-car/simple-car-caster/#powerbank">已有列印檔</a></td></tr><tr><td>加寬麵包板座</td><td><a href="../../model-car/simple-car-caster/#wide-breadboard">已有列印檔</a></td></tr><tr><td>encoder 圓盤與感測器座</td><td><a href="../../model-car/simple-car/#encoder">已有列印檔</a></td></tr><tr><td>手機架的背板、夾爪、旋鈕</td><td><a href="../../model-car/phone-mount/">已有列印檔</a>，未試印</td></tr><tr><td>手機架固定座</td><td><a href="#rear-mounts">窄版已有列印檔</a>，未試印</td></tr><tr><td>前左右超音波共用座</td><td><a href="#sonar-mount">已有列印檔</a>，未試印</td></tr><tr><td>後超音波立架</td><td><a href="#rear-mounts">已有列印檔</a>，未試印</td></tr><tr><td>IMU 座</td><td><a href="#imu-mount">已有列印檔</a>，未試印</td></tr></table></div></div></div></section>
+<section><h2>要準備的東西</h2><div class="two"><div><div class="tw"><table><tr><th>項目</th><th>數量</th><th>狀態</th></tr><tr><td>Android 手機（Chrome、背面鏡頭；寬 66–81 mm、厚 12 mm 內）</td><td>1</td><td>型號待決定</td></tr><tr><td>HC-SR04 超音波</td><td>4</td><td>手邊有 1 顆（避障車用），要補 3～4 顆</td></tr><tr><td>GY-521 IMU（量車身轉角）</td><td>1</td><td>無人機專題有 1 塊，可借用</td></tr><tr><td>U 形光遮斷器＋隙縫圓盤（encoder）</td><td>2</td><td>感測器已有，圓盤與座子等試印</td></tr><tr><td>1 kΩ、2 kΩ 電阻（Echo 降壓）</td><td>各 4</td><td>先看手邊有沒有</td></tr><tr><td>150 Ω、10 kΩ 電阻（encoder）</td><td>各 2</td><td>encoder 用，接法不變</td></tr><tr><td>公對母杜邦線：20 cm、30 cm</td><td>12 條、8 條</td><td>前左右超音波用 20 cm，後超音波和 IMU 用 30 cm</td></tr><tr><td>單節 18650 行動電源（98 × 26 × 22.8 mm）</td><td>2</td><td>放進底板的槽；兩顆並排總寬要 50.6 mm 以下</td></tr><tr><td>ESP32、TB6612、OLED、麵包板</td><td>各 1</td><td>沿用；麵包板要 2 片 400 孔</td></tr></table></div></div><div><div class="tw"><table><tr><th>列印件</th><th>狀態</th></tr><tr><td>底車：嵌入式底盤、滾珠橫樑、O-ring 輪框 ×2、車牌</td><td><a href="../../model-car/simple-car-caster/#powerbank">已有列印檔</a></td></tr><tr><td>加寬麵包板座</td><td><a href="../../model-car/simple-car-caster/#wide-breadboard">已有列印檔</a></td></tr><tr><td>encoder 圓盤與感測器座</td><td><a href="../../model-car/simple-car/#encoder">已有列印檔</a></td></tr><tr><td>手機架的背板、夾爪、旋鈕</td><td><a href="../../model-car/phone-mount/">已有列印檔</a>，未試印</td></tr><tr><td>手機架固定座</td><td><a href="#rear-mounts">窄版已有列印檔</a>，未試印</td></tr><tr><td>前左右超音波共用座</td><td><a href="#sonar-mount">已有列印檔</a>，未試印</td></tr><tr><td>後超音波立架</td><td><a href="#rear-mounts">已有列印檔</a>，未試印</td></tr><tr><td>IMU 座</td><td><a href="#imu-mount">已有列印檔</a>，未試印</td></tr></table></div></div></div></section>
 <section><h2>分六階段做</h2><div class="tw"><table><tr><th>階段</th><th>做什麼</th><th>過關標準（建議）</th></tr><tr><td>1</td><td>encoder＋IMU：走直線、轉 90°</td><td>走 1 m 誤差 3 cm 內、轉 90° 誤差 5° 內</td></tr><tr><td>2</td><td>四顆超音波：定距停車、避障</td><td>10 次都不碰到障礙物</td></tr><tr><td>3</td><td>手機架＋Wi-Fi：車道置中</td><td>繞一圈不壓線</td></tr><tr><td>4</td><td>跟車、標誌、紅綠燈</td><td>紅燈 10 次都停在線前</td></tr><tr><td>5</td><td>路邊停車、倒車入庫</td><td>10 次有 8 次停進格內</td></tr><tr><td>6</td><td>整合成一條路線</td><td>全程不用手扶</td></tr></table></div></section>
 <section><h2>待決定</h2><ol><li>硬體配置是否照這樣進行？</li><li>用哪一支手機？</li><li>場地多大？30 cm 車道轉彎一圈，建議至少 2 m × 1.5 m。</li></ol></section>
 <footer>尺寸取自現有 3D 模型；重量、視角、場地尺寸是估計或建議值，都還沒實測。資料來源：<a href="https://www-users.cs.york.ac.uk/~mjf/roach/Datasheets/HCSR04_Manual.pdf">HC-SR04 手冊</a>、<a href="https://docs.espressif.com/projects/esp-idf/en/v5.2.2/esp32/api-reference/peripherals/gpio.html">Espressif GPIO 文件</a>、本專案避障車與手機架紀錄。</footer>
 </main><script>(function () {
-  var GLB = 'files/self_drive.glb?v=20261226d';
+  var GLB = 'files/self_drive.glb?v=20261226e';
   // 組別：名稱、說明、頁內錨點、完全拆開時的位移（車身座標 mm：x 右、y 前、z 上）
   var G = {
     base: ['底車', '嵌入式底盤、兩顆 TT 馬達、O-ring 後輪、前滾珠輪、車牌', '', [0, 0, 0]],
