@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>手機規格與功能規劃 · 自駕車 · MechanicalAI</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261128">
+<style>
+  .wrap { max-width: 960px; grid-template-columns: minmax(0, 1fr); }
+  .wrap > * { min-width: 0; }
+  section[id] { scroll-margin-top: 16px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { padding: 9px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: var(--deep); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .gap { margin-top: 12px; }
+  .fns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
+  .fn { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; }
+  .fn h3 { margin: 0; font-size: 1.08rem; }
+  .fn h3 .en { color: var(--muted); font-weight: 400; font-size: 0.82rem; margin-left: 8px; }
+  .fn ul { margin: 0; padding-left: 1.2em; font-size: 0.95rem; }
+  .fn li::marker { color: var(--blue); }
+  .ord { font-size: 0.8rem; color: var(--orange); border: 1px solid rgba(251,146,60,.45); border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-weight: 600; }
+  .add { border-top: 1px solid var(--line); padding-top: 10px; }
+  .add b { font-size: 0.85rem; color: var(--blue-soft); }
+  ol.kinds li::marker { color: var(--orange); font-weight: 700; }
+  footer a { color: var(--blue-soft); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumbs" aria-label="導覽"><a href="../../">MechanicalAI</a><span>/</span><a href="../">自駕車</a><span>/</span><span>手機規格與功能規劃</span></nav>
+
+  <header class="hero">
+    <span class="eyebrow">Phone as AI Computer</span>
+    <h1>手機規格與功能規劃</h1>
+    <p class="lead">手機是自駕車的 AI 運算中心。先選手機，再分四批加入功能。手機還沒買，實測等到貨後進行。</p>
+  </header>
+
+  <section id="phone">
+    <h2 class="sec">建議手機：Google Pixel 10a（8GB＋128GB）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>項目</th><th>需要的規格</th><th>Pixel 10a</th></tr>
+      <tr><td>感測器</td><td>實體陀螺儀、加速度計、電子羅盤</td><td>都有，另有氣壓計</td></tr>
+      <tr><td>主鏡頭</td><td>視角約 80°，最好另有超廣角</td><td>82°，超廣角 120°</td></tr>
+      <tr><td>記憶體</td><td>8GB 以上</td><td>8GB</td></tr>
+      <tr><td>USB</td><td>能當 USB 主機（OTG）接 ESP32</td><td>USB-C 3.2，到貨後實測</td></tr>
+      <tr><td>空間定位</td><td>支援 ARCore，用鏡頭加陀螺儀算位置</td><td>支援，含深度功能（Depth API）</td></tr>
+      <tr><td>尺寸</td><td>手機架可夾寬 66–81 mm、厚 12 mm 內</td><td>寬 73、厚 9 mm，重 183 g</td></tr>
+      <tr><td>充電</td><td>接著 ESP32 時也能充電</td><td>無線充電（Qi），停在桌上測試時可用</td></tr>
+      <tr><td>系統更新</td><td>越久越好</td><td>7 年</td></tr>
+    </table></div>
+    <ul class="kinds gap">
+      <li><strong>價格</strong>：官方建議價 16,490 元；2026-12-27 查 ePrice 最低報價 10,700 元</li>
+      <li><strong>備選</strong>：Galaxy A37（通路約 11,490 元起）或 A57（約 13,790 元起），感測器齊全，但沒有無線充電</li>
+      <li><strong>不適合</strong>：iPhone 不能用這裡規劃的 USB 接法；沒有實體陀螺儀的低價機也不要買</li>
+    </ul>
+  </section>
+
+  <section id="functions">
+    <h2 class="sec">手機負責的功能</h2>
+    <div class="fns">
+    <article class="fn">
+      <h3><span class="ord">第 1 批</span>攝影機<span class="en">Camera</span></h3>
+      <ul><li>辨識道路及車道</li><li>辨識行人、車輛及障礙物</li><li>辨識交通標誌</li><li>視覺循線及路徑追蹤</li></ul>
+      <div class="add"><b>做法與限制</b><ul><li>車道辨識和視覺循線做成同一個模組</li><li>加上停止線、紅綠燈、距離估算</li><li>真人和真車可用現成模型；模型車和小型標誌要另外拍照訓練</li></ul></div>
+    </article>
+    <article class="fn">
+      <h3><span class="ord">第 1 批</span>通訊<span class="en">USB · Wi-Fi · Bluetooth</span></h3>
+      <ul><li>與 ESP32 即時通訊</li><li>遠端監控</li><li>資料傳輸</li><li>軟體更新及參數設定</li></ul>
+      <div class="add"><b>做法與限制</b><ul><li>USB 負責控制（手機到貨後實測再定案）</li><li>Wi-Fi 負責遠端監控和更新</li><li>藍牙留給 PS4 手把，隨時人工接管</li></ul></div>
+    </article>
+    <article class="fn">
+      <h3><span class="ord">第 2 批</span>陀螺儀及加速度計<span class="en">IMU</span></h3>
+      <ul><li>車體傾斜監測</li><li>轉彎角速度</li><li>加減速分析</li><li>行駛姿態紀錄</li></ul>
+      <div class="add"><b>做法與限制</b><ul><li>即時控制用車上的 GY-521，不必等手機</li><li>手機的 IMU 用來偵測傾斜和記錄</li></ul></div>
+    </article>
+    <article class="fn">
+      <h3><span class="ord">第 3 批</span>麥克風及語音辨識<span class="en">Voice</span></h3>
+      <ul><li>語音啟動及停止</li><li>語音控制方向</li><li>語音查詢車況</li><li>語音警報</li></ul>
+      <div class="add"><b>做法與限制</b><ul><li>先做啟動、停止、查車況和警報</li><li>方向控制只在低速時使用</li><li>辨識有延遲，不能當唯一的急停</li></ul></div>
+    </article>
+    <article class="fn">
+      <h3><span class="ord">第 4 批</span>電子羅盤<span class="en">Magnetometer</span></h3>
+      <ul><li>車輛方向參考</li><li>航向輔助</li><li>GPS 導航方向修正</li></ul>
+      <div class="add"><b>做法與限制</b><ul><li>會受磁場和車體馬達干擾，需要校正並和陀螺儀融合</li><li>室內鋼筋干擾大，只在戶外當參考</li></ul></div>
+    </article>
+    <article class="fn">
+      <h3><span class="ord">第 4 批</span>GPS 定位<span class="en">GPS</span></h3>
+      <ul><li>車輛位置紀錄</li><li>路線規劃</li><li>行駛軌跡記錄</li><li>定點導航</li></ul>
+      <div class="add"><b>做法與限制</b><ul><li>適合戶外；一般手機 GPS 不適合精密車道定位</li><li>先做軌跡記錄，定點導航最後做</li><li>誤差通常有好幾公尺，車子每秒只走十幾公分，很難判斷方向；導航需要大場地和更快的馬達</li></ul></div>
+    </article>
+    </div>
+  </section>
+
+  <section id="more">
+    <h2 class="sec">還要加上的功能</h2>
+    <ul class="kinds">
+      <li><strong>室內定位</strong>：用 ARCore、AprilTag 標籤和後輪 encoder 代替 GPS，倒車入庫也用得到</li>
+      <li><strong>安全優先順序</strong>：ESP32 急停 ＞ 人工接管 ＞ 手機 AI；手機斷線 0.5 秒就停車</li>
+      <li><strong>模式管理</strong>：待機、手動、循線、跟車、停車、緊急停止，一次只執行一種</li>
+      <li><strong>行車紀錄器</strong>：影像、感測器和指令一起存，出錯時可以重播找原因</li>
+      <li><strong>手機狀態監控</strong>：過熱或電量過低時，先減速再停車</li>
+    </ul>
+  </section>
+
+  <section id="usb">
+    <h2 class="sec">手機和 ESP32 用 USB 直連</h2>
+    <p class="callout">目前的硬體規劃和「跟著人走」都用 Wi-Fi。USB 測試通過後，自駕車的控制才改走 USB。</p>
+    <ul class="kinds gap">
+      <li><strong>好處</strong>：不受無線干擾，手機也能照常上網做導航、語音和雲端 AI</li>
+      <li><strong>晶片</strong>：車上的 ESP32 用 CP2102，已有開源專案在 Pixel 手機的 Chrome 上連線成功</li>
+      <li><strong>接線</strong>：不用改。ESP32 從 VIN 供電，USB 孔和 TX0、RX0 都空著</li>
+      <li><strong>插手機前先量電壓</strong>：只開行動電源 A，量 ESP32 的 USB 孔 5 V，要接近 0 V；如果有 5 V 就不能接手機</li>
+      <li><strong>開機順序</strong>：先開行動電源 A，再插手機</li>
+      <li><strong>線材</strong>：約 30 cm 的 USB-C 對 Micro-USB OTG 資料線，手機端用直角頭；ESP32 端的插頭外殼要窄，離超音波架只有約 1.7 mm</li>
+    </ul>
+  </section>
+
+  <section id="develop">
+    <h2 class="sec">開發方式</h2>
+    <ul class="kinds">
+      <li><strong>先用網頁驗證</strong>：不用裝 App，最快看出鏡頭辨識和 USB 連線行不行</li>
+      <li><strong>正式版做 Android App</strong>：可以鎖定曝光、穩定讀取感測器</li>
+      <li><strong>用 Wi-Fi 安裝和除錯</strong>：USB 孔留給 ESP32</li>
+      <li><strong>訓練照片</strong>：標誌和場地先拍 200–300 張</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2 class="sec">手機到貨後的測試順序</h2>
+    <ol class="kinds">
+      <li>量手機連保護殼的尺寸，總厚 12 mm 內；試裝手機架，看鏡頭有沒有被擋住</li>
+      <li>確認陀螺儀、加速度計、電子羅盤都有讀數</li>
+      <li>量鏡頭實際視角與辨識速度</li>
+      <li>接 ESP32、不接馬達，USB 連續傳 10 分鐘，記錄延遲和斷線次數</li>
+      <li>後輪架空，測試拔線後 0.5 秒內停車</li>
+    </ol>
+  </section>
+
+  <footer>MechanicalAI · 自駕車 · 手機規格與功能規劃（2026-12-27）<br>資料來源：<a href="https://support.google.com/pixelphone/answer/7158570?hl=en">Google Pixel 規格</a>、<a href="https://m.eprice.com.tw/mobile/intro/7296/0/google-pixel-10a-g4h7l">ePrice Pixel 10a</a>、<a href="https://developers.google.com/ar/devices">ARCore 支援機種</a>、<a href="https://www.sogi.com.tw/articles/samsung-galaxy-a57-5g-pk-samsung-galaxy-a37-5g/6270220">SOGI A57 與 A37 比較</a>、<a href="https://www.landtop.com.tw/reviews/571">地標網通 A57</a>、<a href="https://github.com/esphome/esp-web-tools/pull/750">ESP Web Tools USB 驅動</a>、<a href="https://developer.android.com/tools/adb">Android 無線偵錯</a>。車速參考避障車實測 11–13 cm/s；功能批次為規劃，尚未實測。</footer>
+</main>
+</body>
+</html>
