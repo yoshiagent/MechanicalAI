@@ -16,6 +16,31 @@
   .base { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; align-items: center; }
   .base img { width: 100%; height: auto; display: block; border-radius: 12px; }
   .base h3 { margin: 0 0 10px; font-size: 1.15rem; }
+  .arch { display: grid; grid-template-columns: minmax(0, 1fr) 190px minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .unit { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 12px; padding: 16px 18px 18px; display: grid; gap: 12px; grid-template-rows: auto auto 1fr; }
+  .unit.phone { --c: var(--blue); }
+  .unit.esp { --c: var(--orange); }
+  .unit h3 { margin: 0; font-size: 1.15rem; }
+  .unit .role { display: block; color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .parts li { background: var(--deep); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; font-size: 0.95rem; }
+  .result { margin: 0; align-self: end; border-top: 1px solid var(--line); padding-top: 12px; }
+  .result span { display: block; color: var(--muted); font-size: 0.85rem; }
+  .result strong { font-size: 1.05rem; }
+  .comm { display: grid; align-content: center; gap: 12px; text-align: center; font-size: 0.92rem; }
+  .comm h3 { margin: 0; font-size: 1rem; }
+  .comm h3 span { display: block; color: var(--blue-soft); font-size: 0.88rem; font-weight: 400; }
+  .comm p { margin: 0; }
+  .comm svg { display: block; width: 100%; height: 14px; margin-top: 4px; }
+  .comm .v { display: none; }
+  .arch-note { margin: 12px 0 0; color: var(--muted); font-size: 0.92rem; }
+  @media (max-width: 760px) {
+    .arch { grid-template-columns: minmax(0, 1fr); }
+    .comm { grid-template-columns: 1fr 1fr; padding: 4px 0; }
+    .comm h3 { grid-column: 1 / -1; }
+    .comm svg.h { display: none; }
+    .comm svg.v { display: block; width: 14px; height: 34px; margin: 4px auto 0; }
+  }
 </style>
 </head>
 <body>
@@ -30,6 +55,36 @@
       <p class="lead">讓車子用鏡頭和感測器看路，自己決定怎麼走。這裡的專題都用同一台車；遙控、自走和其他車型在<a href="../model-car/" style="color:var(--blue-soft)">模型車設計與控制</a>。</p>
     </div>
   </header>
+
+  <section id="architecture">
+    <h2 class="sec">ESP32 + 智慧手機全功能自駕車</h2>
+    <ul class="kinds">
+      <li>充分利用手機本身的感測器、攝影機、GPS、運算能力和網路功能，讓手機成為自駕車的<strong>智慧運算中心</strong></li>
+      <li>採用<strong>雙核心架構</strong>：手機負責智慧判斷，ESP32 負責即時控制</li>
+    </ul>
+    <div class="arch">
+      <div class="unit phone">
+        <h3>智慧手機<span class="role">AI 主控中心</span></h3>
+        <ul class="parts"><li>攝影機</li><li>AI 視覺</li><li>GPS</li><li>IMU</li><li>語音</li><li>導航</li></ul>
+        <p class="result"><span>負責</span><strong>智慧決策</strong></p>
+      </div>
+      <div class="comm">
+        <h3>通訊<span>Wi-Fi / Bluetooth BLE</span></h3>
+        <p>控制命令
+          <svg class="h" viewBox="0 0 160 14" aria-hidden="true"><path d="M2 7 H148" stroke="#3b82f6" stroke-width="2.5"/><path d="M146 1 L158 7 L146 13 Z" fill="#3b82f6"/></svg>
+          <svg class="v" viewBox="0 0 14 34" aria-hidden="true"><path d="M7 1 V24" stroke="#3b82f6" stroke-width="2.5"/><path d="M1 22 L7 33 L13 22 Z" fill="#3b82f6"/></svg></p>
+        <p>感測資料、車況回傳
+          <svg class="h" viewBox="0 0 160 14" aria-hidden="true"><path d="M12 7 H158" stroke="#fb923c" stroke-width="2.5"/><path d="M14 1 L2 7 L14 13 Z" fill="#fb923c"/></svg>
+          <svg class="v" viewBox="0 0 14 34" aria-hidden="true"><path d="M7 10 V33" stroke="#fb923c" stroke-width="2.5"/><path d="M1 12 L7 1 L13 12 Z" fill="#fb923c"/></svg></p>
+      </div>
+      <div class="unit esp">
+        <h3>ESP32 DevKit V1<span class="role">即時控制</span></h3>
+        <ul class="parts"><li>馬達 PWM</li><li>轉向</li><li>編碼器</li><li>感測器</li><li>安全停止</li></ul>
+        <p class="result"><span>車子的動作</span><strong>驅動、轉向、煞停、避障</strong></p>
+      </div>
+    </div>
+    <p class="arch-note">這是完整架構。目前的硬體規劃先用攝影機、AI 視覺和 Wi-Fi，IMU 用車上的 GY-521 模組；GPS、語音、導航和 BLE 還沒排進去。</p>
+  </section>
 
   <section id="car">
     <h2 class="sec">用這台車</h2>
