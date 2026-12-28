@@ -702,33 +702,33 @@
 <circle cx="850" cy="236" r="4" fill="#facc15"/>
 <text x="0" y="0" font-size="9.5" fill="#fff" text-anchor="end" font-weight="700" transform="translate(853.5,228) rotate(90)">GND</text>
 </g><g data-s="motor">
-<path d="M668 128 L668 128 L651 128 L651 193 L278 193 L278 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M668 128 L668 128 L651 128 L651 193 L278 193 L278 254" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 128 L668 128 L448 128 L448 193 L278 193 L278 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 128 L668 128 L448 128 L448 193 L278 193 L278 254" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="668" cy="128" r="4.6" fill="#16a34a" stroke="#fff" stroke-width="1.2"/>
 <circle cx="278" cy="254" r="4.6" fill="#16a34a" stroke="#fff" stroke-width="1.2"/>
-<path d="M694 128 L694 118 L645.5 118 L645.5 188.6 L304 188.6 L304 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M694 128 L694 118 L645.5 118 L645.5 188.6 L304 188.6 L304 254" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M694 128 L694 122.5 L442.5 122.5 L442.5 188.6 L304 188.6 L304 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M694 128 L694 122.5 L442.5 122.5 L442.5 188.6 L304 188.6 L304 254" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="694" cy="128" r="4.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
 <circle cx="304" cy="254" r="4.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"/>
-<path d="M720 128 L720 108 L640 108 L640 184.2 L252 184.2 L252 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M720 128 L720 108 L640 108 L640 184.2 L252 184.2 L252 254" fill="none" stroke="#65a30d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720 128 L720 117 L437 117 L437 184.2 L252 184.2 L252 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720 128 L720 117 L437 117 L437 184.2 L252 184.2 L252 254" fill="none" stroke="#65a30d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="720" cy="128" r="4.6" fill="#65a30d" stroke="#fff" stroke-width="1.2"/>
 <circle cx="252" cy="254" r="4.6" fill="#65a30d" stroke="#fff" stroke-width="1.2"/>
-<path d="M772 128 L772 98 L634.5 98 L634.5 179.8 L330 179.8 L330 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M772 128 L772 98 L634.5 98 L634.5 179.8 L330 179.8 L330 254" fill="none" stroke="#a855f7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M772 128 L772 111.5 L431.5 111.5 L431.5 179.8 L330 179.8 L330 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M772 128 L772 111.5 L431.5 111.5 L431.5 179.8 L330 179.8 L330 254" fill="none" stroke="#a855f7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="772" cy="128" r="4.6" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
 <circle cx="330" cy="254" r="4.6" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
-<path d="M798 128 L798 88 L629 88 L629 175.4 L148 175.4 L148 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M798 128 L798 88 L629 88 L629 175.4 L148 175.4 L148 254" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M798 128 L798 106 L426 106 L426 175.4 L148 175.4 L148 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M798 128 L798 106 L426 106 L426 175.4 L148 175.4 L148 254" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="798" cy="128" r="4.6" fill="#4f46e5" stroke="#fff" stroke-width="1.2"/>
 <circle cx="148" cy="254" r="4.6" fill="#4f46e5" stroke="#fff" stroke-width="1.2"/>
-<path d="M824 128 L824 78 L623.5 78 L623.5 171 L226 171 L226 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M824 128 L824 78 L623.5 78 L623.5 171 L226 171 L226 254" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M824 128 L824 100.5 L420.5 100.5 L420.5 171 L226 171 L226 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M824 128 L824 100.5 L420.5 100.5 L420.5 171 L226 171 L226 254" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="824" cy="128" r="4.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
 <circle cx="226" cy="254" r="4.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
-<path d="M616 304 L616 72 L746 72 L746 128" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M616 304 L616 72 L746 72 L746 128" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="616" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M642 304 L642 80 L746 80 L746 128" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M642 304 L642 80 L746 80 L746 128" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="642" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
 <circle cx="746" cy="128" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
 <path d="M694 272 L694 304" fill="none" stroke="#fff" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M694 272 L694 304" fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -810,70 +810,64 @@
 <circle cx="668" cy="504" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
 <text x="633" y="508" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">10kΩ</text>
 </g><g data-s="sonar">
-<path d="M356 164 L356 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M356 164 L356 200" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="356" cy="164" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
-<circle cx="356" cy="200" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
-<path d="M382 164 L382 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M382 164 L382 200" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="382" cy="164" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
-<circle cx="382" cy="200" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
-<path d="M408 164 L408 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M408 164 L408 200" fill="none" stroke="#9d174d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="408" cy="164" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
-<circle cx="408" cy="200" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
-<path d="M434 164 L434 200" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M434 164 L434 200" fill="none" stroke="#047857" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="434" cy="164" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
-<circle cx="434" cy="200" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
-<path d="M252 64 L252 92" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M252 64 L252 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="252" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
-<circle cx="252" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
-<path d="M538 64 L538 92" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M538 64 L538 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="538" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
-<circle cx="538" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
-<line x1="382" y1="92" x2="304" y2="64" stroke="#fff" stroke-width="4.5"/><line x1="382" y1="92" x2="304" y2="64" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(349.24 80.24) rotate(19.7)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="382" cy="92" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="304" cy="64" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="339.24" y="98.24" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
-<line x1="356" y1="110" x2="252" y2="110" stroke="#fff" stroke-width="4.5"/><line x1="356" y1="110" x2="252" y2="110" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(304 110) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="356" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="252" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="267" y="114" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
-<line x1="226" y1="128" x2="382" y2="128" stroke="#fff" stroke-width="4.5"/><line x1="226" y1="128" x2="382" y2="128" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(304 128) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="226" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="382" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="267" y="132" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
-<line x1="200" y1="146" x2="356" y2="146" stroke="#fff" stroke-width="4.5"/><line x1="200" y1="146" x2="356" y2="146" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(278 146) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="200" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="356" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="241" y="150" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
-<line x1="408" y1="92" x2="486" y2="64" stroke="#fff" stroke-width="4.5"/><line x1="408" y1="92" x2="486" y2="64" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(436.86 81.64) rotate(-19.7)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="408" cy="92" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="486" cy="64" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="448.86" y="99.64" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
-<line x1="434" y1="110" x2="538" y2="110" stroke="#fff" stroke-width="4.5"/><line x1="434" y1="110" x2="538" y2="110" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(510.96 110) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="434" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="538" cy="110" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="552.96" y="114" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">2kΩ</text>
-<line x1="434" y1="128" x2="564" y2="128" stroke="#fff" stroke-width="4.5"/><line x1="434" y1="128" x2="564" y2="128" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(510.7 128) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="434" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="564" cy="128" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="547.7" y="132" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
-<line x1="408" y1="146" x2="590" y2="146" stroke="#fff" stroke-width="4.5"/><line x1="408" y1="146" x2="590" y2="146" stroke="#7c8aa0" stroke-width="2.5"/>
-<g transform="translate(511.74 146) rotate(0.0)"><rect x="-23" y="-6.5" width="46" height="13" rx="6" fill="#ead9ae" stroke="#a68a4e"/><rect x="-17" y="-6.5" width="4" height="13" fill="#7c2d12"/><rect x="-9" y="-6.5" width="4" height="13" fill="#111"/><rect x="-1" y="-6.5" width="4" height="13" fill="#dc2626"/><rect x="13" y="-6.5" width="4" height="13" fill="#d4a017"/></g>
-<circle cx="408" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<circle cx="590" cy="146" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
-<text x="548.74" y="150" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f1f5f9" stroke-width="5">1kΩ</text>
+<path d="M486 46 L486 92" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M486 46 L486 92" fill="none" stroke="#c026d3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="486" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<circle cx="486" cy="92" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M512 64 L512 92" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M512 64 L512 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="512" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="512" cy="92" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M486 254 L538 304" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M486 254 L538 304" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="486" cy="254" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<circle cx="538" cy="304" r="4.6" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<path d="M512 254 L590 322" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M512 254 L590 322" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="512" cy="254" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="590" cy="322" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M538 236 L382 236" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M538 236 L382 236" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="538" cy="236" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
+<circle cx="382" cy="236" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
+<path d="M564 236 L564 228.5 L356 228.5 L356 218" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M564 236 L564 228.5 L356 228.5 L356 218" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="564" cy="236" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+<circle cx="356" cy="218" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+<path d="M590 236 L590 242 L434 242 L434 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M590 236 L590 242 L434 242 L434 254" fill="none" stroke="#047857" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="590" cy="236" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
+<circle cx="434" cy="254" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
+<path d="M616 236 L616 248 L408 248 L408 254" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M616 236 L616 248 L408 248 L408 254" fill="none" stroke="#9d174d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616" cy="236" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
+<circle cx="408" cy="254" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
+<rect x="476" y="137" width="150" height="88" rx="4" fill="#1746a2" stroke="#0b2a6b"/>
+<text x="551" y="186" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">電位轉換板</text>
+<circle cx="486" cy="146" r="4" fill="#facc15"/>
+<text x="486" y="161" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">5V</text>
+<circle cx="486" cy="218" r="4" fill="#facc15"/>
+<text x="486" y="210" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">3V3</text>
+<circle cx="512" cy="146" r="4" fill="#facc15"/>
+<text x="512" y="161" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="512" cy="218" r="4" fill="#facc15"/>
+<text x="512" y="210" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="538" cy="146" r="4" fill="#facc15"/>
+<text x="538" y="161" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">HV1</text>
+<circle cx="538" cy="218" r="4" fill="#facc15"/>
+<text x="538" y="210" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">LV1</text>
+<circle cx="564" cy="146" r="4" fill="#facc15"/>
+<text x="564" y="161" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">HV2</text>
+<circle cx="564" cy="218" r="4" fill="#facc15"/>
+<text x="564" y="210" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">LV2</text>
+<circle cx="590" cy="146" r="4" fill="#facc15"/>
+<text x="590" y="161" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">HV3</text>
+<circle cx="590" cy="218" r="4" fill="#facc15"/>
+<text x="590" y="210" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">LV3</text>
+<circle cx="616" cy="146" r="4" fill="#facc15"/>
+<text x="616" y="161" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">HV4</text>
+<circle cx="616" cy="218" r="4" fill="#facc15"/>
+<text x="616" y="210" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">LV4</text>
 </g><g data-s="base">
 <rect x="83" y="262" width="390" height="162" rx="6" fill="#1e293b" stroke="#0f172a"/>
 <text x="278" y="348" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">ESP32（USB 朝車子左邊）</text>
@@ -1152,9 +1146,9 @@
 <path d="M174 -85 L174 -20 L36 -20 L36 450 L252 450 L252 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M174 -85 L174 -20 L36 -20 L36 450 L252 450 L252 432" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="252" cy="432" r="4.6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
-<path d="M200 -85 L200 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M200 -85 L200 92" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="200" cy="92" r="4.6" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>
+<path d="M200 -85 L200 -20 L551 -20 L551 80 L564 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 -85 L200 -20 L551 -20 L551 80 L564 92" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="564" cy="92" r="4.6" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>
 <rect x="125" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
 <circle cx="154" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="154" cy="-143" r="15" fill="#8b95a5"/>
 <circle cx="220" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="220" cy="-143" r="15" fill="#8b95a5"/>
@@ -1176,9 +1170,9 @@
 <path d="M304 -85 L304 -34 L213 -34 L213 206 L200 218" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M304 -85 L304 -34 L213 -34 L213 206 L200 218" fill="none" stroke="#c2410c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="200" cy="218" r="4.6" fill="#c2410c" stroke="#fff" stroke-width="1.2"/>
-<path d="M330 -85 L330 -20 L239 -20 L239 79 L226 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M330 -85 L330 -20 L239 -20 L239 79 L226 92" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="226" cy="92" r="4.6" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
+<path d="M330 -85 L330 -8 L525 -8 L525 80 L538 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 -85 L330 -8 L525 -8 L525 80 L538 92" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="538" cy="92" r="4.6" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
 <rect x="255" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
 <circle cx="284" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="284" cy="-143" r="15" fill="#8b95a5"/>
 <circle cx="350" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="350" cy="-143" r="15" fill="#8b95a5"/>
@@ -1191,71 +1185,84 @@
 <text x="330" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
 <circle cx="356" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
 <text x="356" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
-<path d="M434 -85 L434 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M434 -85 L434 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="434" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
-<path d="M512 -85 L512 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M512 -85 L512 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="512" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
-<path d="M460 -85 L460 20 L466 28 L466 449 L356 449 L356 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M460 -85 L460 20 L466 28 L466 449 L356 449 L356 432" fill="none" stroke="#047857" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M538 -85 L538 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M538 -85 L538 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="538" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M616 -85 L616 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M616 -85 L616 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M564 -85 L564 -70 L462 -70 L462 449 L356 449 L356 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M564 -85 L564 -70 L462 -70 L462 449 L356 449 L356 432" fill="none" stroke="#047857" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="356" cy="432" r="4.6" fill="#047857" stroke="#fff" stroke-width="1.2"/>
-<path d="M486 -85 L486 -22 L564 -22 L564 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M486 -85 L486 -22 L564 -22 L564 92" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="564" cy="92" r="4.6" fill="#34d399" stroke="#fff" stroke-width="1.2"/>
-<rect x="411" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
-<circle cx="440" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="440" cy="-143" r="15" fill="#8b95a5"/>
-<circle cx="506" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="506" cy="-143" r="15" fill="#8b95a5"/>
-<text x="473" y="-200" font-size="15" fill="#047857" text-anchor="middle" font-weight="700">右超音波</text>
-<circle cx="434" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="434" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
-<circle cx="460" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="460" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
-<circle cx="486" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="486" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
-<circle cx="512" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="512" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
-<path d="M616 -85 L616 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M616 -85 L616 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="616" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
-<path d="M694 -85 L694 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M694 -85 L694 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="694" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
-<path d="M642 -85 L642 -50 L477 -50 L477 443 L434 443 L434 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M642 -85 L642 -50 L477 -50 L477 443 L434 443 L434 432" fill="none" stroke="#9d174d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="434" cy="432" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
-<path d="M668 -85 L668 -36 L590 -36 L590 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M668 -85 L668 -36 L590 -36 L590 92" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="590" cy="92" r="4.6" fill="#f472b6" stroke="#fff" stroke-width="1.2"/>
-<rect x="593" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
-<circle cx="622" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="622" cy="-143" r="15" fill="#8b95a5"/>
-<circle cx="688" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="688" cy="-143" r="15" fill="#8b95a5"/>
-<text x="655" y="-200" font-size="15" fill="#9d174d" text-anchor="middle" font-weight="700">後超音波</text>
+<path d="M590 -85 L590 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M590 -85 L590 92" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="590" cy="92" r="4.6" fill="#34d399" stroke="#fff" stroke-width="1.2"/>
+<rect x="515" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
+<circle cx="544" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="544" cy="-143" r="15" fill="#8b95a5"/>
+<circle cx="610" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="610" cy="-143" r="15" fill="#8b95a5"/>
+<text x="577" y="-200" font-size="15" fill="#047857" text-anchor="middle" font-weight="700">右超音波</text>
+<circle cx="538" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="538" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
+<circle cx="564" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="564" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<circle cx="590" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="590" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
 <circle cx="616" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="616" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
-<circle cx="642" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="642" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<text x="616" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+<path d="M668 -85 L668 46" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M668 -85 L668 46" fill="none" stroke="#c026d3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="668" cy="46" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M746 -85 L746 64" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746 -85 L746 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="746" cy="64" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<path d="M694 -85 L694 -58 L470 -58 L470 443 L434 443 L434 432" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M694 -85 L694 -58 L470 -58 L470 443 L434 443 L434 432" fill="none" stroke="#9d174d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="434" cy="432" r="4.6" fill="#9d174d" stroke="#fff" stroke-width="1.2"/>
+<path d="M720 -85 L720 -36 L629 -36 L629 80 L616 92" fill="none" stroke="#fff" stroke-width="5.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720 -85 L720 -36 L629 -36 L629 80 L616 92" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616" cy="92" r="4.6" fill="#f472b6" stroke="#fff" stroke-width="1.2"/>
+<rect x="645" y="-190" width="124" height="106" rx="5" fill="#1d6fd1" stroke="#1e40af"/>
+<circle cx="674" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="674" cy="-143" r="15" fill="#8b95a5"/>
+<circle cx="740" cy="-143" r="24" fill="#c9ced6" stroke="#64748b" stroke-width="2"/><circle cx="740" cy="-143" r="15" fill="#8b95a5"/>
+<text x="707" y="-200" font-size="15" fill="#9d174d" text-anchor="middle" font-weight="700">後超音波</text>
 <circle cx="668" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="668" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
+<text x="668" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Vcc</text>
 <circle cx="694" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
-<text x="694" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
-<rect x="905" y="392" width="250" height="160" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="1030" y="414" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700">Echo 降壓（四顆相同）</text>
-<path d="M967 450 L991 450" fill="none" stroke="#0f172a" stroke-width="2.5"/>
-<rect x="991" y="443" width="40" height="14" rx="3" fill="#ead9ae" stroke="#a68a4e"/>
-<path d="M1031 450 L1095 450" fill="none" stroke="#0f172a" stroke-width="2.5"/>
-<path d="M1057 450 L1057 468" fill="none" stroke="#0f172a" stroke-width="2.5"/>
-<rect x="1050" y="468" width="14" height="36" rx="3" fill="#ead9ae" stroke="#a68a4e"/>
-<path d="M1057 504 L1057 518" fill="none" stroke="#0f172a" stroke-width="2.5"/>
-<path d="M1043 518 L1071 518" fill="none" stroke="#0f172a" stroke-width="2.5"/>
-<circle cx="1057" cy="450" r="3.5" fill="#0f172a"/>
-<text x="939" y="447" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">Echo</text>
-<text x="939" y="462" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">5 V</text>
-<text x="1011" y="438" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">1kΩ</text>
-<text x="1041" y="490" font-size="12" fill="#334155" text-anchor="end" font-weight="700">2kΩ</text>
-<text x="1057" y="536" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">GND</text>
-<text x="1123" y="447" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">ESP32</text>
-<text x="1123" y="462" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">3.3 V</text>
+<text x="694" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Trig</text>
+<circle cx="720" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="720" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
+<circle cx="746" cy="-90" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="746" y="-99" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+<rect x="905" y="384" width="250" height="170" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="1030" y="405" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700">電位轉換板：從上面看</text>
+<rect x="929" y="418" width="202" height="76" rx="5" fill="#1746a2" stroke="#0b2a6b"/>
+<circle cx="952" cy="428" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="952" y="444" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">5V</text>
+<circle cx="952" cy="484" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="952" y="475" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">3V3</text>
+<circle cx="983" cy="428" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="983" y="444" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="983" cy="484" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="983" y="475" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="1014" cy="428" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1014" y="444" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">HV1</text>
+<circle cx="1014" cy="484" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1014" y="475" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">LV1</text>
+<circle cx="1045" cy="428" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1045" y="444" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">HV2</text>
+<circle cx="1045" cy="484" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1045" y="475" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">LV2</text>
+<circle cx="1076" cy="428" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1076" y="444" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">HV3</text>
+<circle cx="1076" cy="484" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1076" y="475" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">LV3</text>
+<circle cx="1107" cy="428" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1107" y="444" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">HV4</text>
+<circle cx="1107" cy="484" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1107" y="475" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">LV4</text>
+<text x="1030" y="511" font-size="12" fill="#334155" text-anchor="middle" font-weight="400">字在背面，插上後看不到</text>
+<text x="1030" y="527" font-size="12" fill="#334155" text-anchor="middle" font-weight="400">5V、3V3 在左邊（USB 那側）</text>
+<text x="1030" y="543" font-size="12" fill="#334155" text-anchor="middle" font-weight="400">HV 那排靠車頭</text>
 </g><g data-s="base">
 <text x="850" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">1</text>
 <text x="746" y="26" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5">5</text>
