@@ -185,8 +185,8 @@
   <section id="wiring">
     <h2 class="sec">五、接線圖（KiCad）</h2>
     <figure class="sch">
-      <a href="wiring.svg?v=20261225j" target="_blank" rel="noopener"><img src="wiring.svg?v=20261225j" width="1588" height="1123" loading="lazy" alt="自駕車 KiCad 接線圖：電源、ESP32 主控、TB6612 與兩顆馬達、五種感測器模組的腳位連接"></a>
-      <figcaption>點圖開新分頁放大。同名標籤（例：SDA、MOT_PWM）代表相連，所有 GND 共地，✕ 為不接的腳位。</figcaption>
+      <a href="wiring.svg?v=20261229b" target="_blank" rel="noopener" style="--ws-min:1600px" data-steps="power:電源|motor:馬達|servo:伺服機|line:循跡|tof:VL53L0X 測距|imu:IMU|enc:編碼器|cam:ESP32-CAM（選用）"><img src="wiring.svg?v=20261229b" width="1588" height="1123" loading="lazy" alt="自駕車 KiCad 接線圖：電源、ESP32 主控、TB6612 與兩顆馬達、五種感測器模組的腳位連接"></a>
+      <figcaption>按步驟只顯示那一部分的線，順序和第七節的分階段實作相同；按「全部」恢復。點圖開新分頁放大。同名標籤（例：SDA、MOT_PWM）代表相連，所有 GND 共地，✕ 為不接的腳位。</figcaption>
     </figure>
     <ul style="margin-top:12px">
       <li><strong>電源</strong>（第 2 版，2026-12-10）：行動電源 1 經開關成 +5V → ESP32 VIN、ESP32-CAM；行動電源 2 經開關成 +5VP → TB6612 VM、伺服機、1000 µF 電容；兩顆 GND 共地；ESP32 板上 3V3 → 所有感測器、編碼器、TB6612 邏輯</li>
@@ -257,5 +257,6 @@ Pure Pursuit 轉向角  δ = atan( 2 L sin α / Ld )
 
   <footer>MechanicalAI · 模型車設計與控制 · 後差速+前轉向車電子元件建議方案<br>車輛尺寸來自<a href="/3dp-portfolio/works/car-model.html" style="color:var(--blue-soft)">後差速+前轉向車作品頁</a>與<a href="../../Mechanism/ackermann/" style="color:var(--blue-soft)">阿克曼轉向理論分析</a>；元件規格為常見值，選購時以各廠商資料表為準。</footer>
 </main>
+<script src="../../assets/wire-steps.js?v=20261229b" defer></script>
 </body>
 </html>

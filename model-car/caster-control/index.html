@@ -121,7 +121,7 @@
 
   <section id="wiring">
     <h2 class="sec">接線</h2>
-    <figure class="photo"><a href="wiring.svg" target="_blank" rel="noopener"><img src="wiring.svg" width="970" height="630" alt="接線圖：ESP32 的 D25、D26、D33 接 TB6612 的 PWMA、AIN1、AIN2 控制左馬達；D27、D32、D13 接 PWMB、BIN1、BIN2 控制右馬達；3V3 接 VCC 和 STBY；馬達電源 5 V 接 VM；GND 全部相連"></a><figcaption>藍＝左輪、橘＝右輪、黃＝3.3 V。點圖放大</figcaption></figure>
+    <figure class="photo"><a href="wiring.svg?v=20261229b" target="_blank" rel="noopener" data-steps="power:電源與共地|v33:3.3 V|left:左馬達|right:右馬達"><img src="wiring.svg?v=20261229b" width="970" height="630" alt="接線圖：ESP32 的 D25、D26、D33 接 TB6612 的 PWMA、AIN1、AIN2 控制左馬達；D27、D32、D13 接 PWMB、BIN1、BIN2 控制右馬達；3V3 接 VCC 和 STBY；馬達電源 5 V 接 VM；GND 全部相連"></a><figcaption>藍＝左輪、橘＝右輪、黃＝3.3 V。按步驟只顯示那一步的線，按「全部」恢復。點圖放大</figcaption></figure>
     <p style="margin-top:12px"><strong>這台不用電位轉換板</strong>：沒有 5 V 的舵機，TB6612 的控制電源（VCC）改接 3.3 V，ESP32 就能直接控制。</p>
     <div class="tablewrap"><table>
       <tr><th>ESP32</th><th>TB6612</th><th>麵包板孔位</th><th>用途</th></tr>
@@ -1591,6 +1591,6 @@
     navigator.clipboard.writeText(document.getElementById('ino-src').textContent).then(function () { b.textContent = '已複製'; });
   });
 </script>
-<script src="../../assets/wire-steps.js?v=20261229a" defer></script>
+<script src="../../assets/wire-steps.js?v=20261229b" defer></script>
 </body>
 </html>

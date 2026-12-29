@@ -1,9 +1,9 @@
 /* 接線圖分步驟顯示。
    用法一：連到 SVG 的 <a> 加上 data-steps="power:電源|motor:馬達"，裡面放同一張圖的 <img>
    用法二：<svg data-steps="…">…</svg>
-   SVG 裡的元素標 data-s="power"；沒標或標 base 的（麵包板、模組）一直顯示。
+   SVG 裡的元素標 data-s="power"（兩步都用到就寫 data-s="power motor"）；沒標或標 base 的（麵包板、模組）一直顯示。
    加 data-m 的元素（步驟裡才裝上的模組）不在該步驟時只變淡，仍看得到腳位。
-   代號是數字時直接當步驟編號，否則依順序編號。沒有 JS 或載入失敗時，頁面照常顯示原圖。 */
+   代號是數字時直接當步驟編號，否則依順序編號。手機上圖的最小寬度預設 900px，可用 style="--ws-min:1600px" 改。沒有 JS 或載入失敗時，頁面照常顯示原圖。 */
 (function () {
   var css = '.ws-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;text-align:left}' +
     '.ws-bar>span{color:var(--muted,#94a3b8);font-size:.92rem;width:2.4em}' +
@@ -11,7 +11,7 @@
     '.ws-chip[aria-pressed=true]{background:#1e3a8a;color:var(--fg,#e2e8f0);border-color:var(--blue,#3b82f6)}' +
     '.ws-box{display:block;overflow-x:auto}.ws-box svg{display:block;width:100%;height:auto;border-radius:8px}' +
     '.ws-hint{display:none;color:var(--muted,#94a3b8);font-size:.88rem;margin:0 0 8px}' +
-    '@media(max-width:700px){.ws-box svg{min-width:900px}.ws-hint{display:block}}';
+    '@media(max-width:700px){.ws-box svg{min-width:var(--ws-min,900px)}.ws-hint{display:block}}';
   document.head.appendChild(document.createElement('style')).textContent = css;
 
   document.querySelectorAll('[data-steps]').forEach(function (el) {
@@ -24,7 +24,8 @@
     function show() {
       bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ws === cur)); });
       if (svg) svg.querySelectorAll('[data-s]').forEach(function (e) {
-        e.style.opacity = !cur || e.dataset.s === cur || e.dataset.s === 'base' ? '' : e.hasAttribute('data-m') ? .55 : .07;
+        var s = e.dataset.s.split(' ');
+        e.style.opacity = !cur || s.indexOf(cur) >= 0 || s[0] === 'base' ? '' : e.hasAttribute('data-m') ? .55 : .07;
       });
     }
     function chip(key, text) {

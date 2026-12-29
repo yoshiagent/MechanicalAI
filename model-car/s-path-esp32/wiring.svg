@@ -72,22 +72,22 @@
 <circle cx="300" cy="422" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
 <circle cx="300" cy="448" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
 <circle cx="300" cy="474" r="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
-<line x1="80" y1="110" x2="52" y2="110" stroke="#dc2626" stroke-width="3"/>
-<rect x="8" y="99" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="30" y="115" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
-<line x1="80" y1="136" x2="54" y2="136" stroke="#334155" stroke-width="3"/><use href="#gnd" x="54" y="136"/>
-<line x1="300" y1="110" x2="340" y2="110" stroke="#b45309" stroke-width="3"/>
-<rect x="340" y="99" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="358" y="115" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
-<text x="382" y="115" font-size="11.5" fill="#b45309">VIN 接 5V 供電</text>
-<line x1="300" y1="136" x2="330" y2="136" stroke="#334155" stroke-width="3"/><use href="#gnd" x="330" y="136"/>
-<line x1="300" y1="240" x2="440" y2="240" stroke="#f59e0b" stroke-width="3.5"/>
-<line x1="300" y1="266" x2="440" y2="266" stroke="#16a34a" stroke-width="3.5"/>
-<line x1="300" y1="292" x2="440" y2="292" stroke="#2563eb" stroke-width="3.5"/>
-<text x="384" y="235" font-size="11.5" fill="#b45309" font-weight="700">伺服</text>
-<text x="384" y="261" font-size="11.5" fill="#15803d" font-weight="700">方向</text>
-<text x="384" y="287" font-size="11.5" fill="#1d4ed8" font-weight="700">速度</text>
-<circle cx="350" cy="292" r="4.5" fill="#2563eb"/><line x1="350" y1="292" x2="350" y2="304" stroke="#334155" stroke-width="2.5"/>
-<rect x="342" y="304" width="16" height="34" rx="2" fill="#fff" stroke="#334155" stroke-width="2.5"/><line x1="350" y1="338" x2="350" y2="346" stroke="#334155" stroke-width="2.5"/><use href="#gnd" x="350" y="346"/>
-<text x="364" y="320" font-size="12" font-weight="700" fill="#7c3aed">2.2 kΩ</text><text x="364" y="336" font-size="11" fill="#7c3aed">下拉</text>
+<line data-s="power" x1="80" y1="110" x2="52" y2="110" stroke="#dc2626" stroke-width="3"/>
+<rect data-s="power" x="8" y="99" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text data-s="power" x="30" y="115" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
+<line data-s="power" x1="80" y1="136" x2="54" y2="136" stroke="#334155" stroke-width="3"/><use data-s="power" href="#gnd" x="54" y="136"/>
+<line data-s="power" x1="300" y1="110" x2="340" y2="110" stroke="#b45309" stroke-width="3"/>
+<rect data-s="power" x="340" y="99" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text data-s="power" x="358" y="115" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<text data-s="power" x="382" y="115" font-size="11.5" fill="#b45309">VIN 接 5V 供電</text>
+<line data-s="power" x1="300" y1="136" x2="330" y2="136" stroke="#334155" stroke-width="3"/><use data-s="power" href="#gnd" x="330" y="136"/>
+<line data-s="servo" x1="300" y1="240" x2="440" y2="240" stroke="#f59e0b" stroke-width="3.5"/>
+<line data-s="dir" x1="300" y1="266" x2="440" y2="266" stroke="#16a34a" stroke-width="3.5"/>
+<line data-s="spd" x1="300" y1="292" x2="440" y2="292" stroke="#2563eb" stroke-width="3.5"/>
+<text data-s="servo" x="384" y="235" font-size="11.5" fill="#b45309" font-weight="700">伺服</text>
+<text data-s="dir" x="384" y="261" font-size="11.5" fill="#15803d" font-weight="700">方向</text>
+<text data-s="spd" x="384" y="287" font-size="11.5" fill="#1d4ed8" font-weight="700">速度</text>
+<circle data-s="spd" cx="350" cy="292" r="4.5" fill="#2563eb"/><line data-s="spd" x1="350" y1="292" x2="350" y2="304" stroke="#334155" stroke-width="2.5"/>
+<rect data-s="spd" x="342" y="304" width="16" height="34" rx="2" fill="#fff" stroke="#334155" stroke-width="2.5"/><line data-s="spd" x1="350" y1="338" x2="350" y2="346" stroke="#334155" stroke-width="2.5"/><use data-s="spd" href="#gnd" x="350" y="346"/>
+<text data-s="spd" x="364" y="320" font-size="12" font-weight="700" fill="#7c3aed">2.2 kΩ</text><text data-s="spd" x="364" y="336" font-size="11" fill="#7c3aed">下拉</text>
 <text x="530" y="184" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">雙向電位轉換板（4 路）</text>
 <rect x="440" y="194" width="180" height="258" rx="10" fill="#1e3a8a"/>
 <text x="452" y="216" font-size="11.5" fill="#bfdbfe">LV 3.3 V 側</text><text x="608" y="216" font-size="11.5" text-anchor="end" fill="#bfdbfe">HV 5 V 側</text>
@@ -113,50 +113,50 @@
 <circle cx="620" cy="422" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
 <text x="530" y="330" font-size="11" text-anchor="middle" fill="#93c5fd">備用</text>
 <text x="530" y="446" font-size="11" text-anchor="middle" fill="#bfdbfe">每路兩側各 10 kΩ 上拉</text>
-<line x1="440" y1="378" x2="414" y2="378" stroke="#dc2626" stroke-width="3"/>
-<rect x="370" y="367" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="392" y="383" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
-<line x1="440" y1="422" x2="414" y2="422" stroke="#334155" stroke-width="3"/><use href="#gnd" x="414" y="422"/>
-<line x1="620" y1="378" x2="648" y2="378" stroke="#b45309" stroke-width="3"/>
-<rect x="648" y="367" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="666" y="383" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
-<line x1="620" y1="422" x2="646" y2="422" stroke="#334155" stroke-width="3"/><use href="#gnd" x="646" y="422"/>
-<polyline points="620,240 660,240 660,140 710,140" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
-<polyline points="620,266 690,266 690,300 710,300" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linejoin="round"/>
-<polyline points="620,292 650,292 650,340 710,340" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<line data-s="power" x1="440" y1="378" x2="414" y2="378" stroke="#dc2626" stroke-width="3"/>
+<rect data-s="power" x="370" y="367" width="44" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text data-s="power" x="392" y="383" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
+<line data-s="power" x1="440" y1="422" x2="414" y2="422" stroke="#334155" stroke-width="3"/><use data-s="power" href="#gnd" x="414" y="422"/>
+<line data-s="power" x1="620" y1="378" x2="648" y2="378" stroke="#b45309" stroke-width="3"/>
+<rect data-s="power" x="648" y="367" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text data-s="power" x="666" y="383" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<line data-s="power" x1="620" y1="422" x2="646" y2="422" stroke="#334155" stroke-width="3"/><use data-s="power" href="#gnd" x="646" y="422"/>
+<polyline data-s="servo" points="620,240 660,240 660,140 710,140" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline data-s="dir" points="620,266 690,266 690,300 710,300" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline data-s="spd" points="620,292 650,292 650,340 710,340" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
 <rect x="710" y="96" width="270" height="130" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
 <text x="845" y="122" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">MG90S 伺服（前輪轉向）</text>
 <g font-size="13" fill="#0f172a"><text x="730" y="145">訊號（橘）</text><text x="730" y="179">＋（紅）</text><text x="730" y="211">－（棕）</text></g>
 <circle cx="710" cy="140" r="5" fill="#f59e0b"/><circle cx="710" cy="174" r="5" fill="#dc2626"/><circle cx="710" cy="206" r="5" fill="#78350f"/>
-<text x="900" y="179" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text><text x="900" y="211" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
+<text data-s="power" x="900" y="179" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text><text data-s="power" x="900" y="211" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
 <rect x="710" y="262" width="270" height="236" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
 <text x="845" y="288" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">PWM 雙馬達驅動模組（M1）</text>
 <g font-size="13" fill="#0f172a"><text x="730" y="305">DIR1（J4）</text><text x="730" y="345">PWM1（J4）</text><text x="730" y="395">J3 4V5（邏輯電源）</text><text x="730" y="435">J3 GND</text></g>
 <circle cx="710" cy="300" r="5" fill="#16a34a"/><circle cx="710" cy="340" r="5" fill="#2563eb"/><circle cx="710" cy="390" r="5" fill="#b45309"/><circle cx="710" cy="430" r="5" fill="#334155"/>
-<text x="900" y="395" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text><text x="900" y="435" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
+<text data-s="power" x="900" y="395" font-size="12.5" font-weight="700" fill="#b45309">→ 5V</text><text data-s="power" x="900" y="435" font-size="12.5" font-weight="700" fill="#334155">→ GND</text>
 <text x="730" y="466" font-size="12.5" fill="#475569">J1：M1 接 TT 馬達；3V／GND 接</text><text x="730" y="486" font-size="12.5" fill="#475569">電源模組的 +M2− 馬達電源</text>
 <rect x="650" y="530" width="330" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/>
 <text x="815" y="556" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">麵包板降壓穩壓模組</text>
 <text x="815" y="577" font-size="12.5" text-anchor="middle" fill="#475569">LD1117 5V／3.3V＋馬達電源 +M1−／+M2−</text>
 <text x="815" y="597" font-size="12" text-anchor="middle" fill="#475569">3.3/5V 跳線選 5V（電源軌兩側都是 5V）</text>
-<line x1="650" y1="555" x2="610" y2="555" stroke="#b45309" stroke-width="3"/>
-<rect x="574" y="544" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="592" y="560" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
-<line x1="650" y1="588" x2="616" y2="588" stroke="#334155" stroke-width="3"/><use href="#gnd" x="616" y="588"/>
-<polyline points="80,214 30,214 30,610 110,610" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linejoin="round"/>
-<polyline points="80,240 50,240 50,636 110,636" fill="none" stroke="#db2777" stroke-width="3.5" stroke-linejoin="round"/>
-<text x="58" y="605" font-size="11.5" font-weight="700" fill="#0e7490">SCL</text>
-<text x="58" y="631" font-size="11.5" font-weight="700" fill="#be185d">SDA</text>
-<line x1="110" y1="556" x2="100" y2="556" stroke="#dc2626" stroke-width="3"/>
-<rect x="58" y="545" width="42" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="79" y="561" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
-<line x1="110" y1="580" x2="94" y2="580" stroke="#334155" stroke-width="3"/><use href="#gnd" x="94" y="580"/>
-<rect x="110" y="520" width="260" height="134" rx="10" fill="#fff" stroke="#334155" stroke-width="2" stroke-dasharray="7 4"/>
-<text x="240" y="541" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">OLED 0.96 吋（選用）</text>
-<g font-size="12.5" font-weight="700" font-family="Consolas,'Cascadia Mono','Courier New',monospace" fill="#0f172a">
+<line data-s="power" x1="650" y1="555" x2="610" y2="555" stroke="#b45309" stroke-width="3"/>
+<rect data-s="power" x="574" y="544" width="36" height="22" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text data-s="power" x="592" y="560" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">5V</text>
+<line data-s="power" x1="650" y1="588" x2="616" y2="588" stroke="#334155" stroke-width="3"/><use data-s="power" href="#gnd" x="616" y="588"/>
+<polyline data-s="oled" points="80,214 30,214 30,610 110,610" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline data-s="oled" points="80,240 50,240 50,636 110,636" fill="none" stroke="#db2777" stroke-width="3.5" stroke-linejoin="round"/>
+<text data-s="oled" x="58" y="605" font-size="11.5" font-weight="700" fill="#0e7490">SCL</text>
+<text data-s="oled" x="58" y="631" font-size="11.5" font-weight="700" fill="#be185d">SDA</text>
+<line data-s="oled" x1="110" y1="556" x2="100" y2="556" stroke="#dc2626" stroke-width="3"/>
+<rect data-s="oled" x="58" y="545" width="42" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text data-s="oled" x="79" y="561" font-size="13" font-weight="700" text-anchor="middle" fill="#dc2626">3V3</text>
+<line data-s="oled" x1="110" y1="580" x2="94" y2="580" stroke="#334155" stroke-width="3"/><use data-s="oled" href="#gnd" x="94" y="580"/>
+<rect data-s="oled" data-m="" x="110" y="520" width="260" height="134" rx="10" fill="#fff" stroke="#334155" stroke-width="2" stroke-dasharray="7 4"/>
+<text data-s="oled" data-m="" x="240" y="541" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">OLED 0.96 吋（選用）</text>
+<g data-s="oled" data-m="" font-size="12.5" font-weight="700" font-family="Consolas,'Cascadia Mono','Courier New',monospace" fill="#0f172a">
 <text x="122" y="560">VCC</text><text x="122" y="584">GND</text><text x="122" y="614">SCL</text><text x="122" y="640">SDA</text>
 </g>
-<circle cx="110" cy="556" r="5" fill="#dc2626"/><circle cx="110" cy="580" r="5" fill="#334155"/><circle cx="110" cy="610" r="5" fill="#0891b2"/><circle cx="110" cy="636" r="5" fill="#db2777"/>
-<rect x="176" y="552" width="182" height="90" rx="4" fill="#0b1220" stroke="#475569"/>
-<text x="267" y="590" font-size="15" font-weight="700" text-anchor="middle" fill="#7dd3fc" font-family="Consolas,'Cascadia Mono','Courier New',monospace">128×64</text>
-<text x="267" y="612" font-size="11.5" text-anchor="middle" fill="#94a3b8">SSD1306 · I²C 0x3C</text>
-<text x="24" y="690" font-size="12.5" fill="#475569"><tspan fill="#7c3aed" font-weight="700">2.2 kΩ 下拉</tspan>：轉換板的上拉電阻會讓 PWM1 在開機／燒錄時變成 HIGH（馬達全速轉）；D25 接 2.2 kΩ 到 GND，沒驅動時 PWM1 保持 LOW。</text>
+<circle data-s="oled" data-m="" cx="110" cy="556" r="5" fill="#dc2626"/><circle data-s="oled" data-m="" cx="110" cy="580" r="5" fill="#334155"/><circle data-s="oled" data-m="" cx="110" cy="610" r="5" fill="#0891b2"/><circle data-s="oled" data-m="" cx="110" cy="636" r="5" fill="#db2777"/>
+<rect data-s="oled" data-m="" x="176" y="552" width="182" height="90" rx="4" fill="#0b1220" stroke="#475569"/>
+<text data-s="oled" data-m="" x="267" y="590" font-size="15" font-weight="700" text-anchor="middle" fill="#7dd3fc" font-family="Consolas,'Cascadia Mono','Courier New',monospace">128×64</text>
+<text data-s="oled" data-m="" x="267" y="612" font-size="11.5" text-anchor="middle" fill="#94a3b8">SSD1306 · I²C 0x3C</text>
+<text data-s="spd" x="24" y="690" font-size="12.5" fill="#475569"><tspan fill="#7c3aed" font-weight="700">2.2 kΩ 下拉</tspan>：轉換板的上拉電阻會讓 PWM1 在開機／燒錄時變成 HIGH（馬達全速轉）；D25 接 2.2 kΩ 到 GND，沒驅動時 PWM1 保持 LOW。</text>
 <text x="24" y="712" font-size="12.5" fill="#475569">伺服與驅動模組右側的「→ 5V／→ GND」直接接 5V 網路與地。灰字腳位本範例沒用到。</text>
-<text x="24" y="734" font-size="12.5" fill="#475569"><tspan fill="#0e7490" font-weight="700">OLED（選用，虛線框）</tspan>：直接接 ESP32、不經轉換板：VCC→3V3、GND→GND、SCL→D4、SDA→RX2。沒接 OLED 程式也照常跑。</text>
+<text data-s="oled" x="24" y="734" font-size="12.5" fill="#475569"><tspan fill="#0e7490" font-weight="700">OLED（選用，虛線框）</tspan>：直接接 ESP32、不經轉換板：VCC→3V3、GND→GND、SCL→D4、SDA→RX2。沒接 OLED 程式也照常跑。</text>
 </svg>
