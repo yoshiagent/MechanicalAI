@@ -1,4 +1,5 @@
 # Breadboard wiring diagram: CC2500 module (951-2500-1B, pin-scan wiring) + ESP32 DevKit 30 pin
+import re
 import sys
 
 OUT = sys.argv[1]
@@ -18,7 +19,8 @@ RIGHT_PINS = ["D23", "D22", "TX0", "RX0", "D21", "D19", "D18", "D5", "TX2", "RX2
 LEFT_X, RIGHT_X = LB["j"], RB["d"]   # ESP32 pin columns: left board j, right board c
 
 o = []
-a = o.append
+step = ""                    # step key of what is being drawn; "" = always shown (page's data-steps uses the same keys)
+def a(s): o.append(re.sub(r"<(\w+)", rf'<\1 data-s="{step}"', s) if step else s)
 a('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 980" width="1000" height="980" '
   'font-family="\'Segoe UI\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif">')
 a('<rect width="100%" height="100%" fill="#f8fafc"/>')
@@ -113,6 +115,7 @@ a(f'<text x="{HX[0]-16}" y="{HY[0]+4}" font-size="10" fill="#dcfce7" text-anchor
 a(f'<text x="{HX[0]-16}" y="{HY[1]+4}" font-size="10" fill="#dcfce7" text-anchor="end">下排</text>')
 
 # resistor across the right-board trench, row 30: d30 -> f30 ... use e30 (3V3 strip) to g30
+step = "r"
 r30 = ry(30)
 rx_a, rx_b = RB["e"], RB["g"]
 a(f'<path d="M{rx_a} {r30}H{rx_b}" stroke="#64748b" stroke-width="2"/>')
@@ -135,6 +138,7 @@ WIRES = [
     (7, (RB["e"], ry(25)), "#a855f7", "7→e25（RX2＝GPIO16）"),
 ]
 for k, (n, (tx, ty), colr, lab) in enumerate(WIRES):
+    step = f"p{n}"
     sx, sy = hole_xy[n]
     yl = my0 + mh + 14 + k * 7
     top = sy == HY[0]
@@ -150,6 +154,7 @@ for k, (n, (tx, ty), colr, lab) in enumerate(WIRES):
     a(f'<circle cx="{sx}" cy="{sy}" r="4" fill="{colr}" stroke="#0f172a" stroke-width="1"/>')
 
 # label list on the right side under the module
+step = ""
 ly = 560
 a(f'<text x="700" y="{ly}" font-size="14" font-weight="700" fill="#0f172a">8 條線（模組孔位 → 麵包板）</text>')
 rows_txt = [
@@ -163,12 +168,14 @@ rows_txt = [
     ("#a855f7", "7 號", "右板 e25", "RX2（GPIO16）"),
 ]
 for i, (colr, h, t, note) in enumerate(rows_txt):
+    step = f"p{h[0]}"
     y = ly + 28 + i * 32
     a(f'<rect x="700" y="{y-9}" width="22" height="8" rx="3" fill="{colr}"/>')
     a(f'<text x="730" y="{y-1}" font-size="12.5" font-weight="700" fill="#0f172a">{h} → {t}</text>')
     a(f'<text x="730" y="{y+13}" font-size="10.5" fill="#64748b">{note}</text>')
 
 # notes at the bottom
+step = ""
 ny = 896
 notes = [
     "① 先插 ESP32（EN 腳在左板 j16、D23 在右板 d16），再插 330 Ω 電阻（e30～g30，跨過右板溝槽）。沒有電阻就把紅線直接插 e30。",

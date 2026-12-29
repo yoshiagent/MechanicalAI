@@ -241,7 +241,7 @@
     <h2 class="sec">接線（ESP32 接法：拿掉原廠控制器，麵包板上的 ESP32 直接接舵機）</h2>
     <p>原廠控制器拔掉不用；<strong>原本插控制器的電池</strong>直接供電給舵機，<strong>原本插控制器 RQC 孔的舵機線</strong>改接 ESP32。依 2026-12-17 實測（Vcc 11.4 V、訊號 3.3 V、① GND／④ Vcc 在兩端），<strong>不需要電平轉換板</strong>。</p>
     <div class="figure">
-      <svg viewBox="0 0 920 412" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13" role="img" aria-label="ESP32 取代 RQ 控制器的麵包板接線：電池經開關保險絲直接供電給舵機線 Vcc，電池負極接舵機線 GND 與 ESP32 GND，ESP32 GPIO17、GPIO16 各串 1 kΩ 接舵機線兩根訊號，ESP32 用 USB 接電腦">
+      <svg data-steps="usb:USB|sig:訊號線|gnd:共地|vcc:電池正極（最後接）" viewBox="0 0 920 412" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13" role="img" aria-label="ESP32 取代 RQ 控制器的麵包板接線：電池經開關保險絲直接供電給舵機線 Vcc，電池負極接舵機線 GND 與 ESP32 GND，ESP32 GPIO17、GPIO16 各串 1 kΩ 接舵機線兩根訊號，ESP32 用 USB 接電腦">
         <rect x="0" y="0" width="920" height="412" rx="10" fill="#f8f7f4"/>
         <!-- breadboard -->
         <rect x="16" y="120" width="500" height="240" rx="10" fill="#e7e5df" stroke="#a8a29e" stroke-width="2"/>
@@ -260,8 +260,8 @@
         <text x="150" y="266" fill="#94a3b8" text-anchor="middle" font-size="11">（WROOM，插在麵包板上）</text>
         <rect x="40" y="226" width="34" height="26" rx="4" fill="#64748b"/>
         <text x="57" y="214" fill="#475569" text-anchor="middle" font-size="11">USB</text>
-        <text x="20" y="100" fill="#334155" font-size="12">USB 線 → 電腦（ESP32 供電＋網頁通訊）</text>
-        <path d="M40 239 H26 V106" stroke="#64748b" stroke-width="3" fill="none"/>
+        <text data-s="usb" x="20" y="100" fill="#334155" font-size="12">USB 線 → 電腦（ESP32 供電＋網頁通訊）</text>
+        <path data-s="usb" d="M40 239 H26 V106" stroke="#64748b" stroke-width="3" fill="none"/>
         <g font-weight="700" text-anchor="end" font-size="13">
           <text x="292" y="194" fill="#e2e8f0">GND</text>
           <text x="292" y="234" fill="#38bdf8">GPIO17</text>
@@ -269,26 +269,26 @@
         </g>
         <g fill="#cbd5e1"><circle cx="300" cy="190" r="3.5"/><circle cx="300" cy="230" r="3.5"/><circle cx="300" cy="270" r="3.5"/></g>
         <!-- resistors -->
-        <path d="M300 230 H380 M430 230 H600" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
-        <path d="M300 270 H380 M430 270 H600" stroke="#ca8a04" stroke-width="2.5" fill="none"/>
-        <rect x="380" y="222" width="50" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/><text x="405" y="234" fill="#fde68a" text-anchor="middle" font-size="11">1 kΩ</text>
-        <rect x="380" y="262" width="50" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/><text x="405" y="274" fill="#fde68a" text-anchor="middle" font-size="11">1 kΩ</text>
+        <path data-s="sig" d="M300 230 H380 M430 230 H600" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+        <path data-s="sig" d="M300 270 H380 M430 270 H600" stroke="#ca8a04" stroke-width="2.5" fill="none"/>
+        <rect data-s="sig" x="380" y="222" width="50" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/><text data-s="sig" x="405" y="234" fill="#fde68a" text-anchor="middle" font-size="11">1 kΩ</text>
+        <rect data-s="sig" x="380" y="262" width="50" height="16" rx="3" fill="#78350f" stroke="#fbbf24"/><text data-s="sig" x="405" y="274" fill="#fde68a" text-anchor="middle" font-size="11">1 kΩ</text>
         <!-- ESP32 GND (thin) -->
-        <path d="M300 190 H570" stroke="#475569" stroke-width="2.5" fill="none"/>
-        <circle cx="570" cy="190" r="5" fill="#334155"/>
+        <path data-s="gnd" d="M300 190 H570" stroke="#475569" stroke-width="2.5" fill="none"/>
+        <circle data-s="gnd" cx="570" cy="190" r="5" fill="#334155"/>
         <!-- battery -->
         <rect x="720" y="14" width="180" height="56" rx="10" fill="#2a1414" stroke="#f87171" stroke-width="2"/>
         <text x="810" y="36" fill="#fca5a5" text-anchor="middle" font-weight="700">原 RQ 電池 11.1 V</text>
         <text x="810" y="56" fill="#fca5a5" text-anchor="middle" font-size="11">（原本插控制器的電源插頭）</text>
-        <text x="708" y="48" fill="#334155" font-weight="700" font-size="15">−</text>
-        <text x="906" y="66" fill="#dc2626" font-weight="700" font-size="15">＋</text>
-        <rect x="760" y="86" width="140" height="34" rx="8" fill="#3f1d1d" stroke="#f87171"/>
-        <text x="830" y="108" fill="#fecaca" text-anchor="middle" font-size="12">開關＋3 A 保險絲</text>
-        <path d="M880 70 V86" stroke="#dc2626" stroke-width="5"/>
+        <text data-s="gnd" x="708" y="48" fill="#334155" font-weight="700" font-size="15">−</text>
+        <text data-s="vcc" x="906" y="66" fill="#dc2626" font-weight="700" font-size="15">＋</text>
+        <rect data-s="vcc" x="760" y="86" width="140" height="34" rx="8" fill="#3f1d1d" stroke="#f87171"/>
+        <text data-s="vcc" x="830" y="108" fill="#fecaca" text-anchor="middle" font-size="12">開關＋3 A 保險絲</text>
+        <path data-s="vcc" d="M880 70 V86" stroke="#dc2626" stroke-width="5"/>
         <!-- battery − → servo ① (thick) -->
-        <path d="M720 48 H570 V190 H600" stroke="#334155" stroke-width="5" fill="none"/>
+        <path data-s="gnd" d="M720 48 H570 V190 H600" stroke="#334155" stroke-width="5" fill="none"/>
         <!-- battery + → servo ④ (thick, routed outside) -->
-        <path d="M900 103 H912 V384 H585 V310 H600" stroke="#dc2626" stroke-width="5" fill="none"/>
+        <path data-s="vcc" d="M900 103 H912 V384 H585 V310 H600" stroke="#dc2626" stroke-width="5" fill="none"/>
         <!-- servo plug -->
         <rect x="600" y="166" width="104" height="168" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
         <g font-size="12" font-weight="700">
@@ -309,9 +309,9 @@
         </g>
         <text x="805" y="344" fill="#475569" text-anchor="middle" font-size="11">全身舵機鏈（多條就並聯）</text>
         <!-- legend -->
-        <text x="600" y="400" fill="#dc2626" font-size="11" font-weight="700">粗線＝電池直供舵機（用端子台／Wago，不經麵包板）</text>
+        <text data-s="vcc" x="600" y="400" fill="#dc2626" font-size="11" font-weight="700">粗線＝電池直供舵機（用端子台／Wago，不經麵包板）</text>
       </svg>
-      <div class="cap">ESP32 只用 USB 供電；電池只給舵機（④ Vcc）；<strong>電池負極、舵機 ① GND、ESP32 GND 三者接在一起</strong>（共地）。GPIO17、GPIO16 各串 1 kΩ 接 ②、③，哪根接哪根都可以。</div>
+      <div class="cap">按步驟只顯示那一步的線。ESP32 只用 USB 供電；電池只給舵機（④ Vcc）；<strong>電池負極、舵機 ① GND、ESP32 GND 三者接在一起</strong>（共地）。GPIO17、GPIO16 各串 1 kΩ 接 ②、③，哪根接哪根都可以。</div>
     </div>
     <ul style="margin-top:10px">
       <li><strong>電源線用粗線、不經麵包板</strong>：16 顆舵機同時出力會吃到好幾安培，麵包板的電源軌和杜邦線大約只能 1 A。電池＋（經開關、保險絲）直接接舵機線 ④，電池−直接接舵機線 ①，接點用<strong>端子台或 Wago 快速接頭</strong>。麵包板上只有兩條訊號線，和一條 ESP32 GND 拉到電池−那個接點。</li>
@@ -1275,5 +1275,6 @@ buildMeas();
 drawPoses();
 updateCheck();
 </script>
+<script src="../../assets/wire-steps.js?v=20261229a" defer></script>
 </body>
 </html>

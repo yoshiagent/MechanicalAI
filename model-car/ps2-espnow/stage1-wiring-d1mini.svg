@@ -97,39 +97,39 @@
 <text x="134" y="474" font-size="11" fill="#fecaca">PS2 VCC＝</text>
 <text x="215" y="514" font-size="11" fill="#fee2e2" text-anchor="middle">排針實物由左到右</text>
 <text x="215" y="530" font-size="11" fill="#fee2e2" text-anchor="middle">＝圖上由上到下</text>
-<path d="M315 330 H340 V172 H758 V388 H728" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M315 330 H340 V172 H758 V388 H728" stroke="#111827" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="728" cy="388" r="5" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M315 358 H358 V316 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M315 358 H358 V316 H530" stroke="#9333ea" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="530" cy="316" r="5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M315 386 H376 V334 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M315 386 H376 V334 H530" stroke="#ea580c" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="530" cy="334" r="5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M315 414 H394 V352 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M315 414 H394 V352 H530" stroke="#16a34a" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="530" cy="352" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M315 442 H412 V370 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M315 442 H412 V370 H530" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="530" cy="370" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M315 470 H430 V406 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M315 470 H430 V406 H530" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="530" cy="406" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
-<text x="764" y="392" font-size="11" font-weight="700" fill="#111827" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">j16 ← GND</text>
+<path data-s="gnd" d="M315 330 H340 V172 H758 V388 H728" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="gnd" d="M315 330 H340 V172 H758 V388 H728" stroke="#111827" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="gnd" cx="728" cy="388" r="5" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="ss" d="M315 358 H358 V316 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="ss" d="M315 358 H358 V316 H530" stroke="#9333ea" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="ss" cx="530" cy="316" r="5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="clk" d="M315 386 H376 V334 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="clk" d="M315 386 H376 V334 H530" stroke="#ea580c" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="clk" cx="530" cy="334" r="5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="miso" d="M315 414 H394 V352 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="miso" d="M315 414 H394 V352 H530" stroke="#16a34a" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="miso" cx="530" cy="352" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="mosi" d="M315 442 H412 V370 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="mosi" d="M315 442 H412 V370 H530" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="mosi" cx="530" cy="370" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="v" d="M315 470 H430 V406 H530" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="v" d="M315 470 H430 V406 H530" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="v" cx="530" cy="406" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<text data-s="gnd" x="764" y="392" font-size="11" font-weight="700" fill="#111827" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">j16 ← GND</text>
 <rect x="60" y="686" width="880" height="78" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
 <text x="72" y="704" font-size="12" font-weight="700" fill="#0f172a">6 條杜邦線</text>
-<rect x="72" y="716" width="18" height="6" rx="2" fill="#9333ea"/>
-<text x="98" y="723" font-size="12" fill="#1e293b">SS → D0（a12）</text>
-<rect x="362" y="716" width="18" height="6" rx="2" fill="#ea580c"/>
-<text x="388" y="723" font-size="12" fill="#1e293b">CLK → D5（a13）</text>
-<rect x="652" y="716" width="18" height="6" rx="2" fill="#16a34a"/>
-<text x="678" y="723" font-size="12" fill="#1e293b">MISO → D6（a14）</text>
-<rect x="72" y="738" width="18" height="6" rx="2" fill="#2563eb"/>
-<text x="98" y="745" font-size="12" fill="#1e293b">MOSI → D7（a15）</text>
-<rect x="362" y="738" width="18" height="6" rx="2" fill="#dc2626"/>
-<text x="388" y="745" font-size="12" fill="#1e293b">5V 腳 → 3V3（a17）</text>
-<rect x="652" y="738" width="18" height="6" rx="2" fill="#111827"/>
-<text x="678" y="745" font-size="12" fill="#1e293b">GND → G（j16）</text>
+<rect data-s="ss" x="72" y="716" width="18" height="6" rx="2" fill="#9333ea"/>
+<text data-s="ss" x="98" y="723" font-size="12" fill="#1e293b">SS → D0（a12）</text>
+<rect data-s="clk" x="362" y="716" width="18" height="6" rx="2" fill="#ea580c"/>
+<text data-s="clk" x="388" y="723" font-size="12" fill="#1e293b">CLK → D5（a13）</text>
+<rect data-s="miso" x="652" y="716" width="18" height="6" rx="2" fill="#16a34a"/>
+<text data-s="miso" x="678" y="723" font-size="12" fill="#1e293b">MISO → D6（a14）</text>
+<rect data-s="mosi" x="72" y="738" width="18" height="6" rx="2" fill="#2563eb"/>
+<text data-s="mosi" x="98" y="745" font-size="12" fill="#1e293b">MOSI → D7（a15）</text>
+<rect data-s="v" x="362" y="738" width="18" height="6" rx="2" fill="#dc2626"/>
+<text data-s="v" x="388" y="745" font-size="12" fill="#1e293b">5V 腳 → 3V3（a17）</text>
+<rect data-s="gnd" x="652" y="738" width="18" height="6" rx="2" fill="#111827"/>
+<text data-s="gnd" x="678" y="745" font-size="12" fill="#1e293b">GND → G（j16）</text>
 <text x="24" y="812" font-size="12" fill="#b91c1c" font-weight="700">⚠ 轉接板印「5V」的腳接 D1 mini 的 3V3，不要接 5V：接收器吃 3.3 V，送回 ESP8266 的 DAT 才是 3.3 V（ESP8266 腳位也不耐 5 V）。</text>
 <text x="24" y="834" font-size="12" fill="#475569">D1 mini 若焊的是母座排針（不能插麵包板），就不用麵包板：杜邦線公頭直接插 D1 mini 母座，對應的腳位相同。</text>
 </svg>

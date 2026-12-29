@@ -152,43 +152,43 @@
 <text x="854" y="534" font-size="11" fill="#fecaca">＝PS2 VCC</text>
 <text x="880" y="574" font-size="11" fill="#fee2e2" text-anchor="middle">排針實物由左到右</text>
 <text x="880" y="590" font-size="11" fill="#fee2e2" text-anchor="middle">＝圖上由上到下</text>
-<path d="M785 390 H700 V574 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M785 390 H700 V574 H494" stroke="#111827" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="494" cy="574" r="4.5" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M785 418 H760 V286 H242 V510" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M785 418 H760 V286 H242 V510" stroke="#9333ea" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="242" cy="510" r="4.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M785 446 H748 V462 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M785 446 H748 V462 H494" stroke="#ea580c" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="494" cy="462" r="4.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M785 474 H736 V446 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M785 474 H736 V446 H494" stroke="#16a34a" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="494" cy="446" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M785 502 H724 V366 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M785 502 H724 V366 H494" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="494" cy="366" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
-<path d="M785 530 H712 V590 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
-<path d="M785 530 H712 V590 H494" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-<circle cx="494" cy="590" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
-<text x="502" y="360" font-size="11" font-weight="700" fill="#2563eb" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e16 → MOSI</text>
-<text x="502" y="440" font-size="11" font-weight="700" fill="#16a34a" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e21 → MISO</text>
-<text x="502" y="475" font-size="11" font-weight="700" fill="#ea580c" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e22 → CLK</text>
-<text x="502" y="568" font-size="11" font-weight="700" fill="#111827" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e29 → GND</text>
-<text x="502" y="603" font-size="11" font-weight="700" fill="#dc2626" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e30 → 5V 腳</text>
-<text x="234" y="514" font-size="11" font-weight="700" fill="#9333ea" text-anchor="end" stroke="#f8fafc" stroke-width="3" paint-order="stroke">g25 → SS</text>
+<path data-s="gnd" d="M785 390 H700 V574 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="gnd" d="M785 390 H700 V574 H494" stroke="#111827" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="gnd" cx="494" cy="574" r="4.5" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="ss" d="M785 418 H760 V286 H242 V510" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="ss" d="M785 418 H760 V286 H242 V510" stroke="#9333ea" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="ss" cx="242" cy="510" r="4.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="clk" d="M785 446 H748 V462 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="clk" d="M785 446 H748 V462 H494" stroke="#ea580c" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="clk" cx="494" cy="462" r="4.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="miso" d="M785 474 H736 V446 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="miso" d="M785 474 H736 V446 H494" stroke="#16a34a" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="miso" cx="494" cy="446" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="mosi" d="M785 502 H724 V366 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="mosi" d="M785 502 H724 V366 H494" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="mosi" cx="494" cy="366" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<path data-s="v" d="M785 530 H712 V590 H494" stroke="#ffffff" stroke-width="6" fill="none" stroke-linejoin="round" opacity="0.9"/>
+<path data-s="v" d="M785 530 H712 V590 H494" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle data-s="v" cx="494" cy="590" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<text data-s="mosi" x="502" y="360" font-size="11" font-weight="700" fill="#2563eb" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e16 → MOSI</text>
+<text data-s="miso" x="502" y="440" font-size="11" font-weight="700" fill="#16a34a" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e21 → MISO</text>
+<text data-s="clk" x="502" y="475" font-size="11" font-weight="700" fill="#ea580c" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e22 → CLK</text>
+<text data-s="gnd" x="502" y="568" font-size="11" font-weight="700" fill="#111827" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e29 → GND</text>
+<text data-s="v" x="502" y="603" font-size="11" font-weight="700" fill="#dc2626" text-anchor="start" stroke="#f8fafc" stroke-width="3" paint-order="stroke">e30 → 5V 腳</text>
+<text data-s="ss" x="234" y="514" font-size="11" font-weight="700" fill="#9333ea" text-anchor="end" stroke="#f8fafc" stroke-width="3" paint-order="stroke">g25 → SS</text>
 <rect x="60" y="658" width="640" height="100" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
 <text x="72" y="676" font-size="12" font-weight="700" fill="#0f172a">6 條杜邦線</text>
-<rect x="72" y="688" width="18" height="6" rx="2" fill="#2563eb"/>
-<text x="98" y="695" font-size="12" fill="#1e293b">MOSI → D23（右板 e16）</text>
-<rect x="382" y="688" width="18" height="6" rx="2" fill="#16a34a"/>
-<text x="408" y="695" font-size="12" fill="#1e293b">MISO → D19（右板 e21）</text>
-<rect x="72" y="710" width="18" height="6" rx="2" fill="#ea580c"/>
-<text x="98" y="717" font-size="12" fill="#1e293b">CLK → D18（右板 e22）</text>
-<rect x="382" y="710" width="18" height="6" rx="2" fill="#9333ea"/>
-<text x="408" y="717" font-size="12" fill="#1e293b">SS → D27（左板 g25）</text>
-<rect x="72" y="732" width="18" height="6" rx="2" fill="#111827"/>
-<text x="98" y="739" font-size="12" fill="#1e293b">GND → GND（右板 e29）</text>
-<rect x="382" y="732" width="18" height="6" rx="2" fill="#dc2626"/>
-<text x="408" y="739" font-size="12" fill="#1e293b">5V 腳 → 3V3（右板 e30）</text>
+<rect data-s="mosi" x="72" y="688" width="18" height="6" rx="2" fill="#2563eb"/>
+<text data-s="mosi" x="98" y="695" font-size="12" fill="#1e293b">MOSI → D23（右板 e16）</text>
+<rect data-s="miso" x="382" y="688" width="18" height="6" rx="2" fill="#16a34a"/>
+<text data-s="miso" x="408" y="695" font-size="12" fill="#1e293b">MISO → D19（右板 e21）</text>
+<rect data-s="clk" x="72" y="710" width="18" height="6" rx="2" fill="#ea580c"/>
+<text data-s="clk" x="98" y="717" font-size="12" fill="#1e293b">CLK → D18（右板 e22）</text>
+<rect data-s="ss" x="382" y="710" width="18" height="6" rx="2" fill="#9333ea"/>
+<text data-s="ss" x="408" y="717" font-size="12" fill="#1e293b">SS → D27（左板 g25）</text>
+<rect data-s="gnd" x="72" y="732" width="18" height="6" rx="2" fill="#111827"/>
+<text data-s="gnd" x="98" y="739" font-size="12" fill="#1e293b">GND → GND（右板 e29）</text>
+<rect data-s="v" x="382" y="732" width="18" height="6" rx="2" fill="#dc2626"/>
+<text data-s="v" x="408" y="739" font-size="12" fill="#1e293b">5V 腳 → 3V3（右板 e30）</text>
 <text x="24" y="782" font-size="12" fill="#b91c1c" font-weight="700">⚠ 轉接板印「5V」的腳接 ESP32 的 3V3，不要接 VIN／5V：接收器吃 3.3 V，送回 ESP32 的 DAT 才是 3.3 V。</text>
 </svg>

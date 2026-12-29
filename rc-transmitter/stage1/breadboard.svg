@@ -152,71 +152,71 @@
 <text x="864" y="425.5" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">8</text>
 <text x="740" y="392" font-size="10" fill="#dcfce7" text-anchor="end">上排</text>
 <text x="740" y="426" font-size="10" fill="#dcfce7" text-anchor="end">下排</text>
-<path d="M474 546H544" stroke="#64748b" stroke-width="2"/>
-<rect x="492.0" y="539" width="34" height="14" rx="6" fill="#e7c9a0" stroke="#a16207"/>
-<rect x="497.5" y="539" width="3" height="14" fill="#f97316"/>
-<rect x="503.5" y="539" width="3" height="14" fill="#f97316"/>
-<rect x="509.5" y="539" width="3" height="14" fill="#7c2d12"/>
-<rect x="517.5" y="539" width="3" height="14" fill="#ca8a04"/>
-<circle cx="474" cy="546" r="3.5" fill="#fde047" stroke="#0f172a" stroke-width="0.8"/>
-<circle cx="544" cy="546" r="3.5" fill="#fde047" stroke="#0f172a" stroke-width="0.8"/>
-<path d="M756 388L774 402V464C684 464,698 546,588 546" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M756 388L774 402V464C684 464,698 546,588 546" stroke="#dc2626" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="588" cy="546" r="4.5" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
-<circle cx="756" cy="388" r="4" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
-<path d="M864 422V471C774 471,584 524,474 524" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M864 422V471C774 471,584 524,474 524" stroke="#111827" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="474" cy="524" r="4.5" fill="#111827" stroke="#0f172a" stroke-width="1"/>
-<circle cx="864" cy="422" r="4" fill="#111827" stroke="#0f172a" stroke-width="1"/>
-<path d="M792 388L810 402V478C720 478,584 370,474 370" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M792 388L810 402V478C720 478,584 370,474 370" stroke="#f97316" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="474" cy="370" r="4.5" fill="#f97316" stroke="#0f172a" stroke-width="1"/>
-<circle cx="792" cy="388" r="4" fill="#f97316" stroke="#0f172a" stroke-width="1"/>
-<path d="M828 388L846 402V485C756 485,584 238,474 238" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M828 388L846 402V485C756 485,584 238,474 238" stroke="#eab308" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="474" cy="238" r="4.5" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
-<circle cx="828" cy="388" r="4" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
-<path d="M864 388L882 402V492C792 492,584 348,474 348" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M864 388L882 402V492C792 492,584 348,474 348" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="474" cy="348" r="4.5" fill="#16a34a" stroke="#0f172a" stroke-width="1"/>
-<circle cx="864" cy="388" r="4" fill="#16a34a" stroke="#0f172a" stroke-width="1"/>
-<path d="M756 422V499C616 569,258 798,258 436" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M756 422V499C616 569,258 798,258 436" stroke="#2563eb" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="258" cy="436" r="4.5" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
-<circle cx="756" cy="422" r="4" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
-<path d="M792 422V506C702 506,584 458,474 458" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M792 422V506C702 506,584 458,474 458" stroke="#06b6d4" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="474" cy="458" r="4.5" fill="#06b6d4" stroke="#0f172a" stroke-width="1"/>
-<circle cx="792" cy="422" r="4" fill="#06b6d4" stroke="#0f172a" stroke-width="1"/>
-<path d="M828 422V513C738 513,584 436,474 436" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
-<path d="M828 422V513C738 513,584 436,474 436" stroke="#a855f7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<circle cx="474" cy="436" r="4.5" fill="#a855f7" stroke="#0f172a" stroke-width="1"/>
-<circle cx="828" cy="422" r="4" fill="#a855f7" stroke="#0f172a" stroke-width="1"/>
+<path data-s="r" d="M474 546H544" stroke="#64748b" stroke-width="2"/>
+<rect data-s="r" x="492.0" y="539" width="34" height="14" rx="6" fill="#e7c9a0" stroke="#a16207"/>
+<rect data-s="r" x="497.5" y="539" width="3" height="14" fill="#f97316"/>
+<rect data-s="r" x="503.5" y="539" width="3" height="14" fill="#f97316"/>
+<rect data-s="r" x="509.5" y="539" width="3" height="14" fill="#7c2d12"/>
+<rect data-s="r" x="517.5" y="539" width="3" height="14" fill="#ca8a04"/>
+<circle data-s="r" cx="474" cy="546" r="3.5" fill="#fde047" stroke="#0f172a" stroke-width="0.8"/>
+<circle data-s="r" cx="544" cy="546" r="3.5" fill="#fde047" stroke="#0f172a" stroke-width="0.8"/>
+<path data-s="p1" d="M756 388L774 402V464C684 464,698 546,588 546" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p1" d="M756 388L774 402V464C684 464,698 546,588 546" stroke="#dc2626" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p1" cx="588" cy="546" r="4.5" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p1" cx="756" cy="388" r="4" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p8" d="M864 422V471C774 471,584 524,474 524" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p8" d="M864 422V471C774 471,584 524,474 524" stroke="#111827" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p8" cx="474" cy="524" r="4.5" fill="#111827" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p8" cx="864" cy="422" r="4" fill="#111827" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p2" d="M792 388L810 402V478C720 478,584 370,474 370" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p2" d="M792 388L810 402V478C720 478,584 370,474 370" stroke="#f97316" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p2" cx="474" cy="370" r="4.5" fill="#f97316" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p2" cx="792" cy="388" r="4" fill="#f97316" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p3" d="M828 388L846 402V485C756 485,584 238,474 238" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p3" d="M828 388L846 402V485C756 485,584 238,474 238" stroke="#eab308" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p3" cx="474" cy="238" r="4.5" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p3" cx="828" cy="388" r="4" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p4" d="M864 388L882 402V492C792 492,584 348,474 348" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p4" d="M864 388L882 402V492C792 492,584 348,474 348" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p4" cx="474" cy="348" r="4.5" fill="#16a34a" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p4" cx="864" cy="388" r="4" fill="#16a34a" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p5" d="M756 422V499C616 569,258 798,258 436" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p5" d="M756 422V499C616 569,258 798,258 436" stroke="#2563eb" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p5" cx="258" cy="436" r="4.5" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p5" cx="756" cy="422" r="4" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p6" d="M792 422V506C702 506,584 458,474 458" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p6" d="M792 422V506C702 506,584 458,474 458" stroke="#06b6d4" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p6" cx="474" cy="458" r="4.5" fill="#06b6d4" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p6" cx="792" cy="422" r="4" fill="#06b6d4" stroke="#0f172a" stroke-width="1"/>
+<path data-s="p7" d="M828 422V513C738 513,584 436,474 436" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+<path data-s="p7" d="M828 422V513C738 513,584 436,474 436" stroke="#a855f7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle data-s="p7" cx="474" cy="436" r="4.5" fill="#a855f7" stroke="#0f172a" stroke-width="1"/>
+<circle data-s="p7" cx="828" cy="422" r="4" fill="#a855f7" stroke="#0f172a" stroke-width="1"/>
 <text x="700" y="560" font-size="14" font-weight="700" fill="#0f172a">8 條線（模組孔位 → 麵包板）</text>
-<rect x="700" y="579" width="22" height="8" rx="3" fill="#dc2626"/>
-<text x="730" y="587" font-size="12.5" font-weight="700" fill="#0f172a">1 號 VCC → 右板 i30</text>
-<text x="730" y="601" font-size="10.5" fill="#64748b">330 Ω 跨在 e30～g30，e30 和 3V3 相通</text>
-<rect x="700" y="611" width="22" height="8" rx="3" fill="#111827"/>
-<text x="730" y="619" font-size="12.5" font-weight="700" fill="#0f172a">8 號 GND → 右板 e29</text>
-<text x="730" y="633" font-size="10.5" fill="#64748b">和 ESP32 右排 GND 相通</text>
-<rect x="700" y="643" width="22" height="8" rx="3" fill="#f97316"/>
-<text x="730" y="651" font-size="12.5" font-weight="700" fill="#0f172a">2 號 → 右板 e22</text>
-<text x="730" y="665" font-size="10.5" fill="#64748b">D18（GPIO18）</text>
-<rect x="700" y="675" width="22" height="8" rx="3" fill="#eab308"/>
-<text x="730" y="683" font-size="12.5" font-weight="700" fill="#0f172a">3 號 → 右板 e16</text>
-<text x="730" y="697" font-size="10.5" fill="#64748b">D23（GPIO23）</text>
-<rect x="700" y="707" width="22" height="8" rx="3" fill="#16a34a"/>
-<text x="730" y="715" font-size="12.5" font-weight="700" fill="#0f172a">4 號 → 右板 e21</text>
-<text x="730" y="729" font-size="10.5" fill="#64748b">D19（GPIO19）</text>
-<rect x="700" y="739" width="22" height="8" rx="3" fill="#2563eb"/>
-<text x="730" y="747" font-size="12.5" font-weight="700" fill="#0f172a">5 號 → 左板 h25</text>
-<text x="730" y="761" font-size="10.5" fill="#64748b">D27（GPIO27，在 ESP32 左排）</text>
-<rect x="700" y="771" width="22" height="8" rx="3" fill="#06b6d4"/>
-<text x="730" y="779" font-size="12.5" font-weight="700" fill="#0f172a">6 號 → 右板 e26</text>
-<text x="730" y="793" font-size="10.5" fill="#64748b">D4（GPIO4）</text>
-<rect x="700" y="803" width="22" height="8" rx="3" fill="#a855f7"/>
-<text x="730" y="811" font-size="12.5" font-weight="700" fill="#0f172a">7 號 → 右板 e25</text>
-<text x="730" y="825" font-size="10.5" fill="#64748b">RX2（GPIO16）</text>
+<rect data-s="p1" x="700" y="579" width="22" height="8" rx="3" fill="#dc2626"/>
+<text data-s="p1" x="730" y="587" font-size="12.5" font-weight="700" fill="#0f172a">1 號 VCC → 右板 i30</text>
+<text data-s="p1" x="730" y="601" font-size="10.5" fill="#64748b">330 Ω 跨在 e30～g30，e30 和 3V3 相通</text>
+<rect data-s="p8" x="700" y="611" width="22" height="8" rx="3" fill="#111827"/>
+<text data-s="p8" x="730" y="619" font-size="12.5" font-weight="700" fill="#0f172a">8 號 GND → 右板 e29</text>
+<text data-s="p8" x="730" y="633" font-size="10.5" fill="#64748b">和 ESP32 右排 GND 相通</text>
+<rect data-s="p2" x="700" y="643" width="22" height="8" rx="3" fill="#f97316"/>
+<text data-s="p2" x="730" y="651" font-size="12.5" font-weight="700" fill="#0f172a">2 號 → 右板 e22</text>
+<text data-s="p2" x="730" y="665" font-size="10.5" fill="#64748b">D18（GPIO18）</text>
+<rect data-s="p3" x="700" y="675" width="22" height="8" rx="3" fill="#eab308"/>
+<text data-s="p3" x="730" y="683" font-size="12.5" font-weight="700" fill="#0f172a">3 號 → 右板 e16</text>
+<text data-s="p3" x="730" y="697" font-size="10.5" fill="#64748b">D23（GPIO23）</text>
+<rect data-s="p4" x="700" y="707" width="22" height="8" rx="3" fill="#16a34a"/>
+<text data-s="p4" x="730" y="715" font-size="12.5" font-weight="700" fill="#0f172a">4 號 → 右板 e21</text>
+<text data-s="p4" x="730" y="729" font-size="10.5" fill="#64748b">D19（GPIO19）</text>
+<rect data-s="p5" x="700" y="739" width="22" height="8" rx="3" fill="#2563eb"/>
+<text data-s="p5" x="730" y="747" font-size="12.5" font-weight="700" fill="#0f172a">5 號 → 左板 h25</text>
+<text data-s="p5" x="730" y="761" font-size="10.5" fill="#64748b">D27（GPIO27，在 ESP32 左排）</text>
+<rect data-s="p6" x="700" y="771" width="22" height="8" rx="3" fill="#06b6d4"/>
+<text data-s="p6" x="730" y="779" font-size="12.5" font-weight="700" fill="#0f172a">6 號 → 右板 e26</text>
+<text data-s="p6" x="730" y="793" font-size="10.5" fill="#64748b">D4（GPIO4）</text>
+<rect data-s="p7" x="700" y="803" width="22" height="8" rx="3" fill="#a855f7"/>
+<text data-s="p7" x="730" y="811" font-size="12.5" font-weight="700" fill="#0f172a">7 號 → 右板 e25</text>
+<text data-s="p7" x="730" y="825" font-size="10.5" fill="#64748b">RX2（GPIO16）</text>
 <text x="24" y="896" font-size="12.5" fill="#334155">① 先插 ESP32（EN 腳在左板 j16、D23 在右板 d16），再插 330 Ω 電阻（e30～g30，跨過右板溝槽）。沒有電阻就把紅線直接插 e30。</text>
 <text x="24" y="918" font-size="12.5" fill="#334155">② 模組孔位編號：正面朝上（看得到晶片）、排針在下方，上排左→右 1（方形）～4，下排 5～8；電表已量出 1＝VCC、8＝GND。</text>
 <text x="24" y="940" font-size="12.5" fill="#334155">③ 2～7 號接哪支 GPIO 照圖就好，不用知道它是 SCLK 還是 SO：網頁按「掃描腳位」會自動找出來。</text>

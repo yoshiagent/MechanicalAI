@@ -288,8 +288,8 @@
     </div>
     <h3 id="breadboard">麵包板接線圖：ESP32（PSX 轉接板）</h3>
     <figure class="figure" style="margin:0">
-      <a href="stage1-wiring.svg" target="_blank" rel="noopener"><img src="stage1-wiring.svg" alt="第 1 階段麵包板接線圖：ESP32 跨兩塊麵包板，PSX 轉接板 6 條杜邦線接到 D23、D19、D18、D27、GND、3V3" style="display:block;width:100%;height:auto;border-radius:8px"></a>
-      <div class="cap">點圖看大圖。ESP32 擺法和模型車相同（USB 朝下，左排 j16～j30、右排 d16～d30）。</div>
+      <a href="stage1-wiring.svg?v=20261229a" target="_blank" rel="noopener" data-steps="gnd:GND|v:5V 腳→3V3|clk:CLK|ss:SS|miso:MISO|mosi:MOSI"><img src="stage1-wiring.svg?v=20261229a" alt="第 1 階段麵包板接線圖：ESP32 跨兩塊麵包板，PSX 轉接板 6 條杜邦線接到 D23、D19、D18、D27、GND、3V3" style="display:block;width:100%;height:auto;border-radius:8px"></a>
+      <div class="cap">按步驟一次看一條線，點圖看大圖。ESP32 擺法和模型車相同（USB 朝下，左排 j16～j30、右排 d16～d30）。</div>
     </figure>
     <div class="tablewrap" style="margin-top:10px"><table>
       <tr><th>轉接板印字</th><th>杜邦線插到</th><th>ESP32 腳</th></tr>
@@ -316,8 +316,8 @@
     </div>
     <h3 id="breadboard-d1mini">麵包板接線圖：D1 mini（ESP8266）</h3>
     <figure class="figure" style="margin:0">
-      <a href="stage1-wiring-d1mini.svg" target="_blank" rel="noopener"><img src="stage1-wiring-d1mini.svg" alt="第 1 階段 D1 mini 麵包板接線圖：D1 mini 跨一塊麵包板，PSX 轉接板 6 條杜邦線接到 D0、D5、D6、D7、3V3、G" style="display:block;width:100%;height:auto;border-radius:8px"></a>
-      <div class="cap">點圖看大圖。D1 mini 天線朝上、USB 朝下，跨一塊 400 孔麵包板的中間溝槽（左排 b10～b17、右排 i10～i17）。</div>
+      <a href="stage1-wiring-d1mini.svg?v=20261229a" target="_blank" rel="noopener" data-steps="gnd:GND|v:5V 腳→3V3|clk:CLK|ss:SS|miso:MISO|mosi:MOSI"><img src="stage1-wiring-d1mini.svg?v=20261229a" alt="第 1 階段 D1 mini 麵包板接線圖：D1 mini 跨一塊麵包板，PSX 轉接板 6 條杜邦線接到 D0、D5、D6、D7、3V3、G" style="display:block;width:100%;height:auto;border-radius:8px"></a>
+      <div class="cap">按步驟一次看一條線，點圖看大圖。D1 mini 天線朝上、USB 朝下，跨一塊 400 孔麵包板的中間溝槽（左排 b10～b17、右排 i10～i17）。</div>
     </figure>
     <div class="tablewrap" style="margin-top:10px"><table>
       <tr><th>轉接板印字</th><th>杜邦線插到</th><th>D1 mini 腳</th></tr>
@@ -417,5 +417,6 @@
     參考資料：<a class="lk" href="https://github.com/madsci1016/Arduino-PS2X">Arduino-PS2X</a>（PS2X 程式庫）、<a class="lk" href="https://yoshiagent.github.io/appliedElectronics/ps2/ps2_1.html">應用電子學 PS2 無線手把（2022 改版）</a>、Espressif ESP-NOW 說明文件、本站 <a class="lk" href="../bp32-mode/">bp32-mode</a> 與 <a class="lk" href="../wifi-ota/">Wi-Fi OTA</a> 程式（熱點頻道 6、NVS <code>car</code> 設定）。延遲、掉包率、電池續航為估計值，以實測為準。2026-12-17 規劃。
   </footer>
 </main>
+<script src="../../assets/wire-steps.js?v=20261229a" defer></script>
 </body>
 </html>

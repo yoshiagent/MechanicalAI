@@ -151,7 +151,7 @@
 
   <section id="breadboard">
     <h2 class="sec">整塊麵包板接線圖（含後輪 encoder）</h2>
-    <figure class="photo"><a href="breadboard-encoder.svg" target="_blank" rel="noopener"><img src="breadboard-encoder.svg" width="1160" height="900" alt="整塊麵包板接線圖，從車子上方往下看，左邊第 30 排、右邊第 1 排。上板：ESP32 左排與 TB6612；下板：ESP32 右排、OLED，以及黃框內新增的兩顆光遮斷器插頭和 4 顆電阻。左輪訊號接 D18，右輪訊號接 D19"></a><figcaption>從車子上方往下看，黃框＝後輪 encoder。點圖放大</figcaption></figure>
+    <figure class="photo"><a href="breadboard-encoder.svg?v=20261229a" target="_blank" rel="noopener" data-steps="power:電源|motor:馬達|enc:後輪 encoder|oled:OLED（選用）"><img src="breadboard-encoder.svg?v=20261229a" width="1160" height="900" alt="整塊麵包板接線圖，從車子上方往下看，左邊第 30 排、右邊第 1 排。上板：ESP32 左排與 TB6612；下板：ESP32 右排、OLED，以及黃框內新增的兩顆光遮斷器插頭和 4 顆電阻。左輪訊號接 D18，右輪訊號接 D19"></a><figcaption>從車子上方往下看，黃框＝後輪 encoder。按步驟只顯示那一步的線，點圖放大</figcaption></figure>
     <p style="margin-top:12px">黃框是選配的<a class="lk" href="../simple-car/#encoder">後輪 encoder</a>，<strong>不裝就跳過黃框和下表</strong>，其他接線與上一節相同（STBY 插 c5 或 a5 都可以，同一排相通）。下表的孔位都在<strong>下板</strong>。</p>
     <div class="tablewrap"><table>
       <tr><th>從</th><th>到</th><th>用途</th></tr>
@@ -1591,5 +1591,6 @@
     navigator.clipboard.writeText(document.getElementById('ino-src').textContent).then(function () { b.textContent = '已複製'; });
   });
 </script>
+<script src="../../assets/wire-steps.js?v=20261229a" defer></script>
 </body>
 </html>

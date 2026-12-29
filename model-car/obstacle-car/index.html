@@ -157,7 +157,7 @@
     <h2 class="sec">麵包板孔位（右板）</h2>
     <p>列號沿用 <a class="lk" href="../breadboard/">麵包板配置圖</a>：ESP32 右排插右板 d16～d30（D23 在第 16 排）。轉換板 ② 已插在<strong>第 4～9 排</strong>，上排針在 <strong>d 列＝LV 端</strong>、下排針在 <strong>g 列＝HV 端</strong>；每排針由第 4 排起依序是電源、GND、第 1、2、3、4 路。圖的方向和你的照片相同（第 1 排在右、a 列在上）。</p>
     <div class="figure">
-      <svg viewBox="0 0 1000 480" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12">
+      <svg role="img" aria-label="右板接線圖：ESP32 的 D21、D22、D23 經轉換板 ② 接伺服 ② 和 HC-SR04" data-steps="1:電源|3:LV 端跳線|4:伺服 ②|5:超音波|6:電容（選用）" viewBox="0 0 1000 480" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12">
 <rect x="28" y="22" width="816" height="392" rx="10" fill="#ece8df"/>
 <rect x="28" y="208" width="816" height="24" fill="#d9d4c8"/>
 <path d="M40 28 H836" stroke="#dc2626" stroke-width="1.5"/>
@@ -201,43 +201,43 @@
 <text x="500" y="192" fill="#e0e7ff" font-size="11" text-anchor="middle">4</text>
 <text x="500" y="257" fill="#e0e7ff" font-size="11" text-anchor="middle">4</text>
 <text x="600.0" y="225.0" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">↑ LV 3.3V　｜　HV 5V ↓</text>
-<path d="M700 100 L700 40" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
-<path d="M700 100 L700 40" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
-<path d="M660 100 L660 62" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
-<path d="M660 100 L660 62" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
-<path d="M700 340 L700 378" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
-<path d="M700 340 L700 378" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
-<path d="M660 340 L660 400" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
-<path d="M660 340 L660 400" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
-<path d="M220 196 L540 148" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
-<path d="M220 196 L540 148" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
-<path d="M180 196 L580 124" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
-<path d="M180 196 L580 124" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-<path d="M60 196 C 120 130, 400 88, 620 100" fill="none" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
-<path d="M60 196 C 120 130, 400 88, 620 100" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
-<path d="M620 292 L740 292" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
-<path d="M620 292 L740 292" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
-<rect x="646" y="307" width="108" height="18" rx="3" fill="#111827"/>
-<circle cx="660" cy="316" r="5" fill="#92400e"/>
-<circle cx="700" cy="316" r="5" fill="#ef4444"/>
-<circle cx="740" cy="316" r="5" fill="#fb923c"/>
-<path d="M580 438 L580 340" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
-<path d="M580 438 L580 340" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-<path d="M540 438 L540 340" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
-<path d="M540 438 L540 340" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
-<path d="M460 438 L460 378" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
-<path d="M460 438 L460 378" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
-<path d="M420 438 L420 400" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
-<path d="M420 438 L420 400" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
-<g font-size="11" text-anchor="middle" font-weight="700"><text x="420" y="452" fill="#cbd5e1">GND</text><text x="460" y="452" fill="#fca5a5">VCC</text><text x="540" y="452" fill="#86efac">Echo</text><text x="580" y="452" fill="#7dd3fc">Trig</text></g>
-<text x="500.0" y="470" fill="#94a3b8" font-size="12" text-anchor="middle">HC-SR04 四條杜邦線</text>
-<rect x="773" y="374" width="14" height="30" rx="4" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="780" y="452" fill="#94a3b8" font-size="11" text-anchor="middle">470µF（選用）</text>
-<path d="M40 378 H28 M40 400 H28" stroke="#f472b6" stroke-width="3"/>
-<text x="40" y="452" fill="#f9a8d4" font-size="12" font-weight="700">◀ 步驟 1：下軌 ＋／－ 從左軌拉 5V、GND（若還沒接）</text>
-<g font-size="12"><text x="856" y="104" fill="#fdba74">a6 ← D21 伺服②</text><text x="856" y="128" fill="#7dd3fc">b7 ← D22 Trig</text><text x="856" y="152" fill="#86efac">c8 → D23 Echo</text><text x="856" y="176" fill="#94a3b8">LV 端 d4～d9</text><text x="856" y="272" fill="#94a3b8">HV 端 g4～g9</text><text x="856" y="296" fill="#fdba74">h6 → h3 伺服訊號</text><text x="856" y="312" fill="#e2e8f0">3P 排針 i5～i3</text><text x="856" y="328" fill="#e2e8f0">棕 i5・紅 i4・橘 i3</text></g>
+<path data-s="1" d="M700 100 L700 40" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path data-s="1" d="M700 100 L700 40" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+<path data-s="1" d="M660 100 L660 62" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path data-s="1" d="M660 100 L660 62" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+<path data-s="1" d="M700 340 L700 378" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path data-s="1" d="M700 340 L700 378" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+<path data-s="1" d="M660 340 L660 400" stroke="#0b1624" stroke-width="6" stroke-linecap="round"/>
+<path data-s="1" d="M660 340 L660 400" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+<path data-s="3" d="M220 196 L540 148" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path data-s="3" d="M220 196 L540 148" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+<path data-s="3" d="M180 196 L580 124" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path data-s="3" d="M180 196 L580 124" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+<path data-s="3" d="M60 196 C 120 130, 400 88, 620 100" fill="none" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path data-s="3" d="M60 196 C 120 130, 400 88, 620 100" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+<path data-s="4" d="M620 292 L740 292" stroke="#0b1624" stroke-width="7" stroke-linecap="round"/>
+<path data-s="4" d="M620 292 L740 292" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+<rect data-s="4" x="646" y="307" width="108" height="18" rx="3" fill="#111827"/>
+<circle data-s="4" cx="660" cy="316" r="5" fill="#92400e"/>
+<circle data-s="4" cx="700" cy="316" r="5" fill="#ef4444"/>
+<circle data-s="4" cx="740" cy="316" r="5" fill="#fb923c"/>
+<path data-s="5" d="M580 438 L580 340" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path data-s="5" d="M580 438 L580 340" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+<path data-s="5" d="M540 438 L540 340" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path data-s="5" d="M540 438 L540 340" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+<path data-s="5" d="M460 438 L460 378" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path data-s="5" d="M460 438 L460 378" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+<path data-s="5" d="M420 438 L420 400" stroke="#0b1624" stroke-width="6.5" stroke-linecap="round"/>
+<path data-s="5" d="M420 438 L420 400" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+<g data-s="5" font-size="11" text-anchor="middle" font-weight="700"><text x="420" y="452" fill="#cbd5e1">GND</text><text x="460" y="452" fill="#fca5a5">VCC</text><text x="540" y="452" fill="#86efac">Echo</text><text x="580" y="452" fill="#7dd3fc">Trig</text></g>
+<text data-s="5" x="500.0" y="470" fill="#94a3b8" font-size="12" text-anchor="middle">HC-SR04 四條杜邦線</text>
+<rect data-s="6" x="773" y="374" width="14" height="30" rx="4" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+<text data-s="6" x="780" y="452" fill="#94a3b8" font-size="11" text-anchor="middle">470µF（選用）</text>
+<path data-s="1" d="M40 378 H28 M40 400 H28" stroke="#f472b6" stroke-width="3"/>
+<text data-s="1" x="40" y="452" fill="#f9a8d4" font-size="12" font-weight="700">◀ 步驟 1：下軌 ＋／－ 從左軌拉 5V、GND（若還沒接）</text>
+<g font-size="12"><text data-s="3" x="856" y="104" fill="#fdba74">a6 ← D21 伺服②</text><text data-s="3" x="856" y="128" fill="#7dd3fc">b7 ← D22 Trig</text><text data-s="3" x="856" y="152" fill="#86efac">c8 → D23 Echo</text><text x="856" y="176" fill="#94a3b8">LV 端 d4～d9</text><text x="856" y="272" fill="#94a3b8">HV 端 g4～g9</text><text data-s="4" x="856" y="296" fill="#fdba74">h6 → h3 伺服訊號</text><text data-s="4" x="856" y="312" fill="#e2e8f0">3P 排針 i5～i3</text><text data-s="4" x="856" y="328" fill="#e2e8f0">棕 i5・紅 i4・橘 i3</text></g>
 </svg>
-      <div class="cap">細線＝你已經接好的 4 條電源線（a4、a5 接中間軌；j4、j5 接下軌）。粗線＝要新接的。D21 那條跳線比較長，從 ESP32 旁邊拱過去即可。</div>
+      <div class="cap">步驟編號和下表相同，第 2 步是量電壓，沒有接線。細線＝你已經接好的 4 條電源線（a4、a5 接中間軌；j4、j5 接下軌）。粗線＝要新接的。D21 那條跳線比較長，從 ESP32 旁邊拱過去即可。</div>
     </div>
     <div class="tablewrap" style="margin-top:12px"><table>
       <tr><th>步驟</th><th>從</th><th>到</th><th>作用</th></tr>
@@ -448,8 +448,8 @@
       <tr><td><strong>中間排</strong></td><td>3.3 V</td><td>ESP32 的 3V3 腳（下板 <code>a30</code>）</td><td>兩塊轉換板的 3.3 V 側（轉換板 ② 經第 2 排跨溝槽送到下半邊）</td></tr>
       <tr><td><strong>最下排</strong>（下板外側，原「下軌」）</td><td>B 5 V</td><td>行動電源 B 的紅、黑線直接插這排</td><td>動力：TB6612 的 VM（馬達）、伺服 ①②、470 µF 電容、B 假負載（見下方）</td></tr>
     </table></div>
-    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg" target="_blank"><img src="img/breadboard-dual.svg" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、6、7 排（第 8 排第 3 路空著）；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c6、c7；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）。左下角是 B 假負載兩種接法擇一：① 150Ω 跨在最下排第 29 排＋與第 27 排－；② 300Ω 跨第 24 排＋與第 22 排－，再加一組 150Ω 串 LED 從第 21 排＋到第 19 排－"></a>
-      <div class="cap">點圖放大。粗線＝電源（紫＝A、紅＝B、橙＝3.3 V、黑＝GND）；虛線＝拱起來跨過模組的杜邦線；黃點＝元件插腳；灰點＝ESP32 沒用到的腳。</div></div>
+    <div class="figure" style="margin-top:12px"><a href="img/breadboard-dual.svg?v=20261229a" target="_blank" data-steps="power:電源|motor:馬達|servo:伺服|sonar:超音波|oled:OLED|load:B 假負載"><img src="img/breadboard-dual.svg?v=20261229a" width="1130" height="700" style="width:100%;height:auto" alt="完整麵包板配置（車子上方往下看）：上板在上、下板在下，左邊第 30 排、右邊第 1 排。最上排是行動電源 A 的 5V，中間排 3.3V，最下排是行動電源 B 的 5V。上板：TB6612 在第 1～8 排 d、h 列，轉換板 ① 在第 10～15 排 e、h 列（第 9 排空著，和 TB6612 隔開），伺服 ① 插頭改到 c16～c18，ESP32 左排在 j16～j30。下板：ESP32 右排在 d16～d30，轉換板 ② 在第 4～9 排，5V 側在上（d4～d9）、3.3V 側在下（g4～g9）；第 2、3 排跨溝槽把中間排的 3.3V、GND 送到下半邊；ESP32 的 D21、D22、D23 跨溝槽後沿 h、i、j 列接到 3.3V 側第 9、6、7 排（第 8 排第 3 路空著）；伺服 ② 插頭在 c10～c12；HC-SR04 接 c4、c5、c6、c7；OLED 在 h27～h30。長線：最下排＋→上板 j8（VM）、最下排－→上板 j6（GND）、最上排＋從右端繞到下板 a4（轉換板 ② 5V 側電源）、最下排＋拱到 b11（伺服 ② 電源）。左下角是 B 假負載兩種接法擇一：① 150Ω 跨在最下排第 29 排＋與第 27 排－；② 300Ω 跨第 24 排＋與第 22 排－，再加一組 150Ω 串 LED 從第 21 排＋到第 19 排－"></a>
+      <div class="cap">按步驟只顯示那一步的線，點圖放大。粗線＝電源（紫＝A、紅＝B、橙＝3.3 V、黑＝GND）；虛線＝拱起來跨過模組的杜邦線；黃點＝元件插腳；灰點＝ESP32 沒用到的腳。</div></div>
     <h3 style="margin-top:16px">和現在接法不一樣的地方</h3>
     <div class="tablewrap"><table>
       <tr><th>動作</th><th>位置</th><th>原因</th></tr>
@@ -777,5 +777,6 @@ arduino-cli upload  --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs -p COM7 
     參考資料：HC-SR04 規格（測距 2～400 cm、波束約 15°、觸發脈波 10 µs、建議量測間隔 ≥ 60 ms、Echo 輸出 5 V）；ESP32 開機設定腳 GPIO0／2／5／12／15、序列埠 TX0／RX0 避開不用；轉向限制與校正見 <a class="lk" href="../bp32-mode/">模式切換 Bluepad32 版</a>、<a class="lk" href="../bp32-setup/">客製化燒錄</a>。距離門檻與時間為起始值，以實測為準。
   </footer>
 </main>
+<script src="../../assets/wire-steps.js?v=20261229a" defer></script>
 </body>
 </html>
