@@ -169,17 +169,17 @@
     <h2 class="sec">雙行動電源嵌入式底盤（另一種底盤）</h2>
     <p><strong>兩個行動電源直接放進底板上的槽，不用電池座。</strong>一個供 ESP32、一個供馬達，接線和<a class="lk" href="../caster-control/">左右差速遙控程式</a>頁相同。滾珠橫樑、馬達、輪子、麵包板座都沿用，只有底盤不同。</p>
     <div class="two">
-      <figure class="photo"><img src="img/pb_open.jpg" width="1200" height="1100" loading="lazy" alt="嵌入式底盤分解圖：白色底盤中間有長方形電源槽，紅、藍兩個行動電源並排在槽上方，再上面是麵包板座和往下的 LEGO pin"><figcaption>分解圖：紅＝馬達用、藍＝ESP32 用的行動電源，上面是麵包板座</figcaption></figure>
+      <figure class="photo"><img src="img/pb_open.jpg?v=20261230j" width="1200" height="1100" loading="lazy" alt="嵌入式底盤分解圖：白色底盤中間有長方形電源槽，紅、藍兩個行動電源並排在槽上方，再上面是麵包板座和往下的 LEGO pin"><figcaption>分解圖：紅＝馬達用、藍＝ESP32 用的行動電源，上面是麵包板座</figcaption></figure>
       <div>
-        <figure class="photo"><img src="img/pb_hero.jpg" width="1400" height="875" loading="lazy" alt="嵌入式底盤裝好後從右前方看：行動電源的 USB 口露在車子右側，麵包板座貼在槽牆上"><figcaption>裝好後：USB 口朝車子右側，裝著就能充電</figcaption></figure>
+        <figure class="photo"><img src="img/pb_hero.jpg?v=20261230j" width="1400" height="875" loading="lazy" alt="嵌入式底盤裝好後，左圖從左前方看、右圖從右前方看：兩側各露出一個行動電源的 USB 口"><figcaption>裝好後：USB 口一左一右，裝著就能充電</figcaption></figure>
         <ol class="steps" style="margin-top:12px">
-          <li><span class="num">1</span><span>兩個行動電源從上面放進槽，USB 口朝車子右側。</span></li>
+          <li><span class="num">1</span><span>兩個行動電源從上面放進槽。<strong>靠車尾的供 ESP32，USB 口朝左；靠車頭的供馬達，USB 口朝右</strong>。</span></li>
           <li><span class="num">2</span><span>麵包板座用 <strong>6 支 LEGO 2L pin</strong> 插在槽牆頂，同時擋住行動電源不會跳出來。想用加寬版，見<a class="lk" href="#wide-breadboard">下方裝法</a>。</span></li>
           <li><span class="num">3</span><span>要拿出來時，拔起麵包板座，從底下的圓孔把行動電源頂出來。</span></li>
         </ol>
       </div>
     </div>
-    <figure class="photo" style="margin-top:12px"><img src="img/pb_section.jpg?v=20261226i" width="1400" height="490" loading="lazy" alt="沿車身方向的剖面：底板留一層薄底，紅、藍兩個行動電源沉在槽裡，兩側槽牆和底板一體，上面用黑色 LEGO pin 接麵包板座"><figcaption>剖面（左＝車尾）：底板留 2.4 mm 薄底，行動電源沉進底板 5.4 mm，槽牆和底板一體</figcaption></figure>
+    <figure class="photo" style="margin-top:12px"><img src="img/pb_section.jpg?v=20261230j" width="1400" height="490" loading="lazy" alt="沿車身方向的剖面：底板留一層薄底，紅、藍兩個行動電源沉在槽裡，兩側槽牆和底板一體，上面用黑色 LEGO pin 接麵包板座"><figcaption>剖面（左＝車尾）：底板留 2.4 mm 薄底，行動電源沉進底板 5.4 mm，槽牆和底板一體</figcaption></figure>
     <div class="tablewrap" style="margin-top:12px"><table>
       <thead><tr><th>項目</th><th>原底盤＋電池座</th><th>嵌入式底盤</th></tr></thead>
       <tbody>
@@ -196,6 +196,7 @@
         <li>把兩個行動電源並排量總寬。槽寬是 51.15 mm（2026-12-26 加寬 0.5 mm），比標稱的 26 × 2 = 52 mm 窄；<strong>總寬超過 51.1 mm 就放不進去</strong>，要先改槽寬。</li>
         <li>行動電源的開關或指示燈如果在側面，會被槽牆擋住。</li>
         <li>馬達停著時，行動電源可能因為電流太小自動關機，要實測。</li>
+        <li>直頭 USB 插頭會凸出車輪外側，左右各約 12 mm，加上電線彎曲約 33 mm（估計）；怕勾到就用彎頭線。</li>
       </ul>
     </div>
     <div class="warnbox" style="margin:12px 0"><strong>同步 AMS 之後，切片前先檢查支撐耗材：</strong>
@@ -208,21 +209,21 @@
     <div class="tablewrap" style="margin-top:12px"><table class="files">
       <thead><tr><th>預覽</th><th>類型</th><th>說明／下載</th><th>大小</th></tr></thead>
       <tbody>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_caster_pb_all_plates.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_caster_pb_all_plates.3mf.jpg" alt="car_caster_pb_all_plates.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>整台車一次印</strong>：Bambu Studio 專案分 3 盤：<br>① 嵌入式底盤（已開支撐）＋滾珠橫樑（已設實心）② 麵包板座 ③ O-ring 輪框 ×2。約 14 小時 56 分、198 g。耗材：PLA＋Support for PLA/PETG（支撐介面）<br><span class="none">2026-12-26 更新：電源槽加寬 0.5 mm（50.65 → 51.15）；之前下載的請重新下載</span><br><a class="fn" href="files/car_caster_pb_all_plates.3mf?v=20261226i" download="car_caster_pb_all_plates.3mf">car_caster_pb_all_plates.3mf</a></td><td class="sz">3.5 MB</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_caster_pb.3mf.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_caster_pb.3mf.jpg" alt="chassis_caster_pb.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>只印嵌入式底盤</strong>：支撐已設好，約 7 小時 52 分、116 g。已經有其他零件的印這個就好<br><span class="none">2026-12-26 更新：電源槽加寬 0.5 mm（50.65 → 51.15），其他尺寸沒變；之前下載的請重新下載。已經印好舊版、行動電源放得進去的不用重印</span><br><a class="fn" href="files/chassis_caster_pb.3mf?v=20261226i" download="chassis_caster_pb.3mf">chassis_caster_pb.3mf</a></td><td class="sz">460 KB</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_caster_pb.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_caster_pb.jpg" alt="chassis_caster_pb.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>嵌入式底盤（底面朝下，馬達座要開支撐；建議用上面的 3MF）<br><a class="fn" href="files/chassis_caster_pb.stl?v=20261226i" download="chassis_caster_pb.stl">chassis_caster_pb.stl</a></td><td class="sz">2.3 MB</td></tr>
-        <tr><td class="pv"><a class="fthumb-link" href="img/pb_hero.jpg" target="_blank" rel="noopener"><img class="fthumb" src="img/pb_hero.jpg" alt="caster_pb_step.zip 預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>嵌入式底盤＋整車組合件（zip）<br><a class="fn" href="files/caster_pb_step.zip?v=20261226i" download="caster_pb_step.zip">caster_pb_step.zip</a></td><td class="sz">1.9 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/car_caster_pb_all_plates.3mf.jpg?v=20261230j" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_caster_pb_all_plates.3mf.jpg?v=20261230j" alt="car_caster_pb_all_plates.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>整台車一次印</strong>：Bambu Studio 專案分 3 盤：<br>① 嵌入式底盤（已開支撐）＋滾珠橫樑（已設實心）② 麵包板座 ③ O-ring 輪框 ×2。約 14 小時 56 分、198 g。耗材：PLA＋Support for PLA/PETG（支撐介面）<br><span class="none">2026-12-30 更新：兩個行動電源的 USB 口改成一左一右</span><br><a class="fn" href="files/car_caster_pb_all_plates.3mf?v=20261230j" download="car_caster_pb_all_plates.3mf">car_caster_pb_all_plates.3mf</a></td><td class="sz">3.5 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_caster_pb.3mf.jpg?v=20261230j" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_caster_pb.3mf.jpg?v=20261230j" alt="chassis_caster_pb.3mf 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td><strong>只印嵌入式底盤</strong>：支撐已設好，約 7 小時 53 分、116 g。已經有其他零件的印這個就好<br><span class="none">2026-12-30 更新：兩個行動電源的 USB 口改成一左一右，其他尺寸沒變。已經印好舊版（兩個都朝右）的不用重印：在左側端壁靠車尾那一格，切開寬 18 mm、從牆頂到槽底的缺口就能用</span><br><a class="fn" href="files/chassis_caster_pb.3mf?v=20261230j" download="chassis_caster_pb.3mf">chassis_caster_pb.3mf</a></td><td class="sz">460 KB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/files/chassis_caster_pb.jpg?v=20261230j" target="_blank" rel="noopener"><img class="fthumb" src="img/files/chassis_caster_pb.jpg?v=20261230j" alt="chassis_caster_pb.stl 預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>嵌入式底盤（底面朝下，馬達座要開支撐；建議用上面的 3MF）<br><a class="fn" href="files/chassis_caster_pb.stl?v=20261230j" download="chassis_caster_pb.stl">chassis_caster_pb.stl</a></td><td class="sz">2.3 MB</td></tr>
+        <tr><td class="pv"><a class="fthumb-link" href="img/pb_hero.jpg?v=20261230j" target="_blank" rel="noopener"><img class="fthumb" src="img/pb_hero.jpg?v=20261230j" alt="caster_pb_step.zip 預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>嵌入式底盤＋整車組合件（zip）<br><a class="fn" href="files/caster_pb_step.zip?v=20261230j" download="caster_pb_step.zip">caster_pb_step.zip</a></td><td class="sz">1.9 MB</td></tr>
       </tbody>
     </table></div>
     <h3 id="wide-breadboard" style="margin:24px 0 8px">改用加寬型麵包板座（選配）</h3>
     <p><a class="lk" href="/3dp-portfolio/works/breadboard-wide-technic.html">加寬型麵包板座</a>放兩片 400 孔麵包板，ESP32 跨在中間，兩邊各有 5 排孔可以接線。<strong>嵌入式底盤不用改，但麵包板座要往前移 16 mm（2 格 LEGO 孔）</strong>。</p>
     <div class="two">
-      <figure class="photo"><img src="img/pb_wide.jpg" width="1250" height="760" loading="lazy" alt="加寬型麵包板座裝在嵌入式底盤上，從右前方看：麵包板座蓋住整個電源槽，前緣略超出底板，右側 USB 口插著兩個插頭"><figcaption>裝好後：深灰＝USB 插頭，後方藍色＝日後加裝的 encoder 座</figcaption></figure>
-      <figure class="photo"><img src="img/pb_wide_side.jpg" width="1400" height="640" loading="lazy" alt="右側視圖：麵包板座長 119.4 mm，後緣離馬達擋牆 2.7 mm，前緣比底板多出 8 mm"><figcaption>右側視：前後只有這個位置合適，放在原本的位置會撞到馬達擋牆</figcaption></figure>
+      <figure class="photo"><img src="img/pb_wide.jpg?v=20261230j" width="1250" height="760" loading="lazy" alt="加寬型麵包板座裝在嵌入式底盤上，從右前方看：麵包板座蓋住整個電源槽，前緣略超出底板，右側 USB 口插著馬達用的插頭"><figcaption>裝好後：深灰＝馬達用的 USB 插頭（ESP32 用的在左側），後方藍色＝日後加裝的 encoder 座</figcaption></figure>
+      <figure class="photo"><img src="img/pb_wide_side.jpg?v=20261230j" width="1400" height="640" loading="lazy" alt="右側視圖：麵包板座長 119.4 mm，後緣離馬達擋牆 2.7 mm，前緣比底板多出 8 mm"><figcaption>右側視：前後只有這個位置合適，放在原本的位置會撞到馬達擋牆</figcaption></figure>
     </div>
     <ol class="steps" style="margin-top:12px">
       <li><span class="num">1</span><span>先裝好滾珠橫樑，它的 2 支 pin 之後會被麵包板座蓋住。</span></li>
-      <li><span class="num">2</span><span>兩個行動電源放進槽。</span></li>
+      <li><span class="num">2</span><span>兩個行動電源放進槽，USB 口一左一右。</span></li>
       <li><span class="num">3</span><span>用 <strong>4 支 LEGO 2L pin</strong> 插在槽牆的四個角，把麵包板座壓上去，前緣比底板多出 8 mm。</span></li>
     </ol>
     <ul style="margin-top:12px">
@@ -334,7 +335,7 @@
         <tr><td class="pv"><a class="fthumb-link" href="img/files/car_caster.FCStd.jpg?v=20261225g" target="_blank" rel="noopener"><img class="fthumb" src="img/files/car_caster.FCStd.jpg?v=20261225g" alt="car_caster.FCStd 預覽" loading="lazy"></a></td><td><span class="badge t-fc">FCStd</span></td><td>FreeCAD 組立圖（52 個零件：新列印件、沿用件、TT 馬達、滾珠與 O-ring 替身、LEGO pin、車牌〔黑字每個字一個零件〕）<br><a class="fn" href="files/car_caster.FCStd?v=20261225j" download="car_caster.FCStd">car_caster.FCStd</a></td><td class="sz">911 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/rear.jpg?v=20261225c" target="_blank" rel="noopener"><img class="fthumb" src="img/rear.jpg?v=20261225c" alt="simple_car_caster_step.zip 預覽" loading="lazy"></a></td><td><span class="badge t-fc">STEP</span></td><td>STEP 全套：3 個新列印件、軸孔試片＋整車組合件（zip）<br><a class="fn" href="files/simple_car_caster_step.zip?v=20261225g" download="simple_car_caster_step.zip">simple_car_caster_step.zip</a></td><td class="sz">3.6 MB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="img/hero.jpg?v=20261225c" target="_blank" rel="noopener"><img class="fthumb" src="img/hero.jpg?v=20261225c" alt="car_caster.glb 預覽" loading="lazy"></a></td><td><span class="badge t-src">GLB</span></td><td>整車組合件（上方互動 3D 模型用的同一份）<br><a class="fn" href="files/car_caster.glb?v=20261225g" download="car_caster.glb">car_caster.glb</a></td><td class="sz">6.1 MB</td></tr>
-        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模、檢查與分盤腳本（build123d，zip）<br><a class="fn" href="files/simple_car_caster_src.zip?v=20261226i" download="simple_car_caster_src.zip">simple_car_caster_src.zip</a></td><td class="sz">64 KB</td></tr>
+        <tr><td class="pv"><span class="fthumb-none" aria-hidden="true">PY</span></td><td><span class="badge t-src">PY</span></td><td>建模、檢查與分盤腳本（build123d，zip）<br><a class="fn" href="files/simple_car_caster_src.zip?v=20261230j" download="simple_car_caster_src.zip">simple_car_caster_src.zip</a></td><td class="sz">64 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720.jpg" alt="車牌 JBH-0720 預覽" loading="lazy"></a></td><td><span class="badge t-mf">3MF</span></td><td>車牌 JBH-0720 Bambu Studio 專案（各車共用；白底黑字兩色已設好、牌面朝下，另需 2 根 2L pin 插底板最後一排 x = ±8 兩孔；說明見<a class="lk" href="../simple-car/#plate">後雙馬達+前轉向車的車牌一節</a>）<br><span class="none">2026-12-25 修正：機器設定補成完整的 X2D；之前下載的請重新下載</span><br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720.3mf?v=20261225e" download="license_plate_JBH-0720.3mf">license_plate_JBH-0720.3mf</a></td><td class="sz">242 KB</td></tr>
         <tr><td class="pv"><a class="fthumb-link" href="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" target="_blank" rel="noopener"><img class="fthumb" src="../simple-car-diff/img/files/license_plate_JBH-0720_stl.jpg" alt="車牌列印方向預覽" loading="lazy"></a></td><td><span class="badge t-mf">STL</span></td><td>車牌 JBH-0720 給其他切片軟體：白本體＋黑嵌字兩個 STL（座標對齊、列印方向）＋STEP（zip）<br><a class="fn" href="../simple-car-diff/files/license_plate_JBH-0720_stl.zip" download>license_plate_JBH-0720_stl.zip</a></td><td class="sz">408 KB</td></tr>
       </tbody>
