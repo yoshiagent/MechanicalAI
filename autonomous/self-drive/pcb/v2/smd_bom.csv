@@ -1,0 +1,3 @@
+﻿Comment,Designator,Footprint,Quantity
+"USB-C receptacle 6P power only, HRO TYPE-C-31-M-17 or GCT USB4125","J15,J17",USB_C_6P,2
+Resistor 5.1k 1%,"R12,R13,R14,R15",1206,4
