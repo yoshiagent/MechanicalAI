@@ -1,7 +1,7 @@
 ﻿Designator,Mid X,Mid Y,Layer,Rotation
-J15,172.850mm,-62.825mm,Top,180
-J17,120.200mm,-62.825mm,Top,180
-R12,123.000mm,-75.400mm,Top,0
-R13,128.400mm,-75.400mm,Top,0
+J15,181.975mm,-83.600mm,Top,90
+J17,102.825mm,-104.050mm,Top,270
+R12,110.850mm,-88.400mm,Top,0
+R13,115.950mm,-88.400mm,Top,0
 R14,162.600mm,-77.900mm,Top,180
 R15,157.700mm,-77.900mm,Top,180
