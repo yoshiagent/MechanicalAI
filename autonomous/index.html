@@ -56,6 +56,37 @@
     </div>
   </header>
 
+  <section id="versions">
+    <h2 class="sec">自駕車的兩個版本</h2>
+    <ul class="kinds"><li>車子都是後雙馬達+前滾珠輪，腳位和程式相同，只有電路做法不同</li><li>建議先做自製麵包板版，線路確定後再做 PCB 版；差別看<a href="self-drive/#compare" style="color:var(--blue-soft)">兩版比較</a></li></ul>
+    <div class="grid">
+    <a class="card" href="self-drive/breadboard/">
+      <div class="media"><img src="self-drive/breadboard/img/thumb.jpg?v=20261230m" width="1200" height="750" alt="自製麵包板版整車 3D 圖"></div>
+      <div class="body">
+        <h2>1. 自製麵包板版<span class="en">Custom Breadboard</span></h2>
+        <ul>
+          <li>ESP32 等模組插在列印的麵包板上，用杜邦線接線</li>
+          <li>不用焊接，線路隨時可改；零件、列印檔、接線、組裝都在這一頁</li>
+        </ul>
+        <div class="meta"><span class="tag">免焊接</span><span class="tag">列印</span><span class="tag">接線圖</span><span class="tag">未通電</span></div>
+        <span class="go">看完整做法 →</span>
+      </div>
+    </a>
+    <a class="card" href="self-drive/pcb/">
+      <div class="media"><img src="self-drive/pcb/img/thumb.jpg?v=20261230m" width="1200" height="750" alt="PCB 版整車 3D 圖"></div>
+      <div class="body">
+        <h2>2. PCB 版<span class="en">Custom PCB</span></h2>
+        <ul>
+          <li>模組插在電路板 V2.4 上，其他零件插排針</li>
+          <li>有兩個電源開關、保險絲和 Type-C 電源孔；製作檔、焊接、組裝都有</li>
+        </ul>
+        <div class="meta"><span class="tag">電路板 V2.4</span><span class="tag">焊接</span><span class="tag">製作檔</span><span class="tag">未打樣</span></div>
+        <span class="go">看完整做法 →</span>
+      </div>
+    </a>
+    </div>
+  </section>
+
   <section id="architecture">
     <h2 class="sec">ESP32 + 智慧手機全功能自駕車</h2>
     <ul class="kinds">
@@ -98,23 +129,23 @@
           <li><strong>前輪</strong>：兩顆滾珠，沒有舵機和連桿</li>
           <li><strong>電源</strong>：兩個行動電源固定在底板的槽裡，一個給 ESP32、一個給馬達</li>
         </ul>
-        <p class="jump"><a class="btn" href="../model-car/simple-car-caster/#powerbank">底盤與列印檔</a><a class="btn" href="self-drive/#front-deck">麵包板座與前架</a><a class="btn" href="../model-car/caster-control/">遙控程式與接線</a><a class="btn" href="../model-car/simple-car/#encoder">後輪 encoder</a><a class="btn" href="self-drive/#axle">為什麼雙馬達放後輪</a></p>
+        <p class="jump"><a class="btn" href="../model-car/simple-car-caster/#powerbank">底盤與列印檔</a><a class="btn" href="self-drive/breadboard/">自製麵包板版</a><a class="btn" href="self-drive/pcb/">PCB 版</a><a class="btn" href="../model-car/caster-control/">遙控程式與接線</a><a class="btn" href="../model-car/simple-car/#encoder">後輪 encoder</a><a class="btn" href="self-drive/#axle">為什麼雙馬達放後輪</a></p>
       </div>
     </div>
   </section>
 
   <section id="projects">
-    <h2 class="sec">專題</h2>
+    <h2 class="sec">規劃與專題</h2>
     <div class="grid">
     <a class="card" href="self-drive/">
-      <div class="media"><img src="self-drive/img/thumb.jpg?v=20261230k" width="1200" height="750" alt="自駕車硬體配置 3D 圖：車頂架手機，前後左右各一顆超音波"></div>
+      <div class="media"><img src="self-drive/img/plan-thumb.svg?v=20261230m" width="1200" height="750" alt="俯視示意：雙馬達放後輪和放前輪，重心與轉彎範圍的比較"></div>
       <div class="body">
-        <h2>自駕車硬體規劃<span class="en">Self-Driving Car · Phone + ESP32</span></h2>
+        <h2>自駕車共同規劃<span class="en">Self-Driving Car Plan</span></h2>
         <ul>
-          <li>手機看車道、標誌與紅綠燈；ESP32 管馬達、四顆超音波與緊急停車</li>
-          <li>六個功能：跟車、車道置中、標誌與紅綠燈、避障、路邊停車、倒車入庫</li>
+          <li>兩個版本比較，六個功能各用什麼感測器</li>
+          <li>超音波位置、感測器選擇、手機與 ESP32 的分工</li>
         </ul>
-        <div class="meta"><span class="tag">手機鏡頭</span><span class="tag">超音波</span><span class="tag">IMU</span><span class="tag">encoder</span><span class="tag">規劃中</span></div>
+        <div class="meta"><span class="tag">兩版比較</span><span class="tag">超音波</span><span class="tag">分六階段</span></div>
         <span class="go">看規劃 →</span>
       </div>
     </a>
