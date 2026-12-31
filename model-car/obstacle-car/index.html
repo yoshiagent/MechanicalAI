@@ -49,6 +49,14 @@
     <p class="lead">讓模型車<strong>自己在房間裡漫步</strong>，前方有障礙物就<strong>自動閃開</strong>：車頭的 HC-SR04 超音波測距，由第二顆 MG90S 左右轉動掃描，ESP32 依距離決定減速、轉彎或倒車換方向。<strong>不用手把</strong>，按 ESP32 上的 BOOT 鍵開始和停止；Wi-Fi 熱點只用來無線更新程式。<strong>狀態（2026-12-08）：第 1 階段感測器測試已驗收通過；第 2 階段迷你雷達程式完成、待驗收；<a class="lk" href="#stage3">第 3 階段撞牆前停車</a> v0.5 實測 11 次全部停在 20～30 cm，通過；<a class="lk" href="#stage4">第 4 階段掃描＋倒車換向</a> v1.1～v1.3 實測倒車換向 20／20 轉開（沒被重開機打斷的）；5 V 加 470 µF 電容後 0 次電壓不足重開機；面對斜牆會撞 → v1.5 直走時轉台左右擺動＋推不動偵測；v1.6 電壓不足重開機後自動接著跑（實測 2／2）；v1.7 取消 60 秒時間限制；ESP32 改 3 顆 AA 獨立供電後 0 次電壓不足重開；v1.8 修提早停車，已上車。</strong>同日改版：右板加第二塊電位轉換板，新訊號改用 ESP32 右排的 D21～D23。</p>
   </header>
 
+  <section id="video">
+    <h2 class="sec">實車影片</h2>
+    <div class="short-row">
+      <div class="short"><iframe src="https://www.youtube-nocookie.com/embed/v4Ks47Etu7s" title="超音波避障實車影片（YouTube Shorts）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      <p class="callout"><strong>超音波避障</strong>：在室內自動避開障礙物。影片裡是<a class="lk" href="../simple-car/">後雙馬達+前轉向</a>車，底盤和下面「這台車」介紹的差速器版不同。<br><a class="lk" href="https://www.youtube.com/shorts/v4Ks47Etu7s" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></p>
+    </div>
+  </section>
+
   <section>
     <h2 class="sec">這台車</h2>
     <div class="photo-row">
