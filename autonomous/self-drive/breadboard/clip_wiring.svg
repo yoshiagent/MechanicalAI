@@ -931,7 +931,7 @@
 <text x="16.0" y="34.0" font-size="18" fill="#0f172a" text-anchor="start" font-weight="700">↑ 車頭</text>
 <text x="16.0" y="56.0" font-size="12.5" fill="#475569" text-anchor="start" font-weight="400">從車子上方往下看</text>
 <rect x="20.0" y="927.4" width="101.0" height="101.2" rx="5" fill="#475569" stroke="none"/>
-<text x="51.0" y="983.0" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">USB 線</text>
+<text x="45.0" y="983.0" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">USB 線</text>
 <rect x="127.2" y="822.4" width="566.5" height="311.3" rx="6" fill="#1e293b" stroke="#0f172a"/>
 <rect x="116.2" y="935.1" width="61.6" height="85.8" rx="3" fill="#cbd5e1" stroke="#64748b"/>
 <text x="410.4" y="984.0" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">ESP32（USB 朝車子左邊）</text>
@@ -973,8 +973,8 @@
 <text x="214.9" y="1108.7" font-size="10" fill="#fde68a" text-anchor="middle" font-weight="700">3V3</text>
 <circle cx="242.8" cy="1117.7" r="4" fill="#facc15"/>
 <text x="242.8" y="1108.7" font-size="10" fill="#fde68a" text-anchor="middle" font-weight="700">GND</text>
-<circle cx="270.8" cy="1117.7" r="4" fill="#64748b"/>
-<text x="270.8" y="1108.7" font-size="10" fill="#64748b" text-anchor="middle" font-weight="700">D15</text>
+<circle cx="270.8" cy="1117.7" r="4" fill="#facc15"/>
+<text x="270.8" y="1108.7" font-size="10" fill="#fde68a" text-anchor="middle" font-weight="700">D15</text>
 <circle cx="298.7" cy="1117.7" r="4" fill="#64748b"/>
 <text x="298.7" y="1108.7" font-size="10" fill="#64748b" text-anchor="middle" font-weight="700">D2</text>
 <circle cx="326.6" cy="1117.7" r="4" fill="#facc15"/>
@@ -1064,7 +1064,7 @@
 <circle cx="1016.1" cy="366.8" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
 <rect x="1112.0" y="316.8" width="200.0" height="70.0" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
 <text x="1212.0" y="344.8" font-size="15" fill="#1e3a8a" text-anchor="middle" font-weight="700">行動電源 A</text>
-<text x="1212.0" y="367.8" font-size="12.5" fill="#1e3a8a" text-anchor="middle" font-weight="400">ESP32、超音波</text>
+<text x="1212.0" y="367.8" font-size="12.5" fill="#1e3a8a" text-anchor="middle" font-weight="400">ESP32、超音波、ESP32-CAM</text>
 <path d="M233.8 338.8 L175.8 338.8 L175.8 623.6 L214.9 623.6" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M233.8 338.8 L175.8 338.8 L175.8 623.6 L214.9 623.6" fill="none" stroke="#c026d3" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="233.8" cy="338.8" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
@@ -1455,6 +1455,55 @@
 <text x="792.6" y="126.0" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">Echo</text>
 <circle cx="820.5" cy="135.0" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
 <text x="820.5" y="126.0" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">Gnd</text>
+</g><g data-s="cam">
+<rect x="884.3" y="38.0" width="235.6" height="108.0" rx="6" fill="#1f2937" stroke="#0f172a"/>
+<rect x="884.3" y="74.0" width="52.0" height="36.0" rx="3" fill="#c9ced6" stroke="#64748b"/>
+<text x="910.3" y="96.0" font-size="11" fill="#334155" text-anchor="middle" font-weight="700">記憶卡</text>
+<rect x="966.2" y="72.0" width="44.0" height="40.0" rx="5" fill="#0b0f17" stroke="#64748b"/>
+<circle cx="988.2" cy="92" r="13" fill="#111827" stroke="#94a3b8" stroke-width="2"/><circle cx="988.2" cy="92" r="6" fill="#3b82f6"/>
+<text x="1060.0" y="97.0" font-size="12" fill="#e2e8f0" text-anchor="middle" font-weight="400">鏡頭朝上</text>
+<text x="1002.1" y="20.0" font-size="15" fill="#4d7c0f" text-anchor="middle" font-weight="700">ESP32-CAM（選配）</text>
+<path d="M1072.0 52.0 L1072.0 30.0 L1131.9 30.0 L1131.9 154.0 L74.0 154.0 L74.0 1242.0 L270.8 1242.0 L270.8 1229.5" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1072.0 52.0 L1072.0 30.0 L1131.9 30.0 L1131.9 154.0 L74.0 154.0 L74.0 1242.0 L270.8 1242.0 L270.8 1229.5" fill="none" stroke="#65a30d" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="270.8" cy="1229.5" r="4.6" fill="#65a30d" stroke="#fff" stroke-width="1.2"/>
+<path d="M904.3 132.0 L904.3 338.8" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M904.3 132.0 L904.3 338.8" fill="none" stroke="#c026d3" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="904.3" cy="338.8" r="4.6" fill="#c026d3" stroke="#fff" stroke-width="1.2"/>
+<path d="M932.3 132.0 L932.3 366.8" fill="none" stroke="#fff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M932.3 132.0 L932.3 366.8" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="932.3" cy="366.8" r="4.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
+<circle cx="904.3" cy="132.0" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="904.3" y="124.0" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">5V</text>
+<circle cx="932.3" cy="132.0" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="932.3" y="124.0" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="960.2" cy="132.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="960.2" y="124.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">12</text>
+<circle cx="988.2" cy="132.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="988.2" y="124.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">13</text>
+<circle cx="1016.1" cy="132.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1016.1" y="124.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">15</text>
+<circle cx="1044.0" cy="132.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1044.0" y="124.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">14</text>
+<circle cx="1072.0" cy="132.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1072.0" y="124.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">2</text>
+<circle cx="1099.9" cy="132.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1099.9" y="124.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">4</text>
+<circle cx="904.3" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="904.3" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">3V3</text>
+<circle cx="932.3" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="932.3" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">16</text>
+<circle cx="960.2" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="960.2" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">0</text>
+<circle cx="988.2" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="988.2" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">GND</text>
+<circle cx="1016.1" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1016.1" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">VCC</text>
+<circle cx="1044.0" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1044.0" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">U0R</text>
+<circle cx="1072.0" cy="52.0" r="3.6" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+<text x="1072.0" y="67.0" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">U0T</text>
+<circle cx="1099.9" cy="52.0" r="3.6" fill="#64748b" stroke="#fff" stroke-width="1.2"/>
+<text x="1099.9" y="67.0" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="700">GND</text>
 </g><g data-s="base">
 <text x="284.7" y="431.5" font-size="9.5" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#dde5ef" stroke-width="3">1</text>
 <text x="508.2" y="431.5" font-size="9.5" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#dde5ef" stroke-width="3">1</text>
@@ -1539,7 +1588,6 @@
 <text x="166.0" y="1205.5" font-size="12" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">n</text>
 <text x="1075.0" y="1233.5" font-size="12" fill="#475569" text-anchor="middle" font-weight="700">o</text>
 <text x="166.0" y="1233.5" font-size="12" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">o</text>
-<text x="186.9" y="1250.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">1</text>
 <text x="298.7" y="1250.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">5</text>
 <text x="438.4" y="1250.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">10</text>
 <text x="578.1" y="1250.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">15</text>
@@ -1550,7 +1598,7 @@
 <text x="857.5" y="713.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">25</text>
 <text x="997.2" y="713.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">30</text>
 <text x="1053.1" y="713.5" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">32</text>
-<text x="927.3" y="291.3" font-size="13" fill="#c026d3" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">前電源排：＋ 是 A 5 V、－ 是 GND</text>
+<text x="946.3" y="291.3" font-size="13" fill="#c026d3" text-anchor="start" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">前電源排：＋ 是 A 5 V、－ 是 GND</text>
 <text x="539.0" y="1403.6" font-size="13" fill="#b45309" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">後電源排：＋ 是 3.3 V（不要接 5 V）、－ 是 GND</text>
 <rect x="1112.0" y="726.0" width="200.0" height="236.0" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
 <text x="1212.0" y="750.0" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700">模組方向</text>
